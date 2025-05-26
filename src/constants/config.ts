@@ -8,6 +8,7 @@ export const envVarsSchema = z.object({
   MONGODB_URL: z.string(),
   NODE_ENV: z.enum(["production", "development", "test"]),
   PORT: z.coerce.number(),
+  ALLOWED_ORIGIN: z.string(),
 });
 
 const { data: envVars, error, success } = envVarsSchema.safeParse(process.env);
@@ -23,4 +24,5 @@ export const config = {
     url: envVars.MONGODB_URL,
   },
   port: envVars.PORT,
+  allowedOrigin: envVars.ALLOWED_ORIGIN,
 };

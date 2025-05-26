@@ -4,7 +4,7 @@
   "description": "Restful API Node Server for ADXPS using Express & Typescript",
   "main": "./src",
   "scripts": {
-    "start:dev": "NODE_ENV=development nodemon"
+    "start:dev": "nodemon"
   },
   "repository": {
     "type": "git",
@@ -13,14 +13,19 @@
   "author": "bibashmgr",
   "license": "ISC",
   "devDependencies": {
+    "@types/compression": "^1.8.0",
+    "@types/cors": "^2.8.18",
     "@types/express": "^5.0.2",
     "@types/morgan": "^1.9.9",
     "nodemon": "^3.1.10",
     "ts-node": "^10.9.2"
   },
   "dependencies": {
+    "compression": "^1.8.0",
+    "cors": "^2.8.5",
     "dotenv": "^16.5.0",
     "express": "^5.1.0",
+    "helmet": "^8.1.0",
     "mongoose": "^8.15.0",
     "morgan": "^1.10.0",
     "winston": "^3.17.0",
