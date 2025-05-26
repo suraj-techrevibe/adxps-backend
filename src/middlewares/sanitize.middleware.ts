@@ -1,31 +1,32 @@
-import express from "express";
-import { inHTMLData } from "xss-filters";
+// import express from "express";
+// import { inHTMLData } from "xss-filters";
 
-function clean(data: any = "") {
-  let isObject = false;
-  if (typeof data === "object") {
-    data = JSON.stringify(data);
-    isObject = true;
-  }
+// function sanitizeValue(value: any): any {
+//   if (typeof value === "string") {
+//     return inHTMLData(value).trim();
+//   }
 
-  data = inHTMLData(data).trim();
-  if (isObject) data = JSON.parse(data);
+//   if (typeof value === "object" && value !== null) {
+//     for (const key in value) {
+//       value[key] = sanitizeValue(value[key]);
+//     }
+//   }
 
-  return data;
-}
+//   return value;
+// }
 
-function xssSanitize() {
-  return (
-    req: express.Request,
-    _res: express.Response,
-    next: express.NextFunction
-  ) => {
-    if (req.body) req.body = clean(req.body);
-    if (req.query) req.query = clean(req.query);
-    if (req.params) req.params = clean(req.params);
+// function xssSanitize() {
+//   return (
+//     req: express.Request,
+//     _res: express.Response,
+//     next: express.NextFunction
+//   ) => {
+//     if (req.body) sanitizeValue(req.body);
+//     if (req.query) sanitizeValue(req.query);
+//     if (req.params) sanitizeValue(req.params);
 
-    next();
-  };
-}
+//     next();
+//   };
+// }
 
-export { xssSanitize };
+// export { xssSanitize };
