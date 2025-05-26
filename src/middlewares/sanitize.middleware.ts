@@ -14,7 +14,7 @@ function clean(data: any = "") {
   return data;
 }
 
-function xss() {
+function xssSanitize() {
   return (
     req: express.Request,
     _res: express.Response,
@@ -28,4 +28,4 @@ function xss() {
   };
 }
 
-export { xss };
+export { xssSanitize };

@@ -1,7 +1,7 @@
 import morgan from "morgan";
 import express from "express";
 
-import { logger } from "./logger";
+import { logger } from "../utils/logger";
 import { config } from "../constants/config";
 
 morgan.token("message", (_req: express.Request, res: express.Response) => {
