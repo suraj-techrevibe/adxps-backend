@@ -1,0 +1,26 @@
+{
+  "name": "adxps-backend",
+  "version": "0.0.1",
+  "description": "Restful API Node Server for ADXPS using Express & Typescript",
+  "main": "./src",
+  "scripts": {
+    "start:dev": "NODE_ENV=development nodemon"
+  },
+  "repository": {
+    "type": "git",
+    "url": "adxps-backend"
+  },
+  "author": "bibashmgr",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/express": "^5.0.2",
+    "nodemon": "^3.1.10",
+    "ts-node": "^10.9.2"
+  },
+  "dependencies": {
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "mongoose": "^8.15.0",
+    "zod": "^3.25.28"
+  }
+}
