@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 
 import app from "./app";
 import { config } from "./constants/config";
+import { logger } from "./utils/logger";
 
 let server: http.Server;
 
@@ -12,19 +13,19 @@ mongoose
     config.mongoose.options as mongoose.ConnectOptions
   )
   .then(() => {
-    console.log("Connected to MongoDB");
+    logger.info("Connected to MongoDB");
     server = app.listen(config.port, () => {
-      console.log(`Server running on port ${String(config.port)}`);
+      logger.info(`Server running on port ${String(config.port)}`);
     });
   })
   .catch((error: unknown) => {
-    console.error("MongoDB connection error: ", error);
+    logger.error("MongoDB connection error: ", error);
   });
 
 function exitHandler() {
   if (server) {
     server.close(() => {
-      console.log("Server closed");
+      logger.info("Server closed");
       process.exit(1);
     });
   } else {
@@ -33,7 +34,7 @@ function exitHandler() {
 }
 
 function unexpectedErrorHandler(error: Error) {
-  console.error(error);
+  logger.error(error);
   exitHandler();
 }
 
@@ -41,7 +42,7 @@ process.on("uncaughtException", unexpectedErrorHandler);
 process.on("unhandledRejection", unexpectedErrorHandler);
 
 process.on("SIGTERM", () => {
-  console.log("SIGTERM received");
+  logger.info("SIGTERM received");
   if (server) {
     server.close();
   }
