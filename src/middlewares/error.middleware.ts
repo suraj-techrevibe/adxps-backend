@@ -1,6 +1,6 @@
 import express from "express";
 import mongoose from "mongoose";
-import httpStatus from "http-status";
+import httpStatus, { HttpStatus } from "http-status";
 
 import { logger } from "../utils/logger";
 import { config } from "../constants/config";
@@ -15,11 +15,14 @@ function errorConverter(
   let error = err;
 
   if (!(error instanceof ApiError)) {
+    console.log(typeof error);
     const statusCode =
-      error.statusCode || error instanceof mongoose.Error
+      error.statusCode ||
+      (error instanceof mongoose.Error
         ? httpStatus.BAD_REQUEST
-        : httpStatus.INTERNAL_SERVER_ERROR;
-    const message = error.message || httpStatus[statusCode];
+        : httpStatus.INTERNAL_SERVER_ERROR);
+    const message =
+      error.message || httpStatus[statusCode as keyof typeof httpStatus];
     error = new ApiError(statusCode, message, err.stack);
   }
 
