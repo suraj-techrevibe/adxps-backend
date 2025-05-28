@@ -1,6 +1,7 @@
 import express from "express";
 
 import homeRoute from "./home.route";
+import documentRoute from "./document.route";
 
 const router = express.Router();
 
@@ -8,6 +9,10 @@ const routes = [
   {
     path: "/",
     route: homeRoute,
+  },
+  {
+    path: "/documents",
+    route: documentRoute,
   },
 ];
 

@@ -3,11 +3,11 @@ import express from "express";
 
 const storage = multer.memoryStorage();
 
-const fileFilter = (
+function fileFilter(
   req: express.Request,
   file: Express.Multer.File,
   cb: multer.FileFilterCallback
-) => {
+) {
   const acceptableExtensions = ["image/png", "image/jpg", "image/jpeg"];
   const maxFileSize = 2 * 1024 * 1024;
 
@@ -21,7 +21,7 @@ const fileFilter = (
   }
 
   return cb(null, true);
-};
+}
 
 const upload = multer({
   storage,

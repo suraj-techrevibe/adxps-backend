@@ -8,6 +8,7 @@ interface IDocument {
   format: string;
   bytes: number;
   url: string;
+  originalFilename: string;
 }
 
 interface ITimestamps {
@@ -41,6 +42,10 @@ const documentSchema = new mongoose.Schema<IDocument>(
     url: {
       type: String,
       required: true,
+    },
+    originalFilename: {
+      type: String,
+      require: true,
     },
   },
   {
