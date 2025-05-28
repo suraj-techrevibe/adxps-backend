@@ -3,17 +3,11 @@ import express from "express";
 import httpStatus from "http-status";
 import compression from "compression";
 import cors, { type CorsOptions } from "cors";
-// import mongoSanitize from "express-mongo-sanitize";
 
-import {
-  morgan,
-  // xssSanitize,
-  errorHandler,
-  errorConverter,
-} from "./middlewares";
 import routes from "./routes/v1";
 import { config } from "./constants/config";
 import { ApiError } from "./utils/apiError";
+import { morgan, errorHandler, errorConverter } from "./middlewares";
 
 const app = express();
 
@@ -26,9 +20,6 @@ app.use(helmet());
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
-// app.use(xssSanitize());
-// app.use(mongoSanitize());
 
 app.use(compression());
 
