@@ -1,2 +1,2 @@
-export * from "./document.model";
+export * from "./asset.model";
 export * from "./taxation.model";

@@ -2,7 +2,7 @@ import mongoose, { HydratedDocument } from "mongoose";
 
 import { IPaginateOptions, paginate, toJSON } from "../plugins";
 
-interface IDocument {
+interface IAsset {
   publicId: string;
   resourceType: string;
   format: string;
@@ -16,12 +16,12 @@ interface ITimestamps {
   updatedAt: Date;
 }
 
-interface IDocumentModel extends mongoose.Model<IDocument & ITimestamps> {
+interface IAssetModel extends mongoose.Model<IAsset & ITimestamps> {
   paginate: (filter: any, options: IPaginateOptions) => Promise<void>;
   toJSON: (schema: any) => Promise<void>;
 }
 
-const documentSchema = new mongoose.Schema<IDocument>(
+const assetSchema = new mongoose.Schema<IAsset>(
   {
     publicId: {
       type: String,
@@ -53,14 +53,11 @@ const documentSchema = new mongoose.Schema<IDocument>(
   }
 );
 
-documentSchema.plugin(toJSON);
-documentSchema.plugin(paginate);
+assetSchema.plugin(toJSON);
+assetSchema.plugin(paginate);
 
-const documentModel = mongoose.model<IDocument, IDocumentModel>(
-  "Document",
-  documentSchema
-);
+const assetModel = mongoose.model<IAsset, IAssetModel>("Asset", assetSchema);
 
-type HydratedDocumentDoc = HydratedDocument<IDocument & ITimestamps>;
+type HydratedAsset = HydratedDocument<IAsset & ITimestamps>;
 
-export { documentModel, type HydratedDocumentDoc };
+export { assetModel, type HydratedAsset };

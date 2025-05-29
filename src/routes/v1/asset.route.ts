@@ -1,12 +1,12 @@
 import express from "express";
 
 import { upload } from "../../middlewares";
-import { documentController } from "../../controllers";
+import { assetController } from "../../controllers";
 
 const router = express.Router();
 
 router
   .route("/upload")
-  .post(upload.single("file"), documentController.uploadSingleDocument);
+  .post(upload.single("file"), assetController.uploadSingleAsset);
 
 export default router;
