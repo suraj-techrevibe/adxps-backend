@@ -1,7 +1,7 @@
 import express from "express";
 
-import { documentController } from "../../controllers";
 import { upload } from "../../middlewares";
+import { documentController } from "../../controllers";
 
 const router = express.Router();
 
