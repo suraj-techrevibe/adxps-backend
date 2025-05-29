@@ -61,6 +61,6 @@ const documentModel = mongoose.model<IDocument, IDocumentModel>(
   documentSchema
 );
 
-type Document = HydratedDocument<IDocument & ITimestamps>;
+type HydratedDocumentDoc = HydratedDocument<IDocument & ITimestamps>;
 
-export { documentModel, type Document };
+export { documentModel, type HydratedDocumentDoc };
