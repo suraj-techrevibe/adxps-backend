@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { HydratedDocument } from "mongoose";
 
 import { IPaginateOptions, paginate, toJSON } from "../plugins";
 
@@ -61,4 +61,6 @@ const documentModel = mongoose.model<IDocument, IDocumentModel>(
   documentSchema
 );
 
-export { documentModel };
+type Document = HydratedDocument<IDocument & ITimestamps>;
+
+export { documentModel, type Document };
