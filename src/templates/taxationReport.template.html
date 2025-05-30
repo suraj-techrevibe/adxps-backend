@@ -1,0 +1,515 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html dir="ltr" lang="en">
+  <head>
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type" />
+    <meta name="x-apple-disable-message-reformatting" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style type="text/css">
+      body {
+        color: black;
+        background-color: #ffffff;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          Roboto, Oxygen, Ubuntu, Cantarell, "Inter", "Helvetica Neue",
+          sans-serif;
+        padding: 0px 12px;
+      }
+
+      table {
+        max-width: 37.5em;
+        margin: 0 auto;
+      }
+
+      .detail-table {
+        padding: 12px 16px;
+        background-color: #f4f4f4;
+        border-radius: 6px;
+        width: 100%;
+      }
+
+      .detail-table td {
+        padding: 4px 0px;
+      }
+    </style>
+  </head>
+  <body>
+    <table>
+      <tbody>
+        <tr>
+          <td>
+            <h1>Taxation Report</h1>
+            <p>
+              A user has successfully submitted a tax return form. Please find
+              the complete submission details below for your review.
+            </p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+    >
+      <tbody>
+        <tr>
+          <td style="font-weight: 500; padding: 8px 0px">Personal Info</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+      class="detail-table"
+    >
+      <tbody>
+        <tr>
+          <td>Title</td>
+          <td style="text-align: right">{{title}}</td>
+        </tr>
+        <tr>
+          <td>First name</td>
+          <td style="text-align: right">{{firstName}}</td>
+        </tr>
+        <tr>
+          <td>Middle name</td>
+          <td style="text-align: right">{{middleName}}</td>
+        </tr>
+        <tr>
+          <td>Last name</td>
+          <td style="text-align: right">{{lastName}}</td>
+        </tr>
+        <tr>
+          <td>Date of birth</td>
+          <td style="text-align: right">{{dateOfBirth}}</td>
+        </tr>
+        <tr>
+          <td>Gender</td>
+          <td style="text-align: right">{{gender}}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+    >
+      <tbody>
+        <tr>
+          <td style="font-weight: 500; padding: 8px 0px">Address Info</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+      class="detail-table"
+    >
+      <tbody>
+        <tr>
+          <td>Street Address</td>
+          <td style="text-align: right">{{address.streetAddress}}</td>
+        </tr>
+        <tr>
+          <td>City</td>
+          <td style="text-align: right">{{address.city}}</td>
+        </tr>
+        <tr>
+          <td>State</td>
+          <td style="text-align: right">{{address.state}}</td>
+        </tr>
+        <tr>
+          <td>Postal code</td>
+          <td style="text-align: right">{{address.postalCode}}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+    >
+      <tbody>
+        <tr>
+          <td style="font-weight: 500; padding: 8px 0px">Contact Info</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+      class="detail-table"
+    >
+      <tbody>
+        <tr>
+          <td>Phone</td>
+          <td style="text-align: right">{{phone}}</td>
+        </tr>
+        <tr>
+          <td>Email</td>
+          <td style="text-align: right">{{email}}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+    >
+      <tbody>
+        <tr>
+          <td style="font-weight: 500; padding: 8px 0px">Work Info</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+      class="detail-table"
+    >
+      <tbody>
+        <tr>
+          <td>Visa status</td>
+          <td style="text-align: right">{{visaStatus}}</td>
+        </tr>
+        <tr>
+          <td>Has Medicare</td>
+          <td style="text-align: right">{{hasMedicare}}</td>
+        </tr>
+        <tr>
+          <td>Work position</td>
+          <td style="text-align: right">{{workPosition}}</td>
+        </tr>
+        <tr>
+          <td>Tax file number</td>
+          <td style="text-align: right">{{taxFileNumber}}</td>
+        </tr>
+        <tr>
+          <td>Number of jobs on tax</td>
+          <td style="text-align: right">{{numberOfJobsOnTax}}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+    >
+      <tbody>
+        <tr>
+          <td style="font-weight: 500; padding: 8px 0px">ABN Info</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+      class="detail-table"
+    >
+      <tbody>
+        <tr>
+          <td>Has income on ABN?</td>
+          <td style="text-align: right">{{abn.hasIncomeOnABN}}</td>
+        </tr>
+        <tr>
+          <td>ABN number</td>
+          <td style="text-align: right">{{abn.abnNumber}}</td>
+        </tr>
+        <tr>
+          <td>Income on ABN</td>
+          <td style="text-align: right">{{abn.incomeOnABN}}</td>
+        </tr>
+        <tr>
+          <td>Total claimable expenses</td>
+          <td style="text-align: right">{{abn.totalClaimableExpenses}}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+    >
+      <tbody>
+        <tr>
+          <td style="font-weight: 500; padding: 8px 0px">Share Market Info</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+      class="detail-table"
+    >
+      <tbody>
+        <tr>
+          <td>Has trade in share market?</td>
+          <td style="text-align: right">{{shareMarket.hasShareMarketTrade}}</td>
+        </tr>
+        <tr>
+          <td>Income on share market</td>
+          <td style="text-align: right">{{shareMarket.incomeOnShareMarket}}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+    >
+      <tbody>
+        <tr>
+          <td style="font-weight: 500; padding: 8px 0px">Spouse Info</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+      class="detail-table"
+    >
+      <tbody>
+        <tr>
+          <td>Has spouse for the full year?</td>
+          <td style="text-align: right">{{spouse.hasSpouseForFullYear}}</td>
+        </tr>
+        <tr>
+          <td>Spouse's first name</td>
+          <td style="text-align: right">{{spouse.firstName}}</td>
+        </tr>
+        <tr>
+          <td>Spouse's last name</td>
+          <td style="text-align: right">{{spouse.lastName}}</td>
+        </tr>
+        <tr>
+          <td>Spouse's date of birth</td>
+          <td style="text-align: right">{{spouse.dateOfBirth}}</td>
+        </tr>
+        <tr>
+          <td>Number of children</td>
+          <td style="text-align: right">{{spouse.numberOfChildren}}</td>
+        </tr>
+        <tr>
+          <td>Spouse's tax file number</td>
+          <td style="text-align: right">{{spouse.taxFileNumber}}</td>
+        </tr>
+        <tr>
+          <td>Do spouse has residency?</td>
+          <td style="text-align: right">{{spouse.hasResidency}}</td>
+        </tr>
+        <tr>
+          <td>Spouse's taxable income</td>
+          <td style="text-align: right">{{spouse.taxableIncome}}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+    >
+      <tbody>
+        <tr>
+          <td style="font-weight: 500; padding: 8px 0px">Bank Info</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+      class="detail-table"
+    >
+      <tbody>
+        <tr>
+          <td>Account holder name</td>
+          <td style="text-align: right">{{bank.accountHolderName}}</td>
+        </tr>
+        <tr>
+          <td>BSB number</td>
+          <td style="text-align: right">{{bank.bsbNumber}}</td>
+        </tr>
+        <tr>
+          <td>Account number</td>
+          <td style="text-align: right">{{bank.accountNumber}}</td>
+        </tr>
+        <tr>
+          <td>Bank name</td>
+          <td style="text-align: right">{{bank.bankName}}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+    >
+      <tbody>
+        <tr>
+          <td style="font-weight: 500; padding: 8px 0px">
+            Identification Document
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+      class="detail-table"
+    >
+      <tbody>
+        <tr>
+          <td>{{identificationDoc}}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+    >
+      <tbody>
+        <tr>
+          <td style="font-weight: 500; padding: 8px 0px">Payment Document</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+      class="detail-table"
+    >
+      <tbody>
+        <tr>
+          <td>{{paymentDoc}}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+    >
+      <tbody>
+        <tr>
+          <td style="font-weight: 500; padding: 8px 0px">Notes</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      align="center"
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+      class="detail-table"
+    >
+      <tbody>
+        <tr>
+          <td>{{notes}}</td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>
