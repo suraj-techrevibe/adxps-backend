@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { GenderEnum, SalutationEnum, VisaStatusEnum } from "../types";
+import { GenderEnum, SalutationEnum, VisaStatusEnum } from "../lib/enums";
 
 const createTaxation = z.object({
   body: z.object(

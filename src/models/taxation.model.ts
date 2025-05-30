@@ -1,7 +1,7 @@
 import mongoose, { HydratedDocument } from "mongoose";
 
 import { IPaginateOptions, paginate, toJSON } from "../plugins";
-import { GenderEnum, SalutationEnum, VisaStatusEnum } from "../types";
+import { GenderEnum, SalutationEnum, VisaStatusEnum } from "../lib/enums";
 
 interface ITaxation {
   title: SalutationEnum;
@@ -277,6 +277,6 @@ const taxationModel = mongoose.model<ITaxation, ITaxationModel>(
   taxationSchema
 );
 
-type HydratedTaxationDoc = HydratedDocument<ITaxation & ITimestamps>;
+type HydratedTaxation = HydratedDocument<ITaxation & ITimestamps>;
 
-export { taxationModel, type HydratedTaxationDoc };
+export { taxationModel, type HydratedTaxation };
