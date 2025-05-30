@@ -12,6 +12,12 @@ export const envVarsSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string(),
   CLOUDINARY_API_KEY: z.string(),
   CLOUDINARY_API_SECRET: z.string(),
+  SMTP_HOST: z.string(),
+  SMTP_PORT: z.coerce.number(),
+  SMTP_USERNAME: z.string(),
+  SMTP_PASSWORD: z.string(),
+  EMAIL_FROM: z.string(),
+  EMAIL_TO: z.string(),
 });
 
 const { data: envVars, error, success } = envVarsSchema.safeParse(process.env);
@@ -33,4 +39,13 @@ export const config = {
     apiKey: envVars.CLOUDINARY_API_KEY,
     apiSecret: envVars.CLOUDINARY_API_SECRET,
   },
+  smtp: {
+    host: envVars.SMTP_HOST,
+    port: envVars.SMTP_PORT,
+    auth: {
+      user: envVars.SMTP_USERNAME,
+      pass: envVars.SMTP_PASSWORD,
+    },
+  },
+  email: { from: envVars.EMAIL_FROM, to: envVars.EMAIL_TO },
 };
