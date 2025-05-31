@@ -1,8 +1,39 @@
 ## ADXPS BACKEND
 Restful API Node Server for ADXPS using Express & Typescript
 
-## TODO
-- add rate limiter
-- setup prettier
-- setup eslint
-- sanitize request data
+## Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/adxps/adxps-backend.git
+cd adxps-backend
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+ ### 3. Environment Configuration
+Create a .env file in the root directory, copy the content of .env.example and add your environment variables.
+
+### 4. Running Server
+
+#### 1. Development Mode
+```bash
+npm run start:dev
+```
+
+#### 2. Production Mode
+
+First build the app using the following command
+```bash
+npm run build
+```
+
+then,
+```bash
+npm run start:prod
+```
