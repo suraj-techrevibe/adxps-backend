@@ -7,8 +7,9 @@ import { EmailTypeEnum } from "../lib/enums";
 import { HydratedTaxation } from "../models";
 import { transport } from "../utils/nodemailer";
 import { logger } from "../utils/logger";
+import Mail, { Address } from "nodemailer/lib/mailer";
 
-function getEmailTemplate(type: EmailTypeEnum, context: any) {
+function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
   let source: string = "";
 
   switch (type) {
@@ -33,25 +34,49 @@ function getEmailTemplate(type: EmailTypeEnum, context: any) {
   });
 }
 
-async function sendEmail(to: string, subject: string, html: string) {
-  const options = { from: config.email.from, html, subject, to };
+async function sendEmail(
+  from: string | Address,
+  to: string | Address,
+  subject: string,
+  html: string
+) {
+  const options: Mail.Options = { from, html, subject, to };
   await transport.sendMail(options);
 }
 
 async function sendTaxationReportEmail(taxationInfo: HydratedTaxation) {
   try {
+    const from = {
+      name: "AD Tax",
+      address: config.email.from,
+    };
+    const to = config.email.to;
     const subject = "Tax Return Report";
     const html = getEmailTemplate(
       EmailTypeEnum.TAXATION_REPORT_EMAIL,
       taxationInfo
     );
-    const to = config.email.to;
 
-    await sendEmail(to, subject, html);
+    await sendEmail(from, to, subject, html);
   } catch (error: unknown) {
     logger.error("Failed to send taxation report email");
-    return;
   }
 }
 
-export { sendTaxationReportEmail };
+async function sendTaxationConfirmationEmail(taxationInfo: HydratedTaxation) {
+  try {
+    const from = {
+      name: "AD Tax",
+      address: config.email.from,
+    };
+    const to = taxationInfo.email;
+    const subject = "Tax Return Confirmation";
+    const html = getEmailTemplate(EmailTypeEnum.TAXATION_CONFIRMATION_EMAIL);
+
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error("Failed to send taxation confirmation email");
+  }
+}
+
+export { sendTaxationReportEmail, sendTaxationConfirmationEmail };

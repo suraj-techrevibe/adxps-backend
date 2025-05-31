@@ -7,7 +7,10 @@ import { taxationService, emailService } from "../services";
 const createTaxation = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const taxation = await taxationService.createTaxation(req.body);
-    await emailService.sendTaxationReportEmail(taxation);
+    await Promise.allSettled([
+      emailService.sendTaxationReportEmail(taxation),
+      emailService.sendTaxationConfirmationEmail(taxation),
+    ]);
     res.status(httpStatus.CREATED).send(taxation);
   }
 );
