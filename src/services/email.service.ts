@@ -48,9 +48,9 @@ async function sendTaxationReportEmail(taxationInfo: HydratedTaxation) {
   try {
     const from = {
       name: "AD Tax",
-      address: config.email.from,
+      address: config.emails.taxation.from,
     };
-    const to = config.email.to;
+    const to = config.emails.taxation.to;
     const subject = "Tax Return Report";
     const html = getEmailTemplate(
       EmailTypeEnum.TAXATION_REPORT_EMAIL,
@@ -67,7 +67,7 @@ async function sendTaxationConfirmationEmail(taxationInfo: HydratedTaxation) {
   try {
     const from = {
       name: "AD Tax",
-      address: config.email.from,
+      address: config.emails.taxation.from,
     };
     const to = taxationInfo.email;
     const subject = "Tax Return Confirmation";
