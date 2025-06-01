@@ -16,8 +16,9 @@ export const envVarsSchema = z.object({
   SMTP_PORT: z.coerce.number(),
   SMTP_USERNAME: z.string(),
   SMTP_PASSWORD: z.string(),
-  EMAIL_FROM: z.string(),
-  EMAIL_TO: z.string(),
+  TAXATION_EMAIL_FROM: z.string().email(),
+  TAXATION_EMAIL_TO: z.string().email(),
+  TAXATION_GOOGLESHEET_ID: z.string(),
 });
 
 const { data: envVars, error, success } = envVarsSchema.safeParse(process.env);
@@ -47,5 +48,13 @@ export const config = {
       pass: envVars.SMTP_PASSWORD,
     },
   },
-  email: { from: envVars.EMAIL_FROM, to: envVars.EMAIL_TO },
+  emails: {
+    taxation: {
+      from: envVars.TAXATION_EMAIL_FROM,
+      to: envVars.TAXATION_EMAIL_TO,
+    },
+  },
+  gooleSheets: {
+    taxation: envVars.TAXATION_GOOGLESHEET_ID,
+  },
 };
