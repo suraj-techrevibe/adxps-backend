@@ -56,8 +56,8 @@ interface ITaxation {
 }
 
 interface ITimestamps {
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string;
+  updatedAt: string;
 }
 
 interface ITaxationModel extends mongoose.Model<ITaxation & ITimestamps> {

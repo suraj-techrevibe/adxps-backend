@@ -12,8 +12,8 @@ interface IAsset {
 }
 
 interface ITimestamps {
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string;
+  updatedAt: string;
 }
 
 interface IAssetModel extends mongoose.Model<IAsset & ITimestamps> {
