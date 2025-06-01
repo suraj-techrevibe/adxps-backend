@@ -20,6 +20,7 @@ export const envVarsSchema = z.object({
   TAXATION_EMAIL_TO: z.string().email(),
   TAXATION_GOOGLESHEET_ID: z.string(),
   TAXATION_GOOGLESHEET_PAGE: z.string(),
+  TAXATION_WHATSAPP_NUMBER: z.coerce.number(),
 });
 
 const { data: envVars, error, success } = envVarsSchema.safeParse(process.env);
@@ -60,5 +61,8 @@ export const config = {
       id: envVars.TAXATION_GOOGLESHEET_ID,
       page: envVars.TAXATION_GOOGLESHEET_PAGE,
     },
+  },
+  whatsappNumbers: {
+    taxation: envVars.TAXATION_WHATSAPP_NUMBER,
   },
 };
