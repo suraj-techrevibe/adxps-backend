@@ -1,13 +1,13 @@
 import path from "path";
 import { readFileSync } from "fs";
 import Handlebars from "handlebars";
+import Mail, { Address } from "nodemailer/lib/mailer";
 
+import { logger } from "../utils/logger";
 import { config } from "../constants/config";
 import { EmailTypeEnum } from "../lib/enums";
 import { HydratedTaxation } from "../models";
 import { transport } from "../utils/nodemailer";
-import { logger } from "../utils/logger";
-import Mail, { Address } from "nodemailer/lib/mailer";
 
 function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
   let source: string = "";
@@ -71,7 +71,17 @@ async function sendTaxationConfirmationEmail(taxationInfo: HydratedTaxation) {
     };
     const to = taxationInfo.email;
     const subject = "Tax Return Confirmation";
-    const html = getEmailTemplate(EmailTypeEnum.TAXATION_CONFIRMATION_EMAIL);
+
+    const whatsappMessage = `Can I get an update on my tax return — Ref: ${taxationInfo.referenceNumber}, Name: ${taxationInfo.firstName} ${taxationInfo.lastName}, TFN: ${taxationInfo.taxFileNumber}, Visa Status: ${taxationInfo.visaStatus}, Work Position: ${taxationInfo.workPosition}, Contact: ${taxationInfo.phone}, Email: ${taxationInfo.email}.`;
+    const whatsappUrl = `https://wa.me/${
+      config.whatsappNumbers.taxation
+    }?text=${encodeURI(whatsappMessage)}`;
+
+    const html = getEmailTemplate(EmailTypeEnum.TAXATION_CONFIRMATION_EMAIL, {
+      firstName: taxationInfo.firstName,
+      referenceNumber: taxationInfo.referenceNumber,
+      whatsappUrl: whatsappUrl,
+    });
 
     await sendEmail(from, to, subject, html);
   } catch (error: unknown) {

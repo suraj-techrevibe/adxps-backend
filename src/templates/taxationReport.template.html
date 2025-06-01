@@ -47,12 +47,43 @@
       <tbody>
         <tr>
           <td>
-            <h1>Taxation Report</h1>
+            <h1>Tax Return Submission Summary</h1>
             <p>
-              A user has successfully submitted a tax return form. Please find
-              the complete submission details below for your review.
+              A tax return form has been successfully submitted by
+              <strong>{{firstName}} {{lastName}}</strong>. Please find the
+              complete submission details below for formal review and
+              record-keeping.
             </p>
           </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+    >
+      <tbody>
+        <tr>
+          <td style="font-weight: 500; padding: 8px 0px">Reference Number</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+      class="detail-table"
+    >
+      <tbody>
+        <tr>
+          <td>{{referenceNumber}}</td>
         </tr>
       </tbody>
     </table>
