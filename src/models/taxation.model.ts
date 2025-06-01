@@ -53,6 +53,7 @@ interface ITaxation {
   paymentDoc: string;
   notes: string | null;
   hasAgreed: boolean;
+  referenceNumber: string;
 }
 
 interface ITimestamps {
@@ -261,6 +262,10 @@ const taxationSchema = new mongoose.Schema<ITaxation>(
     },
     hasAgreed: {
       type: Boolean,
+      required: true,
+    },
+    referenceNumber: {
+      type: String,
       required: true,
     },
   },

@@ -22,11 +22,12 @@ function getGoogleSheetSInstance() {
 
 async function updateTaxationSheet(taxationInfo: HydratedTaxation) {
   try {
-    const range = `${config.gooleSheets.taxation.page}!A:AM`;
+    const range = `${config.gooleSheets.taxation.page}!A:AN`;
     const spreadsheetId = config.gooleSheets.taxation.id;
 
     const values = [
       [
+        taxationInfo.referenceNumber,
         taxationInfo.title,
         taxationInfo.firstName,
         taxationInfo.middleName ?? "",
