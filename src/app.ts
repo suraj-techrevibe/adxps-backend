@@ -3,6 +3,7 @@ import express from "express";
 import httpStatus from "http-status";
 import compression from "compression";
 import cors, { type CorsOptions } from "cors";
+import { rateLimit } from "express-rate-limit";
 
 import routes from "./routes/v1";
 import { config } from "./constants/config";
@@ -29,6 +30,15 @@ const corsOptions: CorsOptions = {
   credentials: true,
 };
 app.use(cors(corsOptions));
+
+if (config.env === "production") {
+  const defaultLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 100,
+  });
+  app.use("/v1/assets", defaultLimiter);
+  app.use("/v1/taxations", defaultLimiter);
+}
 
 app.use("/v1", routes);
 
