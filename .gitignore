@@ -3,6 +3,7 @@ build
 dist
 
 .env
+.env.prod
 .DS_Store
 
 credentials.json
