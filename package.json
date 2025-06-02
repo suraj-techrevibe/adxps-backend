@@ -4,7 +4,9 @@
   "description": "Restful API Node Server for ADXPS using Express & Typescript",
   "main": "./src",
   "scripts": {
-    "start:dev": "nodemon"
+    "build": "tsc",
+    "start:dev": "nodemon",
+    "start:prod": "pm2 start ecosystem.config.json --no-daemon"
   },
   "repository": {
     "type": "git",
@@ -37,6 +39,7 @@
     "morgan": "^1.10.0",
     "multer": "^2.0.0",
     "nodemailer": "^7.0.3",
+    "pm2": "^6.0.6",
     "streamifier": "^0.1.1",
     "winston": "^3.17.0",
     "zod": "^3.25.28"
