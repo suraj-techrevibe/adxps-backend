@@ -4,7 +4,8 @@
   "description": "Restful API Node Server for ADXPS using Express & Typescript",
   "main": "./src",
   "scripts": {
-    "build": "rimraf dist && tsc",
+    "build": "rimraf dist && tsc && npm run copy:templates",
+    "copy:templates": "cp -r src/templates dist/templates",
     "start:dev": "nodemon",
     "start:prod": "pm2 start ecosystem.config.json --no-daemon"
   },
