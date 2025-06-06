@@ -128,8 +128,7 @@ async function updateTaxationSheet(taxationInfo: HydratedTaxation) {
       },
     });
   } catch (error) {
-    console.log(error);
-    logger.error("Failed to update taxation sheet");
+    logger.error(error);
   }
 }
 

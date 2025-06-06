@@ -59,7 +59,7 @@ async function sendTaxationReportEmail(taxationInfo: HydratedTaxation) {
 
     await sendEmail(from, to, subject, html);
   } catch (error: unknown) {
-    logger.error("Failed to send taxation report email");
+    logger.error(error);
   }
 }
 
@@ -85,7 +85,7 @@ async function sendTaxationConfirmationEmail(taxationInfo: HydratedTaxation) {
 
     await sendEmail(from, to, subject, html);
   } catch (error: unknown) {
-    logger.error("Failed to send taxation confirmation email");
+    logger.error(error);
   }
 }
 
