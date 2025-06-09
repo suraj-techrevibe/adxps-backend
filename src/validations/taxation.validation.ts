@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { GenderEnum, SalutationEnum, VisaStatusEnum } from "../lib/enums";
 
-const createTaxation = z.object({
+const createTaxFiling = z.object({
   body: z.object(
     {
       title: z.nativeEnum(SalutationEnum, {
@@ -266,6 +266,6 @@ const createTaxation = z.object({
   ),
 });
 
-type CreateTaxationRequest = z.infer<typeof createTaxation>;
+type CreateTaxFilingRequest = z.infer<typeof createTaxFiling>;
 
-export { createTaxation, type CreateTaxationRequest };
+export { createTaxFiling, type CreateTaxFilingRequest };

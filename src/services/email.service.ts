@@ -6,23 +6,26 @@ import Mail, { Address } from "nodemailer/lib/mailer";
 import { logger } from "../utils/logger";
 import { config } from "../constants/config";
 import { EmailTypeEnum } from "../lib/enums";
-import { HydratedTaxation } from "../models";
+import { HydratedTaxFiling } from "../models";
 import { transport } from "../utils/nodemailer";
 
 function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
   let source: string = "";
 
   switch (type) {
-    case EmailTypeEnum.TAXATION_REPORT_EMAIL:
+    case EmailTypeEnum.TAX_FILING_REPORT_EMAIL:
       source = readFileSync(
-        path.join(__dirname, "../templates/taxationReport.template.html"),
+        path.join(__dirname, "../templates/taxFilingReport.template.html"),
         "utf-8"
       );
       break;
 
-    case EmailTypeEnum.TAXATION_CONFIRMATION_EMAIL:
+    case EmailTypeEnum.TAX_FILING_CONFIRMATION_EMAIL:
       source = readFileSync(
-        path.join(__dirname, "../templates/taxationConfirmation.template.html"),
+        path.join(
+          __dirname,
+          "../templates/taxFilingConfirmation.template.html"
+        ),
         "utf-8"
       );
       break;
@@ -44,7 +47,7 @@ async function sendEmail(
   await transport.sendMail(options);
 }
 
-async function sendTaxationReportEmail(taxationInfo: HydratedTaxation) {
+async function sendTaxFilingReportEmail(taxFilingInfo: HydratedTaxFiling) {
   try {
     const from = {
       name: "AD Admin",
@@ -53,8 +56,8 @@ async function sendTaxationReportEmail(taxationInfo: HydratedTaxation) {
     const to = config.emails.taxation.to;
     const subject = "Tax Return Report";
     const html = getEmailTemplate(
-      EmailTypeEnum.TAXATION_REPORT_EMAIL,
-      taxationInfo
+      EmailTypeEnum.TAX_FILING_REPORT_EMAIL,
+      taxFilingInfo
     );
 
     await sendEmail(from, to, subject, html);
@@ -63,23 +66,25 @@ async function sendTaxationReportEmail(taxationInfo: HydratedTaxation) {
   }
 }
 
-async function sendTaxationConfirmationEmail(taxationInfo: HydratedTaxation) {
+async function sendTaxFilingConfirmationEmail(
+  taxFilingInfo: HydratedTaxFiling
+) {
   try {
     const from = {
       name: "AD Tax",
       address: config.emails.taxation.to,
     };
-    const to = taxationInfo.email;
+    const to = taxFilingInfo.email;
     const subject = "Tax Return Confirmation";
 
-    const whatsappMessage = `Can I get an update on my tax return — Ref: ${taxationInfo.referenceNumber}, Name: ${taxationInfo.firstName} ${taxationInfo.lastName}, TFN: ${taxationInfo.taxFileNumber}, Visa Status: ${taxationInfo.visaStatus}, Work Position: ${taxationInfo.workPosition}, Contact: ${taxationInfo.phone}, Email: ${taxationInfo.email}.`;
+    const whatsappMessage = `Can I get an update on my tax return — Ref: ${taxFilingInfo.referenceNumber}, Name: ${taxFilingInfo.firstName} ${taxFilingInfo.lastName}, TFN: ${taxFilingInfo.taxFileNumber}, Visa Status: ${taxFilingInfo.visaStatus}, Work Position: ${taxFilingInfo.workPosition}, Contact: ${taxFilingInfo.phone}, Email: ${taxFilingInfo.email}.`;
     const whatsappUrl = `https://wa.me/${
       config.whatsappNumbers.taxation
     }?text=${encodeURI(whatsappMessage)}`;
 
-    const html = getEmailTemplate(EmailTypeEnum.TAXATION_CONFIRMATION_EMAIL, {
-      firstName: taxationInfo.firstName,
-      referenceNumber: taxationInfo.referenceNumber,
+    const html = getEmailTemplate(EmailTypeEnum.TAX_FILING_CONFIRMATION_EMAIL, {
+      firstName: taxFilingInfo.firstName,
+      referenceNumber: taxFilingInfo.referenceNumber,
       whatsappUrl: whatsappUrl,
     });
 
@@ -89,4 +94,4 @@ async function sendTaxationConfirmationEmail(taxationInfo: HydratedTaxation) {
   }
 }
 
-export { sendTaxationReportEmail, sendTaxationConfirmationEmail };
+export { sendTaxFilingReportEmail, sendTaxFilingConfirmationEmail };

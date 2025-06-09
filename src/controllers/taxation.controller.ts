@@ -4,16 +4,16 @@ import httpStatus from "http-status";
 import { catchAsync } from "../utils/catchAsync";
 import { taxationService, emailService, googleSheetService } from "../services";
 
-const createTaxation = catchAsync(
+const createTaxFiling = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const taxation = await taxationService.createTaxation(req.body);
+    const taxFilingInfo = await taxationService.createTaxFiling(req.body);
     await Promise.allSettled([
-      emailService.sendTaxationReportEmail(taxation),
-      emailService.sendTaxationConfirmationEmail(taxation),
-      googleSheetService.updateTaxationSheet(taxation),
+      emailService.sendTaxFilingReportEmail(taxFilingInfo),
+      emailService.sendTaxFilingConfirmationEmail(taxFilingInfo),
+      googleSheetService.updateTaxFilingSheet(taxFilingInfo),
     ]);
-    res.status(httpStatus.CREATED).send(taxation);
+    res.status(httpStatus.CREATED).send(taxFilingInfo);
   }
 );
 
-export { createTaxation };
+export { createTaxFiling };

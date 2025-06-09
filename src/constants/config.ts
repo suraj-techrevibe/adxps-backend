@@ -19,7 +19,8 @@ export const envVarsSchema = z.object({
   TAXATION_EMAIL_FROM: z.string().email(),
   TAXATION_EMAIL_TO: z.string().email(),
   TAXATION_GOOGLESHEET_ID: z.string(),
-  TAXATION_GOOGLESHEET_PAGE: z.string(),
+  TAXATION_GOOGLESHEET_TAX_FILING_PAGE: z.string(),
+  TAXATION_GOOGLESHEET_EXPERT_BOOKING_PAGE: z.string(),
   TAXATION_WHATSAPP_NUMBER: z.coerce.number(),
 });
 
@@ -59,7 +60,10 @@ export const config = {
   gooleSheets: {
     taxation: {
       id: envVars.TAXATION_GOOGLESHEET_ID,
-      page: envVars.TAXATION_GOOGLESHEET_PAGE,
+      pages: {
+        taxFiling: envVars.TAXATION_GOOGLESHEET_TAX_FILING_PAGE,
+        expertBooking: envVars.TAXATION_GOOGLESHEET_EXPERT_BOOKING_PAGE,
+      },
     },
   },
   whatsappNumbers: {

@@ -3,7 +3,7 @@ import mongoose, { HydratedDocument } from "mongoose";
 import { IPaginateOptions, paginate, toJSON } from "../plugins";
 import { GenderEnum, SalutationEnum, VisaStatusEnum } from "../lib/enums";
 
-interface ITaxation {
+interface ITaxFiling {
   title: SalutationEnum;
   firstName: string;
   middleName: string | null;
@@ -61,12 +61,12 @@ interface ITimestamps {
   updatedAt: string;
 }
 
-interface ITaxationModel extends mongoose.Model<ITaxation & ITimestamps> {
+interface ITaxFilingModel extends mongoose.Model<ITaxFiling & ITimestamps> {
   paginate: (filter: any, options: IPaginateOptions) => Promise<void>;
   toJSON: (schema: any) => Promise<void>;
 }
 
-const taxationSchema = new mongoose.Schema<ITaxation>(
+const taxFilingSchema = new mongoose.Schema<ITaxFiling>(
   {
     title: {
       type: String,
@@ -274,14 +274,14 @@ const taxationSchema = new mongoose.Schema<ITaxation>(
   }
 );
 
-taxationSchema.plugin(toJSON);
-taxationSchema.plugin(paginate);
+taxFilingSchema.plugin(toJSON);
+taxFilingSchema.plugin(paginate);
 
-const taxationModel = mongoose.model<ITaxation, ITaxationModel>(
-  "Taxation",
-  taxationSchema
+const taxFilingModel = mongoose.model<ITaxFiling, ITaxFilingModel>(
+  "TaxFiling",
+  taxFilingSchema
 );
 
-type HydratedTaxation = HydratedDocument<ITaxation & ITimestamps>;
+type HydratedTaxFiling = HydratedDocument<ITaxFiling & ITimestamps>;
 
-export { taxationModel, type HydratedTaxation };
+export { taxFilingModel, type HydratedTaxFiling };

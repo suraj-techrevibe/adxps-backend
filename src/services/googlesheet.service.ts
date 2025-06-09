@@ -3,7 +3,7 @@ import path from "path";
 
 import { logger } from "../utils/logger";
 import { config } from "../constants/config";
-import { HydratedTaxation } from "../models";
+import { HydratedTaxFiling } from "../models";
 
 function getGoogleSheetSInstance() {
   const scopes = ["https://www.googleapis.com/auth/spreadsheets"];
@@ -20,9 +20,9 @@ function getGoogleSheetSInstance() {
   });
 }
 
-async function updateTaxationSheet(taxationInfo: HydratedTaxation) {
+async function updateTaxFilingSheet(fileTaxFormInfo: HydratedTaxFiling) {
   try {
-    const range = `${config.gooleSheets.taxation.page}!A:AN`;
+    const range = `${config.gooleSheets.taxation.pages.taxFiling}!A:AN`;
     const spreadsheetId = config.gooleSheets.taxation.id;
 
     const values = [
@@ -69,51 +69,51 @@ async function updateTaxationSheet(taxationInfo: HydratedTaxation) {
       //   "Submitted At",
       // ],
       [
-        taxationInfo.referenceNumber,
-        taxationInfo.title,
-        taxationInfo.firstName,
-        taxationInfo.middleName ?? "",
-        taxationInfo.lastName,
-        taxationInfo.dateOfBirth,
-        taxationInfo.gender,
-        taxationInfo.address.streetAddress,
-        taxationInfo.address.city,
-        taxationInfo.address.state,
-        taxationInfo.address.postalCode,
-        taxationInfo.phone,
-        taxationInfo.email,
-        taxationInfo.visaStatus,
-        taxationInfo.hasMedicare?.toString() ?? "",
-        taxationInfo.workPosition,
-        taxationInfo.taxFileNumber,
-        taxationInfo.numberOfJobsOnTax.toString(),
+        fileTaxFormInfo.referenceNumber,
+        fileTaxFormInfo.title,
+        fileTaxFormInfo.firstName,
+        fileTaxFormInfo.middleName ?? "",
+        fileTaxFormInfo.lastName,
+        fileTaxFormInfo.dateOfBirth,
+        fileTaxFormInfo.gender,
+        fileTaxFormInfo.address.streetAddress,
+        fileTaxFormInfo.address.city,
+        fileTaxFormInfo.address.state,
+        fileTaxFormInfo.address.postalCode,
+        fileTaxFormInfo.phone,
+        fileTaxFormInfo.email,
+        fileTaxFormInfo.visaStatus,
+        fileTaxFormInfo.hasMedicare?.toString() ?? "",
+        fileTaxFormInfo.workPosition,
+        fileTaxFormInfo.taxFileNumber,
+        fileTaxFormInfo.numberOfJobsOnTax.toString(),
 
-        taxationInfo.abn.hasIncomeOnABN.toString(),
-        taxationInfo.abn.abnNumber ?? "",
-        taxationInfo.abn.incomeOnABN?.toString() ?? "",
-        taxationInfo.abn.totalClaimableExpenses?.toString() ?? "",
+        fileTaxFormInfo.abn.hasIncomeOnABN.toString(),
+        fileTaxFormInfo.abn.abnNumber ?? "",
+        fileTaxFormInfo.abn.incomeOnABN?.toString() ?? "",
+        fileTaxFormInfo.abn.totalClaimableExpenses?.toString() ?? "",
 
-        taxationInfo.shareMarket.hasShareMarketTrade.toString(),
-        taxationInfo.shareMarket.incomeOnShareMarket?.toString() ?? "",
+        fileTaxFormInfo.shareMarket.hasShareMarketTrade.toString(),
+        fileTaxFormInfo.shareMarket.incomeOnShareMarket?.toString() ?? "",
 
-        taxationInfo.spouse.hasSpouseForFullYear.toString(),
-        taxationInfo.spouse.firstName ?? "",
-        taxationInfo.spouse.lastName ?? "",
-        taxationInfo.spouse.dateOfBirth ?? "",
-        taxationInfo.spouse.numberOfChildren?.toString() ?? "",
-        taxationInfo.spouse.taxFileNumber ?? "",
-        taxationInfo.spouse.hasResidency?.toString() ?? "",
-        taxationInfo.spouse.taxableIncome?.toString() ?? "",
+        fileTaxFormInfo.spouse.hasSpouseForFullYear.toString(),
+        fileTaxFormInfo.spouse.firstName ?? "",
+        fileTaxFormInfo.spouse.lastName ?? "",
+        fileTaxFormInfo.spouse.dateOfBirth ?? "",
+        fileTaxFormInfo.spouse.numberOfChildren?.toString() ?? "",
+        fileTaxFormInfo.spouse.taxFileNumber ?? "",
+        fileTaxFormInfo.spouse.hasResidency?.toString() ?? "",
+        fileTaxFormInfo.spouse.taxableIncome?.toString() ?? "",
 
-        taxationInfo.bank.bankName,
-        taxationInfo.bank.bsbNumber,
-        taxationInfo.bank.accountNumber,
-        taxationInfo.bank.accountHolderName,
+        fileTaxFormInfo.bank.bankName,
+        fileTaxFormInfo.bank.bsbNumber,
+        fileTaxFormInfo.bank.accountNumber,
+        fileTaxFormInfo.bank.accountHolderName,
 
-        taxationInfo.identificationDoc,
-        taxationInfo.paymentDoc,
-        taxationInfo.notes ?? "",
-        taxationInfo.createdAt,
+        fileTaxFormInfo.identificationDoc,
+        fileTaxFormInfo.paymentDoc,
+        fileTaxFormInfo.notes ?? "",
+        fileTaxFormInfo.createdAt,
       ],
     ];
 
@@ -132,4 +132,4 @@ async function updateTaxationSheet(taxationInfo: HydratedTaxation) {
   }
 }
 
-export { updateTaxationSheet };
+export { updateTaxFilingSheet };

@@ -16,7 +16,7 @@ const routes = [
     route: assetRoute,
   },
   {
-    path: "/taxations",
+    path: "/taxation",
     route: taxationRoute,
   },
 ];

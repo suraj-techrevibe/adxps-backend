@@ -7,10 +7,10 @@ import { validate } from "../../middlewares/validate.middleware";
 const router = express.Router();
 
 router
-  .route("/")
+  .route("/tax-filing")
   .post(
-    validate(taxationValidation.createTaxation),
-    taxationController.createTaxation
+    validate(taxationValidation.createTaxFiling),
+    taxationController.createTaxFiling
   );
 
 export default router;
