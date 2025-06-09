@@ -6,7 +6,7 @@ import Mail, { Address } from "nodemailer/lib/mailer";
 import { logger } from "../utils/logger";
 import { config } from "../constants/config";
 import { EmailTypeEnum } from "../lib/enums";
-import { HydratedTaxFiling } from "../models";
+import { HydratedTaxExpertBooking, HydratedTaxFiling } from "../models";
 import { transport } from "../utils/nodemailer";
 
 function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
@@ -25,6 +25,26 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
         path.join(
           __dirname,
           "../templates/taxFilingConfirmation.template.html"
+        ),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.TAX_EXPERT_BOOKING_REPORT_EMAIL:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/taxExpertBookingReport.template.html"
+        ),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.TAX_EXPERT_BOOKING_CONFIRMATION_EMAIL:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/taxExpertBookingConfirmation.template.html"
         ),
         "utf-8"
       );
@@ -54,7 +74,7 @@ async function sendTaxFilingReportEmail(taxFilingInfo: HydratedTaxFiling) {
       address: config.emails.taxation.from,
     };
     const to = config.emails.taxation.to;
-    const subject = "Tax Return Report";
+    const subject = "Tax Filing Report";
     const html = getEmailTemplate(
       EmailTypeEnum.TAX_FILING_REPORT_EMAIL,
       taxFilingInfo
@@ -75,7 +95,7 @@ async function sendTaxFilingConfirmationEmail(
       address: config.emails.taxation.to,
     };
     const to = taxFilingInfo.email;
-    const subject = "Tax Return Confirmation";
+    const subject = "Tax Filing Confirmation";
 
     const whatsappMessage = `Can I get an update on my tax return — Ref: ${taxFilingInfo.referenceNumber}, Name: ${taxFilingInfo.firstName} ${taxFilingInfo.lastName}, TFN: ${taxFilingInfo.taxFileNumber}, Visa Status: ${taxFilingInfo.visaStatus}, Work Position: ${taxFilingInfo.workPosition}, Contact: ${taxFilingInfo.phone}, Email: ${taxFilingInfo.email}.`;
     const whatsappUrl = `https://wa.me/${
@@ -94,4 +114,61 @@ async function sendTaxFilingConfirmationEmail(
   }
 }
 
-export { sendTaxFilingReportEmail, sendTaxFilingConfirmationEmail };
+async function sendTaxExpertBookingReportEmail(
+  taxExpertBookingInfo: HydratedTaxExpertBooking
+) {
+  try {
+    const from = {
+      name: "AD Admin",
+      address: config.emails.taxation.from,
+    };
+    const to = config.emails.taxation.to;
+    const subject = "Tax Expert Booking Report";
+    const html = getEmailTemplate(
+      EmailTypeEnum.TAX_EXPERT_BOOKING_REPORT_EMAIL,
+      taxExpertBookingInfo
+    );
+
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
+async function sendTaxExpertBookingConfirmationEmail(
+  taxExpertBookingInfo: HydratedTaxExpertBooking
+) {
+  try {
+    const from = {
+      name: "AD Tax",
+      address: config.emails.taxation.to,
+    };
+    const to = taxExpertBookingInfo.email;
+    const subject = "Tax Expert Booking Confirmation";
+
+    const whatsappMessage = `I recently submitted an expert booking form and wanted to get an update on it. — Ref: ${taxExpertBookingInfo.referenceNumber}, Name: ${taxExpertBookingInfo.firstName} ${taxExpertBookingInfo.lastName},  Contact: ${taxExpertBookingInfo.phone}, Email: ${taxExpertBookingInfo.email}.`;
+    const whatsappUrl = `https://wa.me/${
+      config.whatsappNumbers.taxation
+    }?text=${encodeURI(whatsappMessage)}`;
+
+    const html = getEmailTemplate(
+      EmailTypeEnum.TAX_EXPERT_BOOKING_CONFIRMATION_EMAIL,
+      {
+        firstName: taxExpertBookingInfo.firstName,
+        referenceNumber: taxExpertBookingInfo.referenceNumber,
+        whatsappUrl: whatsappUrl,
+      }
+    );
+
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
+export {
+  sendTaxFilingReportEmail,
+  sendTaxFilingConfirmationEmail,
+  sendTaxExpertBookingReportEmail,
+  sendTaxExpertBookingConfirmationEmail,
+};

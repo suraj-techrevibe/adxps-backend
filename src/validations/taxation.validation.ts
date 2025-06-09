@@ -268,4 +268,69 @@ const createTaxFiling = z.object({
 
 type CreateTaxFilingRequest = z.infer<typeof createTaxFiling>;
 
-export { createTaxFiling, type CreateTaxFilingRequest };
+const createTaxExpertBooking = z.object({
+  body: z.object(
+    {
+      firstName: z.string({ message: "First name is required" }).trim().min(2, {
+        message: "First name must be at least 2 characters long",
+      }),
+      lastName: z
+        .string({
+          message: "Last name is required",
+        })
+        .trim()
+        .min(2, {
+          message: "Last name must be at least 2 characters long",
+        }),
+
+      phone: z
+        .string({ message: "Phone is required" })
+        .regex(/^(?:\+?61|0)4\d{8}$/, {
+          message: "Phone number is invalid",
+        }),
+      email: z
+        .string({
+          message: "Email is required",
+        })
+        .email({
+          message: "Email is invalid",
+        }),
+      city: z
+        .string({
+          message: "City is required",
+        })
+        .trim()
+        .min(2, {
+          message: "City must be at least 2 characters long",
+        }),
+      state: z
+        .string({
+          message: "State is required",
+        })
+        .trim()
+        .min(2, {
+          message: "State must be at least 2 characters long",
+        }),
+      notes: z.string().optional(),
+      hasAgreed: z
+        .boolean({
+          message: "Has agreed is required",
+        })
+        .refine((value) => value, {
+          message: "User must agree to the terms",
+        }),
+    },
+    {
+      message: "Body is required",
+    }
+  ),
+});
+
+type CreateTaxExpertBookingRequest = z.infer<typeof createTaxExpertBooking>;
+
+export {
+  createTaxFiling,
+  type CreateTaxFilingRequest,
+  createTaxExpertBooking,
+  type CreateTaxExpertBookingRequest,
+};

@@ -16,4 +16,18 @@ const createTaxFiling = catchAsync(
   }
 );
 
-export { createTaxFiling };
+const createTaxExpertBooking = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const taxExpertBookingInfo = await taxationService.createTaxExpertBooking(
+      req.body
+    );
+    await Promise.allSettled([
+      emailService.sendTaxExpertBookingReportEmail(taxExpertBookingInfo),
+      emailService.sendTaxExpertBookingConfirmationEmail(taxExpertBookingInfo),
+      googleSheetService.updateTaxExpertBookingSheet(taxExpertBookingInfo),
+    ]);
+    res.status(httpStatus.CREATED).send(taxExpertBookingInfo);
+  }
+);
+
+export { createTaxFiling, createTaxExpertBooking };

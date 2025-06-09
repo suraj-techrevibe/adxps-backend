@@ -3,7 +3,7 @@ import path from "path";
 
 import { logger } from "../utils/logger";
 import { config } from "../constants/config";
-import { HydratedTaxFiling } from "../models";
+import { HydratedTaxExpertBooking, HydratedTaxFiling } from "../models";
 
 function getGoogleSheetSInstance() {
   const scopes = ["https://www.googleapis.com/auth/spreadsheets"];
@@ -20,7 +20,7 @@ function getGoogleSheetSInstance() {
   });
 }
 
-async function updateTaxFilingSheet(fileTaxFormInfo: HydratedTaxFiling) {
+async function updateTaxFilingSheet(taxFilingInfo: HydratedTaxFiling) {
   try {
     const range = `${config.gooleSheets.taxation.pages.taxFiling}!A:AN`;
     const spreadsheetId = config.gooleSheets.taxation.id;
@@ -69,49 +69,96 @@ async function updateTaxFilingSheet(fileTaxFormInfo: HydratedTaxFiling) {
       //   "Submitted At",
       // ],
       [
+        taxFilingInfo.referenceNumber,
+        taxFilingInfo.title,
+        taxFilingInfo.firstName,
+        taxFilingInfo.middleName ?? "",
+        taxFilingInfo.lastName,
+        taxFilingInfo.dateOfBirth,
+        taxFilingInfo.gender,
+        taxFilingInfo.address.streetAddress,
+        taxFilingInfo.address.city,
+        taxFilingInfo.address.state,
+        taxFilingInfo.address.postalCode,
+        taxFilingInfo.phone,
+        taxFilingInfo.email,
+        taxFilingInfo.visaStatus,
+        taxFilingInfo.hasMedicare?.toString() ?? "",
+        taxFilingInfo.workPosition,
+        taxFilingInfo.taxFileNumber,
+        taxFilingInfo.numberOfJobsOnTax.toString(),
+
+        taxFilingInfo.abn.hasIncomeOnABN.toString(),
+        taxFilingInfo.abn.abnNumber ?? "",
+        taxFilingInfo.abn.incomeOnABN?.toString() ?? "",
+        taxFilingInfo.abn.totalClaimableExpenses?.toString() ?? "",
+
+        taxFilingInfo.shareMarket.hasShareMarketTrade.toString(),
+        taxFilingInfo.shareMarket.incomeOnShareMarket?.toString() ?? "",
+
+        taxFilingInfo.spouse.hasSpouseForFullYear.toString(),
+        taxFilingInfo.spouse.firstName ?? "",
+        taxFilingInfo.spouse.lastName ?? "",
+        taxFilingInfo.spouse.dateOfBirth ?? "",
+        taxFilingInfo.spouse.numberOfChildren?.toString() ?? "",
+        taxFilingInfo.spouse.taxFileNumber ?? "",
+        taxFilingInfo.spouse.hasResidency?.toString() ?? "",
+        taxFilingInfo.spouse.taxableIncome?.toString() ?? "",
+
+        taxFilingInfo.bank.bankName,
+        taxFilingInfo.bank.bsbNumber,
+        taxFilingInfo.bank.accountNumber,
+        taxFilingInfo.bank.accountHolderName,
+
+        taxFilingInfo.identificationDoc,
+        taxFilingInfo.paymentDoc,
+        taxFilingInfo.notes ?? "",
+        taxFilingInfo.createdAt,
+      ],
+    ];
+
+    const googleSheetsInstance = getGoogleSheetSInstance();
+
+    return await googleSheetsInstance.spreadsheets.values.append({
+      spreadsheetId,
+      range,
+      valueInputOption: "USER_ENTERED",
+      requestBody: {
+        values,
+      },
+    });
+  } catch (error) {
+    logger.error(error);
+  }
+}
+
+async function updateTaxExpertBookingSheet(
+  fileTaxFormInfo: HydratedTaxExpertBooking
+) {
+  try {
+    const range = `${config.gooleSheets.taxation.pages.expertBooking}!A:I`;
+    const spreadsheetId = config.gooleSheets.taxation.id;
+
+    const values = [
+      // [
+      //   "Reference Number",
+      //   "First Name",
+      //   "Last Name",
+      //   "Phone",
+      //   "Email",
+      //   "City",
+      //   "State",
+      //   "Notes",
+      //   "Submitted At",
+      // ],
+      [
         fileTaxFormInfo.referenceNumber,
-        fileTaxFormInfo.title,
         fileTaxFormInfo.firstName,
-        fileTaxFormInfo.middleName ?? "",
         fileTaxFormInfo.lastName,
-        fileTaxFormInfo.dateOfBirth,
-        fileTaxFormInfo.gender,
-        fileTaxFormInfo.address.streetAddress,
-        fileTaxFormInfo.address.city,
-        fileTaxFormInfo.address.state,
-        fileTaxFormInfo.address.postalCode,
         fileTaxFormInfo.phone,
         fileTaxFormInfo.email,
-        fileTaxFormInfo.visaStatus,
-        fileTaxFormInfo.hasMedicare?.toString() ?? "",
-        fileTaxFormInfo.workPosition,
-        fileTaxFormInfo.taxFileNumber,
-        fileTaxFormInfo.numberOfJobsOnTax.toString(),
-
-        fileTaxFormInfo.abn.hasIncomeOnABN.toString(),
-        fileTaxFormInfo.abn.abnNumber ?? "",
-        fileTaxFormInfo.abn.incomeOnABN?.toString() ?? "",
-        fileTaxFormInfo.abn.totalClaimableExpenses?.toString() ?? "",
-
-        fileTaxFormInfo.shareMarket.hasShareMarketTrade.toString(),
-        fileTaxFormInfo.shareMarket.incomeOnShareMarket?.toString() ?? "",
-
-        fileTaxFormInfo.spouse.hasSpouseForFullYear.toString(),
-        fileTaxFormInfo.spouse.firstName ?? "",
-        fileTaxFormInfo.spouse.lastName ?? "",
-        fileTaxFormInfo.spouse.dateOfBirth ?? "",
-        fileTaxFormInfo.spouse.numberOfChildren?.toString() ?? "",
-        fileTaxFormInfo.spouse.taxFileNumber ?? "",
-        fileTaxFormInfo.spouse.hasResidency?.toString() ?? "",
-        fileTaxFormInfo.spouse.taxableIncome?.toString() ?? "",
-
-        fileTaxFormInfo.bank.bankName,
-        fileTaxFormInfo.bank.bsbNumber,
-        fileTaxFormInfo.bank.accountNumber,
-        fileTaxFormInfo.bank.accountHolderName,
-
-        fileTaxFormInfo.identificationDoc,
-        fileTaxFormInfo.paymentDoc,
+        fileTaxFormInfo.city,
+        fileTaxFormInfo.state,
         fileTaxFormInfo.notes ?? "",
         fileTaxFormInfo.createdAt,
       ],
@@ -132,4 +179,4 @@ async function updateTaxFilingSheet(fileTaxFormInfo: HydratedTaxFiling) {
   }
 }
 
-export { updateTaxFilingSheet };
+export { updateTaxFilingSheet, updateTaxExpertBookingSheet };

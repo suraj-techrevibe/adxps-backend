@@ -13,4 +13,11 @@ router
     taxationController.createTaxFiling
   );
 
+router
+  .route("/expert-booking")
+  .post(
+    validate(taxationValidation.createTaxExpertBooking),
+    taxationController.createTaxExpertBooking
+  );
+
 export default router;
