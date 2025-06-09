@@ -50,6 +50,7 @@ const assetSchema = new mongoose.Schema<IAsset>(
   },
   {
     timestamps: true,
+    collection: "assets",
   }
 );
 

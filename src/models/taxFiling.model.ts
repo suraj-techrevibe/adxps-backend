@@ -271,6 +271,7 @@ const taxFilingSchema = new mongoose.Schema<ITaxFiling>(
   },
   {
     timestamps: true,
+    collection: "taxFilings",
   }
 );
 
