@@ -251,7 +251,11 @@ const createTaxFiling = z.object({
         .url({
           message: "Payment Doc must be url",
         }),
-      notes: z.string().optional(),
+      notes: z
+        .string({
+          message: "Notes must be string",
+        })
+        .optional(),
       hasAgreed: z
         .boolean({
           message: "Has agreed is required",
@@ -311,7 +315,11 @@ const createTaxExpertBooking = z.object({
         .min(2, {
           message: "State must be at least 2 characters long",
         }),
-      notes: z.string().optional(),
+      notes: z
+        .string({
+          message: "Notes must be string",
+        })
+        .optional(),
       hasAgreed: z
         .boolean({
           message: "Has agreed is required",
