@@ -3,6 +3,7 @@ import express from "express";
 import homeRoute from "./home.route";
 import assetRoute from "./asset.route";
 import taxationRoute from "./taxation.route";
+import travelRoute from "./travel.route";
 
 const router = express.Router();
 
@@ -18,6 +19,10 @@ const routes = [
   {
     path: "/taxation",
     route: taxationRoute,
+  },
+  {
+    path: "/travel",
+    route: travelRoute,
   },
 ];
 

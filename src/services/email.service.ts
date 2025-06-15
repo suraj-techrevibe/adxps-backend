@@ -6,8 +6,8 @@ import Mail, { Address } from "nodemailer/lib/mailer";
 import { logger } from "../utils/logger";
 import { config } from "../constants/config";
 import { EmailTypeEnum } from "../lib/enums";
-import { HydratedTaxExpertBooking, HydratedTaxFiling } from "../models";
 import { transport } from "../utils/nodemailer";
+import { HydratedTaxExpertBooking, HydratedTaxFiling } from "../models";
 
 function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
   let source: string = "";
