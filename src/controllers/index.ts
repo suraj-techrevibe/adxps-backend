@@ -2,3 +2,4 @@ export * as homeController from "./home.controller";
 export * as assetController from "./asset.controller";
 export * as taxationController from "./taxation.controller";
 export * as travelController from "./travel.controller";
+export * as inquiryController from "./inquiry.controller";

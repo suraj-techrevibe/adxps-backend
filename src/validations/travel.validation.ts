@@ -15,7 +15,7 @@ const createTravelFlightBooking = z.object({
       .min(2, {
         message: "Last name must be at least 2 characters long",
       }),
-    phone: z.string({ message: "Phone is required" }).nonempty({
+    phone: z.string({ message: "Phone is required" }).trim().nonempty({
       message: "Phone number must not be empty",
     }),
     email: z

@@ -8,6 +8,7 @@ import { config } from "../constants/config";
 import { EmailTypeEnum } from "../lib/enums";
 import { transport } from "../utils/nodemailer";
 import { HydratedTaxExpertBooking, HydratedTaxFiling } from "../models";
+import { DispatchInquiryRequest } from "../validations/inquiry.validation";
 
 function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
   let source: string = "";
@@ -46,6 +47,13 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
           __dirname,
           "../templates/taxExpertBookingConfirmation.template.html"
         ),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.GENERAL_INQUIRY_EMAIL:
+      source = readFileSync(
+        path.join(__dirname, "../templates/generalInquiry.template.html"),
         "utf-8"
       );
       break;
@@ -166,9 +174,29 @@ async function sendTaxExpertBookingConfirmationEmail(
   }
 }
 
+async function sendInquiryEmail(inquiryInfo: DispatchInquiryRequest["body"]) {
+  try {
+    const from = {
+      name: "AD Admin",
+      address: config.emails.inquiry.from,
+    };
+    const to = config.emails.inquiry.to;
+    const subject = "General Inquiry";
+    const html = getEmailTemplate(
+      EmailTypeEnum.GENERAL_INQUIRY_EMAIL,
+      inquiryInfo
+    );
+
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
 export {
   sendTaxFilingReportEmail,
   sendTaxFilingConfirmationEmail,
   sendTaxExpertBookingReportEmail,
   sendTaxExpertBookingConfirmationEmail,
+  sendInquiryEmail,
 };

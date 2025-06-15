@@ -18,6 +18,8 @@ export const envVarsSchema = z.object({
   SMTP_PASSWORD: z.string(),
   TAXATION_EMAIL_FROM: z.string().email(),
   TAXATION_EMAIL_TO: z.string().email(),
+  INQUIRY_EMAIL_FROM: z.string().email(),
+  INQUIRY_EMAIL_TO: z.string().email(),
   TAXATION_GOOGLESHEET_ID: z.string(),
   TAXATION_GOOGLESHEET_TAX_FILING_PAGE: z.string(),
   TAXATION_GOOGLESHEET_EXPERT_BOOKING_PAGE: z.string(),
@@ -55,6 +57,10 @@ export const config = {
     taxation: {
       from: envVars.TAXATION_EMAIL_FROM,
       to: envVars.TAXATION_EMAIL_TO,
+    },
+    inquiry: {
+      from: envVars.INQUIRY_EMAIL_FROM,
+      to: envVars.INQUIRY_EMAIL_TO,
     },
   },
   gooleSheets: {
