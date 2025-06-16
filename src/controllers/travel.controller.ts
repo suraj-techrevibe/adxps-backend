@@ -1,14 +1,23 @@
 import express from "express";
 import httpStatus from "http-status";
 
-import { travelService } from "../services";
 import { catchAsync } from "../utils/catchAsync";
+import { emailService, googleSheetService, travelService } from "../services";
 
 const createTravelFlightBooking = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const travlFlightBookingInfo =
+    const travelFlightBookingInfo =
       await travelService.createTravelFlightBooking(req.body);
-    res.status(httpStatus.CREATED).send(travlFlightBookingInfo);
+    await Promise.allSettled([
+      emailService.sendTravelFlightBookingReportEmail(travelFlightBookingInfo),
+      emailService.sendTravelFlightBookingConfirmationEmail(
+        travelFlightBookingInfo
+      ),
+      googleSheetService.updateTravelFlightBookingSheet(
+        travelFlightBookingInfo
+      ),
+    ]);
+    res.status(httpStatus.CREATED).send(travelFlightBookingInfo);
   }
 );
 

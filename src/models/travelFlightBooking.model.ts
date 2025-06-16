@@ -13,12 +13,12 @@ interface ITravelFlightBooking {
   departureLocation: string;
   destinationLocation: string;
   departureDate: string;
-  returnDate: string;
+  returnDate: string | null;
   passengers: {
     adults: string[];
     children: string[];
     infants: string[];
-  };
+  } | null;
   notes: string | null;
   hasAgreed: boolean;
   referenceNumber: string;
@@ -83,7 +83,7 @@ const travelFlightBookingSchema = new mongoose.Schema<ITravelFlightBooking>(
     returnDate: {
       type: String,
       trim: true,
-      required: true,
+      default: null,
     },
     passengers: {
       type: {

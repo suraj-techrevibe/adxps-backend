@@ -1,0 +1,224 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html dir="ltr" lang="en">
+  <head>
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type" />
+    <meta name="x-apple-disable-message-reformatting" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style type="text/css">
+      body {
+        color: black;
+        background-color: #ffffff;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          Roboto, Oxygen, Ubuntu, Cantarell, "Inter", "Helvetica Neue",
+          sans-serif;
+        padding: 0px 12px;
+      }
+
+      table {
+        max-width: 37.5em;
+      }
+
+      .detail-table {
+        padding: 12px 16px;
+        background-color: #f4f4f4;
+        border-radius: 6px;
+      }
+
+      .detail-table td {
+        padding: 4px 0px;
+      }
+    </style>
+  </head>
+  <body>
+    <table
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+    >
+      <tbody>
+        <tr>
+          <td>
+            <h1>Tax Filing Summary</h1>
+            <p>
+              A tax return form has been successfully submitted by
+              <strong>{{firstName}} {{lastName}}</strong>. Please find the
+              complete submission details below for formal review and
+              record-keeping.
+            </p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+    >
+      <tbody>
+        <tr>
+          <td style="font-weight: 500; padding: 8px 0px">Reference Number</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+      class="detail-table"
+    >
+      <tbody>
+        <tr>
+          <td>{{referenceNumber}}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+    >
+      <tbody>
+        <tr>
+          <td style="font-weight: 500; padding: 8px 0px">Personal Info</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+      class="detail-table"
+    >
+      <tbody>
+        <tr>
+          <td>First name</td>
+          <td style="text-align: right">{{firstName}}</td>
+        </tr>
+        <tr>
+          <td>Last name</td>
+          <td style="text-align: right">{{lastName}}</td>
+        </tr>
+        <tr>
+          <td>Phone</td>
+          <td style="text-align: right">{{phone}}</td>
+        </tr>
+        <tr>
+          <td>Email</td>
+          <td style="text-align: right">{{email}}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+    >
+      <tbody>
+        <tr>
+          <td style="font-weight: 500; padding: 8px 0px">Travel Info</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+      class="detail-table"
+    >
+      <tbody>
+        <tr>
+          <td>Travel Type</td>
+          <td style="text-align: right">{{travelType}}</td>
+        </tr>
+        <tr>
+          <td>Ticket Category</td>
+          <td style="text-align: right">{{ticketCategory}}</td>
+        </tr>
+        <tr>
+          <td>Departure Location</td>
+          <td style="text-align: right">{{departureLocation}}</td>
+        </tr>
+        <tr>
+          <td>Destination Location</td>
+          <td style="text-align: right">{{destinationLocation}}</td>
+        </tr>
+        <tr>
+          <td>Departure Date</td>
+          <td style="text-align: right">{{departureDate}}</td>
+        </tr>
+        <tr>
+          <td>Return Date</td>
+          <td style="text-align: right">{{returnDate}}</td>
+        </tr>
+        <tr>
+          <td>Adults</td>
+          <td style="text-align: right">{{passengers.adults}}</td>
+        </tr>
+        <tr>
+          <td>Children</td>
+          <td style="text-align: right">{{passengers.children}}</td>
+        </tr>
+        <tr>
+          <td>Infants</td>
+          <td style="text-align: right">{{passengers.infants}}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+    >
+      <tbody>
+        <tr>
+          <td style="font-weight: 500; padding: 8px 0px">Notes</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+      class="detail-table"
+    >
+      <tbody>
+        <tr>
+          <td>{{notes}}</td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>

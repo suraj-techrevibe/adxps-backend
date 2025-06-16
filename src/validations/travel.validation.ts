@@ -57,12 +57,10 @@ const createTravelFlightBooking = z.object({
       }),
     returnDate: z
       .string({
-        message: "Return date is required",
+        message: "Return date must be string",
       })
       .trim()
-      .nonempty({
-        message: "Return date must not be empty",
-      }),
+      .optional(),
     passengers: z
       .object({
         adults: z.string().array().optional(),

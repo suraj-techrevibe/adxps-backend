@@ -3,7 +3,11 @@ import path from "path";
 
 import { logger } from "../utils/logger";
 import { config } from "../constants/config";
-import { HydratedTaxExpertBooking, HydratedTaxFiling } from "../models";
+import {
+  HydratedTaxExpertBooking,
+  HydratedTaxFiling,
+  HydratedTravelFlightBooking,
+} from "../models";
 
 function getGoogleSheetSInstance() {
   const scopes = ["https://www.googleapis.com/auth/spreadsheets"];
@@ -133,7 +137,7 @@ async function updateTaxFilingSheet(taxFilingInfo: HydratedTaxFiling) {
 }
 
 async function updateTaxExpertBookingSheet(
-  fileTaxFormInfo: HydratedTaxExpertBooking
+  taxExpertBookingInfo: HydratedTaxExpertBooking
 ) {
   try {
     const range = `${config.gooleSheets.taxation.pages.expertBooking}!A:I`;
@@ -152,15 +156,15 @@ async function updateTaxExpertBookingSheet(
       //   "Submitted At",
       // ],
       [
-        fileTaxFormInfo.referenceNumber,
-        fileTaxFormInfo.firstName,
-        fileTaxFormInfo.lastName,
-        fileTaxFormInfo.phone,
-        fileTaxFormInfo.email,
-        fileTaxFormInfo.city,
-        fileTaxFormInfo.state,
-        fileTaxFormInfo.notes ?? "",
-        fileTaxFormInfo.createdAt,
+        taxExpertBookingInfo.referenceNumber,
+        taxExpertBookingInfo.firstName,
+        taxExpertBookingInfo.lastName,
+        taxExpertBookingInfo.phone,
+        taxExpertBookingInfo.email,
+        taxExpertBookingInfo.city,
+        taxExpertBookingInfo.state,
+        taxExpertBookingInfo.notes ?? "",
+        taxExpertBookingInfo.createdAt,
       ],
     ];
 
@@ -179,4 +183,75 @@ async function updateTaxExpertBookingSheet(
   }
 }
 
-export { updateTaxFilingSheet, updateTaxExpertBookingSheet };
+async function updateTravelFlightBookingSheet(
+  travelFlightBookingInfo: HydratedTravelFlightBooking
+) {
+  try {
+    const range = `${config.gooleSheets.travel.pages.travelFlightBooking}!A:I`;
+    const spreadsheetId = config.gooleSheets.travel.id;
+
+    const values = [
+      [
+        "Reference Number",
+        "First Name",
+        "Last Name",
+        "Phone",
+        "Email",
+        "Trave Type",
+        "Ticket Category",
+        "Departure Location",
+        "Destination Location",
+        "Departure Date",
+        "Return Date",
+        "Adults",
+        "Children",
+        "Infants",
+        "Notes",
+        "Submitted At",
+      ],
+      [
+        travelFlightBookingInfo.referenceNumber,
+        travelFlightBookingInfo.firstName,
+        travelFlightBookingInfo.lastName,
+        travelFlightBookingInfo.phone,
+        travelFlightBookingInfo.email,
+        travelFlightBookingInfo.travelType,
+        travelFlightBookingInfo.ticketCategory,
+        travelFlightBookingInfo.departureLocation,
+        travelFlightBookingInfo.destinationLocation,
+        travelFlightBookingInfo.departureDate,
+        travelFlightBookingInfo.returnDate ?? "",
+        travelFlightBookingInfo.passengers
+          ? travelFlightBookingInfo.passengers.adults.join(", ")
+          : "",
+        travelFlightBookingInfo.passengers
+          ? travelFlightBookingInfo.passengers.children.join(", ")
+          : "",
+        travelFlightBookingInfo.passengers
+          ? travelFlightBookingInfo.passengers.infants.join(", ")
+          : "",
+        travelFlightBookingInfo.notes ?? "",
+        travelFlightBookingInfo.createdAt,
+      ],
+    ];
+
+    const googleSheetsInstance = getGoogleSheetSInstance();
+
+    return await googleSheetsInstance.spreadsheets.values.append({
+      spreadsheetId,
+      range,
+      valueInputOption: "USER_ENTERED",
+      requestBody: {
+        values,
+      },
+    });
+  } catch (error) {
+    logger.error(error);
+  }
+}
+
+export {
+  updateTaxFilingSheet,
+  updateTaxExpertBookingSheet,
+  updateTravelFlightBookingSheet,
+};

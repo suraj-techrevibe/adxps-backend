@@ -7,7 +7,11 @@ import { logger } from "../utils/logger";
 import { config } from "../constants/config";
 import { EmailTypeEnum } from "../lib/enums";
 import { transport } from "../utils/nodemailer";
-import { HydratedTaxExpertBooking, HydratedTaxFiling } from "../models";
+import {
+  HydratedTaxExpertBooking,
+  HydratedTaxFiling,
+  HydratedTravelFlightBooking,
+} from "../models";
 import { DispatchInquiryRequest } from "../validations/inquiry.validation";
 
 function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
@@ -54,6 +58,16 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
     case EmailTypeEnum.GENERAL_INQUIRY_EMAIL:
       source = readFileSync(
         path.join(__dirname, "../templates/generalInquiry.template.html"),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.TRAVEL_FLIGHT_BOOKING_REPORT_EMAIL:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/travelFlightBookingReport.template.html"
+        ),
         "utf-8"
       );
       break;
@@ -193,10 +207,77 @@ async function sendInquiryEmail(inquiryInfo: DispatchInquiryRequest["body"]) {
   }
 }
 
+async function sendTravelFlightBookingReportEmail(
+  travelFlightBookingInfo: HydratedTravelFlightBooking
+) {
+  try {
+    const from = {
+      name: "AD Admin",
+      address: config.emails.travel.from,
+    };
+    const to = config.emails.travel.to;
+    const subject = "Travel Flight Booking Report";
+    const html = getEmailTemplate(
+      EmailTypeEnum.TRAVEL_FLIGHT_BOOKING_REPORT_EMAIL,
+      {
+        ...travelFlightBookingInfo,
+        passengers: {
+          adults: travelFlightBookingInfo.passengers
+            ? travelFlightBookingInfo.passengers.adults.join(", ")
+            : "",
+          children: travelFlightBookingInfo.passengers
+            ? travelFlightBookingInfo.passengers.children.join(", ")
+            : "",
+          infants: travelFlightBookingInfo.passengers
+            ? travelFlightBookingInfo.passengers.infants.join(", ")
+            : "",
+        },
+      }
+    );
+
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
+async function sendTravelFlightBookingConfirmationEmail(
+  travelFlightBookingInfo: HydratedTravelFlightBooking
+) {
+  try {
+    const from = {
+      name: "AD Travel",
+      address: config.emails.travel.to,
+    };
+    const to = travelFlightBookingInfo.email;
+    const subject = "Flight Booking Confirmation";
+
+    const whatsappMessage = `I recently submitted a flight booking form and wanted to get an update on it. — Ref: ${travelFlightBookingInfo.referenceNumber}, Name: ${travelFlightBookingInfo.firstName} ${travelFlightBookingInfo.lastName},  Contact: ${travelFlightBookingInfo.phone}, Email: ${travelFlightBookingInfo.email}.`;
+    const whatsappUrl = `https://wa.me/${
+      config.whatsappNumbers.travel
+    }?text=${encodeURI(whatsappMessage)}`;
+
+    const html = getEmailTemplate(
+      EmailTypeEnum.TRAVEL_FLIGHT_BOOKING_CONFIRMATION_EMAIL,
+      {
+        firstName: travelFlightBookingInfo.firstName,
+        referenceNumber: travelFlightBookingInfo.referenceNumber,
+        whatsappUrl: whatsappUrl,
+      }
+    );
+
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
 export {
   sendTaxFilingReportEmail,
   sendTaxFilingConfirmationEmail,
   sendTaxExpertBookingReportEmail,
   sendTaxExpertBookingConfirmationEmail,
   sendInquiryEmail,
+  sendTravelFlightBookingReportEmail,
+  sendTravelFlightBookingConfirmationEmail,
 };

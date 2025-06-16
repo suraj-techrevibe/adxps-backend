@@ -20,10 +20,15 @@ export const envVarsSchema = z.object({
   TAXATION_EMAIL_TO: z.string().email(),
   INQUIRY_EMAIL_FROM: z.string().email(),
   INQUIRY_EMAIL_TO: z.string().email(),
+  TRAVEL_EMAIL_FROM: z.string().email(),
+  TRAVEL_EMAIL_TO: z.string().email(),
   TAXATION_GOOGLESHEET_ID: z.string(),
   TAXATION_GOOGLESHEET_TAX_FILING_PAGE: z.string(),
   TAXATION_GOOGLESHEET_EXPERT_BOOKING_PAGE: z.string(),
+  TRAVEL_GOOGLESHEET_ID: z.string(),
+  TRAVEL_GOOGLESHEET_FLIGHT_BOOKING_PAGE: z.string(),
   TAXATION_WHATSAPP_NUMBER: z.coerce.number(),
+  TRAVEL_WHATSAPP_NUMBER: z.coerce.number(),
 });
 
 const { data: envVars, error, success } = envVarsSchema.safeParse(process.env);
@@ -62,6 +67,10 @@ export const config = {
       from: envVars.INQUIRY_EMAIL_FROM,
       to: envVars.INQUIRY_EMAIL_TO,
     },
+    travel: {
+      from: envVars.TRAVEL_EMAIL_FROM,
+      to: envVars.TRAVEL_EMAIL_TO,
+    },
   },
   gooleSheets: {
     taxation: {
@@ -71,8 +80,15 @@ export const config = {
         expertBooking: envVars.TAXATION_GOOGLESHEET_EXPERT_BOOKING_PAGE,
       },
     },
+    travel: {
+      id: envVars.TRAVEL_GOOGLESHEET_ID,
+      pages: {
+        travelFlightBooking: envVars.TRAVEL_GOOGLESHEET_FLIGHT_BOOKING_PAGE,
+      },
+    },
   },
   whatsappNumbers: {
     taxation: envVars.TAXATION_WHATSAPP_NUMBER,
+    travel: envVars.TRAVEL_WHATSAPP_NUMBER,
   },
 };
