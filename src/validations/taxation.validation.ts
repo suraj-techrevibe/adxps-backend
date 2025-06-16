@@ -59,8 +59,8 @@ const createTaxFiling = z.object({
               message: "State is required",
             })
             .trim()
-            .min(2, {
-              message: "State must be at least 2 characters long",
+            .nonempty({
+              message: "State must not be empty",
             }),
           postalCode: z
             .string({
@@ -312,8 +312,8 @@ const createTaxExpertBooking = z.object({
           message: "State is required",
         })
         .trim()
-        .min(2, {
-          message: "State must be at least 2 characters long",
+        .nonempty({
+          message: "State must not be empty",
         }),
       notes: z
         .string({
