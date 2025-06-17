@@ -230,7 +230,17 @@ async function sendTravelFlightBookingReportEmail(
     const html = getEmailTemplate(
       EmailTypeEnum.TRAVEL_FLIGHT_BOOKING_REPORT_EMAIL,
       {
-        ...travelFlightBookingInfo,
+        referenceNumber: travelFlightBookingInfo.referenceNumber,
+        firstName: travelFlightBookingInfo.firstName,
+        lastName: travelFlightBookingInfo.lastName,
+        phone: travelFlightBookingInfo.phone,
+        email: travelFlightBookingInfo.email,
+        travelType: travelFlightBookingInfo.travelType,
+        ticketCategory: travelFlightBookingInfo.ticketCategory,
+        departureLocation: travelFlightBookingInfo.departureLocation,
+        destinationLocation: travelFlightBookingInfo.destinationLocation,
+        departureDate: travelFlightBookingInfo.departureDate,
+        returnDate: travelFlightBookingInfo.returnDate,
         passengers: {
           adults: travelFlightBookingInfo.passengers
             ? travelFlightBookingInfo.passengers.adults.join(", ")
@@ -242,6 +252,7 @@ async function sendTravelFlightBookingReportEmail(
             ? travelFlightBookingInfo.passengers.infants.join(", ")
             : "",
         },
+        notes: travelFlightBookingInfo.notes,
       }
     );
 
