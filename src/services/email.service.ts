@@ -71,6 +71,16 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
         "utf-8"
       );
       break;
+
+    case EmailTypeEnum.TRAVEL_FLIGHT_BOOKING_CONFIRMATION_EMAIL:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/travelFlightBookingConfirmation.template.html"
+        ),
+        "utf-8"
+      );
+      break;
   }
 
   const template = Handlebars.compile(source);
