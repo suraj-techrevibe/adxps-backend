@@ -87,4 +87,103 @@ type CreateTravelFlightBookingRequest = z.infer<
   typeof createTravelFlightBooking
 >;
 
-export { createTravelFlightBooking, type CreateTravelFlightBookingRequest };
+const createTravelPackageBooking = z.object({
+  body: z.object({
+    firstName: z.string({ message: "First name is required" }).trim().min(2, {
+      message: "First name must be at least 2 characters long",
+    }),
+    lastName: z
+      .string({
+        message: "Last name is required",
+      })
+      .trim()
+      .min(2, {
+        message: "Last name must be at least 2 characters long",
+      }),
+    phone: z.string({ message: "Phone is required" }).trim().nonempty({
+      message: "Phone number must not be empty",
+    }),
+    email: z
+      .string({
+        message: "Email is required",
+      })
+      .email({
+        message: "Email is invalid",
+      }),
+    address: z
+      .string({
+        message: "Address is required",
+      })
+      .trim()
+      .nonempty({
+        message: "Address must not be empty",
+      }),
+    packageName: z
+      .string({
+        message: "Package name is required",
+      })
+      .trim()
+      .nonempty({
+        message: "Package name mustnot be empty",
+      }),
+    duration: z
+      .number({
+        message: "Duration is required",
+      })
+      .min(1, {
+        message: "Duration must be greater than 0",
+      }),
+    destinationLocation: z
+      .string({
+        message: "Destination location is required",
+      })
+      .trim()
+      .nonempty({
+        message: "Deestination location must not be empty",
+      }),
+    departureDate: z
+      .string({
+        message: "Departure date is required",
+      })
+      .trim()
+      .nonempty({
+        message: "Departure date must not be empty",
+      }),
+    passengers: z
+      .object({
+        adults: z.string().array().optional(),
+        children: z.string().array().optional(),
+        infants: z.string().array().optional(),
+      })
+      .optional(),
+    includeAirportPickup: z.boolean({
+      message: "Include airport pickup is required",
+    }),
+    includeHotelBooking: z.boolean({
+      message: "Include hotel booking is required",
+    }),
+    notes: z
+      .string({
+        message: "Notes must be string",
+      })
+      .optional(),
+    hasAgreed: z
+      .boolean({
+        message: "Has agreed is required",
+      })
+      .refine((value) => value, {
+        message: "User must agree to the terms",
+      }),
+  }),
+});
+
+type CreateTravelPackageBookingRequest = z.infer<
+  typeof createTravelPackageBooking
+>;
+
+export {
+  createTravelFlightBooking,
+  type CreateTravelFlightBookingRequest,
+  createTravelPackageBooking,
+  type CreateTravelPackageBookingRequest,
+};

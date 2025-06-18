@@ -3,15 +3,16 @@ import { readFileSync } from "fs";
 import Handlebars from "handlebars";
 import Mail, { Address } from "nodemailer/lib/mailer";
 
-import { logger } from "../utils/logger";
-import { config } from "../constants/config";
-import { EmailTypeEnum } from "../lib/enums";
-import { transport } from "../utils/nodemailer";
 import {
   HydratedTaxExpertBooking,
   HydratedTaxFiling,
   HydratedTravelFlightBooking,
+  HydratedTravelPackageBooking,
 } from "../models";
+import { logger } from "../utils/logger";
+import { config } from "../constants/config";
+import { EmailTypeEnum } from "../lib/enums";
+import { transport } from "../utils/nodemailer";
 import { DispatchInquiryRequest } from "../validations/inquiry.validation";
 
 function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
@@ -77,6 +78,26 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
         path.join(
           __dirname,
           "../templates/travelFlightBookingConfirmation.template.html"
+        ),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.TRAVEL_PACKAGE_BOOKING_REPORT_EMAIL:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/travelPackageBookingReport.template.html"
+        ),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.TRAVEL_PACKAGE_BOOKING_CONFIRMATION_EMAIL:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/travelPackageBookingConfirmation.template.html"
         ),
         "utf-8"
       );
@@ -293,6 +314,83 @@ async function sendTravelFlightBookingConfirmationEmail(
   }
 }
 
+async function sendTravelPackageBookingReportEmail(
+  travelPackageBookingInfo: HydratedTravelPackageBooking
+) {
+  try {
+    const from = {
+      name: "AD Admin",
+      address: config.emails.travel.from,
+    };
+    const to = config.emails.travel.to;
+    const subject = "Travel Package Booking Report";
+    const html = getEmailTemplate(
+      EmailTypeEnum.TRAVEL_PACKAGE_BOOKING_REPORT_EMAIL,
+      {
+        referenceNumber: travelPackageBookingInfo.referenceNumber,
+        firstName: travelPackageBookingInfo.firstName,
+        lastName: travelPackageBookingInfo.lastName,
+        phone: travelPackageBookingInfo.phone,
+        email: travelPackageBookingInfo.email,
+        address: travelPackageBookingInfo.address,
+        packageName: travelPackageBookingInfo.packageName,
+        duration: travelPackageBookingInfo.duration,
+        destinationLocation: travelPackageBookingInfo.destinationLocation,
+        departureDate: travelPackageBookingInfo.departureDate,
+        passengers: {
+          adults: travelPackageBookingInfo.passengers
+            ? travelPackageBookingInfo.passengers.adults.join(", ")
+            : "",
+          children: travelPackageBookingInfo.passengers
+            ? travelPackageBookingInfo.passengers.children.join(", ")
+            : "",
+          infants: travelPackageBookingInfo.passengers
+            ? travelPackageBookingInfo.passengers.infants.join(", ")
+            : "",
+        },
+        includeAirportPickup: travelPackageBookingInfo.includeAirportPickup,
+        includeHotelBooking: travelPackageBookingInfo.includeHotelBooking,
+        notes: travelPackageBookingInfo.notes,
+      }
+    );
+
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
+async function sendTravelPackageBookingConfirmationEmail(
+  travelPackageBookingInfo: HydratedTravelPackageBooking
+) {
+  try {
+    const from = {
+      name: "AD Travel",
+      address: config.emails.travel.to,
+    };
+    const to = travelPackageBookingInfo.email;
+    const subject = "Flight Booking Confirmation";
+
+    const whatsappMessage = `I recently submitted a package booking form and wanted to get an update on it. — Ref: ${travelPackageBookingInfo.referenceNumber}, Name: ${travelPackageBookingInfo.firstName} ${travelPackageBookingInfo.lastName},  Contact: ${travelPackageBookingInfo.phone}, Email: ${travelPackageBookingInfo.email}.`;
+    const whatsappUrl = `https://wa.me/${
+      config.whatsappNumbers.travel
+    }?text=${encodeURI(whatsappMessage)}`;
+
+    const html = getEmailTemplate(
+      EmailTypeEnum.TRAVEL_PACKAGE_BOOKING_CONFIRMATION_EMAIL,
+      {
+        firstName: travelPackageBookingInfo.firstName,
+        referenceNumber: travelPackageBookingInfo.referenceNumber,
+        whatsappUrl: whatsappUrl,
+      }
+    );
+
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
 export {
   sendTaxFilingReportEmail,
   sendTaxFilingConfirmationEmail,
@@ -301,4 +399,6 @@ export {
   sendInquiryEmail,
   sendTravelFlightBookingReportEmail,
   sendTravelFlightBookingConfirmationEmail,
+  sendTravelPackageBookingReportEmail,
+  sendTravelPackageBookingConfirmationEmail,
 };

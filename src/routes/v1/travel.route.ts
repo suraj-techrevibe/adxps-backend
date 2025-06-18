@@ -13,4 +13,11 @@ router
     travelController.createTravelFlightBooking
   );
 
+router
+  .route("/package-booking")
+  .post(
+    validate(travelValidation.createTravelPackageBooking),
+    travelController.createTravelPackageBooking
+  );
+
 export default router;

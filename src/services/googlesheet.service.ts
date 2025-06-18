@@ -1,13 +1,14 @@
 import { google } from "googleapis";
 import path from "path";
 
-import { logger } from "../utils/logger";
-import { config } from "../constants/config";
 import {
   HydratedTaxExpertBooking,
   HydratedTaxFiling,
   HydratedTravelFlightBooking,
+  HydratedTravelPackageBooking,
 } from "../models";
+import { logger } from "../utils/logger";
+import { config } from "../constants/config";
 
 function getGoogleSheetSInstance() {
   const scopes = ["https://www.googleapis.com/auth/spreadsheets"];
@@ -26,8 +27,8 @@ function getGoogleSheetSInstance() {
 
 async function updateTaxFilingSheet(taxFilingInfo: HydratedTaxFiling) {
   try {
-    const range = `${config.gooleSheets.taxation.pages.taxFiling}!A:AN`;
-    const spreadsheetId = config.gooleSheets.taxation.id;
+    const range = `${config.googleSheets.taxation.pages.taxFiling}!A:AN`;
+    const spreadsheetId = config.googleSheets.taxation.id;
 
     const values = [
       // [
@@ -140,8 +141,8 @@ async function updateTaxExpertBookingSheet(
   taxExpertBookingInfo: HydratedTaxExpertBooking
 ) {
   try {
-    const range = `${config.gooleSheets.taxation.pages.expertBooking}!A:I`;
-    const spreadsheetId = config.gooleSheets.taxation.id;
+    const range = `${config.googleSheets.taxation.pages.expertBooking}!A:I`;
+    const spreadsheetId = config.googleSheets.taxation.id;
 
     const values = [
       // [
@@ -187,28 +188,28 @@ async function updateTravelFlightBookingSheet(
   travelFlightBookingInfo: HydratedTravelFlightBooking
 ) {
   try {
-    const range = `${config.gooleSheets.travel.pages.travelFlightBooking}!A:I`;
-    const spreadsheetId = config.gooleSheets.travel.id;
+    const range = `${config.googleSheets.travel.pages.flightBooking}!A:P`;
+    const spreadsheetId = config.googleSheets.travel.id;
 
     const values = [
-      [
-        "Reference Number",
-        "First Name",
-        "Last Name",
-        "Phone",
-        "Email",
-        "Trave Type",
-        "Ticket Category",
-        "Departure Location",
-        "Destination Location",
-        "Departure Date",
-        "Return Date",
-        "Adults",
-        "Children",
-        "Infants",
-        "Notes",
-        "Submitted At",
-      ],
+      // [
+      //   "Reference Number",
+      //   "First Name",
+      //   "Last Name",
+      //   "Phone",
+      //   "Email",
+      //   "Trave Type",
+      //   "Ticket Category",
+      //   "Departure Location",
+      //   "Destination Location",
+      //   "Departure Date",
+      //   "Return Date",
+      //   "Adults",
+      //   "Children",
+      //   "Infants",
+      //   "Notes",
+      //   "Submitted At",
+      // ],
       [
         travelFlightBookingInfo.referenceNumber,
         travelFlightBookingInfo.firstName,
@@ -250,8 +251,78 @@ async function updateTravelFlightBookingSheet(
   }
 }
 
+async function updateTravelPackageBookingSheet(
+  travelPackageBookingInfo: HydratedTravelPackageBooking
+) {
+  try {
+    const range = `${config.googleSheets.travel.pages.packageBooking}!A:Q`;
+    const spreadsheetId = config.googleSheets.travel.id;
+
+    const values = [
+      // [
+      //   "Reference Number",
+      //   "First Name",
+      //   "Last Name",
+      //   "Phone",
+      //   "Email",
+      //   "Address",
+      //   "Package Name",
+      //   "Duration",
+      //   "Destination Location",
+      //   "Departure Date",
+      //   "Adults",
+      //   "Children",
+      //   "Infants",
+      //   "Include Airport Pickup",
+      //   "Include Hotel Booking",
+      //   "Notes",
+      //   "Submitted At",
+      // ],
+      [
+        travelPackageBookingInfo.referenceNumber,
+        travelPackageBookingInfo.firstName,
+        travelPackageBookingInfo.lastName,
+        travelPackageBookingInfo.phone,
+        travelPackageBookingInfo.email,
+        travelPackageBookingInfo.address,
+        travelPackageBookingInfo.packageName,
+        travelPackageBookingInfo.duration,
+        travelPackageBookingInfo.destinationLocation,
+        travelPackageBookingInfo.departureDate,
+        travelPackageBookingInfo.passengers
+          ? travelPackageBookingInfo.passengers.adults.join(", ")
+          : "",
+        travelPackageBookingInfo.passengers
+          ? travelPackageBookingInfo.passengers.children.join(", ")
+          : "",
+        travelPackageBookingInfo.passengers
+          ? travelPackageBookingInfo.passengers.infants.join(", ")
+          : "",
+        travelPackageBookingInfo.includeAirportPickup ? "Yes" : "No",
+        travelPackageBookingInfo.includeHotelBooking ? "Yes" : "No",
+        travelPackageBookingInfo.notes ?? "",
+        travelPackageBookingInfo.createdAt,
+      ],
+    ];
+
+    const googleSheetsInstance = getGoogleSheetSInstance();
+
+    return await googleSheetsInstance.spreadsheets.values.append({
+      spreadsheetId,
+      range,
+      valueInputOption: "USER_ENTERED",
+      requestBody: {
+        values,
+      },
+    });
+  } catch (error) {
+    logger.error(error);
+  }
+}
+
 export {
   updateTaxFilingSheet,
   updateTaxExpertBookingSheet,
   updateTravelFlightBookingSheet,
+  updateTravelPackageBookingSheet,
 };

@@ -21,4 +21,23 @@ const createTravelFlightBooking = catchAsync(
   }
 );
 
-export { createTravelFlightBooking };
+const createTravelPackageBooking = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const travelPackageBookingInfo =
+      await travelService.createTravelPackageBooking(req.body);
+    await Promise.allSettled([
+      emailService.sendTravelPackageBookingReportEmail(
+        travelPackageBookingInfo
+      ),
+      emailService.sendTravelPackageBookingConfirmationEmail(
+        travelPackageBookingInfo
+      ),
+      googleSheetService.updateTravelPackageBookingSheet(
+        travelPackageBookingInfo
+      ),
+    ]);
+    res.status(httpStatus.CREATED).send(travelPackageBookingInfo);
+  }
+);
+
+export { createTravelFlightBooking, createTravelPackageBooking };
