@@ -1,0 +1,140 @@
+import mongoose, { HydratedDocument } from "mongoose";
+
+import { IPaginateOptions, paginate, toJSON } from "../plugins";
+
+interface ITravelPackageBooking {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  email: string;
+  address: string;
+  packageName: string;
+  duration: number;
+  destinationLocation: string;
+  departureDate: string;
+  passengers: {
+    adults: string[];
+    children: string[];
+    infants: string[];
+  } | null;
+  includeAirportPickup: boolean;
+  includeHotelBooking: boolean;
+  notes: string | null;
+  hasAgreed: boolean;
+  referenceNumber: string;
+}
+
+interface ITimestamps {
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface ITravelPackageBookingModel
+  extends mongoose.Model<ITravelPackageBooking & ITimestamps> {
+  paginate: (filter: any, options: IPaginateOptions) => Promise<void>;
+  toJSON: (schema: any) => Promise<void>;
+}
+
+const travelPackageBookingSchema = new mongoose.Schema<ITravelPackageBooking>(
+  {
+    firstName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    lastName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    phone: {
+      type: String,
+      required: true,
+    },
+    email: {
+      type: String,
+      required: true,
+    },
+    address: {
+      type: String,
+      trim: true,
+      required: true,
+    },
+    packageName: {
+      type: String,
+      trim: true,
+      required: true,
+    },
+    duration: {
+      type: Number,
+      required: true,
+    },
+    destinationLocation: {
+      type: String,
+      trim: true,
+      required: true,
+    },
+    departureDate: {
+      type: String,
+      trim: true,
+      required: true,
+    },
+    passengers: {
+      type: {
+        adults: {
+          type: [String],
+          default: [],
+        },
+        children: {
+          type: [String],
+          default: [],
+        },
+        infants: {
+          type: [String],
+          default: [],
+        },
+      },
+      default: null,
+      _id: false,
+    },
+    includeAirportPickup: {
+      type: Boolean,
+      required: true,
+    },
+    includeHotelBooking: {
+      type: Boolean,
+      required: true,
+    },
+    notes: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    hasAgreed: {
+      type: Boolean,
+      required: true,
+    },
+    referenceNumber: {
+      type: String,
+      required: true,
+    },
+  },
+  {
+    timestamps: true,
+    collection: "travelPackageBookings",
+  }
+);
+
+travelPackageBookingSchema.plugin(toJSON);
+travelPackageBookingSchema.plugin(paginate);
+
+const travelPackageBookingModel = mongoose.model<
+  ITravelPackageBooking,
+  ITravelPackageBookingModel
+>("TravelPackageBooking", travelPackageBookingSchema);
+
+type HydratedTravelPackageBooking = HydratedDocument<
+  ITravelPackageBooking & ITimestamps
+>;
+
+export { travelPackageBookingModel, type HydratedTravelPackageBooking };
