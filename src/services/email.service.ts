@@ -14,6 +14,7 @@ import { config } from "../constants/config";
 import { EmailTypeEnum } from "../lib/enums";
 import { transport } from "../utils/nodemailer";
 import { DispatchInquiryRequest } from "../validations/inquiry.validation";
+import { SubmitTravelContactRequest } from "../validations/travel.validation";
 
 function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
   let source: string = "";
@@ -99,6 +100,13 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
           __dirname,
           "../templates/travelPackageBookingConfirmation.template.html"
         ),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.TRAVEL_CONTACT_EMAIL:
+      source = readFileSync(
+        path.join(__dirname, "../templates/travelContact.template.html"),
         "utf-8"
       );
       break;
@@ -226,7 +234,7 @@ async function sendInquiryEmail(inquiryInfo: DispatchInquiryRequest["body"]) {
       address: config.emails.inquiry.from,
     };
     const to = config.emails.inquiry.to;
-    const subject = "General Inquiry";
+    const subject = "General Inquiry Summary";
     const html = getEmailTemplate(
       EmailTypeEnum.GENERAL_INQUIRY_EMAIL,
       inquiryInfo
@@ -391,6 +399,27 @@ async function sendTravelPackageBookingConfirmationEmail(
   }
 }
 
+async function sendTravelContactEmail(
+  travelContactInfo: SubmitTravelContactRequest["body"]
+) {
+  try {
+    const from = {
+      name: "AD Admin",
+      address: config.emails.travel.from,
+    };
+    const to = config.emails.travel.to;
+    const subject = "Travel Contact Summary";
+    const html = getEmailTemplate(
+      EmailTypeEnum.TRAVEL_CONTACT_EMAIL,
+      travelContactInfo
+    );
+
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
 export {
   sendTaxFilingReportEmail,
   sendTaxFilingConfirmationEmail,
@@ -401,4 +430,5 @@ export {
   sendTravelFlightBookingConfirmationEmail,
   sendTravelPackageBookingReportEmail,
   sendTravelPackageBookingConfirmationEmail,
+  sendTravelContactEmail,
 };

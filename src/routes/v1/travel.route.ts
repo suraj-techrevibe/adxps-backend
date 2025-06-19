@@ -20,4 +20,11 @@ router
     travelController.createTravelPackageBooking
   );
 
+router
+  .route("/contact")
+  .post(
+    validate(travelValidation.submitTravelContact),
+    travelController.submitTravelContact
+  );
+
 export default router;

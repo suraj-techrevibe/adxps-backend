@@ -40,4 +40,17 @@ const createTravelPackageBooking = catchAsync(
   }
 );
 
-export { createTravelFlightBooking, createTravelPackageBooking };
+const submitTravelContact = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await emailService.sendTravelContactEmail(req.body);
+    res.status(httpStatus.CREATED).send({
+      message: "Your contact form has been sent successfully.",
+    });
+  }
+);
+
+export {
+  createTravelFlightBooking,
+  createTravelPackageBooking,
+  submitTravelContact,
+};

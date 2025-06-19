@@ -181,9 +181,60 @@ type CreateTravelPackageBookingRequest = z.infer<
   typeof createTravelPackageBooking
 >;
 
+const submitTravelContact = z.object({
+  body: z.object({
+    firstName: z
+      .string({
+        message: "First name is required",
+      })
+      .trim()
+      .min(2, {
+        message: "First name must be at least 2 characters long",
+      }),
+    lastName: z
+      .string({
+        message: "Last name is required",
+      })
+      .trim()
+      .min(2, {
+        message: "Last name must be at least 2 characters long",
+      }),
+    phone: z.string({ message: "Phone is required" }).trim().nonempty({
+      message: "Phone must not be empty",
+    }),
+    email: z
+      .string({
+        message: "Email is required",
+      })
+      .email({
+        message: "Email is invalid",
+      }),
+    purpose: z
+      .string({
+        message: "Purpose is required",
+      })
+      .trim()
+      .nonempty({
+        message: "Purpose mustnot be empty",
+      }),
+    notes: z
+      .string({
+        message: "Notes is required",
+      })
+      .trim()
+      .min(25, {
+        message: "Notes must be at least 25 characters long",
+      }),
+  }),
+});
+
+type SubmitTravelContactRequest = z.infer<typeof submitTravelContact>;
+
 export {
   createTravelFlightBooking,
   type CreateTravelFlightBookingRequest,
   createTravelPackageBooking,
   type CreateTravelPackageBookingRequest,
+  submitTravelContact,
+  type SubmitTravelContactRequest,
 };
