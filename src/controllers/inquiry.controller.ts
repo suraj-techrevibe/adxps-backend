@@ -6,10 +6,10 @@ import { catchAsync } from "../utils/catchAsync";
 
 const dispatchInquiry = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    await emailService.sendInquiryEmail(req.body),
-      res.status(httpStatus.CREATED).send({
-        message: "Your inquiry has been sent successfully.",
-      });
+    await emailService.sendInquiryEmail(req.body);
+    res.status(httpStatus.CREATED).send({
+      message: "Your inquiry has been sent successfully.",
+    });
   }
 );
 
