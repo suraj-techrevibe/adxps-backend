@@ -26,7 +26,7 @@ app.use(compression());
 
 const corsOptions: CorsOptions = {
   origin: config.allowedOrigin,
-  methods: "GET,POST,PATCH,DELETE",
+  methods: "GET,POST,PATCH,DELETE,OPTIONS",
   credentials: true,
 };
 app.use(cors(corsOptions));
