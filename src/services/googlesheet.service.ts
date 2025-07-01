@@ -88,7 +88,11 @@ async function updateTaxFilingSheet(taxFilingInfo: HydratedTaxFiling) {
         taxFilingInfo.phone,
         taxFilingInfo.email,
         taxFilingInfo.visaStatus,
-        taxFilingInfo.hasMedicare ? "Yes" : "No",
+        taxFilingInfo.hasMedicare === null
+          ? ""
+          : taxFilingInfo.hasMedicare
+          ? "Yes"
+          : "No",
         taxFilingInfo.workPosition,
         taxFilingInfo.taxFileNumber,
         taxFilingInfo.numberOfJobsOnTax.toString(),
