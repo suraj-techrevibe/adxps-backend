@@ -120,7 +120,7 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
 
 async function sendEmail(
   from: string | Address,
-  to: string | Address,
+  to: string | Address | string[] | Address[],
   subject: string,
   html: string
 ) {
@@ -153,7 +153,7 @@ async function sendTaxFilingConfirmationEmail(
   try {
     const from = {
       name: "AD Tax",
-      address: config.emails.taxation.to,
+      address: config.emails.taxation.to[0],
     };
     const to = taxFilingInfo.email;
     const subject = "Tax Filing Confirmation";
@@ -202,12 +202,12 @@ async function sendTaxExpertBookingConfirmationEmail(
   try {
     const from = {
       name: "AD Tax",
-      address: config.emails.taxation.to,
+      address: config.emails.taxation.to[0],
     };
     const to = taxExpertBookingInfo.email;
-    const subject = "Tax Expert Booking Confirmation";
+    const subject = "📞 Your Call Back Request is Confirmed – AD Tax";
 
-    const whatsappMessage = `I recently submitted an expert booking form and wanted to get an update on it. — Ref: ${taxExpertBookingInfo.referenceNumber}, Name: ${taxExpertBookingInfo.firstName} ${taxExpertBookingInfo.lastName},  Contact: ${taxExpertBookingInfo.phone}, Email: ${taxExpertBookingInfo.email}.`;
+    const whatsappMessage = `I recently submitted a call back form and wanted to get an update on it. — Ref: ${taxExpertBookingInfo.referenceNumber}, Name: ${taxExpertBookingInfo.firstName} ${taxExpertBookingInfo.lastName},  Contact: ${taxExpertBookingInfo.phone}, Email: ${taxExpertBookingInfo.email}.`;
     const whatsappUrl = `https://wa.me/${
       config.whatsappNumbers.taxation
     }?text=${encodeURI(whatsappMessage)}`;
@@ -297,7 +297,7 @@ async function sendTravelFlightBookingConfirmationEmail(
   try {
     const from = {
       name: "AD Travel",
-      address: config.emails.travel.to,
+      address: config.emails.travel.to[0],
     };
     const to = travelFlightBookingInfo.email;
     const subject = "Flight Booking Confirmation";
@@ -374,7 +374,7 @@ async function sendTravelPackageBookingConfirmationEmail(
   try {
     const from = {
       name: "AD Travel",
-      address: config.emails.travel.to,
+      address: config.emails.travel.to[0],
     };
     const to = travelPackageBookingInfo.email;
     const subject = "Flight Booking Confirmation";

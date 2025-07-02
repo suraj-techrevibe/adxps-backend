@@ -16,12 +16,12 @@ export const envVarsSchema = z.object({
   SMTP_PORT: z.coerce.number(),
   SMTP_USERNAME: z.string(),
   SMTP_PASSWORD: z.string(),
-  TAXATION_EMAIL_FROM: z.string().email(),
-  TAXATION_EMAIL_TO: z.string().email(),
-  INQUIRY_EMAIL_FROM: z.string().email(),
-  INQUIRY_EMAIL_TO: z.string().email(),
-  TRAVEL_EMAIL_FROM: z.string().email(),
-  TRAVEL_EMAIL_TO: z.string().email(),
+  TAXATION_EMAIL_FROM: z.string(),
+  TAXATION_EMAIL_TO: z.string(),
+  INQUIRY_EMAIL_FROM: z.string(),
+  INQUIRY_EMAIL_TO: z.string(),
+  TRAVEL_EMAIL_FROM: z.string(),
+  TRAVEL_EMAIL_TO: z.string(),
   TAXATION_GOOGLESHEET_ID: z.string(),
   TAXATION_GOOGLESHEET_TAX_FILING_PAGE: z.string(),
   TAXATION_GOOGLESHEET_EXPERT_BOOKING_PAGE: z.string(),
@@ -62,15 +62,15 @@ export const config = {
   emails: {
     taxation: {
       from: envVars.TAXATION_EMAIL_FROM,
-      to: envVars.TAXATION_EMAIL_TO,
+      to: envVars.TAXATION_EMAIL_TO.split(","),
     },
     inquiry: {
       from: envVars.INQUIRY_EMAIL_FROM,
-      to: envVars.INQUIRY_EMAIL_TO,
+      to: envVars.INQUIRY_EMAIL_TO.split(","),
     },
     travel: {
       from: envVars.TRAVEL_EMAIL_FROM,
-      to: envVars.TRAVEL_EMAIL_TO,
+      to: envVars.TRAVEL_EMAIL_TO.split(","),
     },
   },
   googleSheets: {
