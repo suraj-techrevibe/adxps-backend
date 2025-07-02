@@ -135,7 +135,7 @@ async function sendTaxFilingReportEmail(taxFilingInfo: HydratedTaxFiling) {
       address: config.emails.taxation.from,
     };
     const to = config.emails.taxation.to;
-    const subject = "Tax Filing Report";
+    const subject = `Tax Filing Report – Reference #${taxFilingInfo.referenceNumber}`;
     const html = getEmailTemplate(
       EmailTypeEnum.TAX_FILING_REPORT_EMAIL,
       taxFilingInfo
@@ -156,7 +156,7 @@ async function sendTaxFilingConfirmationEmail(
       address: config.emails.taxation.to[0],
     };
     const to = taxFilingInfo.email;
-    const subject = "Tax Filing Confirmation";
+    const subject = `✅ Tax Filing Form Received – Reference #${taxFilingInfo.referenceNumber}`;
 
     const whatsappMessage = `Can I get an update on my tax return — Ref: ${taxFilingInfo.referenceNumber}, Name: ${taxFilingInfo.firstName} ${taxFilingInfo.lastName}, TFN: ${taxFilingInfo.taxFileNumber}, Visa Status: ${taxFilingInfo.visaStatus}, Work Position: ${taxFilingInfo.workPosition}, Contact: ${taxFilingInfo.phone}, Email: ${taxFilingInfo.email}.`;
     const whatsappUrl = `https://wa.me/${
@@ -184,7 +184,7 @@ async function sendTaxExpertBookingReportEmail(
       address: config.emails.taxation.from,
     };
     const to = config.emails.taxation.to;
-    const subject = "Tax Expert Booking Report";
+    const subject = `Tax Expert Booking Report – Reference #${taxExpertBookingInfo.referenceNumber}`;
     const html = getEmailTemplate(
       EmailTypeEnum.TAX_EXPERT_BOOKING_REPORT_EMAIL,
       taxExpertBookingInfo
