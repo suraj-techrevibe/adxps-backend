@@ -255,7 +255,7 @@ async function sendTravelFlightBookingReportEmail(
       address: config.emails.travel.from,
     };
     const to = config.emails.travel.to;
-    const subject = "Travel Flight Booking Report";
+    const subject = `Travel Flight Booking Report – Reference #${travelFlightBookingInfo.referenceNumber}`;
     const html = getEmailTemplate(
       EmailTypeEnum.TRAVEL_FLIGHT_BOOKING_REPORT_EMAIL,
       {
@@ -300,7 +300,7 @@ async function sendTravelFlightBookingConfirmationEmail(
       address: config.emails.travel.to[0],
     };
     const to = travelFlightBookingInfo.email;
-    const subject = "Flight Booking Confirmation";
+    const subject = `✅ Travel Flight Booking Form Received – Reference #${travelFlightBookingInfo.referenceNumber}`;
 
     const whatsappMessage = `I recently submitted a flight booking form and wanted to get an update on it. — Ref: ${travelFlightBookingInfo.referenceNumber}, Name: ${travelFlightBookingInfo.firstName} ${travelFlightBookingInfo.lastName},  Contact: ${travelFlightBookingInfo.phone}, Email: ${travelFlightBookingInfo.email}.`;
     const whatsappUrl = `https://wa.me/${
@@ -331,7 +331,7 @@ async function sendTravelPackageBookingReportEmail(
       address: config.emails.travel.from,
     };
     const to = config.emails.travel.to;
-    const subject = "Travel Package Booking Report";
+    const subject = `Travel Package Booking Report - Reference #${travelPackageBookingInfo.referenceNumber}`;
     const html = getEmailTemplate(
       EmailTypeEnum.TRAVEL_PACKAGE_BOOKING_REPORT_EMAIL,
       {
@@ -377,7 +377,7 @@ async function sendTravelPackageBookingConfirmationEmail(
       address: config.emails.travel.to[0],
     };
     const to = travelPackageBookingInfo.email;
-    const subject = "Flight Booking Confirmation";
+    const subject = `✅ Travel Package Booking Form Received – Reference #${travelPackageBookingInfo.referenceNumber}`;
 
     const whatsappMessage = `I recently submitted a package booking form and wanted to get an update on it. — Ref: ${travelPackageBookingInfo.referenceNumber}, Name: ${travelPackageBookingInfo.firstName} ${travelPackageBookingInfo.lastName},  Contact: ${travelPackageBookingInfo.phone}, Email: ${travelPackageBookingInfo.email}.`;
     const whatsappUrl = `https://wa.me/${
