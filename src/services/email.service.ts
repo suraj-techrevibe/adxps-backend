@@ -156,7 +156,7 @@ async function sendTaxFilingConfirmationEmail(
       address: config.emails.taxation.to[0],
     };
     const to = taxFilingInfo.email;
-    const subject = `✅ Tax Filing Form Received – Reference #${taxFilingInfo.referenceNumber}`;
+    const subject = `✅ Tax Filing Form Received – Ref #${taxFilingInfo.referenceNumber}`;
 
     const whatsappMessage = `Can I get an update on my tax return — Ref: ${taxFilingInfo.referenceNumber}, Name: ${taxFilingInfo.firstName} ${taxFilingInfo.lastName}, TFN: ${taxFilingInfo.taxFileNumber}, Contact: ${taxFilingInfo.phone}, Email: ${taxFilingInfo.email}.`;
     const whatsappUrl = `https://wa.me/${
@@ -300,7 +300,7 @@ async function sendTravelFlightBookingConfirmationEmail(
       address: config.emails.travel.to[0],
     };
     const to = travelFlightBookingInfo.email;
-    const subject = `✅ Travel Flight Booking Form Received – Reference #${travelFlightBookingInfo.referenceNumber}`;
+    const subject = `✅ Flight Booking Request Received – Ref #${travelFlightBookingInfo.referenceNumber}`;
 
     const whatsappMessage = `I recently submitted a flight booking form and wanted to get an update on it. — Ref: ${travelFlightBookingInfo.referenceNumber}, Name: ${travelFlightBookingInfo.firstName} ${travelFlightBookingInfo.lastName},  Contact: ${travelFlightBookingInfo.phone}, Email: ${travelFlightBookingInfo.email}.`;
     const whatsappUrl = `https://wa.me/${
@@ -377,7 +377,7 @@ async function sendTravelPackageBookingConfirmationEmail(
       address: config.emails.travel.to[0],
     };
     const to = travelPackageBookingInfo.email;
-    const subject = `✅ Travel Package Booking Form Received – Reference #${travelPackageBookingInfo.referenceNumber}`;
+    const subject = `✅ Travel Package Booking Form Received – Ref #${travelPackageBookingInfo.referenceNumber}`;
 
     const whatsappMessage = `I recently submitted a package booking form and wanted to get an update on it. — Ref: ${travelPackageBookingInfo.referenceNumber}, Name: ${travelPackageBookingInfo.firstName} ${travelPackageBookingInfo.lastName},  Contact: ${travelPackageBookingInfo.phone}, Email: ${travelPackageBookingInfo.email}.`;
     const whatsappUrl = `https://wa.me/${
