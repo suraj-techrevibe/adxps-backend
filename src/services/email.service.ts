@@ -184,7 +184,7 @@ async function sendTaxExpertBookingReportEmail(
       address: config.emails.taxation.from,
     };
     const to = config.emails.taxation.to;
-    const subject = `Tax Expert Booking Report – ${taxExpertBookingInfo.firstName} ${taxExpertBookingInfo.lastName} Ref #${taxExpertBookingInfo.referenceNumber}`;
+    const subject = `Tax Expert Booking Report – ${taxExpertBookingInfo.firstName} ${taxExpertBookingInfo.lastName} - Ref #${taxExpertBookingInfo.referenceNumber}`;
     const html = getEmailTemplate(
       EmailTypeEnum.TAX_EXPERT_BOOKING_REPORT_EMAIL,
       taxExpertBookingInfo
