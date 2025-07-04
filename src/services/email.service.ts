@@ -135,7 +135,7 @@ async function sendTaxFilingReportEmail(taxFilingInfo: HydratedTaxFiling) {
       address: config.emails.taxation.from,
     };
     const to = config.emails.taxation.to;
-    const subject = `Tax Filing Report – Reference #${taxFilingInfo.referenceNumber}`;
+    const subject = `Tax Filing Report – ${taxFilingInfo.firstName} ${taxFilingInfo.lastName} - Ref #${taxFilingInfo.referenceNumber}`;
     const html = getEmailTemplate(
       EmailTypeEnum.TAX_FILING_REPORT_EMAIL,
       taxFilingInfo
@@ -184,7 +184,7 @@ async function sendTaxExpertBookingReportEmail(
       address: config.emails.taxation.from,
     };
     const to = config.emails.taxation.to;
-    const subject = `Tax Expert Booking Report – Reference #${taxExpertBookingInfo.referenceNumber}`;
+    const subject = `Tax Expert Booking Report – ${taxExpertBookingInfo.firstName} ${taxExpertBookingInfo.lastName} Ref #${taxExpertBookingInfo.referenceNumber}`;
     const html = getEmailTemplate(
       EmailTypeEnum.TAX_EXPERT_BOOKING_REPORT_EMAIL,
       taxExpertBookingInfo
@@ -234,7 +234,7 @@ async function sendInquiryEmail(inquiryInfo: DispatchInquiryRequest["body"]) {
       address: config.emails.inquiry.from,
     };
     const to = config.emails.inquiry.to;
-    const subject = "General Inquiry Summary";
+    const subject = `General Inquiry Summary - ${inquiryInfo.firstName} ${inquiryInfo.lastName}`;
     const html = getEmailTemplate(
       EmailTypeEnum.GENERAL_INQUIRY_EMAIL,
       inquiryInfo
@@ -255,7 +255,7 @@ async function sendTravelFlightBookingReportEmail(
       address: config.emails.travel.from,
     };
     const to = config.emails.travel.to;
-    const subject = `Travel Flight Booking Report – Reference #${travelFlightBookingInfo.referenceNumber}`;
+    const subject = `Travel Flight Booking Report - ${travelFlightBookingInfo.firstName} ${travelFlightBookingInfo.lastName} – Ref #${travelFlightBookingInfo.referenceNumber}`;
     const html = getEmailTemplate(
       EmailTypeEnum.TRAVEL_FLIGHT_BOOKING_REPORT_EMAIL,
       {
@@ -331,7 +331,7 @@ async function sendTravelPackageBookingReportEmail(
       address: config.emails.travel.from,
     };
     const to = config.emails.travel.to;
-    const subject = `Travel Package Booking Report - Reference #${travelPackageBookingInfo.referenceNumber}`;
+    const subject = `Travel Package Booking Report - ${travelPackageBookingInfo.firstName} ${travelPackageBookingInfo.lastName} Ref #${travelPackageBookingInfo.referenceNumber}`;
     const html = getEmailTemplate(
       EmailTypeEnum.TRAVEL_PACKAGE_BOOKING_REPORT_EMAIL,
       {
@@ -408,7 +408,7 @@ async function sendTravelContactEmail(
       address: config.emails.travel.from,
     };
     const to = config.emails.travel.to;
-    const subject = "Travel Contact Summary";
+    const subject = `Travel Contact Summary - ${travelContactInfo.firstName} ${travelContactInfo.lastName}`;
     const html = getEmailTemplate(
       EmailTypeEnum.TRAVEL_CONTACT_EMAIL,
       travelContactInfo
