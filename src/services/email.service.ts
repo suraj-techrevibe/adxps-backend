@@ -158,7 +158,7 @@ async function sendTaxFilingConfirmationEmail(
     const to = taxFilingInfo.email;
     const subject = `✅ Tax Filing Form Received – Reference #${taxFilingInfo.referenceNumber}`;
 
-    const whatsappMessage = `Can I get an update on my tax return — Ref: ${taxFilingInfo.referenceNumber}, Name: ${taxFilingInfo.firstName} ${taxFilingInfo.lastName}, TFN: ${taxFilingInfo.taxFileNumber}, Visa Status: ${taxFilingInfo.visaStatus}, Work Position: ${taxFilingInfo.workPosition}, Contact: ${taxFilingInfo.phone}, Email: ${taxFilingInfo.email}.`;
+    const whatsappMessage = `Can I get an update on my tax return — Ref: ${taxFilingInfo.referenceNumber}, Name: ${taxFilingInfo.firstName} ${taxFilingInfo.lastName}, TFN: ${taxFilingInfo.taxFileNumber}, Contact: ${taxFilingInfo.phone}, Email: ${taxFilingInfo.email}.`;
     const whatsappUrl = `https://wa.me/${
       config.whatsappNumbers.taxation
     }?text=${encodeURI(whatsappMessage)}`;
