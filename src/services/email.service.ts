@@ -331,7 +331,7 @@ async function sendTravelPackageBookingReportEmail(
       address: config.emails.travel.from,
     };
     const to = config.emails.travel.to;
-    const subject = `Travel Package Booking Report - ${travelPackageBookingInfo.firstName} ${travelPackageBookingInfo.lastName} Ref #${travelPackageBookingInfo.referenceNumber}`;
+    const subject = `Travel Package Booking Report - ${travelPackageBookingInfo.firstName} ${travelPackageBookingInfo.lastName} - Ref #${travelPackageBookingInfo.referenceNumber}`;
     const html = getEmailTemplate(
       EmailTypeEnum.TRAVEL_PACKAGE_BOOKING_REPORT_EMAIL,
       {
@@ -377,7 +377,7 @@ async function sendTravelPackageBookingConfirmationEmail(
       address: config.emails.travel.to[0],
     };
     const to = travelPackageBookingInfo.email;
-    const subject = `✅ Travel Package Booking Form Received – Ref #${travelPackageBookingInfo.referenceNumber}`;
+    const subject = `✅ Travel Package Request Received – Ref #${travelPackageBookingInfo.referenceNumber}`;
 
     const whatsappMessage = `I recently submitted a package booking form and wanted to get an update on it. — Ref: ${travelPackageBookingInfo.referenceNumber}, Name: ${travelPackageBookingInfo.firstName} ${travelPackageBookingInfo.lastName},  Contact: ${travelPackageBookingInfo.phone}, Email: ${travelPackageBookingInfo.email}.`;
     const whatsappUrl = `https://wa.me/${
