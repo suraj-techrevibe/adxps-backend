@@ -1,8 +1,13 @@
 import express from "express";
 import httpStatus from "http-status";
 
+import {
+  emailService,
+  googleSheetService,
+  travelService,
+  telegramService,
+} from "../services";
 import { catchAsync } from "../utils/catchAsync";
-import { emailService, googleSheetService, travelService } from "../services";
 
 const createTravelFlightBooking = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -16,6 +21,7 @@ const createTravelFlightBooking = catchAsync(
       googleSheetService.updateTravelFlightBookingSheet(
         travelFlightBookingInfo
       ),
+      telegramService.sendTravelFlightBookingMessage(travelFlightBookingInfo),
     ]);
     res.status(httpStatus.CREATED).send(travelFlightBookingInfo);
   }
@@ -35,6 +41,7 @@ const createTravelPackageBooking = catchAsync(
       googleSheetService.updateTravelPackageBookingSheet(
         travelPackageBookingInfo
       ),
+      telegramService.sendTravelPackageBookingMessage(travelPackageBookingInfo),
     ]);
     res.status(httpStatus.CREATED).send(travelPackageBookingInfo);
   }

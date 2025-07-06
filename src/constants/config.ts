@@ -30,6 +30,9 @@ export const envVarsSchema = z.object({
   TRAVEL_GOOGLESHEET_PACKAGE_BOOKING_PAGE: z.string(),
   TAXATION_WHATSAPP_NUMBER: z.coerce.number(),
   TRAVEL_WHATSAPP_NUMBER: z.coerce.number(),
+  TELEGRAM_BOT_TOKEN: z.string(),
+  TAXATION_TELEGRAM_GROUP_ID: z.string(),
+  TRAVEL_TELEGRAM_GROUP_ID: z.string(),
 });
 
 const { data: envVars, error, success } = envVarsSchema.safeParse(process.env);
@@ -92,5 +95,12 @@ export const config = {
   whatsappNumbers: {
     taxation: envVars.TAXATION_WHATSAPP_NUMBER,
     travel: envVars.TRAVEL_WHATSAPP_NUMBER,
+  },
+  telegram: {
+    botToken: envVars.TELEGRAM_BOT_TOKEN,
+    groupIds: {
+      taxation: envVars.TAXATION_TELEGRAM_GROUP_ID,
+      travel: envVars.TRAVEL_TELEGRAM_GROUP_ID,
+    },
   },
 };
