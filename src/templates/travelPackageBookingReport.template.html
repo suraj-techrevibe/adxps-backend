@@ -173,18 +173,22 @@
           <td>Departure Date</td>
           <td style="text-align: right">{{departureDate}}</td>
         </tr>
+        {{#each passengers.adults}}
         <tr>
           <td>Adults</td>
-          <td style="text-align: right">{{passengers.adults}}</td>
+          <td style="text-align: right">{{this}}</td>
         </tr>
+        {{/each}} {{#each passengers.children}}
         <tr>
           <td>Children</td>
-          <td style="text-align: right">{{passengers.children}}</td>
+          <td style="text-align: right">{{this}}</td>
         </tr>
+        {{/each}} {{#each passengers.infants}}
         <tr>
           <td>Infants</td>
-          <td style="text-align: right">{{passengers.infants}}</td>
+          <td style="text-align: right">{{this}}</td>
         </tr>
+        {{/each}}
         <tr>
           <td>Include Airport Pickup</td>
           <td style="text-align: right">{{includeAirportPickup}}</td>
