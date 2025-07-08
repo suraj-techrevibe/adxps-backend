@@ -3,22 +3,28 @@ import mongoose, { HydratedDocument } from "mongoose";
 import { IPaginateOptions, paginate, toJSON } from "../plugins";
 import { TicketCategoryEnum, TravelTypeEnum } from "../lib/enums";
 
+interface ITravelPassengerGroup {
+  adults: string[];
+  children: string[];
+  infants: string[];
+}
+
+interface ITravelFlightSegment {
+  ticketCategory: TicketCategoryEnum;
+  departureLocation: string;
+  destinationLocation: string;
+  departureDate: string;
+  passengers: ITravelPassengerGroup | null;
+}
+
 interface ITravelFlightBooking {
   firstName: string;
   lastName: string;
   phone: string;
   email: string;
   travelType: TravelTypeEnum;
-  ticketCategory: TicketCategoryEnum;
-  departureLocation: string;
-  destinationLocation: string;
-  departureDate: string;
+  segments: ITravelFlightSegment[];
   returnDate: string | null;
-  passengers: {
-    adults: string[];
-    children: string[];
-    infants: string[];
-  } | null;
   notes: string | null;
   hasAgreed: boolean;
   referenceNumber: string;
@@ -34,6 +40,52 @@ interface ITravelFlightBookingModel
   paginate: (filter: any, options: IPaginateOptions) => Promise<void>;
   toJSON: (schema: any) => Promise<void>;
 }
+
+const travelFlightSegmentSchema = new mongoose.Schema<ITravelFlightSegment>(
+  {
+    ticketCategory: {
+      type: String,
+      enum: Object.values(TicketCategoryEnum),
+      required: true,
+    },
+    departureLocation: {
+      type: String,
+      trim: true,
+      required: true,
+    },
+    destinationLocation: {
+      type: String,
+      trim: true,
+      required: true,
+    },
+    departureDate: {
+      type: String,
+      trim: true,
+      required: true,
+    },
+    passengers: {
+      type: {
+        adults: {
+          type: [String],
+          default: [],
+        },
+        children: {
+          type: [String],
+          default: [],
+        },
+        infants: {
+          type: [String],
+          default: [],
+        },
+      },
+      default: null,
+      _id: false,
+    },
+  },
+  {
+    _id: false,
+  }
+);
 
 const travelFlightBookingSchema = new mongoose.Schema<ITravelFlightBooking>(
   {
@@ -60,48 +112,14 @@ const travelFlightBookingSchema = new mongoose.Schema<ITravelFlightBooking>(
       enum: Object.values(TravelTypeEnum),
       required: true,
     },
-    ticketCategory: {
-      type: String,
-      enum: Object.values(TicketCategoryEnum),
-      required: true,
-    },
-    departureLocation: {
-      type: String,
-      trim: true,
-      required: true,
-    },
-    destinationLocation: {
-      type: String,
-      trim: true,
-      required: true,
-    },
-    departureDate: {
-      type: String,
-      trim: true,
+    segments: {
+      type: [travelFlightSegmentSchema],
       required: true,
     },
     returnDate: {
       type: String,
       trim: true,
       default: null,
-    },
-    passengers: {
-      type: {
-        adults: {
-          type: [String],
-          default: [],
-        },
-        children: {
-          type: [String],
-          default: [],
-        },
-        infants: {
-          type: [String],
-          default: [],
-        },
-      },
-      default: null,
-      _id: false,
     },
     notes: {
       type: String,

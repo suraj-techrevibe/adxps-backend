@@ -2,6 +2,43 @@ import { z } from "zod";
 
 import { TicketCategoryEnum, TravelTypeEnum } from "../lib/enums";
 
+const travelFlightSegmentSchema = z.object({
+  ticketCategory: z.nativeEnum(TicketCategoryEnum, {
+    message: "Ticket category is invalid",
+  }),
+  departureLocation: z
+    .string({
+      message: "Departure location is required",
+    })
+    .trim()
+    .nonempty({
+      message: "Departure location must not be empty",
+    }),
+  destinationLocation: z
+    .string({
+      message: "Destination location is required",
+    })
+    .trim()
+    .nonempty({
+      message: "Deestination location must not be empty",
+    }),
+  departureDate: z
+    .string({
+      message: "Departure date is required",
+    })
+    .trim()
+    .nonempty({
+      message: "Departure date must not be empty",
+    }),
+  passengers: z
+    .object({
+      adults: z.string().array().optional(),
+      children: z.string().array().optional(),
+      infants: z.string().array().optional(),
+    })
+    .optional(),
+});
+
 const createTravelFlightBooking = z.object({
   body: z.object({
     firstName: z.string({ message: "First name is required" }).trim().min(2, {
@@ -28,45 +65,18 @@ const createTravelFlightBooking = z.object({
     travelType: z.nativeEnum(TravelTypeEnum, {
       message: "Travel type is invalid",
     }),
-    ticketCategory: z.nativeEnum(TicketCategoryEnum, {
-      message: "Ticket category is invalid",
-    }),
-    departureLocation: z
-      .string({
-        message: "Departure location is required",
+    segments: z
+      .array(travelFlightSegmentSchema, {
+        message: "Segments is required",
       })
-      .trim()
-      .nonempty({
-        message: "Departure location must not be empty",
-      }),
-    destinationLocation: z
-      .string({
-        message: "Destination location is required",
-      })
-      .trim()
-      .nonempty({
-        message: "Deestination location must not be empty",
-      }),
-    departureDate: z
-      .string({
-        message: "Departure date is required",
-      })
-      .trim()
-      .nonempty({
-        message: "Departure date must not be empty",
+      .min(1, {
+        message: "Segments must have at least one item",
       }),
     returnDate: z
       .string({
         message: "Return date must be string",
       })
       .trim()
-      .optional(),
-    passengers: z
-      .object({
-        adults: z.string().array().optional(),
-        children: z.string().array().optional(),
-        infants: z.string().array().optional(),
-      })
       .optional(),
     notes: z
       .string({

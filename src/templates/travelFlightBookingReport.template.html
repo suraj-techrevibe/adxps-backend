@@ -157,6 +157,11 @@
           <td>Travel Type</td>
           <td style="text-align: right">{{travelType}}</td>
         </tr>
+        {{#each segments}} {{#ifEq ../travelType "MULTI_CITY"}}
+        <tr>
+          <td>Flight {{inc @index}}</td>
+        </tr>
+        {{/ifEq}}
         <tr>
           <td>Ticket Category</td>
           <td style="text-align: right">{{ticketCategory}}</td>
@@ -173,22 +178,27 @@
           <td>Departure Date</td>
           <td style="text-align: right">{{departureDate}}</td>
         </tr>
+        {{#each passengers.adults}}
+        <tr>
+          <td>Adults</td>
+          <td style="text-align: right">{{this}}</td>
+        </tr>
+        {{/each}} {{#each passengers.children}}
+        <tr>
+          <td>Children</td>
+          <td style="text-align: right">{{this}}</td>
+        </tr>
+        {{/each}} {{#each passengers.infants}}
+        <tr>
+          <td>Infants</td>
+          <td style="text-align: right">{{this}}</td>
+        </tr>
+        {{/each}} {{/each}} {{#ifEq travelType "TWO_WAY"}}
         <tr>
           <td>Return Date</td>
           <td style="text-align: right">{{returnDate}}</td>
         </tr>
-        <tr>
-          <td>Adults</td>
-          <td style="text-align: right">{{passengers.adults}}</td>
-        </tr>
-        <tr>
-          <td>Children</td>
-          <td style="text-align: right">{{passengers.children}}</td>
-        </tr>
-        <tr>
-          <td>Infants</td>
-          <td style="text-align: right">{{passengers.infants}}</td>
-        </tr>
+        {{/ifEq}}
       </tbody>
     </table>
 

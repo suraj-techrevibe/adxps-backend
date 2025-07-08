@@ -9,6 +9,7 @@ import {
 } from "../models";
 import { logger } from "../utils/logger";
 import { config } from "../constants/config";
+import { TravelTypeEnum } from "../lib/enums";
 
 function getGoogleSheetSInstance() {
   const scopes = ["https://www.googleapis.com/auth/spreadsheets"];
@@ -96,15 +97,12 @@ async function updateTaxFilingSheet(taxFilingInfo: HydratedTaxFiling) {
         taxFilingInfo.workPosition,
         taxFilingInfo.taxFileNumber,
         taxFilingInfo.numberOfJobsOnTax.toString(),
-
         taxFilingInfo.abn.hasIncomeOnABN ? "Yes" : "No",
         taxFilingInfo.abn.abnNumber ?? "",
         taxFilingInfo.abn.incomeOnABN?.toString() ?? "",
         taxFilingInfo.abn.totalClaimableExpenses?.toString() ?? "",
-
         taxFilingInfo.shareMarket.hasShareMarketTrade ? "Yes" : "No",
         taxFilingInfo.shareMarket.incomeOnShareMarket?.toString() ?? "",
-
         taxFilingInfo.spouse.hasSpouseForFullYear ? "Yes" : "No",
         taxFilingInfo.spouse.firstName ?? "",
         taxFilingInfo.spouse.lastName ?? "",
@@ -113,12 +111,10 @@ async function updateTaxFilingSheet(taxFilingInfo: HydratedTaxFiling) {
         taxFilingInfo.spouse.taxFileNumber ?? "",
         taxFilingInfo.spouse.hasResidency?.toString() ?? "",
         taxFilingInfo.spouse.taxableIncome?.toString() ?? "",
-
         taxFilingInfo.bank.bankName,
         taxFilingInfo.bank.bsbNumber,
         taxFilingInfo.bank.accountNumber,
         taxFilingInfo.bank.accountHolderName,
-
         taxFilingInfo.identificationDoc,
         taxFilingInfo.paymentDoc,
         taxFilingInfo.notes ?? "",
@@ -195,6 +191,21 @@ async function updateTravelFlightBookingSheet(
     const range = `${config.googleSheets.travel.pages.flightBooking}!A:P`;
     const spreadsheetId = config.googleSheets.travel.id;
 
+    const segmentsCombined = travelFlightBookingInfo.segments
+      .map((segment, index) => {
+        const adultsCombined = segment.passengers?.adults.join(", ") ?? "";
+        const childrenCombined = segment.passengers?.children.join(", ") ?? "";
+        const infantsCombined = segment.passengers?.infants.join(", ") ?? "";
+
+        let text = `Ticket Category: ${segment.ticketCategory} \nDeparture Location: ${segment.departureLocation} \nDestination Location: ${segment.destinationLocation} \nDeparture Date: ${segment.departureDate} \nAdults: ${adultsCombined} \nChildren: ${childrenCombined} \nInfants: ${infantsCombined}`;
+
+        if (travelFlightBookingInfo.travelType === TravelTypeEnum.MULTI_CITY) {
+          text = `Flight ${index + 1} \n` + text;
+        }
+        return text;
+      })
+      .join("\n\n");
+
     const values = [
       // [
       //   "Reference Number",
@@ -203,14 +214,8 @@ async function updateTravelFlightBookingSheet(
       //   "Phone",
       //   "Email",
       //   "Trave Type",
-      //   "Ticket Category",
-      //   "Departure Location",
-      //   "Destination Location",
-      //   "Departure Date",
+      //   "Segments",
       //   "Return Date",
-      //   "Adults",
-      //   "Children",
-      //   "Infants",
       //   "Notes",
       //   "Submitted At",
       // ],
@@ -221,20 +226,8 @@ async function updateTravelFlightBookingSheet(
         travelFlightBookingInfo.phone,
         travelFlightBookingInfo.email,
         travelFlightBookingInfo.travelType,
-        travelFlightBookingInfo.ticketCategory,
-        travelFlightBookingInfo.departureLocation,
-        travelFlightBookingInfo.destinationLocation,
-        travelFlightBookingInfo.departureDate,
+        segmentsCombined,
         travelFlightBookingInfo.returnDate ?? "",
-        travelFlightBookingInfo.passengers
-          ? travelFlightBookingInfo.passengers.adults.join(", ")
-          : "",
-        travelFlightBookingInfo.passengers
-          ? travelFlightBookingInfo.passengers.children.join(", ")
-          : "",
-        travelFlightBookingInfo.passengers
-          ? travelFlightBookingInfo.passengers.infants.join(", ")
-          : "",
         travelFlightBookingInfo.notes ?? "",
         travelFlightBookingInfo.createdAt,
       ],

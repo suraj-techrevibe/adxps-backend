@@ -1,6 +1,5 @@
 import path from "path";
 import { readFileSync } from "fs";
-import Handlebars from "handlebars";
 import Mail, { Address } from "nodemailer/lib/mailer";
 
 import {
@@ -10,6 +9,7 @@ import {
   HydratedTravelPackageBooking,
 } from "../models";
 import { logger } from "../utils/logger";
+import Handlebars from "../utils/handlebars";
 import { config } from "../constants/config";
 import { EmailTypeEnum } from "../lib/enums";
 import { transport } from "../utils/nodemailer";
@@ -258,31 +258,7 @@ async function sendTravelFlightBookingReportEmail(
     const subject = `Travel Flight Booking Report - ${travelFlightBookingInfo.firstName} ${travelFlightBookingInfo.lastName} – Ref #${travelFlightBookingInfo.referenceNumber}`;
     const html = getEmailTemplate(
       EmailTypeEnum.TRAVEL_FLIGHT_BOOKING_REPORT_EMAIL,
-      {
-        referenceNumber: travelFlightBookingInfo.referenceNumber,
-        firstName: travelFlightBookingInfo.firstName,
-        lastName: travelFlightBookingInfo.lastName,
-        phone: travelFlightBookingInfo.phone,
-        email: travelFlightBookingInfo.email,
-        travelType: travelFlightBookingInfo.travelType,
-        ticketCategory: travelFlightBookingInfo.ticketCategory,
-        departureLocation: travelFlightBookingInfo.departureLocation,
-        destinationLocation: travelFlightBookingInfo.destinationLocation,
-        departureDate: travelFlightBookingInfo.departureDate,
-        returnDate: travelFlightBookingInfo.returnDate,
-        passengers: {
-          adults: travelFlightBookingInfo.passengers
-            ? travelFlightBookingInfo.passengers.adults.join(", ")
-            : "",
-          children: travelFlightBookingInfo.passengers
-            ? travelFlightBookingInfo.passengers.children.join(", ")
-            : "",
-          infants: travelFlightBookingInfo.passengers
-            ? travelFlightBookingInfo.passengers.infants.join(", ")
-            : "",
-        },
-        notes: travelFlightBookingInfo.notes,
-      }
+      travelFlightBookingInfo
     );
 
     await sendEmail(from, to, subject, html);
@@ -334,32 +310,7 @@ async function sendTravelPackageBookingReportEmail(
     const subject = `Travel Package Booking Report - ${travelPackageBookingInfo.firstName} ${travelPackageBookingInfo.lastName} - Ref #${travelPackageBookingInfo.referenceNumber}`;
     const html = getEmailTemplate(
       EmailTypeEnum.TRAVEL_PACKAGE_BOOKING_REPORT_EMAIL,
-      {
-        referenceNumber: travelPackageBookingInfo.referenceNumber,
-        firstName: travelPackageBookingInfo.firstName,
-        lastName: travelPackageBookingInfo.lastName,
-        phone: travelPackageBookingInfo.phone,
-        email: travelPackageBookingInfo.email,
-        address: travelPackageBookingInfo.address,
-        packageName: travelPackageBookingInfo.packageName,
-        duration: travelPackageBookingInfo.duration,
-        destinationLocation: travelPackageBookingInfo.destinationLocation,
-        departureDate: travelPackageBookingInfo.departureDate,
-        passengers: {
-          adults: travelPackageBookingInfo.passengers
-            ? travelPackageBookingInfo.passengers.adults.join(", ")
-            : "",
-          children: travelPackageBookingInfo.passengers
-            ? travelPackageBookingInfo.passengers.children.join(", ")
-            : "",
-          infants: travelPackageBookingInfo.passengers
-            ? travelPackageBookingInfo.passengers.infants.join(", ")
-            : "",
-        },
-        includeAirportPickup: travelPackageBookingInfo.includeAirportPickup,
-        includeHotelBooking: travelPackageBookingInfo.includeHotelBooking,
-        notes: travelPackageBookingInfo.notes,
-      }
+      travelPackageBookingInfo
     );
 
     await sendEmail(from, to, subject, html);
