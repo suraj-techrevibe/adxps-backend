@@ -7,6 +7,7 @@ import {
 import { logger } from "../utils/logger";
 import { config } from "../constants/config";
 import { TelegramMessageResponse } from "../lib/types/telegramMessage.type";
+import { TravelTypeEnum } from "../lib/enums";
 
 type MessagePayload = {
   chat_id: string;
@@ -38,7 +39,48 @@ async function sendTravelFlightBookingMessage(
   travelFlightBookingInfo: HydratedTravelFlightBooking
 ) {
   try {
-    const text = `A travel flight booking form has been submitted. — Ref: #${travelFlightBookingInfo.referenceNumber}, Name: ${travelFlightBookingInfo.firstName} ${travelFlightBookingInfo.lastName},  Contact: ${travelFlightBookingInfo.phone}, Email: ${travelFlightBookingInfo.email}.`;
+    let text = `A travel flight booking form has been submitted. \n\nRef: #${travelFlightBookingInfo.referenceNumber} \nName: ${travelFlightBookingInfo.firstName} ${travelFlightBookingInfo.lastName}  \nContact: ${travelFlightBookingInfo.phone} \nEmail: ${travelFlightBookingInfo.email} \nTravel Type: ${travelFlightBookingInfo.travelType}`;
+
+    let segmentsText = travelFlightBookingInfo.segments
+      .map((segment, index) => {
+        const lines = [];
+        const adultsText = (segment.passengers?.adults ?? []).join(", ");
+        const childrenText = (segment.passengers?.children ?? []).join(", ");
+        const infantsText = (segment.passengers?.infants ?? []).join(", ");
+
+        if (travelFlightBookingInfo.segments.length === 1) {
+          lines.push("");
+        } else if (travelFlightBookingInfo.segments.length > 1) {
+          lines.push(`\n\nFlight ${index + 1}`);
+        }
+
+        lines.push(
+          `Ticket Category: ${segment.ticketCategory}`,
+          `From: ${segment.departureLocation}`,
+          `To: ${segment.destinationLocation}`,
+          `Departure Date: ${segment.departureDate}`
+        );
+
+        if (adultsText.length) lines.push(`Adults: ${adultsText}`);
+        if (childrenText.length) lines.push(`Children: ${childrenText}`);
+        if (infantsText.length) lines.push(`Infants: ${infantsText}`);
+
+        return lines.join("\n");
+      })
+      .join("");
+
+    text += segmentsText;
+
+    if (travelFlightBookingInfo.returnDate) {
+      text += `\nReturn Date: ${travelFlightBookingInfo.returnDate}`;
+    }
+
+    if (travelFlightBookingInfo.notes?.length) {
+      if (travelFlightBookingInfo.segments.length > 1) {
+        text += "\n";
+      }
+      text += `\nNotes: ${travelFlightBookingInfo.notes}`;
+    }
 
     return await sendMessage({
       chat_id: config.telegram.groupIds.travel,
@@ -53,7 +95,31 @@ async function sendTravelPackageBookingMessage(
   travelPackageBookingInfo: HydratedTravelPackageBooking
 ) {
   try {
-    const text = `A travel package booking form has been submitted. — Ref: #${travelPackageBookingInfo.referenceNumber}, Name: ${travelPackageBookingInfo.firstName} ${travelPackageBookingInfo.lastName},  Contact: ${travelPackageBookingInfo.phone}, Email: ${travelPackageBookingInfo.email}.`;
+    let text = `A travel package booking form has been submitted. \n\nRef: #${travelPackageBookingInfo.referenceNumber} \nName: ${travelPackageBookingInfo.firstName} ${travelPackageBookingInfo.lastName} \nContact: ${travelPackageBookingInfo.phone} \nEmail: ${travelPackageBookingInfo.email} \nAddress: ${travelPackageBookingInfo.address} \nPackage Name: ${travelPackageBookingInfo.packageName} \nduration: ${travelPackageBookingInfo.duration} \ndestinationLocation: ${travelPackageBookingInfo.destinationLocation} \nDeparture Date: ${travelPackageBookingInfo.departureDate}`;
+
+    const adultsText = (travelPackageBookingInfo.passengers?.adults ?? []).join(
+      ", "
+    );
+    const childrenText = (
+      travelPackageBookingInfo.passengers?.children ?? []
+    ).join(", ");
+    const infantsText = (
+      travelPackageBookingInfo.passengers?.infants ?? []
+    ).join(", ");
+
+    if (adultsText.length) {
+      text += `\nAdults: ${adultsText}`;
+    }
+    if (childrenText.length) {
+      text += `\nChildren: ${childrenText}`;
+    }
+    if (infantsText.length) {
+      text += `\nInfants: ${infantsText}`;
+    }
+
+    if (travelPackageBookingInfo.notes?.length) {
+      text += `\nNotes: ${travelPackageBookingInfo.notes}`;
+    }
 
     return await sendMessage({
       chat_id: config.telegram.groupIds.travel,
