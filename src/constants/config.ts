@@ -31,7 +31,6 @@ export const envVarsSchema = z.object({
   TAXATION_WHATSAPP_NUMBER: z.coerce.number(),
   TRAVEL_WHATSAPP_NUMBER: z.coerce.number(),
   TELEGRAM_BOT_TOKEN: z.string(),
-  TAXATION_TELEGRAM_GROUP_ID: z.string(),
   TRAVEL_TELEGRAM_GROUP_ID: z.string(),
 });
 
@@ -99,7 +98,6 @@ export const config = {
   telegram: {
     botToken: envVars.TELEGRAM_BOT_TOKEN,
     groupIds: {
-      taxation: envVars.TAXATION_TELEGRAM_GROUP_ID,
       travel: envVars.TRAVEL_TELEGRAM_GROUP_ID,
     },
   },

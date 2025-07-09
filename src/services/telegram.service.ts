@@ -34,34 +34,6 @@ async function sendMessage(
   return (await res.json()) as TelegramMessageResponse;
 }
 
-async function sendTaxFilingMessage(taxFilingInfo: HydratedTaxFiling) {
-  try {
-    const text = `A tax filing form has been submitted. — Ref: #${taxFilingInfo.referenceNumber}, Name: ${taxFilingInfo.firstName} ${taxFilingInfo.lastName},  Contact: ${taxFilingInfo.phone}, Email: ${taxFilingInfo.email}.`;
-
-    return await sendMessage({
-      chat_id: config.telegram.groupIds.taxation,
-      text,
-    });
-  } catch (error) {
-    logger.error(error);
-  }
-}
-
-async function sendTaxExpertBookingMessage(
-  taxExpertBookingInfo: HydratedTaxExpertBooking
-) {
-  try {
-    const text = `A tax expert booking form has been submitted. — Ref: #${taxExpertBookingInfo.referenceNumber}, Name: ${taxExpertBookingInfo.firstName} ${taxExpertBookingInfo.lastName},  Contact: ${taxExpertBookingInfo.phone}, Email: ${taxExpertBookingInfo.email}.`;
-
-    return await sendMessage({
-      chat_id: config.telegram.groupIds.taxation,
-      text,
-    });
-  } catch (error) {
-    logger.error(error);
-  }
-}
-
 async function sendTravelFlightBookingMessage(
   travelFlightBookingInfo: HydratedTravelFlightBooking
 ) {
@@ -92,9 +64,4 @@ async function sendTravelPackageBookingMessage(
   }
 }
 
-export {
-  sendTaxFilingMessage,
-  sendTaxExpertBookingMessage,
-  sendTravelFlightBookingMessage,
-  sendTravelPackageBookingMessage,
-};
+export { sendTravelFlightBookingMessage, sendTravelPackageBookingMessage };
