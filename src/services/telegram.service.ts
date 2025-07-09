@@ -1,13 +1,10 @@
 import {
-  HydratedTaxExpertBooking,
-  HydratedTaxFiling,
   HydratedTravelFlightBooking,
   HydratedTravelPackageBooking,
 } from "../models";
 import { logger } from "../utils/logger";
 import { config } from "../constants/config";
 import { TelegramMessageResponse } from "../lib/types/telegramMessage.type";
-import { TravelTypeEnum } from "../lib/enums";
 
 type MessagePayload = {
   chat_id: string;
