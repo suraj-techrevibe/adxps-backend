@@ -199,7 +199,7 @@ async function updateTravelFlightBookingSheet(
 
         let text = `Ticket Category: ${segment.ticketCategory} \nDeparture Location: ${segment.departureLocation} \nDestination Location: ${segment.destinationLocation} \nDeparture Date: ${segment.departureDate} \nAdults: ${adultsCombined} \nChildren: ${childrenCombined} \nInfants: ${infantsCombined}`;
 
-        if (travelFlightBookingInfo.travelType === TravelTypeEnum.MULTI_CITY) {
+        if (travelFlightBookingInfo.segments.length > 1) {
           text = `Flight ${index + 1} \n` + text;
         }
         return text;
