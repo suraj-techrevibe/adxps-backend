@@ -27,6 +27,7 @@ export const envVarsSchema = z.object({
   TAXATION_GOOGLESHEET_EXPERT_BOOKING_PAGE: z.string(),
   TRAVEL_GOOGLESHEET_ID: z.string(),
   TRAVEL_GOOGLESHEET_FLIGHT_BOOKING_PAGE: z.string(),
+  TRAVEL_GOOGLESHEET_MULTI_FLIGHT_BOOKING_PAGE: z.string(),
   TRAVEL_GOOGLESHEET_PACKAGE_BOOKING_PAGE: z.string(),
   TAXATION_WHATSAPP_NUMBER: z.coerce.number(),
   TRAVEL_WHATSAPP_NUMBER: z.coerce.number(),
@@ -87,6 +88,8 @@ export const config = {
       id: envVars.TRAVEL_GOOGLESHEET_ID,
       pages: {
         flightBooking: envVars.TRAVEL_GOOGLESHEET_FLIGHT_BOOKING_PAGE,
+        multiFlightBooking:
+          envVars.TRAVEL_GOOGLESHEET_MULTI_FLIGHT_BOOKING_PAGE,
         packageBooking: envVars.TRAVEL_GOOGLESHEET_PACKAGE_BOOKING_PAGE,
       },
     },

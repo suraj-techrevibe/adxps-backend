@@ -184,11 +184,89 @@ async function updateTaxExpertBookingSheet(
   }
 }
 
-async function updateTravelFlightBookingSheet(
+async function updateSimpleTravelFlightBookingSheet(
   travelFlightBookingInfo: HydratedTravelFlightBooking
 ) {
   try {
     const range = `${config.googleSheets.travel.pages.flightBooking}!A:P`;
+    const spreadsheetId = config.googleSheets.travel.id;
+
+    const values = [
+      // [
+      //   "Reference Number",
+      //   "First Name",
+      //   "Last Name",
+      //   "Phone",
+      //   "Email",
+      //   "Trave Type",
+      //   "Ticket Category",
+      //   "Departure Location",
+      //   "Destination Location",
+      //   "Departure Date",
+      //   "Return Date",
+      //   "Adults",
+      //   "Children",
+      //   "Infants",
+      //   "Notes",
+      //   "Submitted At",
+      // ],
+      [
+        travelFlightBookingInfo.referenceNumber,
+        travelFlightBookingInfo.firstName,
+        travelFlightBookingInfo.lastName,
+        travelFlightBookingInfo.phone,
+        travelFlightBookingInfo.email,
+        travelFlightBookingInfo.travelType,
+        travelFlightBookingInfo.segments.length
+          ? travelFlightBookingInfo.segments[0].ticketCategory
+          : "",
+        travelFlightBookingInfo.segments.length
+          ? travelFlightBookingInfo.segments[0].departureLocation
+          : "",
+        travelFlightBookingInfo.segments.length
+          ? travelFlightBookingInfo.segments[0].destinationLocation
+          : "",
+        travelFlightBookingInfo.segments.length
+          ? travelFlightBookingInfo.segments[0].departureDate
+          : "",
+        travelFlightBookingInfo.returnDate ?? "",
+        travelFlightBookingInfo.segments.length &&
+        travelFlightBookingInfo.segments[0].passengers
+          ? travelFlightBookingInfo.segments[0].passengers.adults.join(", ")
+          : "",
+        travelFlightBookingInfo.segments.length &&
+        travelFlightBookingInfo.segments[0].passengers
+          ? travelFlightBookingInfo.segments[0].passengers.children.join(", ")
+          : "",
+        travelFlightBookingInfo.segments.length &&
+        travelFlightBookingInfo.segments[0].passengers
+          ? travelFlightBookingInfo.segments[0].passengers.infants.join(", ")
+          : "",
+        travelFlightBookingInfo.notes ?? "",
+        travelFlightBookingInfo.createdAt,
+      ],
+    ];
+
+    const googleSheetsInstance = getGoogleSheetSInstance();
+
+    return await googleSheetsInstance.spreadsheets.values.append({
+      spreadsheetId,
+      range,
+      valueInputOption: "USER_ENTERED",
+      requestBody: {
+        values,
+      },
+    });
+  } catch (error) {
+    logger.error(error);
+  }
+}
+
+async function updateMultiTravelFlightBookingSheet(
+  travelFlightBookingInfo: HydratedTravelFlightBooking
+) {
+  try {
+    const range = `${config.googleSheets.travel.pages.multiFlightBooking}!A:I`;
     const spreadsheetId = config.googleSheets.travel.id;
 
     const segmentsCombined = travelFlightBookingInfo.segments
@@ -215,7 +293,6 @@ async function updateTravelFlightBookingSheet(
       //   "Email",
       //   "Trave Type",
       //   "Segments",
-      //   "Return Date",
       //   "Notes",
       //   "Submitted At",
       // ],
@@ -227,7 +304,6 @@ async function updateTravelFlightBookingSheet(
         travelFlightBookingInfo.email,
         travelFlightBookingInfo.travelType,
         segmentsCombined,
-        travelFlightBookingInfo.returnDate ?? "",
         travelFlightBookingInfo.notes ?? "",
         travelFlightBookingInfo.createdAt,
       ],
@@ -245,6 +321,16 @@ async function updateTravelFlightBookingSheet(
     });
   } catch (error) {
     logger.error(error);
+  }
+}
+
+async function updateTravelFlightBookingSheet(
+  travelFlightBookingInfo: HydratedTravelFlightBooking
+) {
+  if (travelFlightBookingInfo.travelType === TravelTypeEnum.MULTI_CITY) {
+    return updateMultiTravelFlightBookingSheet(travelFlightBookingInfo);
+  } else {
+    return updateSimpleTravelFlightBookingSheet(travelFlightBookingInfo);
   }
 }
 
