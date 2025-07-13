@@ -1,5 +1,6 @@
 import mongoose, { HydratedDocument } from "mongoose";
 
+import { ITimestamps } from "../lib/types/timestamps.type";
 import { IPaginateOptions, paginate, toJSON } from "../plugins";
 import { GenderEnum, SalutationEnum, VisaStatusEnum } from "../lib/enums";
 
@@ -54,11 +55,6 @@ interface ITaxFiling {
   notes: string | null;
   hasAgreed: boolean;
   referenceNumber: string;
-}
-
-interface ITimestamps {
-  createdAt: string;
-  updatedAt: string;
 }
 
 interface ITaxFilingModel extends mongoose.Model<ITaxFiling & ITimestamps> {

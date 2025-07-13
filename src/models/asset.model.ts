@@ -1,5 +1,6 @@
 import mongoose, { HydratedDocument } from "mongoose";
 
+import { ITimestamps } from "../lib/types/timestamps.type";
 import { IPaginateOptions, paginate, toJSON } from "../plugins";
 
 interface IAsset {
@@ -9,11 +10,6 @@ interface IAsset {
   bytes: number;
   url: string;
   originalFilename: string;
-}
-
-interface ITimestamps {
-  createdAt: string;
-  updatedAt: string;
 }
 
 interface IAssetModel extends mongoose.Model<IAsset & ITimestamps> {

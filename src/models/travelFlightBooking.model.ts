@@ -1,5 +1,6 @@
 import mongoose, { HydratedDocument } from "mongoose";
 
+import { ITimestamps } from "../lib/types/timestamps.type";
 import { IPaginateOptions, paginate, toJSON } from "../plugins";
 import { TicketCategoryEnum, TravelTypeEnum } from "../lib/enums";
 
@@ -28,11 +29,6 @@ interface ITravelFlightBooking {
   notes: string | null;
   hasAgreed: boolean;
   referenceNumber: string;
-}
-
-interface ITimestamps {
-  createdAt: string;
-  updatedAt: string;
 }
 
 interface ITravelFlightBookingModel

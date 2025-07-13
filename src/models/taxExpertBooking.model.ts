@@ -1,5 +1,6 @@
 import mongoose, { HydratedDocument } from "mongoose";
 
+import { ITimestamps } from "../lib/types/timestamps.type";
 import { IPaginateOptions, paginate, toJSON } from "../plugins";
 
 interface ITaxExpertBooking {
@@ -12,11 +13,6 @@ interface ITaxExpertBooking {
   notes: string | null;
   hasAgreed: boolean;
   referenceNumber: string;
-}
-
-interface ITimestamps {
-  createdAt: string;
-  updatedAt: string;
 }
 
 interface ITaxExpertBookingModel
