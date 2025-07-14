@@ -1,62 +1,53 @@
 import httpStatus from "http-status";
 
 import { ApiError } from "../utils/apiError";
+import { travelValidation } from "../validations";
 import { travelFlightBookingModel, travelPackageBookingModel } from "../models";
-import {
-  CreateTravelFlightBookingRequest,
-  CreateTravelPackageBookingRequest,
-} from "../validations/travel.validation";
 
-async function generateRefNumForTravelFlightBooking() {
-  let ref: string = "";
-  let attempts: number = 0;
+async function getTravelFlightBookingRef(): Promise<string> {
+  const MAX_ATTEMPTS = 100;
 
-  do {
-    if (attempts > 100) {
-      throw new ApiError(
-        httpStatus.INTERNAL_SERVER_ERROR,
-        "Failed to generate reference number"
-      );
-    }
-    ref = Math.floor(100000 + Math.random() * 900000).toString();
-    attempts = attempts + 1;
+  for (let attempts = 0; attempts < MAX_ATTEMPTS; attempts++) {
+    const ref = Math.floor(100000 + Math.random() * 900000).toString();
 
-    const isExist = await travelFlightBookingModel.exists({
+    const exists = await travelFlightBookingModel.exists({
       referenceNumber: ref,
     });
-    if (!isExist) break;
-  } while (true);
+    if (!exists) {
+      return ref;
+    }
+  }
 
-  return ref;
+  throw new ApiError(
+    httpStatus.INTERNAL_SERVER_ERROR,
+    "Failed to generate unique reference number"
+  );
 }
 
-async function generateRefNumForTravelPackageBooking() {
-  let ref: string = "";
-  let attempts: number = 0;
+async function getTravelPackageBookingRef(): Promise<string> {
+  const MAX_ATTEMPTS = 100;
 
-  do {
-    if (attempts > 100) {
-      throw new ApiError(
-        httpStatus.INTERNAL_SERVER_ERROR,
-        "Failed to generate reference number"
-      );
-    }
-    ref = Math.floor(100000 + Math.random() * 900000).toString();
-    attempts = attempts + 1;
+  for (let attempts = 0; attempts < MAX_ATTEMPTS; attempts++) {
+    const ref = Math.floor(100000 + Math.random() * 900000).toString();
 
-    const isExist = await travelPackageBookingModel.exists({
+    const exists = await travelPackageBookingModel.exists({
       referenceNumber: ref,
     });
-    if (!isExist) break;
-  } while (true);
+    if (!exists) {
+      return ref;
+    }
+  }
 
-  return ref;
+  throw new ApiError(
+    httpStatus.INTERNAL_SERVER_ERROR,
+    "Failed to generate unique reference number"
+  );
 }
 
 async function createTravelFlightBooking(
-  payload: CreateTravelFlightBookingRequest
+  payload: travelValidation.CreateTravelFlightBookingRequest["body"]
 ) {
-  const referenceNumber = await generateRefNumForTravelFlightBooking();
+  const referenceNumber = await getTravelFlightBookingRef();
   return await travelFlightBookingModel.create({
     ...payload,
     referenceNumber,
@@ -64,9 +55,9 @@ async function createTravelFlightBooking(
 }
 
 async function createTravelPackageBooking(
-  payload: CreateTravelPackageBookingRequest
+  payload: travelValidation.CreateTravelPackageBookingRequest["body"]
 ) {
-  const referenceNumber = await generateRefNumForTravelPackageBooking();
+  const referenceNumber = await getTravelPackageBookingRef();
   return await travelPackageBookingModel.create({
     ...payload,
     referenceNumber,
