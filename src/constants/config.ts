@@ -22,6 +22,8 @@ export const envVarsSchema = z.object({
   INQUIRY_EMAIL_TO: z.string(),
   TRAVEL_EMAIL_FROM: z.string(),
   TRAVEL_EMAIL_TO: z.string(),
+  CONSULT_EMAIL_FROM: z.string(),
+  CONSULT_EMAIL_TO: z.string(),
   TAXATION_GOOGLESHEET_ID: z.string(),
   TAXATION_GOOGLESHEET_TAX_FILING_PAGE: z.string(),
   TAXATION_GOOGLESHEET_EXPERT_BOOKING_PAGE: z.string(),
@@ -29,10 +31,14 @@ export const envVarsSchema = z.object({
   TRAVEL_GOOGLESHEET_FLIGHT_BOOKING_PAGE: z.string(),
   TRAVEL_GOOGLESHEET_MULTI_FLIGHT_BOOKING_PAGE: z.string(),
   TRAVEL_GOOGLESHEET_PACKAGE_BOOKING_PAGE: z.string(),
+  CONSULT_GOOGLESHEET_ID: z.string(),
+  CONSULT_GOOGLESHEET_APPOINTMENT_BOOKING_PAGE: z.string(),
   TAXATION_WHATSAPP_NUMBER: z.coerce.number(),
   TRAVEL_WHATSAPP_NUMBER: z.coerce.number(),
+  CONSULT_WHATSAPP_NUMBER: z.coerce.number(),
   TELEGRAM_BOT_TOKEN: z.string(),
   TRAVEL_TELEGRAM_GROUP_ID: z.string(),
+  CONSULT_TELEGRAM_GROUP_ID: z.string(),
 });
 
 const { data: envVars, error, success } = envVarsSchema.safeParse(process.env);
@@ -75,6 +81,10 @@ export const config = {
       from: envVars.TRAVEL_EMAIL_FROM,
       to: envVars.TRAVEL_EMAIL_TO.split(","),
     },
+    consult: {
+      from: envVars.CONSULT_EMAIL_FROM,
+      to: envVars.CONSULT_EMAIL_TO.split(","),
+    },
   },
   googleSheets: {
     taxation: {
@@ -93,15 +103,24 @@ export const config = {
         packageBooking: envVars.TRAVEL_GOOGLESHEET_PACKAGE_BOOKING_PAGE,
       },
     },
+    consult: {
+      id: envVars.CONSULT_GOOGLESHEET_ID,
+      pages: {
+        appointmentBooking:
+          envVars.CONSULT_GOOGLESHEET_APPOINTMENT_BOOKING_PAGE,
+      },
+    },
   },
   whatsappNumbers: {
     taxation: envVars.TAXATION_WHATSAPP_NUMBER,
     travel: envVars.TRAVEL_WHATSAPP_NUMBER,
+    consult: envVars.CONSULT_WHATSAPP_NUMBER,
   },
   telegram: {
     botToken: envVars.TELEGRAM_BOT_TOKEN,
     groupIds: {
       travel: envVars.TRAVEL_TELEGRAM_GROUP_ID,
+      consult: envVars.CONSULT_TELEGRAM_GROUP_ID,
     },
   },
 };
