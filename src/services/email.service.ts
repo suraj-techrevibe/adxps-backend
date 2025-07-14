@@ -3,6 +3,7 @@ import { readFileSync } from "fs";
 import Mail, { Address } from "nodemailer/lib/mailer";
 
 import {
+  HydratedConsultAppointmentBooking,
   HydratedTaxExpertBooking,
   HydratedTaxFiling,
   HydratedTravelFlightBooking,
@@ -13,8 +14,7 @@ import Handlebars from "../utils/handlebars";
 import { config } from "../constants/config";
 import { EmailTypeEnum } from "../lib/enums";
 import { transport } from "../utils/nodemailer";
-import { DispatchInquiryRequest } from "../validations/inquiry.validation";
-import { SubmitTravelContactRequest } from "../validations/travel.validation";
+import { inquiryValidation, travelValidation } from "../validations";
 
 function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
   let source: string = "";
@@ -107,6 +107,26 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
     case EmailTypeEnum.TRAVEL_CONTACT_EMAIL:
       source = readFileSync(
         path.join(__dirname, "../templates/travelContact.template.html"),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.CONSULT_APPOINTMENT_BOOKING_REPORT_EMAIL:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/consultAppointmentBookingReport.template.html"
+        ),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.CONSULT_APPOINTMENT_BOOKING_CONFIRMATION_EMAIL:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/consultAppointmentBookingConfirmation.template.html"
+        ),
         "utf-8"
       );
       break;
@@ -227,7 +247,9 @@ async function sendTaxExpertBookingConfirmationEmail(
   }
 }
 
-async function sendInquiryEmail(inquiryInfo: DispatchInquiryRequest["body"]) {
+async function sendInquiryEmail(
+  inquiryInfo: inquiryValidation.DispatchInquiryRequest["body"]
+) {
   try {
     const from = {
       name: "AD Admin",
@@ -351,7 +373,7 @@ async function sendTravelPackageBookingConfirmationEmail(
 }
 
 async function sendTravelContactEmail(
-  travelContactInfo: SubmitTravelContactRequest["body"]
+  travelContactInfo: travelValidation.SubmitTravelContactRequest["body"]
 ) {
   try {
     const from = {
@@ -371,6 +393,58 @@ async function sendTravelContactEmail(
   }
 }
 
+async function sendConsultAppointmentBookingReportEmail(
+  consultAppointmentBookingInfo: HydratedConsultAppointmentBooking
+) {
+  try {
+    const from = {
+      name: "AD Admin",
+      address: config.emails.consult.from,
+    };
+    const to = config.emails.consult.to;
+    const subject = `Consult Appointment Booking Summary - ${consultAppointmentBookingInfo.firstName} ${consultAppointmentBookingInfo.lastName}`;
+    const html = getEmailTemplate(
+      EmailTypeEnum.CONSULT_APPOINTMENT_BOOKING_REPORT_EMAIL,
+      consultAppointmentBookingInfo
+    );
+
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
+async function sendConsultAppointmentBookingConfirmationEmail(
+  consultAppointmentBookingInfo: HydratedConsultAppointmentBooking
+) {
+  try {
+    const from = {
+      name: "AD Consult",
+      address: config.emails.consult.to[0],
+    };
+    const to = consultAppointmentBookingInfo.email;
+    const subject = `✅ Consult Appointment Request Received – Ref #${consultAppointmentBookingInfo.referenceNumber}`;
+
+    const whatsappMessage = `I recently submitted an appointment booking form and wanted to get an update on it. — Ref: ${consultAppointmentBookingInfo.referenceNumber}, Name: ${consultAppointmentBookingInfo.firstName} ${consultAppointmentBookingInfo.lastName},  Contact: ${consultAppointmentBookingInfo.phone}, Email: ${consultAppointmentBookingInfo.email}.`;
+    const whatsappUrl = `https://wa.me/${
+      config.whatsappNumbers.consult
+    }?text=${encodeURI(whatsappMessage)}`;
+
+    const html = getEmailTemplate(
+      EmailTypeEnum.CONSULT_APPOINTMENT_BOOKING_CONFIRMATION_EMAIL,
+      {
+        firstName: consultAppointmentBookingInfo.firstName,
+        referenceNumber: consultAppointmentBookingInfo.referenceNumber,
+        whatsappUrl: whatsappUrl,
+      }
+    );
+
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
 export {
   sendTaxFilingReportEmail,
   sendTaxFilingConfirmationEmail,
@@ -382,4 +456,6 @@ export {
   sendTravelPackageBookingReportEmail,
   sendTravelPackageBookingConfirmationEmail,
   sendTravelContactEmail,
+  sendConsultAppointmentBookingReportEmail,
+  sendConsultAppointmentBookingConfirmationEmail,
 };
