@@ -13,4 +13,11 @@ router
     consultController.createConsultAppointmentBooking
   );
 
+router
+  .route("/instructor-booking")
+  .post(
+    validate(consultValidation.createConsultInstructorBooking),
+    consultController.createConsultInstructorBooking
+  );
+
 export default router;

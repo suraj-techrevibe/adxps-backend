@@ -31,4 +31,26 @@ const createConsultAppointmentBooking = catchAsync(
   }
 );
 
-export { createConsultAppointmentBooking };
+const createConsultInstructorBooking = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const consultInstructorBookingInfo =
+      await consultService.createConsultInstructorBooking(req.body);
+    await Promise.allSettled([
+      emailService.sendConsultInstructorBookingReportEmail(
+        consultInstructorBookingInfo
+      ),
+      emailService.sendConsultInstructorBookingConfirmationEmail(
+        consultInstructorBookingInfo
+      ),
+      googleSheetService.updateConsultInstructorBookingSheet(
+        consultInstructorBookingInfo
+      ),
+      telegramService.sendConsultInstructorBookingMessage(
+        consultInstructorBookingInfo
+      ),
+    ]);
+    res.status(httpStatus.CREATED).send(consultInstructorBookingInfo);
+  }
+);
+
+export { createConsultAppointmentBooking, createConsultInstructorBooking };

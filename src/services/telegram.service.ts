@@ -1,5 +1,6 @@
 import {
   HydratedConsultAppointmentBooking,
+  HydratedConsultInstructorBooking,
   HydratedTravelFlightBooking,
   HydratedTravelPackageBooking,
 } from "../models";
@@ -143,8 +144,24 @@ async function sendConsultAppointmentBookingMessage(
   }
 }
 
+async function sendConsultInstructorBookingMessage(
+  consultInstructorBookingInfo: HydratedConsultInstructorBooking
+) {
+  try {
+    let text = `A consult instructor booking form has been submitted. \n\nRef: #${consultInstructorBookingInfo.referenceNumber} \nName: ${consultInstructorBookingInfo.firstName} ${consultInstructorBookingInfo.lastName} \nContact: ${consultInstructorBookingInfo.phone} \nEmail: ${consultInstructorBookingInfo.email} \nService: ${consultInstructorBookingInfo.service} \nDesired Score: ${consultInstructorBookingInfo.desiredScore} \nGoal: ${consultInstructorBookingInfo.goal} \nMode: ${consultInstructorBookingInfo.mode} \nNotes: ${consultInstructorBookingInfo.notes}`;
+
+    return await sendMessage({
+      chat_id: config.telegram.groupIds.consult,
+      text,
+    });
+  } catch (error) {
+    logger.error(error);
+  }
+}
+
 export {
   sendTravelFlightBookingMessage,
   sendTravelPackageBookingMessage,
   sendConsultAppointmentBookingMessage,
+  sendConsultInstructorBookingMessage,
 };

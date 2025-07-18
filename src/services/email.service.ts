@@ -4,6 +4,7 @@ import Mail, { Address } from "nodemailer/lib/mailer";
 
 import {
   HydratedConsultAppointmentBooking,
+  HydratedConsultInstructorBooking,
   HydratedTaxExpertBooking,
   HydratedTaxFiling,
   HydratedTravelFlightBooking,
@@ -126,6 +127,26 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
         path.join(
           __dirname,
           "../templates/consultAppointmentBookingConfirmation.template.html"
+        ),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.CONSULT_INSTRUCTOR_BOOKING_REPORT_EMAIL:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/consultInstructorBookingReport.template.html"
+        ),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.CONSULT_INSTRUCTOR_BOOKING_CONFIRMATION_EMAIL:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/consultInstructorBookingConfirmation.template.html"
         ),
         "utf-8"
       );
@@ -445,6 +466,58 @@ async function sendConsultAppointmentBookingConfirmationEmail(
   }
 }
 
+async function sendConsultInstructorBookingReportEmail(
+  consultInstructorBookingInfo: HydratedConsultInstructorBooking
+) {
+  try {
+    const from = {
+      name: "AD Admin",
+      address: config.emails.consult.from,
+    };
+    const to = config.emails.consult.to;
+    const subject = `Consult Instructor Booking Summary - ${consultInstructorBookingInfo.firstName} ${consultInstructorBookingInfo.lastName}`;
+    const html = getEmailTemplate(
+      EmailTypeEnum.CONSULT_INSTRUCTOR_BOOKING_REPORT_EMAIL,
+      consultInstructorBookingInfo
+    );
+
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
+async function sendConsultInstructorBookingConfirmationEmail(
+  consultInstructorBookingInfo: HydratedConsultInstructorBooking
+) {
+  try {
+    const from = {
+      name: "AD Consult",
+      address: config.emails.consult.to[0],
+    };
+    const to = consultInstructorBookingInfo.email;
+    const subject = `✅ Consult Instructor Request Received – Ref #${consultInstructorBookingInfo.referenceNumber}`;
+
+    const whatsappMessage = `I recently submitted an instructor booking form and wanted to get an update on it. — Ref: ${consultInstructorBookingInfo.referenceNumber}, Name: ${consultInstructorBookingInfo.firstName} ${consultInstructorBookingInfo.lastName},  Contact: ${consultInstructorBookingInfo.phone}, Email: ${consultInstructorBookingInfo.email}.`;
+    const whatsappUrl = `https://wa.me/${
+      config.whatsappNumbers.consult
+    }?text=${encodeURI(whatsappMessage)}`;
+
+    const html = getEmailTemplate(
+      EmailTypeEnum.CONSULT_INSTRUCTOR_BOOKING_CONFIRMATION_EMAIL,
+      {
+        firstName: consultInstructorBookingInfo.firstName,
+        referenceNumber: consultInstructorBookingInfo.referenceNumber,
+        whatsappUrl: whatsappUrl,
+      }
+    );
+
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
 export {
   sendTaxFilingReportEmail,
   sendTaxFilingConfirmationEmail,
@@ -458,4 +531,6 @@ export {
   sendTravelContactEmail,
   sendConsultAppointmentBookingReportEmail,
   sendConsultAppointmentBookingConfirmationEmail,
+  sendConsultInstructorBookingReportEmail,
+  sendConsultInstructorBookingConfirmationEmail,
 };

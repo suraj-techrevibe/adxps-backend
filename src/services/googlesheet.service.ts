@@ -3,6 +3,7 @@ import path from "path";
 
 import {
   HydratedConsultAppointmentBooking,
+  HydratedConsultInstructorBooking,
   HydratedTaxExpertBooking,
   HydratedTaxFiling,
   HydratedTravelFlightBooking,
@@ -448,10 +449,61 @@ async function updateConsultAppointmentBookingSheet(
   }
 }
 
+async function updateConsultInstructorBookingSheet(
+  consultInstructorBookingInfo: HydratedConsultInstructorBooking
+) {
+  try {
+    const range = `${config.googleSheets.consult.pages.instructorBooking}!A:K`;
+    const spreadsheetId = config.googleSheets.consult.id;
+
+    const values = [
+      // [
+      //   "Reference Number",
+      //   "First Name",
+      //   "Last Name",
+      //   "Phone",
+      //   "Email",
+      //   "Service",
+      //   "Desired Score",
+      //   "Goal",
+      //   "Mode",
+      //   "Notes",
+      //   "Submitted At",
+      // ],
+      [
+        consultInstructorBookingInfo.referenceNumber,
+        consultInstructorBookingInfo.firstName,
+        consultInstructorBookingInfo.lastName,
+        consultInstructorBookingInfo.phone,
+        consultInstructorBookingInfo.email,
+        consultInstructorBookingInfo.service,
+        consultInstructorBookingInfo.desiredScore,
+        consultInstructorBookingInfo.goal,
+        consultInstructorBookingInfo.mode,
+        consultInstructorBookingInfo.notes ?? "",
+        consultInstructorBookingInfo.createdAt,
+      ],
+    ];
+
+    const googleSheetsInstance = getGoogleSheetSInstance();
+    return await googleSheetsInstance.spreadsheets.values.append({
+      spreadsheetId,
+      range,
+      valueInputOption: "USER_ENTERED",
+      requestBody: {
+        values,
+      },
+    });
+  } catch (error) {
+    logger.error(error);
+  }
+}
+
 export {
   updateTaxFilingSheet,
   updateTaxExpertBookingSheet,
   updateTravelFlightBookingSheet,
   updateTravelPackageBookingSheet,
   updateConsultAppointmentBookingSheet,
+  updateConsultInstructorBookingSheet,
 };
