@@ -33,6 +33,7 @@ export const envVarsSchema = z.object({
   TRAVEL_GOOGLESHEET_PACKAGE_BOOKING_PAGE: z.string(),
   CONSULT_GOOGLESHEET_ID: z.string(),
   CONSULT_GOOGLESHEET_APPOINTMENT_BOOKING_PAGE: z.string(),
+  CONSULT_GOOGLESHEET_INSTRUCTOR_BOOKING_PAGE: z.string(),
   TAXATION_WHATSAPP_NUMBER: z.coerce.number(),
   TRAVEL_WHATSAPP_NUMBER: z.coerce.number(),
   CONSULT_WHATSAPP_NUMBER: z.coerce.number(),
@@ -108,6 +109,7 @@ export const config = {
       pages: {
         appointmentBooking:
           envVars.CONSULT_GOOGLESHEET_APPOINTMENT_BOOKING_PAGE,
+        instructorBooking: envVars.CONSULT_GOOGLESHEET_INSTRUCTOR_BOOKING_PAGE,
       },
     },
   },
