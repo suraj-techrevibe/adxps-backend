@@ -35,9 +35,14 @@ if (config.env === "production") {
   const defaultLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 100,
+    standardHeaders: true,
+    legacyHeaders: false,
   });
   app.use("/v1/assets", defaultLimiter);
-  app.use("/v1/taxations", defaultLimiter);
+  app.use("/v1/inquiry", defaultLimiter);
+  app.use("/v1/taxation", defaultLimiter);
+  app.use("/v1/travel", defaultLimiter);
+  app.use("/v1/consult", defaultLimiter);
 }
 
 app.use("/v1", routes);
