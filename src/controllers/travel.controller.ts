@@ -49,7 +49,10 @@ const createTravelPackageBooking = catchAsync(
 
 const submitTravelContact = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    await emailService.sendTravelContactEmail(req.body);
+    await Promise.allSettled([
+      emailService.sendTravelContactEmail(req.body),
+      telegramService.sendTravelContactMessage(req.body),
+    ]);
     res.status(httpStatus.CREATED).send({
       message: "Your contact form has been sent successfully.",
     });

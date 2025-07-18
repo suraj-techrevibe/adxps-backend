@@ -6,6 +6,7 @@ import {
 } from "../models";
 import { logger } from "../utils/logger";
 import { config } from "../constants/config";
+import { travelValidation } from "../validations";
 import { TelegramMessageResponse } from "../lib/types/telegramMessage.type";
 
 type MessagePayload = {
@@ -129,6 +130,21 @@ async function sendTravelPackageBookingMessage(
   }
 }
 
+async function sendTravelContactMessage(
+  travelContactInfo: travelValidation.SubmitTravelContactRequest["body"]
+) {
+  try {
+    let text = `A travel contact form has been submitted. \n\nName: ${travelContactInfo.firstName} ${travelContactInfo.lastName} \nContact: ${travelContactInfo.phone} \nEmail: ${travelContactInfo.email} \nPurpose: ${travelContactInfo.purpose} \nNotes: ${travelContactInfo.notes}`;
+
+    return await sendMessage({
+      chat_id: config.telegram.groupIds.travel,
+      text,
+    });
+  } catch (error) {
+    logger.error(error);
+  }
+}
+
 async function sendConsultAppointmentBookingMessage(
   consultAppointmentBookingInfo: HydratedConsultAppointmentBooking
 ) {
@@ -162,6 +178,7 @@ async function sendConsultInstructorBookingMessage(
 export {
   sendTravelFlightBookingMessage,
   sendTravelPackageBookingMessage,
+  sendTravelContactMessage,
   sendConsultAppointmentBookingMessage,
   sendConsultInstructorBookingMessage,
 };
