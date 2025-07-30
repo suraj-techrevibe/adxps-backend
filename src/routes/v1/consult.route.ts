@@ -1,8 +1,8 @@
 import express from "express";
 
+import { validate } from "../../middlewares";
 import { consultValidation } from "../../validations";
 import { consultController } from "../../controllers";
-import { validate } from "../../middlewares/validate.middleware";
 
 const router = express.Router();
 

@@ -1,6 +1,6 @@
 import mongoose, { HydratedDocument } from "mongoose";
 
-import { ITimestamps } from "../lib/types/timestamps.type";
+import { ITimestamps } from "../lib/types";
 import { IPaginateOptions, paginate, toJSON } from "../plugins";
 
 interface ITravelPackageBooking {
