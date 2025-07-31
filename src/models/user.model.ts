@@ -2,10 +2,10 @@ import bcrypt from "bcryptjs";
 import mongoose, { HydratedDocument } from "mongoose";
 
 import { roles } from "../constants/roles";
-import { ITimestamps } from "../lib/types";
-import { IPaginateOptions, paginate, toJSON } from "../plugins";
+import { paginate, toJSON } from "../plugins";
+import { IPaginateOptions, ITimestamps } from "../lib/types";
 
-export interface IUser extends mongoose.Document {
+export interface IUser {
   email: string;
   isEmailVerified: boolean;
   name: string;

@@ -1,9 +1,4 @@
-export interface IPaginateOptions {
-  limit?: number;
-  page?: number;
-  populate?: string;
-  sortBy?: string;
-}
+import { IPaginateOptions } from "../lib/types";
 
 interface Populate {
   path: string;

@@ -3,7 +3,7 @@ import mongoose, { HydratedDocument } from "mongoose";
 import { OtpEnum } from "../lib/enums";
 import { ITimestamps } from "../lib/types";
 
-export interface IOtp extends mongoose.Document {
+export interface IOtp {
   code: string;
   expires: Date;
   type: OtpEnum;

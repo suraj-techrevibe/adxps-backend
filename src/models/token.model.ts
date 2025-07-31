@@ -3,7 +3,7 @@ import mongoose, { HydratedDocument } from "mongoose";
 import { TokenEnum } from "../lib/enums";
 import { ITimestamps } from "../lib/types";
 
-export interface IToken extends mongoose.Document {
+export interface IToken {
   blacklisted: boolean;
   expires: Date;
   token: string;
