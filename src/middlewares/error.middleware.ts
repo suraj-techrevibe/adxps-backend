@@ -15,7 +15,6 @@ function errorConverter(
   let error = err;
 
   if (!(error instanceof ApiError)) {
-    console.log(typeof error);
     const statusCode =
       error.statusCode ||
       (error instanceof mongoose.Error

@@ -1,5 +1,6 @@
 import helmet from "helmet";
 import express from "express";
+import passport from "passport";
 import httpStatus from "http-status";
 import compression from "compression";
 import cors, { type CorsOptions } from "cors";
@@ -8,6 +9,7 @@ import { rateLimit } from "express-rate-limit";
 import routes from "./routes/v1";
 import { config } from "./constants/config";
 import { ApiError } from "./utils/apiError";
+import { jwtStrategy } from "./utils/passport";
 import { morgan, errorHandler, errorConverter } from "./middlewares";
 
 const app = express();
@@ -30,6 +32,9 @@ const corsOptions: CorsOptions = {
   credentials: true,
 };
 app.use(cors(corsOptions));
+
+app.use(passport.initialize());
+passport.use("jwt", jwtStrategy);
 
 if (config.env === "production") {
   const defaultLimiter = rateLimit({
