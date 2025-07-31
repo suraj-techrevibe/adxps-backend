@@ -34,4 +34,12 @@ async function updateUserById(id: string, payload: UpdateUserPayload) {
   return user;
 }
 
-export { createUser, getUserByEmail, getUserById, updateUserById };
+async function queryUsers(
+  filter: Record<string, any>,
+  options: Record<string, any>
+) {
+  const users = await userModel.paginate(filter, options);
+  return users;
+}
+
+export { createUser, getUserByEmail, getUserById, updateUserById, queryUsers };
