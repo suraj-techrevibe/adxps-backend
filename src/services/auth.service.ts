@@ -5,7 +5,17 @@ import { ApiError } from "../utils/apiError";
 import * as userService from "./user.service";
 import { authValidation } from "../validations";
 import * as tokenService from "./token.service";
+import * as emailService from "./email.service";
 import { OtpEnum, TokenEnum } from "../lib/enums";
+
+async function signupUser(payload: authValidation.SignupUserRequest["body"]) {
+  const user = await userService.createUser(payload);
+
+  const optDoc = await otpService.generateVerifyAccountOtp(user.id);
+  await emailService.sendAccountVerificationEmail(user.email, optDoc.code);
+
+  return user;
+}
 
 async function sendAccountVerificationCode(
   payload: authValidation.SendAccountVerificationCodeRequest["body"]
@@ -13,7 +23,7 @@ async function sendAccountVerificationCode(
   const user = await userService.getUserByEmail(payload.email);
 
   if (!user) {
-    throw new ApiError(httpStatus.UNAUTHORIZED, "Invalid email");
+    throw new ApiError(httpStatus.BAD_REQUEST, "Invalid email");
   }
 
   if (user.isEmailVerified) {
@@ -21,10 +31,9 @@ async function sendAccountVerificationCode(
   }
 
   const optDoc = await otpService.generateVerifyAccountOtp(user.id);
-  return {
-    email: user.email,
-    code: optDoc.code,
-  };
+  await emailService.sendAccountVerificationEmail(user.email, optDoc.code);
+
+  return null;
 }
 
 async function verifyAccount(
@@ -52,7 +61,7 @@ async function loginUser(payload: authValidation.LoginUserRequest["body"]) {
   const user = await userService.getUserByEmail(payload.email);
 
   if (!user || !(await user.isPasswordMatch(payload.password))) {
-    throw new ApiError(httpStatus.UNAUTHORIZED, "Incorrect credentials");
+    throw new ApiError(httpStatus.BAD_REQUEST, "Incorrect credentials");
   }
 
   if (!user.isEmailVerified) {
@@ -60,27 +69,6 @@ async function loginUser(payload: authValidation.LoginUserRequest["body"]) {
   }
 
   return user;
-}
-
-async function refreshToken(
-  payload: authValidation.RefreshTokenRequest["body"]
-) {
-  const refreshTokenDoc = await tokenService.verifyToken(
-    payload.refreshToken,
-    TokenEnum.REFRESH
-  );
-
-  const user = await userService.getUserById(refreshTokenDoc.user.toString());
-
-  if (!user) {
-    throw new ApiError(
-      httpStatus.FORBIDDEN,
-      "No user found for the provided token"
-    );
-  }
-
-  await refreshTokenDoc.deleteOne();
-  return await tokenService.generateAuthTokens(user.id);
 }
 
 async function forgotPassword(
@@ -111,7 +99,6 @@ async function resetPassword(
   await otpService.verifyOtp(user.id, payload.code, OtpEnum.RESET_PASSWORD);
 
   // TODO: check whether the new password is same as old password or not.
-
   await Promise.all([
     userService.updateUserById(user.id, {
       password: payload.password,
@@ -121,11 +108,52 @@ async function resetPassword(
   ]);
 }
 
+async function refreshToken(
+  payload: authValidation.RefreshTokenRequest["body"]
+) {
+  const refreshTokenDoc = await tokenService.verifyToken(
+    payload.refreshToken,
+    TokenEnum.REFRESH
+  );
+
+  const user = await userService.getUserById(refreshTokenDoc.user.toString());
+
+  if (!user) {
+    throw new ApiError(
+      httpStatus.FORBIDDEN,
+      "No user found for the provided token"
+    );
+  }
+
+  await refreshTokenDoc.deleteOne();
+  return await tokenService.generateAuthTokens(user.id);
+}
+
+async function logoutUser(payload: authValidation.LogoutUserRequest["body"]) {
+  const refreshTokenDoc = await tokenService.verifyToken(
+    payload.refreshToken,
+    TokenEnum.REFRESH
+  );
+
+  const user = await userService.getUserById(refreshTokenDoc.user.toString());
+
+  if (!user) {
+    throw new ApiError(
+      httpStatus.FORBIDDEN,
+      "No user found for the provided token"
+    );
+  }
+
+  return await refreshTokenDoc.deleteOne();
+}
+
 export {
+  signupUser,
   sendAccountVerificationCode,
   verifyAccount,
   loginUser,
-  refreshToken,
   forgotPassword,
   resetPassword,
+  refreshToken,
+  logoutUser,
 };

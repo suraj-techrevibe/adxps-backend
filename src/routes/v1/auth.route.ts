@@ -31,12 +31,6 @@ router.post(
 );
 
 router.post(
-  "/refresh-token",
-  validate(authValidation.refreshToken),
-  authController.refreshToken
-);
-
-router.post(
   "/forgot-password",
   validate(authValidation.forgotPassword),
   authController.forgotPassword
@@ -46,6 +40,19 @@ router.post(
   "/reset-password",
   validate(authValidation.resetPassword),
   authController.resetPassword
+);
+
+router.post(
+  "/refresh-token",
+  validate(authValidation.refreshToken),
+  authController.refreshToken
+);
+
+// TODO: authorized this route
+router.post(
+  "/logout",
+  validate(authValidation.logoutUser),
+  authController.logoutUser
 );
 
 export default router;

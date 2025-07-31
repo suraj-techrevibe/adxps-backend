@@ -2,16 +2,11 @@ import express from "express";
 import httpStatus from "http-status";
 
 import { catchAsync } from "../utils/catchAsync";
-import {
-  authService,
-  emailService,
-  tokenService,
-  userService,
-} from "../services";
+import { authService, emailService, tokenService } from "../services";
 
 const signupUser = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    await userService.createUser(req.body);
+    await authService.signupUser(req.body);
     res.status(httpStatus.CREATED).send({
       message: "User registered successfully",
     });
@@ -20,8 +15,7 @@ const signupUser = catchAsync(
 
 const sendAccountVerificationCode = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const result = await authService.sendAccountVerificationCode(req.body);
-    await emailService.sendAccountVerificationEmail(result.email, result.code);
+    await authService.sendAccountVerificationCode(req.body);
     res.status(httpStatus.OK).send({
       message: "Verification code sent successfully",
     });
@@ -45,13 +39,6 @@ const loginUser = catchAsync(
   }
 );
 
-const refreshToken = catchAsync(
-  async (req: express.Request, res: express.Response) => {
-    const tokens = await authService.refreshToken(req.body);
-    res.status(httpStatus.OK).send(tokens);
-  }
-);
-
 const forgotPassword = catchAsync(async (req, res) => {
   const result = await authService.forgotPassword(req.body);
   await emailService.sendResetPasswordEmail(result.email, result.code);
@@ -67,12 +54,29 @@ const resetPassword = catchAsync(async (req, res) => {
   });
 });
 
+const refreshToken = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const tokens = await authService.refreshToken(req.body);
+    res.status(httpStatus.OK).send(tokens);
+  }
+);
+
+const logoutUser = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await authService.logoutUser(req.body);
+    res.status(httpStatus.OK).send({
+      message: "User logged out successfully",
+    });
+  }
+);
+
 export {
   signupUser,
   sendAccountVerificationCode,
   verifyAccount,
   loginUser,
-  refreshToken,
   forgotPassword,
   resetPassword,
+  refreshToken,
+  logoutUser,
 };

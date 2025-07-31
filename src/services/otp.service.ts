@@ -58,19 +58,21 @@ async function generateResetPasswordOtp(userId: string) {
   );
 }
 
-async function verifyOtp(
-  userId: mongoose.Types.ObjectId,
-  code: string,
-  type: OtpEnum
-) {
-  const otpDoc = await otpModel.findOne({
-    code,
-    type,
-    user: userId,
-  });
+async function verifyOtp(userId: string, code: string, type: OtpEnum) {
+  const [otpDoc] = await otpModel
+    .find({
+      user: userId,
+      type,
+    })
+    .sort({ createdAt: -1 })
+    .limit(1);
 
   if (!otpDoc) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Invalid OTP");
+    throw new ApiError(httpStatus.NOT_FOUND, "OTP not found");
+  }
+
+  if (otpDoc.code !== code) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP");
   }
 
   if (!isBefore(new Date(), otpDoc.expires)) {
