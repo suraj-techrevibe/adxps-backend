@@ -6,11 +6,12 @@ import { paginate, toJSON } from "../plugins";
 import { IPaginateOptions, ITimestamps } from "../lib/types";
 
 export interface IUser {
-  email: string;
-  isEmailVerified: boolean;
   name: string;
+  email: string;
   password: string;
   role: string;
+  avatar: string;
+  isEmailVerified: boolean;
 }
 
 export interface IUserMethods {
@@ -51,6 +52,10 @@ const userSchema = new mongoose.Schema<IUser>(
       type: String,
       enum: roles,
       default: "USER",
+    },
+    avatar: {
+      type: String,
+      default: "",
     },
     isEmailVerified: {
       type: Boolean,

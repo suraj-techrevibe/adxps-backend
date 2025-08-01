@@ -35,8 +35,8 @@ async function updateUserById(id: string, payload: UpdateUserPayload) {
 }
 
 async function queryUsers(
-  filter: Record<string, any>,
-  options: Record<string, any>
+  filter: Record<string, any> = {},
+  options: Record<string, any> = {}
 ) {
   const users = await userModel.paginate(filter, options);
   return users;

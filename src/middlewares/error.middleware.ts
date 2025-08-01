@@ -1,6 +1,6 @@
 import express from "express";
 import mongoose from "mongoose";
-import httpStatus, { HttpStatus } from "http-status";
+import httpStatus from "http-status";
 
 import { logger } from "../utils/logger";
 import { config } from "../constants/config";
