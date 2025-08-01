@@ -19,7 +19,23 @@ function validate(schema: ZodSchema) {
       return next(new ApiError(httpStatus.BAD_REQUEST, errorMessage));
     }
 
-    Object.assign(req, data);
+    if ("body" in data) {
+      req["body"] = data.body;
+    }
+
+    if ("params" in data) {
+      req["params"] = data.params;
+    }
+
+    if ("query" in data) {
+      Object.defineProperty(req, "query", {
+        value: data.query,
+        writable: false,
+        configurable: true,
+        enumerable: true,
+      });
+    }
+
     return next();
   };
 }
