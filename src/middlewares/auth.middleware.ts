@@ -1,6 +1,6 @@
 import express from "express";
-import httpStatus from "http-status";
 import passport from "passport";
+import httpStatus from "http-status";
 
 import { HydratedUser } from "../models";
 import { ApiError } from "../utils/apiError";
@@ -15,6 +15,10 @@ const verifyCallback =
   ) =>
   (err: any, user: HydratedUser | null, info: any) => {
     if (err || info || !user) {
+      if (info?.message === "jwt expired") {
+        return reject(new ApiError(httpStatus.UNAUTHORIZED, "Token expired"));
+      }
+
       return reject(
         new ApiError(httpStatus.UNAUTHORIZED, "Please authenticate")
       );
