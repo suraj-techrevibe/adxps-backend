@@ -42,7 +42,7 @@ async function verifyAccount(
   const user = await userService.getUserByEmail(payload.email);
 
   if (!user) {
-    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+    throw new ApiError(httpStatus.NOT_FOUND, "No user found");
   }
 
   if (user.isEmailVerified) {
@@ -77,7 +77,7 @@ async function forgotPassword(
   const user = await userService.getUserByEmail(payload.email);
 
   if (!user) {
-    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+    throw new ApiError(httpStatus.NOT_FOUND, "No user found");
   }
 
   const otpDoc = await otpService.generateResetPasswordOtp(user.id);
@@ -93,7 +93,7 @@ async function resetPassword(
   const user = await userService.getUserByEmail(payload.email);
 
   if (!user) {
-    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+    throw new ApiError(httpStatus.NOT_FOUND, "No user found");
   }
 
   await otpService.verifyOtp(user.id, payload.code, OtpEnum.RESET_PASSWORD);

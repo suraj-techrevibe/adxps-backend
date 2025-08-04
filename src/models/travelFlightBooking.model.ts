@@ -1,8 +1,8 @@
 import mongoose, { HydratedDocument } from "mongoose";
 
 import { paginate, toJSON } from "../plugins";
-import { IPaginateOptions, ITimestamps } from "../lib/types";
 import { TicketCategoryEnum, TravelTypeEnum } from "../lib/enums";
+import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface ITravelPassengerGroup {
   adults: string[];
@@ -33,8 +33,15 @@ interface ITravelFlightBooking {
 
 interface ITravelFlightBookingModel
   extends mongoose.Model<ITravelFlightBooking & ITimestamps> {
-  paginate: (filter: any, options: IPaginateOptions) => Promise<void>;
-  toJSON: (schema: any) => Promise<void>;
+  paginate: (
+    filter: any,
+    options: IPaginateOptions
+  ) => Promise<
+    PaginatedData<ITravelFlightBooking & ITimestamps & { id: string }>
+  >;
+  toJSON: (
+    schema: any
+  ) => Promise<ITravelFlightBooking & ITimestamps & { id: string }>;
 }
 
 const travelFlightSegmentSchema = new mongoose.Schema<ITravelFlightSegment>(

@@ -1,7 +1,7 @@
 import mongoose, { HydratedDocument } from "mongoose";
 
 import { paginate, toJSON } from "../plugins";
-import { IPaginateOptions, ITimestamps } from "../lib/types";
+import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface ITravelPackageBooking {
   firstName: string;
@@ -27,8 +27,15 @@ interface ITravelPackageBooking {
 
 interface ITravelPackageBookingModel
   extends mongoose.Model<ITravelPackageBooking & ITimestamps> {
-  paginate: (filter: any, options: IPaginateOptions) => Promise<void>;
-  toJSON: (schema: any) => Promise<void>;
+  paginate: (
+    filter: any,
+    options: IPaginateOptions
+  ) => Promise<
+    PaginatedData<ITravelPackageBooking & ITimestamps & { id: string }>
+  >;
+  toJSON: (
+    schema: any
+  ) => Promise<ITravelPackageBooking & ITimestamps & { id: string }>;
 }
 
 const travelPackageBookingSchema = new mongoose.Schema<ITravelPackageBooking>(

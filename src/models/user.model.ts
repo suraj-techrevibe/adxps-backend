@@ -1,9 +1,9 @@
 import bcrypt from "bcryptjs";
-import mongoose, { HydratedDocument } from "mongoose";
+import mongoose, { type HydratedDocument } from "mongoose";
 
 import { roles } from "../constants/roles";
 import { paginate, toJSON } from "../plugins";
-import { IPaginateOptions, ITimestamps } from "../lib/types";
+import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 export interface IUser {
   name: string;
@@ -23,9 +23,12 @@ export interface IUserModel
   isEmailTaken(
     email: string,
     excludeUserId?: mongoose.Types.ObjectId | string
-  ): Promise<mongoose.HydratedDocument<IUser & ITimestamps, IUserMethods>>;
-  paginate: (filter: any, options: IPaginateOptions) => Promise<void>;
-  toJSON: (schema: any) => Promise<void>;
+  ): Promise<boolean>;
+  paginate: (
+    filter: any,
+    options: IPaginateOptions
+  ) => Promise<PaginatedData<IUser & ITimestamps & { id: string }>>;
+  toJSON: (schema: any) => Promise<IUser & ITimestamps & { id: string }>;
 }
 
 const userSchema = new mongoose.Schema<IUser>(

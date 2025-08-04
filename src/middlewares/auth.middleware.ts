@@ -15,13 +15,11 @@ const verifyCallback =
   ) =>
   (err: any, user: HydratedUser | null, info: any) => {
     if (err || info || !user) {
-      if (info?.message === "jwt expired") {
-        return reject(new ApiError(httpStatus.UNAUTHORIZED, "Token expired"));
-      }
+      const isTokenExpired = info?.message === "jwt expired";
+      const message = isTokenExpired ? "Token expired" : "Please authenticate";
+      const statusCode = httpStatus.UNAUTHORIZED;
 
-      return reject(
-        new ApiError(httpStatus.UNAUTHORIZED, "Please authenticate")
-      );
+      return reject(new ApiError(statusCode, message));
     }
 
     req.user = user;

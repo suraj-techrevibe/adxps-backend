@@ -1,9 +1,18 @@
-const allRoles = {
-  SUPER_ADMIN: ["getUsers", "manageUsers"],
-  ADMIN: [],
-  USER: [],
+import { UserRoleEnum } from "../lib/enums/userRole.enum";
+
+const allRoles: Record<UserRoleEnum, string[]> = {
+  [UserRoleEnum.ADMIN]: ["manageFlightDeals"],
+  [UserRoleEnum.USER]: [],
+  [UserRoleEnum.SUPER_ADMIN]: [],
 };
 
-export const roles = Object.keys(allRoles);
+allRoles[UserRoleEnum.SUPER_ADMIN] = [
+  ...allRoles[UserRoleEnum.ADMIN],
+  "getUsers",
+  "manageUsers",
+];
 
-export const roleRights = new Map<string, string[]>(Object.entries(allRoles));
+const roles = Object.keys(UserRoleEnum);
+const roleRights = new Map<string, string[]>(Object.entries(allRoles));
+
+export { roles, roleRights };

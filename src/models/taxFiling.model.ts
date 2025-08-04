@@ -1,8 +1,8 @@
 import mongoose, { HydratedDocument } from "mongoose";
 
 import { paginate, toJSON } from "../plugins";
-import { IPaginateOptions, ITimestamps } from "../lib/types";
 import { GenderEnum, SalutationEnum, VisaStatusEnum } from "../lib/enums";
+import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface ITaxFiling {
   title: SalutationEnum;
@@ -58,8 +58,11 @@ interface ITaxFiling {
 }
 
 interface ITaxFilingModel extends mongoose.Model<ITaxFiling & ITimestamps> {
-  paginate: (filter: any, options: IPaginateOptions) => Promise<void>;
-  toJSON: (schema: any) => Promise<void>;
+  paginate: (
+    filter: any,
+    options: IPaginateOptions
+  ) => Promise<PaginatedData<ITaxFiling & ITimestamps & { id: string }>>;
+  toJSON: (schema: any) => Promise<ITaxFiling & ITimestamps & { id: string }>;
 }
 
 const taxFilingSchema = new mongoose.Schema<ITaxFiling>(
