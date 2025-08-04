@@ -9,6 +9,8 @@ export const envVarsSchema = z.object({
   NODE_ENV: z.enum(["production", "development", "test"]),
   PORT: z.coerce.number(),
   ALLOWED_ORIGIN: z.string(),
+  RATE_LIMIT_INTERVAL_MINUTES: z.coerce.number(),
+  RATE_LIMIT_MAX_REQUESTS: z.coerce.number(),
   JWT_ACCESS_EXPIRATION_MINUTES: z.coerce.number(),
   JWT_REFRESH_EXPIRATION_DAYS: z.coerce.number(),
   JWT_SECRET: z.string(),
@@ -62,6 +64,10 @@ export const config = {
   },
   port: envVars.PORT,
   allowedOrigin: envVars.ALLOWED_ORIGIN,
+  rateLimit: {
+    intervalMinutes: envVars.RATE_LIMIT_INTERVAL_MINUTES,
+    maxRequests: envVars.RATE_LIMIT_MAX_REQUESTS,
+  },
   jwt: {
     accessExpirationMinutes: envVars.JWT_ACCESS_EXPIRATION_MINUTES,
     refreshExpirationDays: envVars.JWT_REFRESH_EXPIRATION_DAYS,
