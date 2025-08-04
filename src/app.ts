@@ -14,6 +14,8 @@ import { morgan, errorHandler, errorConverter } from "./middlewares";
 
 const app = express();
 
+app.set("trust proxy", 1);
+
 if (config.env !== "test") {
   app.use(morgan.successHandler);
   app.use(morgan.errorHandler);
@@ -36,20 +38,32 @@ app.use(cors(corsOptions));
 app.use(passport.initialize());
 passport.use("jwt", jwtStrategy);
 
-if (config.env === "production") {
-  const defaultLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 1000,
-    standardHeaders: true,
-    legacyHeaders: false,
-  });
-  app.use("/v1/assets", defaultLimiter);
-  app.use("/v1/inquiry", defaultLimiter);
-  app.use("/v1/taxation", defaultLimiter);
-  app.use("/v1/travel", defaultLimiter);
-  app.use("/v1/consult", defaultLimiter);
-  app.use("/v1/auth", defaultLimiter);
-}
+const defaultLimiter = rateLimit({
+  windowMs: config.rateLimit.intervalMinutes * 60 * 1000,
+  limit: config.rateLimit.maxRequests,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    message: "Too many requests, please try again later",
+  },
+});
+
+const limitedPaths = [
+  "/v1/health",
+  "/v1/assets",
+  "/v1/inquiry",
+  "/v1/taxation/tax-filing",
+  "/v1/taxation/expert-booking",
+  "/v1/travel/flight-booking",
+  "/v1/travel/package-booking",
+  "/v1/consult/appointment-booking",
+  "/v1/consult/instructor-booking",
+  "/v1/auth",
+];
+
+limitedPaths.forEach((path) => {
+  app.use(path, defaultLimiter);
+});
 
 app.use("/v1", routes);
 
