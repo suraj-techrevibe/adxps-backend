@@ -1,4 +1,3 @@
-import mongoose from "mongoose";
 import httpStatus from "http-status";
 import * as otpGenerator from "otp-generator";
 import { addMinutes, isBefore } from "date-fns";
@@ -24,13 +23,13 @@ async function saveOtp(
   type: string,
   expires: Date
 ) {
-  const tokenDoc = await otpModel.create({
+  const otpDoc = await otpModel.create({
     code,
     expires,
     type,
     user: userId,
   });
-  return tokenDoc;
+  return otpDoc;
 }
 
 async function generateVerifyAccountOtp(userId: string) {
