@@ -263,14 +263,24 @@ const getTravelFlightDeals = z.object({
       })
       .optional(),
     travelType: z
-      .nativeEnum(TravelTypeEnum, {
-        message: "Travel type is invalid",
-      })
+      .union([
+        z.nativeEnum(TravelTypeEnum, { message: "Travel type is invalid" }),
+        z.array(
+          z.nativeEnum(TravelTypeEnum, { message: "Travel type is invalid" })
+        ),
+      ])
       .optional(),
     ticketCategory: z
-      .nativeEnum(TicketCategoryEnum, {
-        message: "Ticket category is invalid",
-      })
+      .union([
+        z.nativeEnum(TicketCategoryEnum, {
+          message: "Ticket category is invalid",
+        }),
+        z.array(
+          z.nativeEnum(TicketCategoryEnum, {
+            message: "Ticket category is invalid",
+          })
+        ),
+      ])
       .optional(),
     sortBy: z.string().optional(),
   }),
