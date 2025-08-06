@@ -21,9 +21,14 @@ async function getUserById(id: string) {
 }
 
 async function updateUserById(id: string, payload: UpdateUserPayload) {
-  return await userModel.findByIdAndUpdate(id, payload, {
-    new: true,
-  });
+  const user = await getUserById(id);
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+  }
+
+  Object.assign(user, payload);
+  await user.save();
+  return user;
 }
 
 async function queryUsers(

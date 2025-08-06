@@ -2,6 +2,7 @@ import express from "express";
 import httpStatus from "http-status";
 
 import { userService } from "../services";
+import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
 
@@ -21,4 +22,28 @@ const getMyProfile = catchAsync(
   }
 );
 
-export { getUsers, getMyProfile };
+const getUser = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const user = await userService.getUserById(req.params.userId);
+
+    if (!user) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No user found");
+    }
+
+    res.status(httpStatus.OK).send(user);
+  }
+);
+
+const updateUser = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const user = await userService.updateUserById(req.params.userId, req.body);
+
+    if (!user) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No user found");
+    }
+
+    res.status(httpStatus.OK).send(user);
+  }
+);
+
+export { getUsers, getMyProfile, getUser, updateUser };

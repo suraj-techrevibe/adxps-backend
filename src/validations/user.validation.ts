@@ -1,4 +1,6 @@
-import { z } from "zod";
+import { nativeEnum, z } from "zod";
+import mongoose from "mongoose";
+
 import { UserRoleEnum } from "../lib/enums/userRole.enum";
 
 const getUsers = z.object({
@@ -14,9 +16,16 @@ const getUsers = z.object({
       })
       .optional(),
     role: z
-      .nativeEnum(UserRoleEnum, {
-        message: "Role is invalid",
-      })
+      .union([
+        z.nativeEnum(UserRoleEnum, {
+          message: "Role is invalid",
+        }),
+        z.array(
+          z.nativeEnum(UserRoleEnum, {
+            message: "Role is invalid",
+          })
+        ),
+      ])
       .optional(),
     sortBy: z.string().optional(),
   }),
@@ -24,4 +33,62 @@ const getUsers = z.object({
 
 type GetUsersRequest = z.infer<typeof getUsers>;
 
-export { getUsers, type GetUsersRequest };
+const getUser = z.object({
+  params: z.object({
+    userId: z.string().refine(
+      (val) => {
+        return mongoose.isValidObjectId(val);
+      },
+      {
+        message: "UserId is invalid",
+      }
+    ),
+  }),
+});
+
+type GetUserRequest = z.infer<typeof getUser>;
+
+const updateUser = z.object({
+  params: z.object({
+    userId: z.string().refine(
+      (val) => {
+        return mongoose.isValidObjectId(val);
+      },
+      {
+        message: "UserId is invalid",
+      }
+    ),
+  }),
+  body: z.object({
+    name: z
+      .string({
+        message: "Name must be string",
+      })
+      .trim()
+      .min(2, {
+        message: "Name must be at least 2 characters",
+      })
+      .optional(),
+    role: z
+      .nativeEnum(UserRoleEnum, {
+        message: "Role is invalid",
+      })
+      .optional(),
+    isEmailVerified: z
+      .boolean({
+        message: "IsEmailVerified must be boolean",
+      })
+      .optional(),
+  }),
+});
+
+type UpdateUserRequest = z.infer<typeof updateUser>;
+
+export {
+  getUsers,
+  type GetUsersRequest,
+  getUser,
+  type GetUserRequest,
+  updateUser,
+  type UpdateUserRequest,
+};
