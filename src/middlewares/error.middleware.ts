@@ -1,6 +1,6 @@
 import express from "express";
 import mongoose from "mongoose";
-import httpStatus, { HttpStatus } from "http-status";
+import httpStatus from "http-status";
 
 import { logger } from "../utils/logger";
 import { config } from "../constants/config";
@@ -15,7 +15,6 @@ function errorConverter(
   let error = err;
 
   if (!(error instanceof ApiError)) {
-    console.log(typeof error);
     const statusCode =
       error.statusCode ||
       (error instanceof mongoose.Error
@@ -37,10 +36,10 @@ function errorHandler(
 ) {
   let { message, statusCode } = err;
 
-  if (config.env === "production" && !err.isOperational) {
-    statusCode = httpStatus.INTERNAL_SERVER_ERROR;
-    message = httpStatus[httpStatus.INTERNAL_SERVER_ERROR];
-  }
+  // if (config.env === "production" && !err.isOperational) {
+  //   statusCode = httpStatus.INTERNAL_SERVER_ERROR;
+  //   message = httpStatus[httpStatus.INTERNAL_SERVER_ERROR];
+  // }
 
   res.locals.errorMessage = err.message;
 

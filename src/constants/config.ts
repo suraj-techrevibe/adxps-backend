@@ -9,6 +9,13 @@ export const envVarsSchema = z.object({
   NODE_ENV: z.enum(["production", "development", "test"]),
   PORT: z.coerce.number(),
   ALLOWED_ORIGIN: z.string(),
+  RATE_LIMIT_INTERVAL_MINUTES: z.coerce.number(),
+  RATE_LIMIT_MAX_REQUESTS: z.coerce.number(),
+  JWT_ACCESS_EXPIRATION_MINUTES: z.coerce.number(),
+  JWT_REFRESH_EXPIRATION_DAYS: z.coerce.number(),
+  JWT_SECRET: z.string(),
+  OTP_VERIFY_ACCOUNT_EXPIRATION_MINUTES: z.coerce.number(),
+  OTP_RESET_PASSWORD_EXPIRATION_MINUTES: z.coerce.number(),
   CLOUDINARY_CLOUD_NAME: z.string(),
   CLOUDINARY_API_KEY: z.string(),
   CLOUDINARY_API_SECRET: z.string(),
@@ -16,6 +23,7 @@ export const envVarsSchema = z.object({
   SMTP_PORT: z.coerce.number(),
   SMTP_USERNAME: z.string(),
   SMTP_PASSWORD: z.string(),
+  AUTH_EMAIL_FROM: z.string(),
   TAXATION_EMAIL_FROM: z.string(),
   TAXATION_EMAIL_TO: z.string(),
   INQUIRY_EMAIL_FROM: z.string(),
@@ -56,6 +64,21 @@ export const config = {
   },
   port: envVars.PORT,
   allowedOrigin: envVars.ALLOWED_ORIGIN,
+  rateLimit: {
+    intervalMinutes: envVars.RATE_LIMIT_INTERVAL_MINUTES,
+    maxRequests: envVars.RATE_LIMIT_MAX_REQUESTS,
+  },
+  jwt: {
+    accessExpirationMinutes: envVars.JWT_ACCESS_EXPIRATION_MINUTES,
+    refreshExpirationDays: envVars.JWT_REFRESH_EXPIRATION_DAYS,
+    secret: envVars.JWT_SECRET,
+  },
+  otp: {
+    verifyAccountExpirationMinutes:
+      envVars.OTP_VERIFY_ACCOUNT_EXPIRATION_MINUTES,
+    resetPasswordExpirationMinutes:
+      envVars.OTP_RESET_PASSWORD_EXPIRATION_MINUTES,
+  },
   cloudinary: {
     cloudName: envVars.CLOUDINARY_CLOUD_NAME,
     apiKey: envVars.CLOUDINARY_API_KEY,
@@ -70,6 +93,10 @@ export const config = {
     },
   },
   emails: {
+    auth: {
+      from: envVars.AUTH_EMAIL_FROM,
+      to: [],
+    },
     taxation: {
       from: envVars.TAXATION_EMAIL_FROM,
       to: envVars.TAXATION_EMAIL_TO.split(","),

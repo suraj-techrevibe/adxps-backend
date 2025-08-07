@@ -2,3 +2,5 @@ export * as taxationValidation from "./taxation.validation";
 export * as travelValidation from "./travel.validation";
 export * as inquiryValidation from "./inquiry.validation";
 export * as consultValidation from "./consult.validation";
+export * as authValidation from "./auth.validation";
+export * as userValidation from "./user.validation";

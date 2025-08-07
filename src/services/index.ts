@@ -6,3 +6,7 @@ export * as googleSheetService from "./googlesheet.service";
 export * as travelService from "./travel.service";
 export * as telegramService from "./telegram.service";
 export * as consultService from "./consult.service";
+export * as userService from "./user.service";
+export * as authService from "./auth.service";
+export * as tokenService from "./token.service";
+export * as otpService from "./otp.service";

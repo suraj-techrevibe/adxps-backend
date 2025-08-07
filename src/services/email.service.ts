@@ -1,5 +1,6 @@
 import path from "path";
 import { readFileSync } from "fs";
+import { format } from "date-fns";
 import Mail, { Address } from "nodemailer/lib/mailer";
 
 import {
@@ -148,6 +149,20 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
           __dirname,
           "../templates/consultInstructorBookingConfirmation.template.html"
         ),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.ACCOUNT_VERIFICATION_EMAIL:
+      source = readFileSync(
+        path.join(__dirname, "../templates/accountVerification.template.html"),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.RESET_PASSWORD_EMAIL:
+      source = readFileSync(
+        path.join(__dirname, "../templates/resetPassword.template.html"),
         "utf-8"
       );
       break;
@@ -518,6 +533,44 @@ async function sendConsultInstructorBookingConfirmationEmail(
   }
 }
 
+async function sendAccountVerificationEmail(to: string, code: string) {
+  try {
+    const from = {
+      name: "AD Express Services",
+      address: config.emails.auth.from,
+    };
+    const subject = "Account Verification";
+    const html = getEmailTemplate(EmailTypeEnum.ACCOUNT_VERIFICATION_EMAIL, {
+      code,
+      expirationMinutes: config.otp.verifyAccountExpirationMinutes,
+      date: format(new Date(), "dd MMM, yyyy"),
+      year: format(new Date(), "yyyy"),
+    });
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
+async function sendResetPasswordEmail(to: string, code: string) {
+  try {
+    const from = {
+      name: "AD Express Services",
+      address: config.emails.auth.from,
+    };
+    const subject = "Reset Password";
+    const html = getEmailTemplate(EmailTypeEnum.RESET_PASSWORD_EMAIL, {
+      code,
+      expirationMinutes: config.otp.resetPasswordExpirationMinutes,
+      date: format(new Date(), "dd MMM, yyyy"),
+      year: format(new Date(), "yyyy"),
+    });
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
 export {
   sendTaxFilingReportEmail,
   sendTaxFilingConfirmationEmail,
@@ -533,4 +586,6 @@ export {
   sendConsultAppointmentBookingConfirmationEmail,
   sendConsultInstructorBookingReportEmail,
   sendConsultInstructorBookingConfirmationEmail,
+  sendAccountVerificationEmail,
+  sendResetPasswordEmail,
 };

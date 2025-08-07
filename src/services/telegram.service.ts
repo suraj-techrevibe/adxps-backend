@@ -7,7 +7,7 @@ import {
 import { logger } from "../utils/logger";
 import { config } from "../constants/config";
 import { travelValidation } from "../validations";
-import { TelegramMessageResponse } from "../lib/types/telegramMessage.type";
+import { TelegramMessageResponse } from "../lib/types";
 
 type MessagePayload = {
   chat_id: string;

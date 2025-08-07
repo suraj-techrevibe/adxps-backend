@@ -1,0 +1,104 @@
+import mongoose, { HydratedDocument } from "mongoose";
+
+import {
+  FlightDealStatusEnum,
+  TicketCategoryEnum,
+  TravelTypeEnum,
+} from "../lib/enums";
+import { paginate, toJSON } from "../plugins";
+import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
+
+interface ITravelFlightDeal {
+  travelType: TravelTypeEnum;
+  ticketCategory: TicketCategoryEnum;
+  departureLocation: string;
+  destinationLocation: string;
+  validUntil: string;
+  validFrom: string;
+  price: number;
+  cover: string;
+  status: FlightDealStatusEnum;
+  order: number;
+}
+
+interface ITravelFlightDealModel
+  extends mongoose.Model<ITravelFlightDeal & ITimestamps> {
+  paginate: (
+    filter: any,
+    options: IPaginateOptions
+  ) => Promise<PaginatedData<ITravelFlightDeal & ITimestamps & { id: string }>>;
+  toJSON: (
+    schema: any
+  ) => Promise<ITravelFlightDeal & ITimestamps & { id: string }>;
+}
+
+const travelFlightDealSchema = new mongoose.Schema<ITravelFlightDeal>(
+  {
+    travelType: {
+      type: String,
+      enum: Object.values(TravelTypeEnum),
+      required: true,
+    },
+    ticketCategory: {
+      type: String,
+      enum: Object.values(TicketCategoryEnum),
+      required: true,
+    },
+    departureLocation: {
+      type: String,
+      trim: true,
+      required: true,
+    },
+    destinationLocation: {
+      type: String,
+      trim: true,
+      required: true,
+    },
+    validFrom: {
+      type: String,
+      trim: true,
+      required: true,
+    },
+    validUntil: {
+      type: String,
+      trim: true,
+      required: true,
+    },
+    price: {
+      type: Number,
+      required: true,
+    },
+    cover: {
+      type: String,
+      trim: true,
+      required: true,
+    },
+    status: {
+      type: String,
+      enum: Object.values(FlightDealStatusEnum),
+      default: FlightDealStatusEnum.PUBLISHED,
+    },
+    order: {
+      type: Number,
+      default: 0,
+    },
+  },
+  {
+    timestamps: true,
+    collection: "travelFlightDeals",
+  }
+);
+
+travelFlightDealSchema.plugin(toJSON);
+travelFlightDealSchema.plugin(paginate);
+
+const travelFlightDealModel = mongoose.model<
+  ITravelFlightDeal,
+  ITravelFlightDealModel
+>("TravelFlightDeal", travelFlightDealSchema);
+
+type HydratedTravelFlightDeal = HydratedDocument<
+  ITravelFlightDeal & ITimestamps
+>;
+
+export { travelFlightDealModel, type HydratedTravelFlightDeal };

@@ -1,18 +1,20 @@
 import express from "express";
 
-import homeRoute from "./home.route";
+import healthRoute from "./health.route";
 import assetRoute from "./asset.route";
 import taxationRoute from "./taxation.route";
 import travelRoute from "./travel.route";
 import inquiryRoute from "./inquiry.route";
 import consultRoute from "./consult.route";
+import authRoute from "./auth.route";
+import userRoute from "./user.route";
 
 const router = express.Router();
 
 const routes = [
   {
-    path: "/",
-    route: homeRoute,
+    path: "/health",
+    route: healthRoute,
   },
   {
     path: "/assets",
@@ -33,6 +35,14 @@ const routes = [
   {
     path: "/consult",
     route: consultRoute,
+  },
+  {
+    path: "/auth",
+    route: authRoute,
+  },
+  {
+    path: "/users",
+    route: userRoute,
   },
 ];
 

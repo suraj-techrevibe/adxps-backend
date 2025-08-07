@@ -1,7 +1,7 @@
 import mongoose, { HydratedDocument } from "mongoose";
 
-import { ITimestamps } from "../lib/types/timestamps.type";
-import { IPaginateOptions, paginate, toJSON } from "../plugins";
+import { paginate, toJSON } from "../plugins";
+import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface ITaxExpertBooking {
   firstName: string;
@@ -17,8 +17,13 @@ interface ITaxExpertBooking {
 
 interface ITaxExpertBookingModel
   extends mongoose.Model<ITaxExpertBooking & ITimestamps> {
-  paginate: (filter: any, options: IPaginateOptions) => Promise<void>;
-  toJSON: (schema: any) => Promise<void>;
+  paginate: (
+    filter: any,
+    options: IPaginateOptions
+  ) => Promise<PaginatedData<ITaxExpertBooking & ITimestamps & { id: string }>>;
+  toJSON: (
+    schema: any
+  ) => Promise<ITaxExpertBooking & ITimestamps & { id: string }>;
 }
 
 const taxExpertBookingSchema = new mongoose.Schema<ITaxExpertBooking>(

@@ -1,9 +1,4 @@
-export interface IPaginateOptions {
-  limit?: number;
-  page?: number;
-  populate?: string;
-  sortBy?: string;
-}
+import { IPaginateOptions } from "../lib/types";
 
 interface Populate {
   path: string;
@@ -28,7 +23,7 @@ export const paginate = (schema: any) => {
       });
       sort = sortingCriteria.join(" ");
     } else {
-      sort = "createdAt";
+      sort = "-createdAt";
     }
 
     const limit = options.limit && options.limit > 0 ? options.limit : 10;

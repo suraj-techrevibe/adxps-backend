@@ -7,7 +7,9 @@ import {
   travelService,
   telegramService,
 } from "../services";
+import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
+import { filterObject } from "../utils/filterObject";
 
 const createTravelFlightBooking = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -59,8 +61,64 @@ const submitTravelContact = catchAsync(
   }
 );
 
+const getTravelFlightDeals = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const filter = filterObject(req.query, [
+      "travelType",
+      "ticketCategory",
+      "status",
+    ]);
+    const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+
+    const result = await travelService.queryTravelFlightDeals(filter, options);
+    res.status(httpStatus.OK).send(result);
+  }
+);
+
+const getTravelFlightDeal = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const travelFlightDeal = await travelService.getTravelFlightDealById(
+      req.params.flightDealId
+    );
+
+    if (!travelFlightDeal) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No flight deal found");
+    }
+
+    res.status(httpStatus.OK).send(travelFlightDeal);
+  }
+);
+
+const createTravelFlightDeal = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const travelFlightDeal = await travelService.createTravelFlightDeal(
+      req.body
+    );
+    res.status(httpStatus.CREATED).send(travelFlightDeal);
+  }
+);
+
+const updateTravelFlightDeal = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const travelFlightDeal = await travelService.updateTravelFlightDealById(
+      req.params.flightDealId,
+      req.body
+    );
+
+    if (!travelFlightDeal) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No flight deal found");
+    }
+
+    res.status(httpStatus.OK).send(travelFlightDeal);
+  }
+);
+
 export {
   createTravelFlightBooking,
   createTravelPackageBooking,
   submitTravelContact,
+  getTravelFlightDeals,
+  createTravelFlightDeal,
+  updateTravelFlightDeal,
+  getTravelFlightDeal,
 };

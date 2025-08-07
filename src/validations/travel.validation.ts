@@ -1,6 +1,11 @@
 import { z } from "zod";
 
-import { TicketCategoryEnum, TravelTypeEnum } from "../lib/enums";
+import {
+  FlightDealStatusEnum,
+  TicketCategoryEnum,
+  TravelTypeEnum,
+} from "../lib/enums";
+import { isValidObjectId } from "mongoose";
 
 const travelFlightSegmentSchema = z.object({
   ticketCategory: z.nativeEnum(TicketCategoryEnum, {
@@ -240,6 +245,245 @@ const submitTravelContact = z.object({
 
 type SubmitTravelContactRequest = z.infer<typeof submitTravelContact>;
 
+const getTravelFlightDeals = z.object({
+  query: z.object({
+    limit: z.coerce
+      .number({
+        message: "Limit must be number",
+      })
+      .optional(),
+    page: z.coerce
+      .number({
+        message: "Page must be number",
+      })
+      .optional(),
+    status: z
+      .nativeEnum(FlightDealStatusEnum, {
+        message: "Status is invalid",
+      })
+      .optional(),
+    travelType: z
+      .union([
+        z.nativeEnum(TravelTypeEnum, { message: "Travel type is invalid" }),
+        z.array(
+          z.nativeEnum(TravelTypeEnum, { message: "Travel type is invalid" })
+        ),
+      ])
+      .optional(),
+    ticketCategory: z
+      .union([
+        z.nativeEnum(TicketCategoryEnum, {
+          message: "Ticket category is invalid",
+        }),
+        z.array(
+          z.nativeEnum(TicketCategoryEnum, {
+            message: "Ticket category is invalid",
+          })
+        ),
+      ])
+      .optional(),
+    sortBy: z.string().optional(),
+  }),
+});
+
+type GetTravelFlightDealsRequest = z.infer<typeof getTravelFlightDeals>;
+
+const getTravelFlightDeal = z.object({
+  params: z.object({
+    flightDealId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "FlightDealId is invalid",
+      }
+    ),
+  }),
+});
+
+type GetTravelFlightDealRequest = z.infer<typeof getTravelFlightDeal>;
+
+const createTravelFlightDeal = z.object({
+  body: z.object({
+    travelType: z.nativeEnum(TravelTypeEnum, {
+      message: "Travel type is invalid",
+    }),
+    ticketCategory: z.nativeEnum(TicketCategoryEnum, {
+      message: "Ticket category is invalid",
+    }),
+    departureLocation: z
+      .string({
+        message: "Departure location is required",
+      })
+      .trim()
+      .nonempty({
+        message: "Departure location must not be empty",
+      }),
+    destinationLocation: z
+      .string({
+        message: "Destination location is required",
+      })
+      .trim()
+      .nonempty({
+        message: "Deestination location must not be empty",
+      }),
+    validFrom: z
+      .string({
+        message: "Valid from is required",
+      })
+      .trim()
+      .nonempty({
+        message: "Valid from must not be empty",
+      }),
+    validUntil: z
+      .string({
+        message: "Valid until is required",
+      })
+      .trim()
+      .nonempty({
+        message: "Valid until must not be empty",
+      }),
+    price: z
+      .number({
+        message: "Price is required",
+      })
+      .refine(
+        (value) => {
+          return value >= 0;
+        },
+        {
+          message: "Price must not be less than 0",
+        }
+      ),
+    cover: z
+      .string({
+        message: "Cover is required",
+      })
+      .url({
+        message: "Cover must be url",
+      }),
+    status: z.nativeEnum(FlightDealStatusEnum, {
+      message: "Status is invalid",
+    }),
+    order: z
+      .number({
+        message: "Order is required",
+      })
+      .refine(
+        (value) => {
+          return value >= 0;
+        },
+        {
+          message: "Order must not be less than 0",
+        }
+      ),
+  }),
+});
+
+type CreateTravelFlightDealRequest = z.infer<typeof createTravelFlightDeal>;
+
+const updateTravelFlightDeal = z.object({
+  params: z.object({
+    flightDealId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "FlightDealId is invalid",
+      }
+    ),
+  }),
+  body: z.object({
+    travelType: z
+      .nativeEnum(TravelTypeEnum, {
+        message: "Travel type is invalid",
+      })
+      .optional(),
+    ticketCategory: z
+      .nativeEnum(TicketCategoryEnum, {
+        message: "Ticket category is invalid",
+      })
+      .optional(),
+    departureLocation: z
+      .string({
+        message: "Departure location is required",
+      })
+      .trim()
+      .nonempty({
+        message: "Departure location must not be empty",
+      })
+      .optional(),
+    destinationLocation: z
+      .string({
+        message: "Destination location is required",
+      })
+      .trim()
+      .nonempty({
+        message: "Deestination location must not be empty",
+      })
+      .optional(),
+    validFrom: z
+      .string({
+        message: "Valid from is required",
+      })
+      .trim()
+      .nonempty({
+        message: "Valid from must not be empty",
+      })
+      .optional(),
+    validUntil: z
+      .string({
+        message: "Valid until is required",
+      })
+      .trim()
+      .nonempty({
+        message: "Valid until must not be empty",
+      })
+      .optional(),
+    price: z
+      .number({
+        message: "Price is required",
+      })
+      .refine(
+        (value) => {
+          return value >= 0;
+        },
+        {
+          message: "Price must not be less than 0",
+        }
+      )
+      .optional(),
+    cover: z
+      .string({
+        message: "Cover is required",
+      })
+      .url({
+        message: "Cover must be url",
+      })
+      .optional(),
+    status: z
+      .nativeEnum(FlightDealStatusEnum, {
+        message: "Status is invalid",
+      })
+      .optional(),
+    order: z
+      .number({
+        message: "Order is required",
+      })
+      .refine(
+        (value) => {
+          return value >= 0;
+        },
+        {
+          message: "Order must not be less than 0",
+        }
+      )
+      .optional(),
+  }),
+});
+
+type UpdateTravelFlightDealRequest = z.infer<typeof updateTravelFlightDeal>;
+
 export {
   createTravelFlightBooking,
   type CreateTravelFlightBookingRequest,
@@ -247,4 +491,12 @@ export {
   type CreateTravelPackageBookingRequest,
   submitTravelContact,
   type SubmitTravelContactRequest,
+  getTravelFlightDeals,
+  type GetTravelFlightDealsRequest,
+  getTravelFlightDeal,
+  type GetTravelFlightDealRequest,
+  createTravelFlightDeal,
+  type CreateTravelFlightDealRequest,
+  updateTravelFlightDeal,
+  type UpdateTravelFlightDealRequest,
 };

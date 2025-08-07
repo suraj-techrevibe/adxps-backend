@@ -1,10 +1,14 @@
 import httpStatus from "http-status";
 
+import {
+  travelFlightBookingModel,
+  travelPackageBookingModel,
+  travelFlightDealModel,
+} from "../models";
 import { ApiError } from "../utils/apiError";
 import { travelValidation } from "../validations";
-import { travelFlightBookingModel, travelPackageBookingModel } from "../models";
 
-async function getTravelFlightBookingRef(): Promise<string> {
+async function getTravelFlightBookingRef() {
   const MAX_ATTEMPTS = 100;
 
   for (let attempts = 0; attempts < MAX_ATTEMPTS; attempts++) {
@@ -24,7 +28,7 @@ async function getTravelFlightBookingRef(): Promise<string> {
   );
 }
 
-async function getTravelPackageBookingRef(): Promise<string> {
+async function getTravelPackageBookingRef() {
   const MAX_ATTEMPTS = 100;
 
   for (let attempts = 0; attempts < MAX_ATTEMPTS; attempts++) {
@@ -64,4 +68,37 @@ async function createTravelPackageBooking(
   });
 }
 
-export { createTravelFlightBooking, createTravelPackageBooking };
+async function queryTravelFlightDeals(
+  filter: Record<string, any> = {},
+  options: Record<string, any> = {}
+) {
+  return await travelFlightDealModel.paginate(filter, options);
+}
+
+async function getTravelFlightDealById(id: string) {
+  return await travelFlightDealModel.findById(id);
+}
+
+async function createTravelFlightDeal(
+  payload: travelValidation.CreateTravelFlightDealRequest["body"]
+) {
+  return await travelFlightDealModel.create(payload);
+}
+
+async function updateTravelFlightDealById(
+  id: string,
+  payload: travelValidation.UpdateTravelFlightDealRequest["body"]
+) {
+  return await travelFlightDealModel.findByIdAndUpdate(id, payload, {
+    new: true,
+  });
+}
+
+export {
+  createTravelFlightBooking,
+  createTravelPackageBooking,
+  queryTravelFlightDeals,
+  getTravelFlightDealById,
+  createTravelFlightDeal,
+  updateTravelFlightDealById,
+};

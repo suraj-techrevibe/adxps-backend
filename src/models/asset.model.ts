@@ -1,7 +1,7 @@
 import mongoose, { HydratedDocument } from "mongoose";
 
-import { ITimestamps } from "../lib/types/timestamps.type";
-import { IPaginateOptions, paginate, toJSON } from "../plugins";
+import { paginate, toJSON } from "../plugins";
+import { IPaginateOptions, ITimestamps } from "../lib/types";
 
 interface IAsset {
   publicId: string;
