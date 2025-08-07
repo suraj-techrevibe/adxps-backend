@@ -1,4 +1,7 @@
+import { format } from "date-fns";
 import Handlebars from "handlebars";
+
+const defaultFormatString = "dd MMM, yyyy";
 
 Handlebars.registerHelper(
   "ifEq",
@@ -14,5 +17,17 @@ Handlebars.registerHelper(
 Handlebars.registerHelper("inc", function (value) {
   return parseInt(value) + 1;
 });
+
+Handlebars.registerHelper(
+  "currentDate",
+  function (formatString = defaultFormatString) {
+    const now = new Date();
+    try {
+      return format(now, formatString);
+    } catch {
+      return format(now, defaultFormatString);
+    }
+  }
+);
 
 export default Handlebars;

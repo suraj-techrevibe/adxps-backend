@@ -1,6 +1,5 @@
 import path from "path";
 import { readFileSync } from "fs";
-import { format } from "date-fns";
 import Mail, { Address } from "nodemailer/lib/mailer";
 
 import {
@@ -543,8 +542,6 @@ async function sendAccountVerificationEmail(to: string, code: string) {
     const html = getEmailTemplate(EmailTypeEnum.ACCOUNT_VERIFICATION_EMAIL, {
       code,
       expirationMinutes: config.otp.verifyAccountExpirationMinutes,
-      date: format(new Date(), "dd MMM, yyyy"),
-      year: format(new Date(), "yyyy"),
     });
     await sendEmail(from, to, subject, html);
   } catch (error: unknown) {
@@ -562,8 +559,6 @@ async function sendResetPasswordEmail(to: string, code: string) {
     const html = getEmailTemplate(EmailTypeEnum.RESET_PASSWORD_EMAIL, {
       code,
       expirationMinutes: config.otp.resetPasswordExpirationMinutes,
-      date: format(new Date(), "dd MMM, yyyy"),
-      year: format(new Date(), "yyyy"),
     });
     await sendEmail(from, to, subject, html);
   } catch (error: unknown) {
