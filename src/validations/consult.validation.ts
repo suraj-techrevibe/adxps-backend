@@ -2,6 +2,20 @@ import { z } from "zod";
 
 const createConsultAppointmentBooking = z.object({
   body: z.object({
+    appointmentType: z
+      .string({
+        message: "Appointment type is required",
+      })
+      .nonempty({
+        message: "Appointment type must not be empty",
+      }),
+    scheduledAt: z
+      .string({
+        message: "Schedule date is required",
+      })
+      .nonempty({
+        message: "Schedule date must not be empty",
+      }),
     firstName: z
       .string({
         message: "First name is required",
@@ -27,6 +41,14 @@ const createConsultAppointmentBooking = z.object({
       })
       .email({
         message: "Email is invalid",
+      }),
+    address: z
+      .string({
+        message: "Address is required",
+      })
+      .trim()
+      .min(2, {
+        message: "Address must be at least 2 characters long",
       }),
     service: z
       .string({
@@ -43,6 +65,13 @@ const createConsultAppointmentBooking = z.object({
       .min(25, {
         message: "Notes must be at least 25 characters long",
       }),
+    hasAgreed: z
+      .boolean({
+        message: "Has agreed is required",
+      })
+      .refine((value) => value, {
+        message: "User must agree to the terms",
+      }),
   }),
 });
 
@@ -52,6 +81,20 @@ type CreateConsultAppointmentRequest = z.infer<
 
 const createConsultInstructorBooking = z.object({
   body: z.object({
+    appointmentType: z
+      .string({
+        message: "Appointment type is required",
+      })
+      .nonempty({
+        message: "Appointment type must not be empty",
+      }),
+    scheduledAt: z
+      .string({
+        message: "Schedule date is required",
+      })
+      .nonempty({
+        message: "Schedule date must not be empty",
+      }),
     firstName: z
       .string({
         message: "First name is required",
@@ -77,6 +120,14 @@ const createConsultInstructorBooking = z.object({
       })
       .email({
         message: "Email is invalid",
+      }),
+    address: z
+      .string({
+        message: "Address is required",
+      })
+      .trim()
+      .min(2, {
+        message: "Address must be at least 2 characters long",
       }),
     service: z
       .string({
@@ -99,12 +150,12 @@ const createConsultInstructorBooking = z.object({
       .nonempty({
         message: "Goal must not be empty",
       }),
-    mode: z
+    classMode: z
       .string({
-        message: "Mode is required",
+        message: "Class mode is required",
       })
       .nonempty({
-        message: "Mode must not be empty",
+        message: "Class mode must not be empty",
       }),
     notes: z
       .string({
@@ -112,6 +163,13 @@ const createConsultInstructorBooking = z.object({
       })
       .trim()
       .optional(),
+    hasAgreed: z
+      .boolean({
+        message: "Has agreed is required",
+      })
+      .refine((value) => value, {
+        message: "User must agree to the terms",
+      }),
   }),
 });
 

@@ -4,12 +4,16 @@ import { paginate, toJSON } from "../plugins";
 import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface IConsultAppointmentBooking {
+  appointmentType: string;
+  scheduledAt: string;
   firstName: string;
   lastName: string;
   phone: string;
   email: string;
+  address: string;
   service: string;
   notes: string;
+  hasAgreed: boolean;
   referenceNumber: string;
 }
 
@@ -29,6 +33,20 @@ interface IConsultAppointmentBookingModel
 const consultAppointmentBookingSchema =
   new mongoose.Schema<IConsultAppointmentBooking>(
     {
+      referenceNumber: {
+        type: String,
+        required: true,
+      },
+      appointmentType: {
+        type: String,
+        required: true,
+        trim: true,
+      },
+      scheduledAt: {
+        type: String,
+        required: true,
+        trim: true,
+      },
       firstName: {
         type: String,
         required: true,
@@ -47,6 +65,10 @@ const consultAppointmentBookingSchema =
         type: String,
         required: true,
       },
+      address: {
+        type: String,
+        required: true,
+      },
       service: {
         type: String,
         required: true,
@@ -55,8 +77,8 @@ const consultAppointmentBookingSchema =
         type: String,
         required: true,
       },
-      referenceNumber: {
-        type: String,
+      hasAgreed: {
+        type: Boolean,
         required: true,
       },
     },

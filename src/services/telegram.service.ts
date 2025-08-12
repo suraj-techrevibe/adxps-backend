@@ -149,7 +149,7 @@ async function sendConsultAppointmentBookingMessage(
   consultAppointmentBookingInfo: HydratedConsultAppointmentBooking
 ) {
   try {
-    let text = `A consult appointment booking form has been submitted. \n\nRef: #${consultAppointmentBookingInfo.referenceNumber} \nName: ${consultAppointmentBookingInfo.firstName} ${consultAppointmentBookingInfo.lastName} \nContact: ${consultAppointmentBookingInfo.phone} \nEmail: ${consultAppointmentBookingInfo.email} \nService: ${consultAppointmentBookingInfo.service} \nNotes: ${consultAppointmentBookingInfo.notes}`;
+    let text = `A consult appointment booking form has been submitted. \n\nRef: #${consultAppointmentBookingInfo.referenceNumber} \nAppointment Type: ${consultAppointmentBookingInfo.appointmentType} \nScheduled At: ${consultAppointmentBookingInfo.scheduledAt} \nName: ${consultAppointmentBookingInfo.firstName} ${consultAppointmentBookingInfo.lastName} \nContact: ${consultAppointmentBookingInfo.phone} \nEmail: ${consultAppointmentBookingInfo.email} \nAddress: ${consultAppointmentBookingInfo.address} \nService: ${consultAppointmentBookingInfo.service} \nNotes: ${consultAppointmentBookingInfo.notes}`;
 
     return await sendMessage({
       chat_id: config.telegram.groupIds.consult,
@@ -164,7 +164,7 @@ async function sendConsultInstructorBookingMessage(
   consultInstructorBookingInfo: HydratedConsultInstructorBooking
 ) {
   try {
-    let text = `A consult instructor booking form has been submitted. \n\nRef: #${consultInstructorBookingInfo.referenceNumber} \nName: ${consultInstructorBookingInfo.firstName} ${consultInstructorBookingInfo.lastName} \nContact: ${consultInstructorBookingInfo.phone} \nEmail: ${consultInstructorBookingInfo.email} \nService: ${consultInstructorBookingInfo.service} \nDesired Score: ${consultInstructorBookingInfo.desiredScore} \nGoal: ${consultInstructorBookingInfo.goal} \nMode: ${consultInstructorBookingInfo.mode} \nNotes: ${consultInstructorBookingInfo.notes}`;
+    let text = `A consult instructor booking form has been submitted. \n\nRef: #${consultInstructorBookingInfo.referenceNumber} \nAppointment Type: ${consultInstructorBookingInfo.appointmentType} \nScheduled At: ${consultInstructorBookingInfo.scheduledAt} \nName: ${consultInstructorBookingInfo.firstName} ${consultInstructorBookingInfo.lastName} \nContact: ${consultInstructorBookingInfo.phone} \nEmail: ${consultInstructorBookingInfo.email} \nAddress: ${consultInstructorBookingInfo.address}  \nService: ${consultInstructorBookingInfo.service} \nDesired Score: ${consultInstructorBookingInfo.desiredScore} \nGoal: ${consultInstructorBookingInfo.goal} \nClass Mode: ${consultInstructorBookingInfo.classMode} \nNotes: ${consultInstructorBookingInfo.notes}`;
 
     return await sendMessage({
       chat_id: config.telegram.groupIds.consult,

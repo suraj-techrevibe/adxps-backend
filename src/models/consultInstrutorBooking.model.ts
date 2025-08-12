@@ -5,15 +5,19 @@ import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface IConsultInstructorBooking {
   referenceNumber: string;
+  appointmentType: string;
+  scheduledAt: string;
   firstName: string;
   lastName: string;
   phone: string;
   email: string;
+  address: string;
   service: string;
   desiredScore: string;
   goal: string;
-  mode: string;
+  classMode: string;
   notes: string | null;
+  hasAgreed: boolean;
 }
 
 interface IConsultInstructorBookingModel
@@ -36,6 +40,16 @@ const consultInstructorBookingSchema =
         type: String,
         required: true,
       },
+      appointmentType: {
+        type: String,
+        required: true,
+        trim: true,
+      },
+      scheduledAt: {
+        type: String,
+        required: true,
+        trim: true,
+      },
       firstName: {
         type: String,
         required: true,
@@ -54,6 +68,10 @@ const consultInstructorBookingSchema =
         type: String,
         required: true,
       },
+      address: {
+        type: String,
+        required: true,
+      },
       service: {
         type: String,
         required: true,
@@ -66,13 +84,17 @@ const consultInstructorBookingSchema =
         type: String,
         required: true,
       },
-      mode: {
+      classMode: {
         type: String,
         required: true,
       },
       notes: {
         type: String,
         default: null,
+      },
+      hasAgreed: {
+        type: Boolean,
+        required: true,
       },
     },
     {

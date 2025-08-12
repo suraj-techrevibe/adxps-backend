@@ -409,26 +409,32 @@ async function updateConsultAppointmentBookingSheet(
   consultAppointmentBookingInfo: HydratedConsultAppointmentBooking
 ) {
   try {
-    const range = `${config.googleSheets.consult.pages.appointmentBooking}!A:H`;
+    const range = `${config.googleSheets.consult.pages.appointmentBooking}!A:K`;
     const spreadsheetId = config.googleSheets.consult.id;
 
     const values = [
       // [
       //   "Reference Number",
+      //   "Appointment Type",
+      //   "Scheduled At"
       //   "First Name",
       //   "Last Name",
       //   "Phone",
       //   "Email",
+      //   "Address"
       //   "Service",
       //   "Notes",
       //   "Submitted At",
       // ],
       [
         consultAppointmentBookingInfo.referenceNumber,
+        consultAppointmentBookingInfo.appointmentType,
+        consultAppointmentBookingInfo.scheduledAt,
         consultAppointmentBookingInfo.firstName,
         consultAppointmentBookingInfo.lastName,
         consultAppointmentBookingInfo.phone,
         consultAppointmentBookingInfo.email,
+        consultAppointmentBookingInfo.address,
         consultAppointmentBookingInfo.service,
         consultAppointmentBookingInfo.notes,
         consultAppointmentBookingInfo.createdAt,
@@ -453,33 +459,39 @@ async function updateConsultInstructorBookingSheet(
   consultInstructorBookingInfo: HydratedConsultInstructorBooking
 ) {
   try {
-    const range = `${config.googleSheets.consult.pages.instructorBooking}!A:K`;
+    const range = `${config.googleSheets.consult.pages.instructorBooking}!A:N`;
     const spreadsheetId = config.googleSheets.consult.id;
 
     const values = [
       // [
       //   "Reference Number",
+      //   "Appointment Type",
+      //   "Scheduled At"
       //   "First Name",
       //   "Last Name",
       //   "Phone",
       //   "Email",
+      //   "Address"
       //   "Service",
       //   "Desired Score",
       //   "Goal",
-      //   "Mode",
+      //   "Class Mode",
       //   "Notes",
       //   "Submitted At",
       // ],
       [
         consultInstructorBookingInfo.referenceNumber,
+        consultInstructorBookingInfo.appointmentType,
+        consultInstructorBookingInfo.scheduledAt,
         consultInstructorBookingInfo.firstName,
         consultInstructorBookingInfo.lastName,
         consultInstructorBookingInfo.phone,
         consultInstructorBookingInfo.email,
+        consultInstructorBookingInfo.address,
         consultInstructorBookingInfo.service,
         consultInstructorBookingInfo.desiredScore,
         consultInstructorBookingInfo.goal,
-        consultInstructorBookingInfo.mode,
+        consultInstructorBookingInfo.classMode,
         consultInstructorBookingInfo.notes ?? "",
         consultInstructorBookingInfo.createdAt,
       ],

@@ -1,13 +1,13 @@
 import express from "express";
 import httpStatus from "http-status";
 
-import { catchAsync } from "../utils/catchAsync";
 import {
   consultService,
   emailService,
   googleSheetService,
   telegramService,
 } from "../services";
+import { catchAsync } from "../utils/catchAsync";
 
 const createConsultAppointmentBooking = catchAsync(
   async (req: express.Request, res: express.Response) => {
