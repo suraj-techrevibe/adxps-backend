@@ -8,7 +8,7 @@ import { ApiError } from "../utils/apiError";
 import { consultValidation } from "../validations";
 
 async function getConsultAppointmentBookingRef(): Promise<string> {
-  const MAX_ATTEMPTS = 100;
+  const MAX_ATTEMPTS = 10;
 
   for (let attempts = 0; attempts < MAX_ATTEMPTS; attempts++) {
     const ref = Math.floor(100000 + Math.random() * 900000).toString();
@@ -28,7 +28,7 @@ async function getConsultAppointmentBookingRef(): Promise<string> {
 }
 
 async function getConsultInstructorBookingRef(): Promise<string> {
-  const MAX_ATTEMPTS = 100;
+  const MAX_ATTEMPTS = 10;
 
   for (let attempts = 0; attempts < MAX_ATTEMPTS; attempts++) {
     const ref = Math.floor(100000 + Math.random() * 900000).toString();

@@ -202,6 +202,50 @@
       </tbody>
     </table>
 
+    {{#if deal}}
+    <table
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+    >
+      <tbody>
+        <tr>
+          <td style="font-weight: 500; padding: 8px 0px">Associated Deal</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table
+      width="100%"
+      border="0"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+      class="detail-table"
+    >
+      <tbody>
+        <tr>
+          <td>Airlines</td>
+          <td style="text-align: right">{{deal.airlines}}</td>
+        </tr>
+        <tr>
+          <td>Valid From</td>
+          <td style="text-align: right">{{deal.validFrom}}</td>
+        </tr>
+        <tr>
+          <td>Valid Until</td>
+          <td style="text-align: right">{{deal.validUntil}}</td>
+        </tr>
+        <tr>
+          <td>Price</td>
+          <td style="text-align: right">{{deal.price}}</td>
+        </tr>
+      </tbody>
+    </table>
+    {{/if}}
+
     <table
       width="100%"
       border="0"

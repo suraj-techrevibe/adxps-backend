@@ -18,6 +18,14 @@ interface ITravelFlightSegment {
   passengers: ITravelPassengerGroup | null;
 }
 
+interface ITravelFlightDeal {
+  id: mongoose.Types.ObjectId;
+  airlines: string;
+  validUntil: string;
+  validFrom: string;
+  price: number;
+}
+
 interface ITravelFlightBooking {
   firstName: string;
   lastName: string;
@@ -26,6 +34,7 @@ interface ITravelFlightBooking {
   travelType: TravelTypeEnum;
   segments: ITravelFlightSegment[];
   returnDate: string | null;
+  deal: ITravelFlightDeal | null;
   notes: string | null;
   hasAgreed: boolean;
   referenceNumber: string;
@@ -90,6 +99,36 @@ const travelFlightSegmentSchema = new mongoose.Schema<ITravelFlightSegment>(
   }
 );
 
+const travelFlightDealSchema = new mongoose.Schema<ITravelFlightDeal>(
+  {
+    id: {
+      type: mongoose.SchemaTypes.ObjectId,
+      ref: "TravelFlightDeal",
+      required: true,
+    },
+    airlines: {
+      type: String,
+      trim: true,
+      required: true,
+    },
+    validFrom: {
+      type: String,
+      trim: true,
+      required: true,
+    },
+    validUntil: {
+      type: String,
+      trim: true,
+      required: true,
+    },
+    price: {
+      type: Number,
+      required: true,
+    },
+  },
+  { _id: false }
+);
+
 const travelFlightBookingSchema = new mongoose.Schema<ITravelFlightBooking>(
   {
     firstName: {
@@ -122,6 +161,10 @@ const travelFlightBookingSchema = new mongoose.Schema<ITravelFlightBooking>(
     returnDate: {
       type: String,
       trim: true,
+      default: null,
+    },
+    deal: {
+      type: travelFlightDealSchema,
       default: null,
     },
     notes: {

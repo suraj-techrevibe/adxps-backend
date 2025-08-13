@@ -83,6 +83,20 @@ const createTravelFlightBooking = z.object({
       })
       .trim()
       .optional(),
+    dealId: z
+      .string({
+        message: "FlightDeal must be string",
+      })
+      .trim()
+      .refine(
+        (val) => {
+          return isValidObjectId(val);
+        },
+        {
+          message: "FlightDealId is invalid",
+        }
+      )
+      .optional(),
     notes: z
       .string({
         message: "Notes must be string",

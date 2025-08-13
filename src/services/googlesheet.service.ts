@@ -193,9 +193,14 @@ async function updateSimpleTravelFlightBookingSheet(
     const range = `${config.googleSheets.travel.pages.flightBooking}!A:P`;
     const spreadsheetId = config.googleSheets.travel.id;
 
+    const dealInfo = travelFlightBookingInfo.deal
+      ? `${travelFlightBookingInfo.deal.airlines} \n${travelFlightBookingInfo.deal.validFrom} - ${travelFlightBookingInfo.deal.validUntil} \n$${travelFlightBookingInfo.deal.price}`
+      : "";
+
     const values = [
       // [
       //   "Reference Number",
+      //   "Deal Info",
       //   "First Name",
       //   "Last Name",
       //   "Phone",
@@ -214,6 +219,7 @@ async function updateSimpleTravelFlightBookingSheet(
       // ],
       [
         travelFlightBookingInfo.referenceNumber,
+        dealInfo,
         travelFlightBookingInfo.firstName,
         travelFlightBookingInfo.lastName,
         travelFlightBookingInfo.phone,
@@ -286,9 +292,14 @@ async function updateMultiTravelFlightBookingSheet(
       })
       .join("\n\n");
 
+    const dealInfo = travelFlightBookingInfo.deal
+      ? `${travelFlightBookingInfo.deal.airlines} \n${travelFlightBookingInfo.deal.validFrom} - ${travelFlightBookingInfo.deal.validUntil} \n$${travelFlightBookingInfo.deal.price}`
+      : "";
+
     const values = [
       // [
       //   "Reference Number",
+      //   "Deal Info",
       //   "First Name",
       //   "Last Name",
       //   "Phone",
@@ -300,6 +311,7 @@ async function updateMultiTravelFlightBookingSheet(
       // ],
       [
         travelFlightBookingInfo.referenceNumber,
+        dealInfo,
         travelFlightBookingInfo.firstName,
         travelFlightBookingInfo.lastName,
         travelFlightBookingInfo.phone,

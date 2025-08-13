@@ -75,12 +75,15 @@ async function sendTravelFlightBookingMessage(
       text += `\nReturn Date: ${travelFlightBookingInfo.returnDate}`;
     }
 
-    if (travelFlightBookingInfo.notes?.length) {
-      if (travelFlightBookingInfo.segments.length > 1) {
-        text += "\n";
-      }
-      text += `\nNotes: ${travelFlightBookingInfo.notes}`;
+    if (travelFlightBookingInfo.deal) {
+      text += `\n\nAirlines: ${travelFlightBookingInfo.deal.airlines} \nDate: ${travelFlightBookingInfo.deal.validFrom} - ${travelFlightBookingInfo.deal.validUntil} \nPrice: $${travelFlightBookingInfo.deal.price}`;
     }
+
+    if (travelFlightBookingInfo.notes?.length) {
+      text += `\n\nNotes: ${travelFlightBookingInfo.notes}`;
+    }
+
+    console.log(text);
 
     return await sendMessage({
       chat_id: config.telegram.groupIds.travel,

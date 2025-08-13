@@ -7,9 +7,10 @@ import {
 } from "../models";
 import { ApiError } from "../utils/apiError";
 import { travelValidation } from "../validations";
+import { CreateTravelFlightBookingPayload } from "../lib/types";
 
 async function getTravelFlightBookingRef() {
-  const MAX_ATTEMPTS = 100;
+  const MAX_ATTEMPTS = 10;
 
   for (let attempts = 0; attempts < MAX_ATTEMPTS; attempts++) {
     const ref = Math.floor(100000 + Math.random() * 900000).toString();
@@ -29,7 +30,7 @@ async function getTravelFlightBookingRef() {
 }
 
 async function getTravelPackageBookingRef() {
-  const MAX_ATTEMPTS = 100;
+  const MAX_ATTEMPTS = 10;
 
   for (let attempts = 0; attempts < MAX_ATTEMPTS; attempts++) {
     const ref = Math.floor(100000 + Math.random() * 900000).toString();
@@ -52,9 +53,30 @@ async function createTravelFlightBooking(
   payload: travelValidation.CreateTravelFlightBookingRequest["body"]
 ) {
   const referenceNumber = await getTravelFlightBookingRef();
-  return await travelFlightBookingModel.create({
-    ...payload,
+
+  const { dealId, ...others } = payload;
+  const parsedPayload: CreateTravelFlightBookingPayload = {
+    ...others,
     referenceNumber,
+    deal: null,
+  };
+
+  if (dealId) {
+    const dealInfo = await getTravelFlightDealById(dealId);
+
+    if (dealInfo) {
+      parsedPayload.deal = {
+        id: dealInfo.id,
+        airlines: dealInfo.airlines,
+        validFrom: dealInfo.validFrom,
+        validUntil: dealInfo.validUntil,
+        price: dealInfo.price,
+      };
+    }
+  }
+
+  return await travelFlightBookingModel.create({
+    ...parsedPayload,
   });
 }
 
