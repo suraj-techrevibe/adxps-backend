@@ -9,7 +9,7 @@ async function addAirlinesToFlightDeals() {
     await mongoose.connect(config.mongoose.url, config.mongoose.options);
     logger.info("Connected to MongoDB");
 
-    logger.info("Add airlines field to flight deals...");
+    logger.info("Adding airlines field to flight deals...");
     const result = await travelFlightDealModel.updateMany(
       { airlines: { $exists: false } },
       { $set: { airlines: "" } }
@@ -18,8 +18,8 @@ async function addAirlinesToFlightDeals() {
   } catch (error: unknown) {
     logger.error(error);
   } finally {
-    if (mongoose.connection && mongoose.connection.readyState !== 0) {
-      await mongoose.connection.close();
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.disconnect();
       logger.info("Closed MongoDB connection");
     }
 
