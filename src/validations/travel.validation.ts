@@ -305,6 +305,13 @@ type GetTravelFlightDealRequest = z.infer<typeof getTravelFlightDeal>;
 
 const createTravelFlightDeal = z.object({
   body: z.object({
+    airlines: z
+      .string({
+        message: "Airlines is required",
+      })
+      .nonempty({
+        message: "Airlines must not be empty",
+      }),
     travelType: z.nativeEnum(TravelTypeEnum, {
       message: "Travel type is invalid",
     }),
@@ -394,6 +401,14 @@ const updateTravelFlightDeal = z.object({
     ),
   }),
   body: z.object({
+    airlines: z
+      .string({
+        message: "Airlines must be string",
+      })
+      .nonempty({
+        message: "Airlines must not be empty",
+      })
+      .optional(),
     travelType: z
       .nativeEnum(TravelTypeEnum, {
         message: "Travel type is invalid",
@@ -406,7 +421,7 @@ const updateTravelFlightDeal = z.object({
       .optional(),
     departureLocation: z
       .string({
-        message: "Departure location is required",
+        message: "Departure location must be string",
       })
       .trim()
       .nonempty({
@@ -415,7 +430,7 @@ const updateTravelFlightDeal = z.object({
       .optional(),
     destinationLocation: z
       .string({
-        message: "Destination location is required",
+        message: "Destination location must be string",
       })
       .trim()
       .nonempty({
@@ -424,7 +439,7 @@ const updateTravelFlightDeal = z.object({
       .optional(),
     validFrom: z
       .string({
-        message: "Valid from is required",
+        message: "Valid from must be string",
       })
       .trim()
       .nonempty({
@@ -433,7 +448,7 @@ const updateTravelFlightDeal = z.object({
       .optional(),
     validUntil: z
       .string({
-        message: "Valid until is required",
+        message: "Valid until must be string",
       })
       .trim()
       .nonempty({
@@ -442,7 +457,7 @@ const updateTravelFlightDeal = z.object({
       .optional(),
     price: z
       .number({
-        message: "Price is required",
+        message: "Price must be number",
       })
       .refine(
         (value) => {
@@ -455,7 +470,7 @@ const updateTravelFlightDeal = z.object({
       .optional(),
     cover: z
       .string({
-        message: "Cover is required",
+        message: "Cover must be string",
       })
       .url({
         message: "Cover must be url",
@@ -468,7 +483,7 @@ const updateTravelFlightDeal = z.object({
       .optional(),
     order: z
       .number({
-        message: "Order is required",
+        message: "Order must be number",
       })
       .refine(
         (value) => {

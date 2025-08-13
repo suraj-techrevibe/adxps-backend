@@ -9,6 +9,7 @@ import { paginate, toJSON } from "../plugins";
 import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface ITravelFlightDeal {
+  airlines: string;
   travelType: TravelTypeEnum;
   ticketCategory: TicketCategoryEnum;
   departureLocation: string;
@@ -34,6 +35,11 @@ interface ITravelFlightDealModel
 
 const travelFlightDealSchema = new mongoose.Schema<ITravelFlightDeal>(
   {
+    airlines: {
+      type: String,
+      trim: true,
+      required: true,
+    },
     travelType: {
       type: String,
       enum: Object.values(TravelTypeEnum),
