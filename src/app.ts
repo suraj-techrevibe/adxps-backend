@@ -6,11 +6,17 @@ import compression from "compression";
 import cors, { type CorsOptions } from "cors";
 import { rateLimit } from "express-rate-limit";
 
+import {
+  morgan,
+  errorHandler,
+  errorConverter,
+  xssSanitize,
+  mongoSanitize,
+} from "./middlewares";
 import routes from "./routes/v1";
 import { config } from "./constants/config";
 import { ApiError } from "./utils/apiError";
 import { jwtStrategy } from "./utils/passport";
-import { morgan, errorHandler, errorConverter } from "./middlewares";
 
 const app = express();
 
@@ -25,6 +31,9 @@ app.use(helmet());
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use(xssSanitize());
+app.use(mongoSanitize());
 
 app.use(compression());
 
