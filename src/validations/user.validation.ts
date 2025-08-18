@@ -1,4 +1,4 @@
-import { nativeEnum, z } from "zod";
+import { z } from "zod";
 import mongoose from "mongoose";
 
 import { UserRoleEnum } from "../lib/enums/userRole.enum";
