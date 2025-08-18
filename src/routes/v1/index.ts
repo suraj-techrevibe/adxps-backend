@@ -8,6 +8,7 @@ import inquiryRoute from "./inquiry.route";
 import consultRoute from "./consult.route";
 import authRoute from "./auth.route";
 import userRoute from "./user.route";
+import remitRoute from "./remit.route";
 
 const router = express.Router();
 
@@ -43,6 +44,10 @@ const routes = [
   {
     path: "/users",
     route: userRoute,
+  },
+  {
+    path: "/remit",
+    route: remitRoute,
   },
 ];
 
