@@ -3,14 +3,14 @@ import mongoose, { HydratedDocument } from "mongoose";
 import { OtpEnum } from "../lib/enums";
 import { ITimestamps } from "../lib/types";
 
-export interface IOtp {
+interface IOtp {
   code: string;
   expires: Date;
   type: OtpEnum;
   user: mongoose.Types.ObjectId;
 }
 
-export interface IOtpModel extends mongoose.Model<IOtp & ITimestamps> {}
+type IOtpModel = mongoose.Model<IOtp & ITimestamps>;
 
 const otpSchema = new mongoose.Schema<IOtp>(
   {

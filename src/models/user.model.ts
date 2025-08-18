@@ -5,7 +5,7 @@ import { roles } from "../constants/roles";
 import { paginate, toJSON } from "../plugins";
 import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
-export interface IUser {
+interface IUser {
   name: string;
   email: string;
   password: string;
@@ -14,7 +14,7 @@ export interface IUser {
   isEmailVerified: boolean;
 }
 
-export interface IUserMethods {
+interface IUserMethods {
   isPasswordMatch(password: string): Promise<boolean>;
 }
 

@@ -3,7 +3,7 @@ import mongoose, { HydratedDocument } from "mongoose";
 import { TokenEnum } from "../lib/enums";
 import { ITimestamps } from "../lib/types";
 
-export interface IToken {
+interface IToken {
   blacklisted: boolean;
   expires: Date;
   token: string;
@@ -11,7 +11,7 @@ export interface IToken {
   user: mongoose.Types.ObjectId;
 }
 
-export interface ITokenModel extends mongoose.Model<IToken & ITimestamps> {}
+type ITokenModel = mongoose.Model<IToken & ITimestamps>;
 
 const tokenSchema = new mongoose.Schema<IToken>(
   {

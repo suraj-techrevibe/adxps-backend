@@ -34,7 +34,7 @@ function errorHandler(
   res: express.Response,
   _next: express.NextFunction
 ) {
-  let { message, statusCode } = err;
+  const { message, statusCode } = err;
 
   // if (config.env === "production" && !err.isOperational) {
   //   statusCode = httpStatus.INTERNAL_SERVER_ERROR;

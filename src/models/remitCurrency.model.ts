@@ -3,7 +3,7 @@ import mongoose, { HydratedDocument } from "mongoose";
 import { paginate, toJSON } from "../plugins";
 import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
-export interface IRemitCurrency {
+interface IRemitCurrency {
   code: string;
   rate: number;
   countryCode: string;
@@ -12,7 +12,7 @@ export interface IRemitCurrency {
   allowedTargetCurrencies: string[];
 }
 
-export interface IRemitCurrencyModel
+interface IRemitCurrencyModel
   extends mongoose.Model<IRemitCurrency & ITimestamps> {
   isCurrencyCodeTaken(
     currencyCode: string,
