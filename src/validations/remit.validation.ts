@@ -12,10 +12,14 @@ const createRemitCurrency = z.object({
         .length(3, {
           message: "Code must be of 3 characters long",
         }),
-      rate: z.number({
-        required_error: "Rate is required",
-        invalid_type_error: "Rate must be string",
-      }),
+      rate: z
+        .number({
+          required_error: "Rate is required",
+          invalid_type_error: "Rate must be number",
+        })
+        .gt(0, {
+          message: "Rate must be greater than 0.",
+        }),
       countryCode: z
         .string({
           required_error: "CountryCode is required",
@@ -23,6 +27,14 @@ const createRemitCurrency = z.object({
         })
         .length(2, {
           message: "CountryCode must be of 2 characters long",
+        }),
+      fee: z
+        .number({
+          required_error: "Fee is required",
+          invalid_type_error: "Fee must be number",
+        })
+        .gte(0, {
+          message: "Fee must not be less than 0.",
         }),
       isBaseCurrency: z
         .boolean({
@@ -119,6 +131,9 @@ const updateRemitCurrency = z.object({
         .number({
           invalid_type_error: "Rate must be string",
         })
+        .gt(0, {
+          message: "Rate must be greater than 0.",
+        })
         .optional(),
       countryCode: z
         .string({
@@ -126,6 +141,15 @@ const updateRemitCurrency = z.object({
         })
         .length(2, {
           message: "CountryCode must be of 2 characters long",
+        })
+        .optional(),
+      fee: z
+        .number({
+          required_error: "Fee is required",
+          invalid_type_error: "Fee must be number",
+        })
+        .gte(0, {
+          message: "Fee must not be less than 0.",
         })
         .optional(),
       isBaseCurrency: z

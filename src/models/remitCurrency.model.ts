@@ -7,6 +7,7 @@ interface IRemitCurrency {
   code: string;
   rate: number;
   countryCode: string;
+  fee: number;
   isBaseCurrency: boolean;
   isConversionRestricted: boolean;
   allowedTargetCurrencies: string[];
@@ -45,6 +46,10 @@ const remitCurrencySchema = new mongoose.Schema<IRemitCurrency>(
     countryCode: {
       type: String,
       unique: true,
+      required: true,
+    },
+    fee: {
+      type: Number,
       required: true,
     },
     isBaseCurrency: {
