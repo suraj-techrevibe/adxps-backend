@@ -1,8 +1,8 @@
 import mongoose from "mongoose";
 
-import { logger } from "../utils/logger";
-import { config } from "../constants/config";
-import { travelFlightBookingModel } from "../models";
+import { logger } from "../../utils/logger";
+import { config } from "../../constants/config";
+import { travelFlightBookingModel } from "../../models";
 
 async function addSegmentsToFlightBookings() {
   try {
@@ -51,4 +51,4 @@ async function addSegmentsToFlightBookings() {
   }
 }
 
-addSegmentsToFlightBookings();
+export { addSegmentsToFlightBookings };
