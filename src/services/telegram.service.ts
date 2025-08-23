@@ -76,14 +76,12 @@ async function sendTravelFlightBookingMessage(
     }
 
     if (travelFlightBookingInfo.deal) {
-      text += `\n\nAirlines: ${travelFlightBookingInfo.deal.airlines} \nDate: ${travelFlightBookingInfo.deal.departureDate} - ${travelFlightBookingInfo.deal.returnDate} \nPrice: $${travelFlightBookingInfo.deal.price}`;
+      text += `\n\nAirlines: ${travelFlightBookingInfo.deal.airlines} \nDate: ${travelFlightBookingInfo.deal.departureDate} ${travelFlightBookingInfo.deal.returnDate ? `- ${travelFlightBookingInfo.deal.returnDate}` : ""} \nPrice: $${travelFlightBookingInfo.deal.price}`;
     }
 
     if (travelFlightBookingInfo.notes?.length) {
       text += `\n\nNotes: ${travelFlightBookingInfo.notes}`;
     }
-
-    console.log(text);
 
     return await sendMessage({
       chat_id: config.telegram.groupIds.travel,

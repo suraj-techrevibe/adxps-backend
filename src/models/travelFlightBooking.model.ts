@@ -22,7 +22,7 @@ interface ITravelFlightDeal {
   id: mongoose.Types.ObjectId;
   airlines: string;
   departureDate: string;
-  returnDate: string;
+  returnDate: string | null;
   price: number;
 }
 
@@ -119,7 +119,7 @@ const travelFlightDealSchema = new mongoose.Schema<ITravelFlightDeal>(
     returnDate: {
       type: String,
       trim: true,
-      required: true,
+      default: null,
     },
     price: {
       type: Number,

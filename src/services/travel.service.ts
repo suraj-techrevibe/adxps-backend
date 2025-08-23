@@ -69,7 +69,7 @@ async function createTravelFlightBooking(
         id: dealInfo.id,
         airlines: dealInfo.airlines,
         departureDate: dealInfo.departureDate,
-        returnDate: dealInfo.returnDate,
+        returnDate: dealInfo.returnDate ?? null,
         price: dealInfo.price,
       };
     }

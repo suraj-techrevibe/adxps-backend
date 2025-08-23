@@ -363,7 +363,8 @@ const createTravelFlightDeal = z.object({
       .trim()
       .nonempty({
         message: "Return date must not be empty",
-      }),
+      })
+      .optional(),
     price: z
       .number({
         message: "Price is required",

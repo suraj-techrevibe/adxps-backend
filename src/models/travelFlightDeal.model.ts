@@ -15,7 +15,7 @@ interface ITravelFlightDeal {
   departureLocation: string;
   destinationLocation: string;
   departureDate: string;
-  returnDate: string;
+  returnDate: string | null;
   price: number;
   cover: string;
   status: FlightDealStatusEnum;
@@ -68,7 +68,7 @@ const travelFlightDealSchema = new mongoose.Schema<ITravelFlightDeal>(
     returnDate: {
       type: String,
       trim: true,
-      required: true,
+      default: null,
     },
     price: {
       type: Number,

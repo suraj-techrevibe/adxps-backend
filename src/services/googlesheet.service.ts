@@ -194,7 +194,7 @@ async function updateSimpleTravelFlightBookingSheet(
     const spreadsheetId = config.googleSheets.travel.id;
 
     const dealInfo = travelFlightBookingInfo.deal
-      ? `${travelFlightBookingInfo.deal.airlines} \n${travelFlightBookingInfo.deal.departureDate} - ${travelFlightBookingInfo.deal.returnDate} \n$${travelFlightBookingInfo.deal.price}`
+      ? `${travelFlightBookingInfo.deal.airlines} \n${travelFlightBookingInfo.deal.departureDate} ${travelFlightBookingInfo.deal.returnDate ? `- ${travelFlightBookingInfo.deal.returnDate}` : ""} \n$${travelFlightBookingInfo.deal.price}`
       : "";
 
     const values = [
@@ -293,7 +293,7 @@ async function updateMultiTravelFlightBookingSheet(
       .join("\n\n");
 
     const dealInfo = travelFlightBookingInfo.deal
-      ? `${travelFlightBookingInfo.deal.airlines} \n${travelFlightBookingInfo.deal.departureDate} - ${travelFlightBookingInfo.deal.returnDate} \n$${travelFlightBookingInfo.deal.price}`
+      ? `${travelFlightBookingInfo.deal.airlines} \n${travelFlightBookingInfo.deal.departureDate} ${travelFlightBookingInfo.deal.returnDate ? `- ${travelFlightBookingInfo.deal.returnDate}` : ""} \n$${travelFlightBookingInfo.deal.price}`
       : "";
 
     const values = [

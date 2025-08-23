@@ -9,7 +9,7 @@ export type CreateTravelFlightBookingPayload = Omit<
     id: string;
     airlines: string;
     departureDate: string;
-    returnDate: string;
+    returnDate: string | null;
     price: number;
   } | null;
 };
