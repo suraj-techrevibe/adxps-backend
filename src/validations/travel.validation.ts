@@ -348,21 +348,21 @@ const createTravelFlightDeal = z.object({
       .nonempty({
         message: "Deestination location must not be empty",
       }),
-    validFrom: z
+    departureDate: z
       .string({
-        message: "Valid from is required",
+        message: "Departure date is required",
       })
       .trim()
       .nonempty({
-        message: "Valid from must not be empty",
+        message: "Departure date must not be empty",
       }),
-    validUntil: z
+    returnDate: z
       .string({
-        message: "Valid until is required",
+        message: "Return date is required",
       })
       .trim()
       .nonempty({
-        message: "Valid until must not be empty",
+        message: "Return date must not be empty",
       }),
     price: z
       .number({
@@ -451,22 +451,22 @@ const updateTravelFlightDeal = z.object({
         message: "Deestination location must not be empty",
       })
       .optional(),
-    validFrom: z
+    departureDate: z
       .string({
-        message: "Valid from must be string",
+        message: "Departure date is required",
       })
       .trim()
       .nonempty({
-        message: "Valid from must not be empty",
+        message: "Departure date must not be empty",
       })
       .optional(),
-    validUntil: z
+    returnDate: z
       .string({
-        message: "Valid until must be string",
+        message: "Return date is required",
       })
       .trim()
       .nonempty({
-        message: "Valid until must not be empty",
+        message: "Return date must not be empty",
       })
       .optional(),
     price: z

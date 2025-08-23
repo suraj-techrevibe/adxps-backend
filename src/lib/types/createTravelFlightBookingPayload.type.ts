@@ -8,8 +8,8 @@ export type CreateTravelFlightBookingPayload = Omit<
   deal: {
     id: string;
     airlines: string;
-    validUntil: string;
-    validFrom: string;
+    departureDate: string;
+    returnDate: string;
     price: number;
   } | null;
 };

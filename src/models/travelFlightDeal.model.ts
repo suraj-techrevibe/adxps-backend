@@ -14,8 +14,8 @@ interface ITravelFlightDeal {
   ticketCategory: TicketCategoryEnum;
   departureLocation: string;
   destinationLocation: string;
-  validUntil: string;
-  validFrom: string;
+  departureDate: string;
+  returnDate: string;
   price: number;
   cover: string;
   status: FlightDealStatusEnum;
@@ -60,12 +60,12 @@ const travelFlightDealSchema = new mongoose.Schema<ITravelFlightDeal>(
       trim: true,
       required: true,
     },
-    validFrom: {
+    departureDate: {
       type: String,
       trim: true,
       required: true,
     },
-    validUntil: {
+    returnDate: {
       type: String,
       trim: true,
       required: true,

@@ -21,8 +21,8 @@ interface ITravelFlightSegment {
 interface ITravelFlightDeal {
   id: mongoose.Types.ObjectId;
   airlines: string;
-  validUntil: string;
-  validFrom: string;
+  departureDate: string;
+  returnDate: string;
   price: number;
 }
 
@@ -111,12 +111,12 @@ const travelFlightDealSchema = new mongoose.Schema<ITravelFlightDeal>(
       trim: true,
       required: true,
     },
-    validFrom: {
+    departureDate: {
       type: String,
       trim: true,
       required: true,
     },
-    validUntil: {
+    returnDate: {
       type: String,
       trim: true,
       required: true,

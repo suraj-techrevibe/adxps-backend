@@ -68,8 +68,8 @@ async function createTravelFlightBooking(
       parsedPayload.deal = {
         id: dealInfo.id,
         airlines: dealInfo.airlines,
-        validFrom: dealInfo.validFrom,
-        validUntil: dealInfo.validUntil,
+        departureDate: dealInfo.departureDate,
+        returnDate: dealInfo.returnDate,
         price: dealInfo.price,
       };
     }

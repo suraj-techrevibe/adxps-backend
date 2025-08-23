@@ -76,7 +76,7 @@ async function sendTravelFlightBookingMessage(
     }
 
     if (travelFlightBookingInfo.deal) {
-      text += `\n\nAirlines: ${travelFlightBookingInfo.deal.airlines} \nDate: ${travelFlightBookingInfo.deal.validFrom} - ${travelFlightBookingInfo.deal.validUntil} \nPrice: $${travelFlightBookingInfo.deal.price}`;
+      text += `\n\nAirlines: ${travelFlightBookingInfo.deal.airlines} \nDate: ${travelFlightBookingInfo.deal.departureDate} - ${travelFlightBookingInfo.deal.returnDate} \nPrice: $${travelFlightBookingInfo.deal.price}`;
     }
 
     if (travelFlightBookingInfo.notes?.length) {
