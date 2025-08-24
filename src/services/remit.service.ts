@@ -150,10 +150,14 @@ async function deleteRemitCurrencyById(id: string) {
     throw new ApiError(httpStatus.NOT_FOUND, "No currency found");
   }
 
-  // TODO: remove currency code from conversionFees
   await remitCurrencyModel.updateMany(
     { allowedTargetCurrencies: currencyInfo.code },
     { $pull: { allowedTargetCurrencies: currencyInfo.code } }
+  );
+
+  await remitCurrencyModel.updateMany(
+    { [`conversionFees.${currencyInfo.code}`]: { $exists: true } },
+    { $unset: { [`conversionFees.${currencyInfo.code}`]: "" } }
   );
   await currencyInfo.deleteOne();
   return currencyInfo;
