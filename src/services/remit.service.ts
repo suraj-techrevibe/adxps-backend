@@ -30,6 +30,24 @@ async function checkAllowedTargetCurrenciesExist(currencies: string[]) {
   }
 }
 
+async function checkIfConversionFeesValid(fees: Record<string, number>) {
+  const feeKeys = Object.keys(fees);
+  const currencies = feeKeys.filter((k) => k !== "default");
+
+  if (currencies.length === 0) return;
+
+  const count = await remitCurrencyModel.countDocuments({
+    code: { $in: currencies },
+  });
+
+  if (count !== currencies.length) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "One or more target currencies are invalid"
+    );
+  }
+}
+
 async function createRemitCurrency(
   payload: remitValidation.CreateRemitCurrencyRequest["body"]
 ) {
@@ -45,6 +63,10 @@ async function createRemitCurrency(
     await checkAllowedTargetCurrenciesExist(
       payload.allowedTargetCurrencies ?? []
     );
+  }
+
+  if (payload.conversionFees) {
+    await checkIfConversionFeesValid(payload.conversionFees ?? {});
   }
 
   if (payload.isBaseCurrency) {
@@ -93,16 +115,20 @@ async function updateRemitCurrencyById(
     throw new ApiError(httpStatus.BAD_REQUEST, "Country code already taken");
   }
 
+  if (payload.isConversionRestricted) {
+    await checkAllowedTargetCurrenciesExist(
+      payload.allowedTargetCurrencies ?? []
+    );
+  }
+
+  if (payload.conversionFees) {
+    await checkIfConversionFeesValid(payload.conversionFees ?? {});
+  }
+
   if (payload.isBaseCurrency) {
     await remitCurrencyModel.updateMany(
       { isBaseCurrency: true },
       { isBaseCurrency: false }
-    );
-  }
-
-  if (payload.isConversionRestricted) {
-    await checkAllowedTargetCurrenciesExist(
-      payload.allowedTargetCurrencies ?? []
     );
   }
 
@@ -124,6 +150,7 @@ async function deleteRemitCurrencyById(id: string) {
     throw new ApiError(httpStatus.NOT_FOUND, "No currency found");
   }
 
+  // TODO: remove currency code from conversionFees
   await remitCurrencyModel.updateMany(
     { allowedTargetCurrencies: currencyInfo.code },
     { $pull: { allowedTargetCurrencies: currencyInfo.code } }

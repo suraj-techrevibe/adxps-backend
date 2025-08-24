@@ -28,14 +28,6 @@ const createRemitCurrency = z.object({
         .length(2, {
           message: "CountryCode must be of 2 characters long",
         }),
-      fee: z
-        .number({
-          required_error: "Fee is required",
-          invalid_type_error: "Fee must be number",
-        })
-        .gte(0, {
-          message: "Fee must not be less than 0.",
-        }),
       isBaseCurrency: z
         .boolean({
           invalid_type_error: "IsBaseCurrency must be boolean",
@@ -56,6 +48,22 @@ const createRemitCurrency = z.object({
           }
         )
         .optional(),
+      conversionFees: z
+        .record(
+          z.string(),
+          z
+            .number({
+              required_error: "Fee is required",
+              invalid_type_error: "Fee must be number",
+            })
+            .gte(0, {
+              message: "Fee must not be less than 0.",
+            }),
+          {
+            message: "Conversion fees is invalid",
+          }
+        )
+        .optional(),
     })
     .superRefine((values, ctx) => {
       if (values.isConversionRestricted) {
@@ -64,6 +72,38 @@ const createRemitCurrency = z.object({
             code: z.ZodIssueCode.custom,
             path: ["allowedTargetCurrencies"],
             message: "Allowed Target Currencies is required",
+          });
+        } else {
+          const duplicates = values.allowedTargetCurrencies.filter(
+            (item, index) =>
+              values.allowedTargetCurrencies!.indexOf(item) !== index
+          );
+
+          if (duplicates.length > 0) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              path: ["allowedTargetCurrencies"],
+              message: "Allowed target currencies contain duplicate codes",
+            });
+          }
+
+          if (values.allowedTargetCurrencies.includes(values.code)) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              path: ["allowedTargetCurrencies"],
+              message:
+                "Allowed target currencies must not contain base currency",
+            });
+          }
+        }
+      }
+
+      if (values.conversionFees) {
+        if (Object.keys(values.conversionFees).includes(values.code)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["conversionFees"],
+            message: "Conversion fees cannot include the base currency code",
           });
         }
       }
@@ -143,15 +183,6 @@ const updateRemitCurrency = z.object({
           message: "CountryCode must be of 2 characters long",
         })
         .optional(),
-      fee: z
-        .number({
-          required_error: "Fee is required",
-          invalid_type_error: "Fee must be number",
-        })
-        .gte(0, {
-          message: "Fee must not be less than 0.",
-        })
-        .optional(),
       isBaseCurrency: z
         .boolean({
           invalid_type_error: "IsBaseCurrency must be boolean",
@@ -172,6 +203,19 @@ const updateRemitCurrency = z.object({
           }
         )
         .optional(),
+      conversionFees: z
+        .record(
+          z.string(),
+          z
+            .number({
+              required_error: "Fee is required",
+              invalid_type_error: "Fee must be number",
+            })
+            .gte(0, {
+              message: "Fee must not be less than 0.",
+            })
+        )
+        .optional(),
     })
     .superRefine((values, ctx) => {
       if (values.isConversionRestricted) {
@@ -180,6 +224,41 @@ const updateRemitCurrency = z.object({
             code: z.ZodIssueCode.custom,
             path: ["allowedTargetCurrencies"],
             message: "Allowed Target Currencies is required",
+          });
+        } else {
+          const duplicates = values.allowedTargetCurrencies.filter(
+            (item, index) =>
+              values.allowedTargetCurrencies!.indexOf(item) !== index
+          );
+
+          if (duplicates.length > 0) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              path: ["allowedTargetCurrencies"],
+              message: "Allowed target currencies contain duplicate codes",
+            });
+          }
+
+          if (
+            values.code &&
+            values.allowedTargetCurrencies.includes(values.code)
+          ) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              path: ["allowedTargetCurrencies"],
+              message:
+                "Allowed target currencies must not contain base currency",
+            });
+          }
+        }
+      }
+
+      if (values.code && values.conversionFees) {
+        if (Object.keys(values.conversionFees).includes(values.code)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["conversionFees"],
+            message: "Conversion fees cannot include the base currency code",
           });
         }
       }
