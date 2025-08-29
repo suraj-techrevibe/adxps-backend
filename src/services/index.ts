@@ -11,3 +11,4 @@ export * as authService from "./auth.service";
 export * as tokenService from "./token.service";
 export * as otpService from "./otp.service";
 export * as remitService from "./remit.service";
+export * as eventService from "./event.service";

@@ -7,3 +7,4 @@ export * as consultController from "./consult.controller";
 export * as authController from "./auth.controller";
 export * as userController from "./user.controller";
 export * as remitController from "./remit.controller";
+export * as eventController from "./event.controller";

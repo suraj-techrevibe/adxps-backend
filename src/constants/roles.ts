@@ -1,7 +1,12 @@
 import { UserRoleEnum } from "../lib/enums/userRole.enum";
 
 const allRoles: Record<UserRoleEnum, string[]> = {
-  [UserRoleEnum.ADMIN]: ["manageFlightDeals", "manageCurrencies"],
+  [UserRoleEnum.ADMIN]: [
+    "manageFlightDeals",
+    "manageCurrencies",
+    "getEvents",
+    "manageEvents",
+  ],
   [UserRoleEnum.USER]: [],
   [UserRoleEnum.SUPER_ADMIN]: [],
 };

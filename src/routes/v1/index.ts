@@ -9,6 +9,7 @@ import consultRoute from "./consult.route";
 import authRoute from "./auth.route";
 import userRoute from "./user.route";
 import remitRoute from "./remit.route";
+import eventRoute from "./event.route";
 
 const router = express.Router();
 
@@ -48,6 +49,10 @@ const routes = [
   {
     path: "/remit",
     route: remitRoute,
+  },
+  {
+    path: "/events",
+    route: eventRoute,
   },
 ];
 

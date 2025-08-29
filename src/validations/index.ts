@@ -5,3 +5,4 @@ export * as consultValidation from "./consult.validation";
 export * as authValidation from "./auth.validation";
 export * as userValidation from "./user.validation";
 export * as remitValidation from "./remit.validation";
+export * as eventValidation from "./event.validation";

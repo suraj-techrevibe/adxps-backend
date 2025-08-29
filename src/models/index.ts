@@ -10,3 +10,4 @@ export * from "./token.model";
 export * from "./otp.model";
 export * from "./travelFlightDeal.model";
 export * from "./remitCurrency.model";
+export * from "./event.model";

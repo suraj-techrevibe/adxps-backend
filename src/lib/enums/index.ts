@@ -7,3 +7,4 @@ export * from "./ticketCategory.enum";
 export * from "./token.enum";
 export * from "./otp.enum";
 export * from "./flightDealStatus.enum";
+export * from "./eventCategory.enum";
