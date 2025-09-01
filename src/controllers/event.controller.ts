@@ -59,13 +59,13 @@ const changeEventStatusById = catchAsync(
   }
 );
 
-const getPublishedEvents = catchAsync(
+const getPublicEvents = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
     const result = await eventService.queryEvents(
       {
-        isPublished: true,
+        isHidden: false,
       },
       options
     );
@@ -73,7 +73,7 @@ const getPublishedEvents = catchAsync(
   }
 );
 
-const getPublishedEventBySlug = catchAsync(
+const getPublicEventBySlug = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const eventDoc = await eventService.getEventBySlug(req.params.eventSlug);
 
@@ -84,8 +84,8 @@ const getPublishedEventBySlug = catchAsync(
       );
     }
 
-    if (!eventDoc.isPublished) {
-      throw new ApiError(httpStatus.FORBIDDEN, "Event is not published");
+    if (eventDoc.isHidden) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event is archived");
     }
 
     res.status(httpStatus.OK).send(eventDoc);
@@ -98,6 +98,6 @@ export {
   getEventById,
   updateEventById,
   changeEventStatusById,
-  getPublishedEvents,
-  getPublishedEventBySlug,
+  getPublicEvents,
+  getPublicEventBySlug,
 };

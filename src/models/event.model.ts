@@ -17,10 +17,16 @@ interface IEventVenue {
 }
 
 interface IEventSchedule {
-  start: string;
-  end: string;
-  timezone: string;
+  start: {
+    date: string;
+    time: string;
+  };
+  end: {
+    date: string;
+    time: string;
+  };
   entry: string;
+  timezone: string;
 }
 
 interface IEventTicket {
@@ -33,7 +39,7 @@ interface IEventTicket {
 
 interface IEventOrganizer {
   name: string;
-  email: string | null;
+  email: string;
 }
 
 interface IEvent {
@@ -50,7 +56,7 @@ interface IEvent {
   minimumAge: number | null;
   isTransferable: boolean;
   tags: string[];
-  isPublished: boolean;
+  isHidden: boolean;
 }
 
 interface IEventModel extends mongoose.Model<IEvent & ITimestamps> {
@@ -159,14 +165,36 @@ const eventBookingSchema = new mongoose.Schema<IEvent>(
     schedule: {
       type: {
         start: {
-          type: String,
+          type: {
+            date: {
+              type: String,
+              required: true,
+              trim: true,
+            },
+            time: {
+              type: String,
+              required: true,
+              trim: true,
+            },
+          },
           required: true,
-          trim: true,
+          _id: false,
         },
         end: {
-          type: String,
+          type: {
+            date: {
+              type: String,
+              required: true,
+              trim: true,
+            },
+            time: {
+              type: String,
+              required: true,
+              trim: true,
+            },
+          },
           required: true,
-          trim: true,
+          _id: false,
         },
         entry: {
           type: String,
@@ -196,10 +224,12 @@ const eventBookingSchema = new mongoose.Schema<IEvent>(
         name: {
           type: String,
           required: true,
+          trim: true,
         },
         email: {
           type: String,
-          default: null,
+          required: true,
+          trim: true,
         },
       },
       required: true,
@@ -219,12 +249,17 @@ const eventBookingSchema = new mongoose.Schema<IEvent>(
       required: true,
     },
     tags: {
-      type: [String],
+      type: [
+        {
+          type: String,
+          trim: true,
+        },
+      ],
       default: [],
     },
-    isPublished: {
+    isHidden: {
       type: Boolean,
-      default: true,
+      default: false,
     },
   },
   {
