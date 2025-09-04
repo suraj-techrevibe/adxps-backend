@@ -7,6 +7,13 @@ import { eventValidation } from "../validations";
 async function createEvent(
   payload: eventValidation.CreateEventRequest["body"]
 ) {
+  if (payload.isFree) {
+    payload.currency = null;
+    payload.tickets = [];
+    payload.refundPolicy = null;
+    payload.isTransferable = null;
+  }
+
   return await eventModel.create(payload);
 }
 
@@ -30,8 +37,16 @@ async function updateEventById(
   payload: eventValidation.UpdateEventByIdRequest["body"]
 ) {
   const eventDoc = await getEventById(id);
+
   if (!eventDoc) {
     throw new ApiError(httpStatus.NOT_FOUND, "Event not found");
+  }
+
+  if (payload.isFree) {
+    payload.currency = null;
+    payload.tickets = [];
+    payload.refundPolicy = null;
+    payload.isTransferable = null;
   }
 
   Object.assign(eventDoc, payload);

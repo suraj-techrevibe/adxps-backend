@@ -17,23 +17,16 @@ interface IEventVenue {
 }
 
 interface IEventSchedule {
-  start: {
-    date: string;
-    time: string;
-  };
-  end: {
-    date: string;
-    time: string;
-  };
-  entry: string;
+  start: Date;
+  end: Date;
+  entry: Date;
   timezone: string;
 }
 
 interface IEventTicket {
   variant: string;
   price: number;
-  currency: string;
-  quantity: number;
+  total: number;
   sold: number;
 }
 
@@ -50,12 +43,15 @@ interface IEvent {
   cover: string;
   venue: IEventVenue;
   schedule: IEventSchedule;
+  isFree: boolean;
+  currency: string | null;
   tickets: IEventTicket[];
   organizer: IEventOrganizer;
-  refundPolicy: string;
+  refundPolicy: string | null;
   minimumAge: number | null;
-  isTransferable: boolean;
+  isTransferable: boolean | null;
   tags: string[];
+  isFeatured: boolean;
   isHidden: boolean;
 }
 
@@ -77,11 +73,7 @@ const eventTicketSchema = new mongoose.Schema<IEventTicket>(
       type: Number,
       required: true,
     },
-    currency: {
-      type: String,
-      required: true,
-    },
-    quantity: {
+    total: {
       type: Number,
       required: true,
     },
@@ -165,41 +157,16 @@ const eventBookingSchema = new mongoose.Schema<IEvent>(
     schedule: {
       type: {
         start: {
-          type: {
-            date: {
-              type: String,
-              required: true,
-              trim: true,
-            },
-            time: {
-              type: String,
-              required: true,
-              trim: true,
-            },
-          },
+          type: Date,
           required: true,
-          _id: false,
         },
         end: {
-          type: {
-            date: {
-              type: String,
-              required: true,
-              trim: true,
-            },
-            time: {
-              type: String,
-              required: true,
-              trim: true,
-            },
-          },
+          type: Date,
           required: true,
-          _id: false,
         },
         entry: {
-          type: String,
+          type: Date,
           required: true,
-          trim: true,
         },
         timezone: {
           type: String,
@@ -210,14 +177,17 @@ const eventBookingSchema = new mongoose.Schema<IEvent>(
       required: true,
       _id: false,
     },
+    isFree: {
+      type: Boolean,
+      default: false,
+    },
+    currency: {
+      type: String,
+      default: null,
+    },
     tickets: {
       type: [eventTicketSchema],
-      validate: {
-        validator: function (arr: IEventTicket[]) {
-          return arr.length >= 1;
-        },
-        message: "At least 1 ticket is required",
-      },
+      default: [],
     },
     organizer: {
       type: {
@@ -237,8 +207,7 @@ const eventBookingSchema = new mongoose.Schema<IEvent>(
     },
     refundPolicy: {
       type: String,
-      required: true,
-      trim: true,
+      default: null,
     },
     minimumAge: {
       type: Number,
@@ -246,7 +215,7 @@ const eventBookingSchema = new mongoose.Schema<IEvent>(
     },
     isTransferable: {
       type: Boolean,
-      required: true,
+      default: null,
     },
     tags: {
       type: [
@@ -256,6 +225,10 @@ const eventBookingSchema = new mongoose.Schema<IEvent>(
         },
       ],
       default: [],
+    },
+    isFeatured: {
+      type: Boolean,
+      default: false,
     },
     isHidden: {
       type: Boolean,
