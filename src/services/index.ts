@@ -12,3 +12,4 @@ export * as tokenService from "./token.service";
 export * as otpService from "./otp.service";
 export * as remitService from "./remit.service";
 export * as eventService from "./event.service";
+export * as stripeService from "./stripe.service";
