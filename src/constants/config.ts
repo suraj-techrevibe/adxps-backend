@@ -23,6 +23,8 @@ export const envVarsSchema = z.object({
   SMTP_PORT: z.coerce.number(),
   SMTP_USERNAME: z.string(),
   SMTP_PASSWORD: z.string(),
+  STRIPE_SECRET_KEY: z.string(),
+  CLIENT_BASE_URL: z.string().url(),
   AUTH_EMAIL_FROM: z.string(),
   TAXATION_EMAIL_FROM: z.string(),
   TAXATION_EMAIL_TO: z.string(),
@@ -92,6 +94,10 @@ export const config = {
       pass: envVars.SMTP_PASSWORD,
     },
   },
+  stripe: {
+    secretKey: envVars.STRIPE_SECRET_KEY,
+  },
+  clientBaseUrl: envVars.CLIENT_BASE_URL,
   emails: {
     auth: {
       from: envVars.AUTH_EMAIL_FROM,
