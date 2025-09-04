@@ -34,6 +34,13 @@ router
   );
 
 router
+  .route("/public/:eventSlug/checkout")
+  .post(
+    validate(eventValidation.checkoutEventTickets),
+    eventController.checkoutEventTickets
+  );
+
+router
   .route("/:eventId")
   .get(
     authenticate("getEvents"),

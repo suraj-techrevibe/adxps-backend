@@ -1,10 +1,13 @@
+import Stripe from "stripe";
 import express from "express";
 import httpStatus from "http-status";
 
-import { eventService } from "../services";
+import { config } from "../constants/config";
+import { ApiError } from "../utils/apiError";
+import { eventValidation } from "../validations";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
-import { ApiError } from "../utils/apiError";
+import { eventService, stripeService } from "../services";
 
 const createEvent = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -61,14 +64,55 @@ const changeEventStatusById = catchAsync(
 
 const getPublicEvents = catchAsync(
   async (req: express.Request, res: express.Response) => {
+    const filters = filterObject(req.query, [
+      "keywords",
+      "location",
+      "category",
+      "date",
+      "isFeatured",
+    ]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
-    const result = await eventService.queryEvents(
-      {
-        isHidden: false,
-      },
-      options
-    );
+    const andQueries: any[] = [{ isHidden: false }];
+
+    if (filters.keywords) {
+      andQueries.push({
+        $or: [
+          { title: { $regex: filters.keywords, $options: "i" } },
+          { description: { $regex: filters.keywords, $options: "i" } },
+          { tags: { $regex: filters.keywords, $options: "i" } },
+        ],
+      });
+    }
+
+    if (filters.category) {
+      andQueries.push({ category: filters.category });
+    }
+
+    if (filters.location) {
+      andQueries.push({
+        $or: [
+          { "venue.name": { $regex: filters.location, $options: "i" } },
+          { "venue.city": { $regex: filters.location, $options: "i" } },
+          { "venue.country": { $regex: filters.location, $options: "i" } },
+          { "venue.address": { $regex: filters.location, $options: "i" } },
+        ],
+      });
+    }
+
+    // if (filters.date) {
+    //   const formattedDate = format(filters.date, "EEE, dd MMM yyyy");
+    //   andQueries.push({ "schedule.start.date": formattedDate });
+    // }
+
+    if (filters.isFeatured) {
+      andQueries.push({ isFeatured: filters.isFeatured });
+    }
+
+    const filterQueries =
+      andQueries.length > 1 ? { $and: andQueries } : andQueries[0];
+
+    const result = await eventService.queryEvents(filterQueries, options);
     res.status(httpStatus.OK).send(result);
   }
 );
@@ -92,6 +136,95 @@ const getPublicEventBySlug = catchAsync(
   }
 );
 
+const checkoutEventTickets = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const tickets: eventValidation.CheckoutEventTicketsRequest["body"]["tickets"] =
+      req.body.tickets;
+    const eventDoc = await eventService.getEventBySlug(req.params.eventSlug);
+
+    if (!eventDoc) {
+      throw new ApiError(
+        httpStatus.NOT_FOUND,
+        "No event found with the provided slug"
+      );
+    }
+
+    if (eventDoc.isHidden) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event is archived");
+    }
+
+    if (eventDoc.isFree) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event is free");
+    }
+
+    if (!eventDoc.currency) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event currency is not set");
+    }
+
+    if (eventDoc.tickets.length === 0) {
+      throw new ApiError(
+        httpStatus.FORBIDDEN,
+        "Event doesnot have any tickets"
+      );
+    }
+
+    const lineItems: Array<Stripe.Checkout.SessionCreateParams.LineItem> = [];
+
+    for (const item of tickets) {
+      const ticket = eventDoc.tickets.find((t) => t.variant === item.variant);
+
+      if (!ticket) {
+        throw new ApiError(
+          httpStatus.BAD_REQUEST,
+          `Ticket variant not found: ${item.variant}`
+        );
+      }
+
+      if (ticket.total - ticket.sold < item.quantity) {
+        throw new ApiError(
+          httpStatus.BAD_REQUEST,
+          `Not enough tickets available for ${item.variant}`
+        );
+      }
+
+      lineItems.push({
+        price_data: {
+          currency: eventDoc.currency.toLowerCase(),
+          product_data: {
+            name: `${ticket.variant} - ${eventDoc.title}`,
+            description: `${ticket.variant} ticket for "${eventDoc.title}"`,
+            metadata: {
+              eventId: eventDoc.id.toString(),
+              eventSlug: eventDoc.slug,
+              ticketVariant: ticket.variant,
+            },
+          },
+          unit_amount: ticket.price * 100,
+        },
+        quantity: item.quantity,
+      });
+    }
+
+    if (lineItems.length === 0) {
+      throw new ApiError(httpStatus.BAD_REQUEST, "Event tickets are invalid");
+    }
+
+    const metadata: Record<string, string> = {
+      eventId: eventDoc.id.toString(),
+      eventSlug: eventDoc.slug,
+    };
+
+    const session = await stripeService.createCheckoutSession(
+      lineItems,
+      metadata,
+      `${config.clientBaseUrl}/events/checkout/success`,
+      `${config.clientBaseUrl}/events/checkout/cancel`
+    );
+
+    res.status(httpStatus.OK).send({ url: session.url });
+  }
+);
+
 export {
   createEvent,
   getEvents,
@@ -100,4 +233,5 @@ export {
   changeEventStatusById,
   getPublicEvents,
   getPublicEventBySlug,
+  checkoutEventTickets,
 };
