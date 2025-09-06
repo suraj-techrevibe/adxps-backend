@@ -17,6 +17,7 @@ import routes from "./routes/v1";
 import { config } from "./constants/config";
 import { ApiError } from "./utils/apiError";
 import { jwtStrategy } from "./utils/passport";
+import stripeRoute from "./routes/v1/stripe.route";
 
 const app = express();
 
@@ -28,6 +29,8 @@ if (config.env !== "test") {
 }
 
 app.use(helmet());
+
+app.use("/v1/stripe", stripeRoute);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

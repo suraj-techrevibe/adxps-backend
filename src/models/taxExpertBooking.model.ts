@@ -4,6 +4,7 @@ import { paginate, toJSON } from "../plugins";
 import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface ITaxExpertBooking {
+  referenceNumber: string;
   firstName: string;
   lastName: string;
   city: string;
@@ -12,7 +13,6 @@ interface ITaxExpertBooking {
   email: string;
   notes: string | null;
   hasAgreed: boolean;
-  referenceNumber: string;
 }
 
 interface ITaxExpertBookingModel
@@ -28,6 +28,12 @@ interface ITaxExpertBookingModel
 
 const taxExpertBookingSchema = new mongoose.Schema<ITaxExpertBooking>(
   {
+    referenceNumber: {
+      type: String,
+      unique: true,
+      trim: true,
+      required: true,
+    },
     firstName: {
       type: String,
       required: true,
@@ -63,10 +69,6 @@ const taxExpertBookingSchema = new mongoose.Schema<ITaxExpertBooking>(
     },
     hasAgreed: {
       type: Boolean,
-      required: true,
-    },
-    referenceNumber: {
-      type: String,
       required: true,
     },
   },

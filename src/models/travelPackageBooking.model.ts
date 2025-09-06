@@ -4,6 +4,7 @@ import { paginate, toJSON } from "../plugins";
 import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface ITravelPackageBooking {
+  referenceNumber: string;
   firstName: string;
   lastName: string;
   phone: string;
@@ -22,7 +23,6 @@ interface ITravelPackageBooking {
   includeHotelBooking: boolean;
   notes: string | null;
   hasAgreed: boolean;
-  referenceNumber: string;
 }
 
 interface ITravelPackageBookingModel
@@ -40,6 +40,12 @@ interface ITravelPackageBookingModel
 
 const travelPackageBookingSchema = new mongoose.Schema<ITravelPackageBooking>(
   {
+    referenceNumber: {
+      type: String,
+      unique: true,
+      trim: true,
+      required: true,
+    },
     firstName: {
       type: String,
       required: true,
@@ -115,10 +121,6 @@ const travelPackageBookingSchema = new mongoose.Schema<ITravelPackageBooking>(
     },
     hasAgreed: {
       type: Boolean,
-      required: true,
-    },
-    referenceNumber: {
-      type: String,
       required: true,
     },
   },

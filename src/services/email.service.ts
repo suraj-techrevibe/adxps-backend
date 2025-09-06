@@ -1,10 +1,13 @@
 import path from "path";
 import { readFileSync } from "fs";
+import { formatInTimeZone } from "date-fns-tz";
 import Mail, { Address } from "nodemailer/lib/mailer";
 
 import {
   HydratedConsultAppointmentBooking,
   HydratedConsultInstructorBooking,
+  HydratedEvent,
+  HydratedEventBooking,
   HydratedTaxExpertBooking,
   HydratedTaxFiling,
   HydratedTravelFlightBooking,
@@ -15,6 +18,7 @@ import Handlebars from "../utils/handlebars";
 import { config } from "../constants/config";
 import { EmailTypeEnum } from "../lib/enums";
 import { transport } from "../utils/nodemailer";
+import { getTzAbbreviation } from "../helpers/getTzAbbreviation";
 import { inquiryValidation, travelValidation } from "../validations";
 
 function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
@@ -162,6 +166,16 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
     case EmailTypeEnum.RESET_PASSWORD_EMAIL:
       source = readFileSync(
         path.join(__dirname, "../templates/resetPassword.template.html"),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.EVENT_TICKET_BOOKING_CONFIRMATION:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/eventTicketBookingConfirmation.template.html"
+        ),
         "utf-8"
       );
       break;
@@ -566,6 +580,37 @@ async function sendResetPasswordEmail(to: string, code: string) {
   }
 }
 
+async function sendEventTicketBookingConfirmationEmail(
+  eventBookingInfo: HydratedEventBooking,
+  eventInfo: HydratedEvent
+) {
+  try {
+    const from = {
+      name: "AD Events",
+      address: config.emails.event.to[0],
+    };
+    const subject = `✅ Event Booking Confirmed – Ref #${eventBookingInfo.referenceNumber}`;
+    const html = getEmailTemplate(
+      EmailTypeEnum.EVENT_TICKET_BOOKING_CONFIRMATION,
+      {
+        referenceNumber: eventBookingInfo.referenceNumber,
+        eventName: eventInfo.title,
+        eventStartDate: `${formatInTimeZone(
+          eventInfo.schedule.start,
+          eventInfo.schedule.timezone,
+          "EEE, dd MMM yyyy, hh:mm aa"
+        )} (${getTzAbbreviation(eventInfo.schedule.timezone)})`,
+        eventVenue: `${eventInfo.venue.name}, ${eventInfo.venue.address}`,
+        currency: eventBookingInfo.currency,
+        tickets: eventBookingInfo.tickets,
+      }
+    );
+    await sendEmail(from, eventBookingInfo.customer.email, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
 export {
   sendTaxFilingReportEmail,
   sendTaxFilingConfirmationEmail,
@@ -583,4 +628,5 @@ export {
   sendConsultInstructorBookingConfirmationEmail,
   sendAccountVerificationEmail,
   sendResetPasswordEmail,
+  sendEventTicketBookingConfirmationEmail,
 };

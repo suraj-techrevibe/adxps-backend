@@ -10,6 +10,7 @@ import authRoute from "./auth.route";
 import userRoute from "./user.route";
 import remitRoute from "./remit.route";
 import eventRoute from "./event.route";
+// import stripeRoute from "./stripe.route";
 
 const router = express.Router();
 
@@ -54,6 +55,10 @@ const routes = [
     path: "/events",
     route: eventRoute,
   },
+  // {
+  //   path: "/stripe",
+  //   route: stripeRoute,
+  // },
 ];
 
 routes.forEach((route) => {

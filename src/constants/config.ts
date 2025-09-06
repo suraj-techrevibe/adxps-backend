@@ -24,6 +24,7 @@ export const envVarsSchema = z.object({
   SMTP_USERNAME: z.string(),
   SMTP_PASSWORD: z.string(),
   STRIPE_SECRET_KEY: z.string(),
+  STRIPE_WEBHOOK_SECRET: z.string(),
   CLIENT_BASE_URL: z.string().url(),
   AUTH_EMAIL_FROM: z.string(),
   TAXATION_EMAIL_FROM: z.string(),
@@ -34,6 +35,8 @@ export const envVarsSchema = z.object({
   TRAVEL_EMAIL_TO: z.string(),
   CONSULT_EMAIL_FROM: z.string(),
   CONSULT_EMAIL_TO: z.string(),
+  EVENT_EMAIL_FROM: z.string(),
+  EVENT_EMAIL_TO: z.string(),
   TAXATION_GOOGLESHEET_ID: z.string(),
   TAXATION_GOOGLESHEET_TAX_FILING_PAGE: z.string(),
   TAXATION_GOOGLESHEET_EXPERT_BOOKING_PAGE: z.string(),
@@ -96,6 +99,7 @@ export const config = {
   },
   stripe: {
     secretKey: envVars.STRIPE_SECRET_KEY,
+    webhookSecret: envVars.STRIPE_WEBHOOK_SECRET,
   },
   clientBaseUrl: envVars.CLIENT_BASE_URL,
   emails: {
@@ -118,6 +122,10 @@ export const config = {
     consult: {
       from: envVars.CONSULT_EMAIL_FROM,
       to: envVars.CONSULT_EMAIL_TO.split(","),
+    },
+    event: {
+      from: envVars.EVENT_EMAIL_FROM,
+      to: envVars.EVENT_EMAIL_TO.split(","),
     },
   },
   googleSheets: {

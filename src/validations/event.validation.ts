@@ -769,10 +769,15 @@ const checkoutEventTickets = z.object({
     tickets: z
       .array(
         z.object({
-          variant: z.string({
-            required_error: "Ticket variant is required",
-            invalid_type_error: "Ticket variant must be string",
-          }),
+          variant: z
+            .string({
+              required_error: "Ticket variant is required",
+              invalid_type_error: "Ticket variant must be string",
+            })
+            .trim()
+            .nonempty({
+              message: "Ticket variant must not be empty",
+            }),
           quantity: z
             .number({
               required_error: "Ticket quantity is required",
@@ -791,6 +796,39 @@ const checkoutEventTickets = z.object({
 
 type CheckoutEventTicketsRequest = z.infer<typeof checkoutEventTickets>;
 
+const getEventBookings = z.object({
+  query: z.object({
+    limit: z.coerce
+      .number({
+        message: "Limit must be number",
+      })
+      .optional(),
+    page: z.coerce
+      .number({
+        message: "Page must be number",
+      })
+      .optional(),
+    sortBy: z.string().optional(),
+  }),
+});
+
+type GetEventBookingsRequest = z.infer<typeof getEventBookings>;
+
+const getEventBookingById = z.object({
+  params: z.object({
+    eventBookingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "EventId is invalid",
+      }
+    ),
+  }),
+});
+
+type GetEventBookingByIdRequest = z.infer<typeof getEventBookingById>;
+
 export {
   createEvent,
   type CreateEventRequest,
@@ -808,4 +846,8 @@ export {
   type ChangeEventStatusByIdRequest,
   checkoutEventTickets,
   type CheckoutEventTicketsRequest,
+  getEventBookings,
+  type GetEventBookingsRequest,
+  getEventBookingById,
+  type GetEventBookingByIdRequest,
 };

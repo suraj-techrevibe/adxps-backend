@@ -8,6 +8,8 @@ import { eventValidation } from "../validations";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
 import { eventService, stripeService } from "../services";
+import { isBefore } from "date-fns";
+import { PaymentActionEnum } from "../lib/enums";
 
 const createEvent = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -168,6 +170,10 @@ const checkoutEventTickets = catchAsync(
       );
     }
 
+    if (isBefore(new Date(eventDoc.schedule.end), new Date())) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event has already ended");
+    }
+
     const lineItems: Array<Stripe.Checkout.SessionCreateParams.LineItem> = [];
 
     for (const item of tickets) {
@@ -194,8 +200,6 @@ const checkoutEventTickets = catchAsync(
             name: `${ticket.variant} - ${eventDoc.title}`,
             description: `${ticket.variant} ticket for "${eventDoc.title}"`,
             metadata: {
-              eventId: eventDoc.id.toString(),
-              eventSlug: eventDoc.slug,
               ticketVariant: ticket.variant,
             },
           },
@@ -205,13 +209,9 @@ const checkoutEventTickets = catchAsync(
       });
     }
 
-    if (lineItems.length === 0) {
-      throw new ApiError(httpStatus.BAD_REQUEST, "Event tickets are invalid");
-    }
-
     const metadata: Record<string, string> = {
       eventId: eventDoc.id.toString(),
-      eventSlug: eventDoc.slug,
+      action: PaymentActionEnum.BUY_EVENT_TICKET,
     };
 
     const session = await stripeService.createCheckoutSession(
@@ -225,6 +225,29 @@ const checkoutEventTickets = catchAsync(
   }
 );
 
+const getEventBookings = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+
+    const result = await eventService.queryEventBookings({}, options);
+    res.status(httpStatus.OK).send(result);
+  }
+);
+
+const getEventBookingById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const eventBookingDoc = await eventService.getEventBookingById(
+      req.params.eventId
+    );
+
+    if (!eventBookingDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No event booking found");
+    }
+
+    res.status(httpStatus.OK).send(eventBookingDoc);
+  }
+);
+
 export {
   createEvent,
   getEvents,
@@ -234,4 +257,6 @@ export {
   getPublicEvents,
   getPublicEventBySlug,
   checkoutEventTickets,
+  getEventBookings,
+  getEventBookingById,
 };

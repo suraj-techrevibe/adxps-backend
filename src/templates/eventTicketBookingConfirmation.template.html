@@ -1,0 +1,221 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html dir="ltr" lang="en">
+  <head>
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type" />
+    <meta name="x-apple-disable-message-reformatting" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style type="text/css">
+      body {
+        margin: 0px;
+        background-color: #ffffff;
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          Oxygen,
+          Ubuntu,
+          Cantarell,
+          "Inter",
+          "Helvetica Neue",
+          sans-serif;
+        padding: 0px 12px;
+      }
+
+      .detail-table td {
+        padding: 6px 0px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      style="
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 45px 30px 60px;
+        background: #f59e0b;
+        font-size: 14px;
+        color: #434343;
+      "
+    >
+      <header>
+        <table style="width: 100%">
+          <tbody>
+            <tr style="height: 0">
+              <td>
+                <h1 style="font-size: 24px; color: #ffffff">AD Events</h1>
+              </td>
+              <td style="text-align: right">
+                <span
+                  style="font-size: 16px; line-height: 30px; color: #ffffff"
+                >
+                  #{{referenceNumber}}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </header>
+
+      <main>
+        <div
+          style="
+            margin: 0;
+            margin-top: 64px;
+            padding: 48px 24px;
+            background: #ffffff;
+            border-radius: 30px;
+          "
+        >
+          <div style="width: 100%; max-width: 489px; margin: 0 auto">
+            <h1
+              style="
+                margin: 0;
+                font-size: 24px;
+                font-weight: 700;
+                color: #1f1f1f;
+                text-transform: capitalize;
+                text-align: center;
+              "
+            >
+              Event Booking Confirmed
+            </h1>
+            <p
+              style="
+                margin: 0;
+                margin-top: 17px;
+                font-weight: 500;
+                letter-spacing: 0.56px;
+                text-align: center;
+              "
+            >
+              Thank you for your booking. We are pleased to confirm your
+              reservation for the event.
+            </p>
+
+            <div style="margin-top: 48px">
+              <table
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="width: 100%; border-collapse: collapse"
+                class="detail-table"
+              >
+                <tr>
+                  <td><strong>Event Details</strong></td>
+                </tr>
+              </table>
+
+              <table
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="
+                  width: 100%;
+                  border-collapse: collapse;
+                  border-top: 1px solid #eee;
+                "
+                class="detail-table"
+              >
+                <tr>
+                  <td><strong>Event:</strong></td>
+                  <td style="text-align: right">{{eventName}}</td>
+                </tr>
+                <tr>
+                  <td><strong>Date & Time:</strong></td>
+                  <td style="text-align: right">{{eventStartDate}}</td>
+                </tr>
+                <tr>
+                  <td><strong>Venue:</strong></td>
+                  <td style="text-align: right">{{eventVenue}}</td>
+                </tr>
+              </table>
+            </div>
+
+            <div style="margin-top: 24px">
+              <table
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="width: 100%; border-collapse: collapse"
+                class="detail-table"
+              >
+                <tr>
+                  <td><strong>Tickets Details</strong></td>
+                </tr>
+              </table>
+
+              {{#each tickets}}
+              <table
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="
+                  width: 100%;
+                  border-collapse: collapse;
+                  border-top: 1px solid #eee;
+                "
+                class="detail-table"
+              >
+                <tr>
+                  <td><strong>Ticket Number:</strong></td>
+                  <td style="text-align: right">{{id}}</td>
+                </tr>
+                <tr>
+                  <td><strong>Ticket Type:</strong></td>
+                  <td style="text-align: right">{{variant}}</td>
+                </tr>
+                <tr>
+                  <td><strong>Ticket Price:</strong></td>
+                  <td style="text-align: right">{{../currency}} {{price}}</td>
+                </tr>
+              </table>
+              {{/each}}
+            </div>
+
+            <p
+              style="
+                margin: 0;
+                margin-top: 48px;
+                font-weight: 500;
+                letter-spacing: 0.56px;
+                text-align: center;
+              "
+            >
+              Please save this confirmation and present it, either in printed or
+              digital form, upon arrival at the event. Our staff will verify
+              your booking against this confirmation along with a valid form of
+              identification.
+            </p>
+          </div>
+        </div>
+        <p
+          style="
+            max-width: 400px;
+            margin: 0 auto;
+            margin-top: 90px;
+            text-align: center;
+            font-weight: 500;
+            color: #ffffff;
+          "
+        >
+          Have any kind of questions? Ask at
+          <a
+            href="mailto:info@adxps.com.au"
+            style="color: #ffffff; text-decoration: underline"
+          >
+            events@adxps.com.au
+          </a>
+        </p>
+      </main>
+    </div>
+  </body>
+</html>

@@ -41,6 +41,22 @@ router
   );
 
 router
+  .route("/bookings")
+  .get(
+    authenticate("getEventBookings"),
+    validate(eventValidation.getEventBookings),
+    eventController.getEventBookings
+  );
+
+router
+  .route("/bookings/:eventBookingId")
+  .get(
+    authenticate("getEventBookings"),
+    validate(eventValidation.getEventBookingById),
+    eventController.getEventBookingById
+  );
+
+router
   .route("/:eventId")
   .get(
     authenticate("getEvents"),

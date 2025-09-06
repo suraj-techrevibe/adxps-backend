@@ -4,6 +4,7 @@ import { paginate, toJSON } from "../plugins";
 import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface IConsultAppointmentBooking {
+  referenceNumber: string;
   appointmentType: string;
   scheduledAt: string;
   firstName: string;
@@ -14,7 +15,6 @@ interface IConsultAppointmentBooking {
   service: string;
   notes: string;
   hasAgreed: boolean;
-  referenceNumber: string;
 }
 
 interface IConsultAppointmentBookingModel
@@ -35,6 +35,8 @@ const consultAppointmentBookingSchema =
     {
       referenceNumber: {
         type: String,
+        unique: true,
+        trim: true,
         required: true,
       },
       appointmentType: {

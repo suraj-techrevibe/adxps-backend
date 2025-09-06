@@ -5,6 +5,7 @@ import { GenderEnum, SalutationEnum, VisaStatusEnum } from "../lib/enums";
 import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface ITaxFiling {
+  referenceNumber: string;
   title: SalutationEnum;
   firstName: string;
   middleName: string | null;
@@ -54,7 +55,6 @@ interface ITaxFiling {
   paymentDoc: string;
   notes: string | null;
   hasAgreed: boolean;
-  referenceNumber: string;
 }
 
 interface ITaxFilingModel extends mongoose.Model<ITaxFiling & ITimestamps> {
@@ -67,6 +67,12 @@ interface ITaxFilingModel extends mongoose.Model<ITaxFiling & ITimestamps> {
 
 const taxFilingSchema = new mongoose.Schema<ITaxFiling>(
   {
+    referenceNumber: {
+      type: String,
+      unique: true,
+      trim: true,
+      required: true,
+    },
     title: {
       type: String,
       enum: Object.values(SalutationEnum),
@@ -261,10 +267,6 @@ const taxFilingSchema = new mongoose.Schema<ITaxFiling>(
     },
     hasAgreed: {
       type: Boolean,
-      required: true,
-    },
-    referenceNumber: {
-      type: String,
       required: true,
     },
   },

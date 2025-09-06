@@ -27,6 +27,7 @@ interface ITravelFlightDeal {
 }
 
 interface ITravelFlightBooking {
+  referenceNumber: string;
   firstName: string;
   lastName: string;
   phone: string;
@@ -37,7 +38,6 @@ interface ITravelFlightBooking {
   deal: ITravelFlightDeal | null;
   notes: string | null;
   hasAgreed: boolean;
-  referenceNumber: string;
 }
 
 interface ITravelFlightBookingModel
@@ -131,6 +131,12 @@ const travelFlightDealSchema = new mongoose.Schema<ITravelFlightDeal>(
 
 const travelFlightBookingSchema = new mongoose.Schema<ITravelFlightBooking>(
   {
+    referenceNumber: {
+      type: String,
+      unique: true,
+      trim: true,
+      required: true,
+    },
     firstName: {
       type: String,
       required: true,
@@ -174,10 +180,6 @@ const travelFlightBookingSchema = new mongoose.Schema<ITravelFlightBooking>(
     },
     hasAgreed: {
       type: Boolean,
-      required: true,
-    },
-    referenceNumber: {
-      type: String,
       required: true,
     },
   },

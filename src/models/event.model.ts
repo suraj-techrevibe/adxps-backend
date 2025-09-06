@@ -87,7 +87,7 @@ const eventTicketSchema = new mongoose.Schema<IEventTicket>(
   }
 );
 
-const eventBookingSchema = new mongoose.Schema<IEvent>(
+const eventSchema = new mongoose.Schema<IEvent>(
   {
     slug: {
       type: String,
@@ -241,10 +241,10 @@ const eventBookingSchema = new mongoose.Schema<IEvent>(
   }
 );
 
-eventBookingSchema.plugin(toJSON);
-eventBookingSchema.plugin(paginate);
+eventSchema.plugin(toJSON);
+eventSchema.plugin(paginate);
 
-eventBookingSchema.pre("save", async function (next) {
+eventSchema.pre("save", async function (next) {
   if (this.isModified("title")) {
     const base = slugify(this.title, {
       lower: true,
@@ -259,10 +259,7 @@ eventBookingSchema.pre("save", async function (next) {
   next();
 });
 
-const eventModel = mongoose.model<IEvent, IEventModel>(
-  "Events",
-  eventBookingSchema
-);
+const eventModel = mongoose.model<IEvent, IEventModel>("Event", eventSchema);
 
 type HydratedEvent = HydratedDocument<IEvent & ITimestamps>;
 
