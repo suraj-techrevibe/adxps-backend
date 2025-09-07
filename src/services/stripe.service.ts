@@ -115,6 +115,7 @@ async function handlePaymentIntentSucceeded(
         session,
         eventInfo
       );
+
       await Promise.allSettled([
         eventService.updateMultipleEventTicketSales(eventBookingInfo),
         emailService.sendEventTicketBookingConfirmationEmail(

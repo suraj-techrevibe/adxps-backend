@@ -20,7 +20,7 @@ export type EventBookingCreatePayload = {
     method: string;
     status: PaymentStatusEnum;
   };
-  stripeSessionId: string;
+  sessionId: string;
   paymentIntentId: string;
   expiredAt: string;
 };

@@ -26,7 +26,7 @@ interface IEventBooking {
     method: string;
     status: PaymentStatusEnum;
   };
-  stripeSessionId: string;
+  sessionId: string;
   paymentIntentId: string;
   expiredAt: Date;
 }
@@ -42,28 +42,33 @@ interface IEventBookingModel
   ) => Promise<IEventBooking & ITimestamps & { id: string }>;
 }
 
-const eventBookingTicketSchema = new mongoose.Schema<IEventBookingTicket>({
-  id: {
-    type: String,
-    unique: true,
-    trim: true,
-    required: true,
+const eventBookingTicketSchema = new mongoose.Schema<IEventBookingTicket>(
+  {
+    id: {
+      type: String,
+      unique: true,
+      trim: true,
+      required: true,
+    },
+    variant: {
+      type: String,
+      trim: true,
+      required: true,
+    },
+    price: {
+      type: Number,
+      required: true,
+    },
+    status: {
+      type: String,
+      enum: Object.values(EventBookingTicketStatusEnum),
+      default: EventBookingTicketStatusEnum.VALID,
+    },
   },
-  variant: {
-    type: String,
-    trim: true,
-    required: true,
-  },
-  price: {
-    type: Number,
-    required: true,
-  },
-  status: {
-    type: String,
-    enum: Object.values(EventBookingTicketStatusEnum),
-    default: EventBookingTicketStatusEnum.VALID,
-  },
-});
+  {
+    _id: false,
+  }
+);
 
 const eventBookingSchema = new mongoose.Schema<IEventBooking>(
   {
@@ -123,7 +128,7 @@ const eventBookingSchema = new mongoose.Schema<IEventBooking>(
       required: true,
       _id: false,
     },
-    stripeSessionId: {
+    sessionId: {
       type: String,
       required: true,
     },

@@ -237,7 +237,7 @@ const getEventBookings = catchAsync(
 const getEventBookingById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const eventBookingDoc = await eventService.getEventBookingById(
-      req.params.eventId
+      req.params.eventBookingId
     );
 
     if (!eventBookingDoc) {

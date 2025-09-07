@@ -149,11 +149,10 @@ const createEvent = z.object({
           invalid_type_error: "Schedule info must be object",
         }
       ),
-      isFree: z
-        .boolean({
-          invalid_type_error: "IsFree must be boolean",
-        })
-        .optional(),
+      isFree: z.boolean({
+        required_error: "IsFree is required",
+        invalid_type_error: "IsFree must be boolean",
+      }),
       currency: z
         .string({
           invalid_type_error: "Currency must be string",
@@ -298,7 +297,10 @@ const createEvent = z.object({
           });
         }
 
-        if (!values.isTransferable) {
+        if (
+          values.isTransferable === null ||
+          values.isTransferable === undefined
+        ) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: "IsTransferable is required",
@@ -638,7 +640,7 @@ const updateEventById = z.object({
         .optional(),
     })
     .superRefine((values, ctx) => {
-      if (!values.isFree) {
+      if (values.isFree === false) {
         if (!values.currency) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,

@@ -111,7 +111,7 @@ async function updateMultipleEventTicketSales(
   >();
 
   for (const ticket of eventBookingInfo.tickets) {
-    const key = ticket.id;
+    const key = ticket.variant;
     if (!eventTicketMap.has(key)) {
       eventTicketMap.set(key, {
         eventId: eventBookingInfo.eventId.toString(),
@@ -190,7 +190,7 @@ async function createEventBooking(
       status: PaymentStatusEnum.PAID,
     },
     paymentIntentId: paymentIntent.id,
-    stripeSessionId: session.id,
+    sessionId: session.id,
     expiredAt: new Date(eventInfo.schedule.end).toISOString(),
   };
 
