@@ -1,6 +1,7 @@
 import express from "express";
 import httpStatus from "http-status";
 
+import { logger } from "../utils/logger";
 import { stripeService } from "../services";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
@@ -13,18 +14,12 @@ const handleStripeWebhook = catchAsync(
     try {
       event = await stripeService.constructWebhookEvent(req.body, sig);
     } catch (error: any) {
+      logger.error(`Stripe Webhook Error: ${error.message}`);
       throw new ApiError(
         httpStatus.BAD_REQUEST,
-        `Webhook Error: ${error.message}`
+        `Stripe Webhook Error: ${error.message}`
       );
     }
-
-    // console.log("Event Type: ", event.type);
-
-    // if (event.type === "checkout.session.completed") {
-    //   const session = event.data.object;
-    //   await stripeService.handleCheckoutSessionCompleted(session);
-    // }
 
     if (event.type === "payment_intent.succeeded") {
       const paymentIntent = event.data.object;

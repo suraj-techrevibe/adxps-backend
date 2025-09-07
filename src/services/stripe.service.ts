@@ -26,7 +26,6 @@ async function createCheckoutSession(
     phone_number_collection: {
       enabled: true,
     },
-    // automatic_tax: { enabled: true },
     success_url: successUrl,
     cancel_url: cancelUrl,
   });
@@ -43,18 +42,18 @@ async function constructWebhookEvent(
   );
 }
 
-// async function listLineItems(sessionId: string) {
-//   return stripe.checkout.sessions.listLineItems(sessionId);
-// }
+async function listLineItems(sessionId: string) {
+  return stripe.checkout.sessions.listLineItems(sessionId);
+}
 
-// async function retrievePaymentIntent(
-//   paymentIntent: string | Stripe.PaymentIntent
-// ) {
-//   const paymentIntentId =
-//     typeof paymentIntent === "string" ? paymentIntent : paymentIntent.id;
+async function retrievePaymentIntent(
+  paymentIntent: string | Stripe.PaymentIntent
+) {
+  const paymentIntentId =
+    typeof paymentIntent === "string" ? paymentIntent : paymentIntent.id;
 
-//   return await stripe.paymentIntents.retrieve(paymentIntentId);
-// }
+  return await stripe.paymentIntents.retrieve(paymentIntentId);
+}
 
 async function retrieveCheckoutSessions(paymentIntentId: string) {
   return await stripe.checkout.sessions.list({
@@ -63,56 +62,42 @@ async function retrieveCheckoutSessions(paymentIntentId: string) {
   });
 }
 
-// async function handleCheckoutSessionCompleted(
-//   session: Stripe.Checkout.Session
-// ) {
-//   const { action } = session.metadata || {};
-
-//   switch (action) {
-//     case PaymentActionEnum.BUY_EVENT_TICKET: {
-//       if (!session.payment_intent) {
-//         break;
-//       }
-
-//       const paymentIntent = await retrievePaymentIntent(session.payment_intent);
-//       if (paymentIntent.status !== "succeeded") {
-//         break;
-//       }
-
-//       await eventTicketService.createMultipleEventTickets(paymentIntent, session);
-//       break;
-//     }
-
-//     default:
-//       logger.error("Unhandled payment action:", action);
-//   }
-// }
+async function retrieveProductById(productId: string) {
+  return await stripe.products.retrieve(productId);
+}
 
 async function handlePaymentIntentSucceeded(
   paymentIntent: Stripe.PaymentIntent
 ) {
-  const sessions = await retrieveCheckoutSessions(paymentIntent.id);
+  const checkoutSessions = await retrieveCheckoutSessions(paymentIntent.id);
 
-  if (sessions.data.length === 0) {
+  if (checkoutSessions.data.length === 0) {
+    logger.error("Checkout Session not found for the given paymentIntentId");
     throw new ApiError(httpStatus.NOT_FOUND, "Session not found");
   }
 
-  const session = sessions.data[0];
-  const { action } = session.metadata || {};
+  const checkoutSession = checkoutSessions.data[0];
+  const { action } = checkoutSession.metadata || {};
 
   switch (action) {
     case PaymentActionEnum.BUY_EVENT_TICKET: {
       const eventInfo = await eventService.getEventById(
-        session.metadata?.eventId ?? ""
+        checkoutSession.metadata?.eventId ?? ""
       );
 
       if (!eventInfo) {
-        throw new ApiError(httpStatus.NOT_FOUND, "Event not found");
+        logger.error(
+          "Event not found for the given eventId from checkoutSession's metatag"
+        );
+        throw new ApiError(
+          httpStatus.NOT_FOUND,
+          "Event not found for the given eventId from checkoutSession's metatag"
+        );
       }
 
       const eventBookingInfo = await eventService.createEventBooking(
         paymentIntent,
-        session,
+        checkoutSession,
         eventInfo
       );
 
@@ -134,6 +119,9 @@ async function handlePaymentIntentSucceeded(
 export {
   createCheckoutSession,
   constructWebhookEvent,
-  // handleCheckoutSessionCompleted,
+  retrieveCheckoutSessions,
+  retrievePaymentIntent,
+  retrieveProductById,
+  listLineItems,
   handlePaymentIntentSucceeded,
 };

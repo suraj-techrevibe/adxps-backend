@@ -7,6 +7,7 @@ import {
   HydratedEvent,
   HydratedEventBooking,
 } from "../models";
+import { logger } from "../utils/logger";
 import { ApiError } from "../utils/apiError";
 import { eventValidation } from "../validations";
 import { EventBookingCreatePayload } from "../lib/types";
@@ -74,32 +75,25 @@ async function changeEventStatusById(
 async function updateEventTicketSales(
   eventId: string,
   ticketVariant: string,
-  quantity: number
+  ticketQuantity: number
 ) {
-  const event = await eventModel.findOneAndUpdate(
+  const eventInfo = await eventModel.findOneAndUpdate(
     {
       _id: eventId,
-      tickets: {
-        $elemMatch: {
-          variant: ticketVariant,
-          sold: { $lte: quantity },
-        },
-      },
+      "tickets.variant": ticketVariant,
     },
     {
-      $inc: { "tickets.$.sold": quantity },
+      $inc: { "tickets.$.sold": ticketQuantity },
     },
     { new: true }
   );
 
-  if (!event) {
-    throw new ApiError(
-      httpStatus.NOT_FOUND,
-      "Event or ticket variant not found, or exceeding available tickets"
-    );
+  if (!eventInfo) {
+    logger.error(`Failed to update ticket sales for ${ticketVariant}`);
+    throw new ApiError(httpStatus.NOT_FOUND, "Failed to update ticket sales");
   }
 
-  return event;
+  return eventInfo;
 }
 
 async function updateMultipleEventTicketSales(
@@ -153,20 +147,70 @@ async function getEventBookingRef(): Promise<string> {
 
 async function createEventBooking(
   paymentIntent: Stripe.PaymentIntent,
-  session: Stripe.Checkout.Session,
+  checkoutSession: Stripe.Checkout.Session,
   eventInfo: HydratedEvent
 ) {
   const ticketPayloads: EventBookingCreatePayload["tickets"] = [];
 
-  for (const item of session.line_items?.data ?? []) {
-    const quantity = item.quantity ?? 1;
+  for (const item of checkoutSession.line_items?.data ?? []) {
+    const quantity = item.quantity;
+    const variant = item.description
+      ? item.description.split("-")[0].trim()
+      : "";
+    const unitAmount = item.price?.unit_amount;
+
+    if (!quantity) {
+      logger.error(`Ticket quantity of "${variant}" is missing from lineItems`);
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "Ticket quantity is missing from lineItems"
+      );
+    }
+
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      logger.error(`Ticket quantity of "${variant}" is invalid from lineItems`);
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "Ticket quantity is invalid from lineItems"
+      );
+    }
+
+    if (variant.length === 0) {
+      logger.error(`Ticket variant "${variant}" is missing from lineItems`);
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "Ticket variant is missing from lineItems"
+      );
+    }
+
+    if (!unitAmount) {
+      logger.error(
+        `Ticket unit amount of "${variant}" is missing from lineItems`
+      );
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "Ticket unit amount is missing from lineItems"
+      );
+    }
+
+    const ticket = eventInfo.tickets.find((t) => t.variant === variant);
+
+    if (!ticket) {
+      logger.error(`Ticket Variant "${variant}" not found`);
+      throw new ApiError(httpStatus.NOT_FOUND, "Ticket variant not found");
+    }
+
+    if (ticket.sold + quantity > ticket.total) {
+      logger.error(`Not enough tickets available for ${variant}`);
+      throw new Error("Not enough tickets available");
+    }
 
     for (let i = 0; i < quantity; i++) {
       const uniqueId = "TKT_" + crypto.randomUUID().replace(/-/g, "").trim();
       ticketPayloads.push({
         id: uniqueId,
-        variant: item.description ? item.description.split("-")[0].trim() : "",
-        price: item.price?.unit_amount ? item.price.unit_amount / 100 : 0,
+        variant,
+        price: unitAmount / 100,
         status: EventBookingTicketStatusEnum.VALID,
       });
     }
@@ -178,9 +222,9 @@ async function createEventBooking(
     referenceNumber: refNum,
     eventId: eventInfo.id,
     customer: {
-      name: session.customer_details?.name ?? "",
-      email: session.customer_details?.email ?? "",
-      phone: session.customer_details?.phone ?? "",
+      name: checkoutSession.customer_details?.name ?? "",
+      email: checkoutSession.customer_details?.email ?? "",
+      phone: checkoutSession.customer_details?.phone ?? "",
     },
     currency: paymentIntent.currency.toUpperCase(),
     totalAmount: paymentIntent.amount / 100,
@@ -190,7 +234,7 @@ async function createEventBooking(
       status: PaymentStatusEnum.PAID,
     },
     paymentIntentId: paymentIntent.id,
-    sessionId: session.id,
+    sessionId: checkoutSession.id,
     expiredAt: new Date(eventInfo.schedule.end).toISOString(),
   };
 
