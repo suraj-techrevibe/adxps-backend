@@ -5,6 +5,9 @@ function sanitize(data: any): any {
   if (typeof data === "string") {
     return sanitizeHtml(data, {
       disallowedTagsMode: "escape",
+      textFilter: function (text) {
+        return text.replace(/&amp;/g, "&");
+      },
     });
   } else if (Array.isArray(data)) {
     return data.map(sanitize);
