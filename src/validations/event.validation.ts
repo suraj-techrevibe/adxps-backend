@@ -2,6 +2,7 @@ import { z } from "zod";
 import { isValidObjectId } from "mongoose";
 
 import { EventCategoryEnum } from "../lib/enums";
+import { isAfter, isBefore } from "date-fns";
 
 const createEvent = z.object({
   body: z
@@ -94,61 +95,79 @@ const createEvent = z.object({
           invalid_type_error: "Venue info must be object",
         }
       ),
-      schedule: z.object(
-        {
-          start: z
-            .string({
-              required_error: "Start date is required",
-              invalid_type_error: "Start date must be string",
-            })
-            .trim()
-            .datetime({
-              message: "Start date is invalid",
-            }),
-          end: z
-            .string({
-              required_error: "End date is required",
-              invalid_type_error: "End date must be string",
-            })
-            .trim()
-            .datetime({
-              message: "End date is invalid",
-            }),
-          entry: z
-            .string({
-              required_error: "Entry date is required",
-              invalid_type_error: "Entry date must be string",
-            })
-            .trim()
-            .datetime({
-              message: "Entry date is invalid",
-            }),
-          timezone: z
-            .string({
-              required_error: "Timezone is required",
-              invalid_type_error: "Timezone must be string",
-            })
-            .trim()
-            .nonempty({
-              message: "Timezone must not be empty",
-            })
-            .refine(
-              (val) => {
-                const validTimezones = new Set(
-                  Intl.supportedValuesOf("timeZone")
-                );
-                return validTimezones.has(val);
-              },
-              {
-                message: "Timezone is invalid",
-              }
-            ),
-        },
-        {
-          required_error: "Schedule info is required",
-          invalid_type_error: "Schedule info must be object",
-        }
-      ),
+      schedule: z
+        .object(
+          {
+            start: z
+              .string({
+                required_error: "Start date is required",
+                invalid_type_error: "Start date must be string",
+              })
+              .trim()
+              .datetime({
+                message: "Start date is invalid",
+              }),
+            end: z
+              .string({
+                required_error: "End date is required",
+                invalid_type_error: "End date must be string",
+              })
+              .trim()
+              .datetime({
+                message: "End date is invalid",
+              }),
+            entry: z
+              .string({
+                required_error: "Entry date is required",
+                invalid_type_error: "Entry date must be string",
+              })
+              .trim()
+              .datetime({
+                message: "Entry date is invalid",
+              }),
+            timezone: z
+              .string({
+                required_error: "Timezone is required",
+                invalid_type_error: "Timezone must be string",
+              })
+              .trim()
+              .nonempty({
+                message: "Timezone must not be empty",
+              })
+              .refine(
+                (val) => {
+                  const validTimezones = new Set(
+                    Intl.supportedValuesOf("timeZone")
+                  );
+                  return validTimezones.has(val);
+                },
+                {
+                  message: "Timezone is invalid",
+                }
+              ),
+          },
+          {
+            required_error: "Schedule info is required",
+            invalid_type_error: "Schedule info must be object",
+          }
+        )
+        .superRefine((values, ctx) => {
+          if (!isAfter(values.end, values.start)) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "End date must be after start date.",
+              path: ["end", "date"],
+            });
+          }
+
+          if (!isBefore(values.entry, values.start)) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "Entry date must be before start date.",
+              path: ["entry", "date"],
+            });
+          }
+        }),
       isFree: z.boolean({
         required_error: "IsFree is required",
         invalid_type_error: "IsFree must be boolean",
@@ -286,6 +305,27 @@ const createEvent = z.object({
             code: z.ZodIssueCode.custom,
             message: "Tickets must contain at least one item",
             path: ["tickets"],
+          });
+        } else {
+          const seen = new Map<string, number>();
+
+          values.tickets.forEach((ticket, index) => {
+            const key = ticket.variant.trim().toLowerCase();
+
+            if (seen.has(key)) {
+              ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: "Ticket variant must be unique",
+                path: ["tickets", index, "variant"],
+              });
+              ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: "Duplicate of this ticket name exists",
+                path: ["tickets", seen.get(key)!, "variant"],
+              });
+            } else {
+              seen.set(key, index);
+            }
           });
         }
 
@@ -522,7 +562,32 @@ const updateEventById = z.object({
             invalid_type_error: "Schedule info must be object",
           }
         )
-        .optional(),
+        .optional()
+        .superRefine((values, ctx) => {
+          if (
+            values?.start &&
+            values?.end &&
+            !isAfter(values.end, values.start)
+          ) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "End date must be after start date.",
+              path: ["end", "date"],
+            });
+          }
+
+          if (
+            values?.start &&
+            values?.entry &&
+            !isBefore(values.entry, values.start)
+          ) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "Entry date must be before start date.",
+              path: ["entry", "date"],
+            });
+          }
+        }),
       isFree: z
         .boolean({
           invalid_type_error: "IsFree must be boolean",
