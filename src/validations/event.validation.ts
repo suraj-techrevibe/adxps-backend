@@ -25,10 +25,19 @@ const createEvent = z.object({
         .min(50, {
           message: "Description must be at least 50 characters long",
         }),
-      category: z.nativeEnum(EventCategoryEnum, {
-        required_error: "Category is required",
-        invalid_type_error: "Category is invalid",
-      }),
+      categories: z
+        .array(
+          z.nativeEnum(EventCategoryEnum, {
+            invalid_type_error: "Category is invalid",
+          }),
+          {
+            required_error: "Categories is required",
+            invalid_type_error: "Categories must be array",
+          }
+        )
+        .min(1, {
+          message: "Categories must contain at least one item",
+        }),
       cover: z
         .string({
           required_error: "Cover is required",
@@ -213,6 +222,33 @@ const createEvent = z.object({
           }),
           {
             invalid_type_error: "Tickets must be array",
+          }
+        )
+        .optional(),
+      guests: z
+        .array(
+          z.object({
+            name: z
+              .string({
+                required_error: "Guest name is required",
+                invalid_type_error: "Guest name must be string",
+              })
+              .trim()
+              .nonempty({
+                message: "Guest name must not be empty",
+              }),
+            title: z
+              .string({
+                required_error: "Guest title is required",
+                invalid_type_error: "Guest title must be string",
+              })
+              .trim()
+              .nonempty({
+                message: "Guest title must not be empty",
+              }),
+          }),
+          {
+            invalid_type_error: "Guests must be array",
           }
         )
         .optional(),
@@ -435,9 +471,17 @@ const updateEventById = z.object({
           message: "Description must be at least 50 characters long",
         })
         .optional(),
-      category: z
-        .nativeEnum(EventCategoryEnum, {
-          invalid_type_error: "Category is invalid",
+      categories: z
+        .array(
+          z.nativeEnum(EventCategoryEnum, {
+            invalid_type_error: "Category is invalid",
+          }),
+          {
+            invalid_type_error: "Categories must be array",
+          }
+        )
+        .min(1, {
+          message: "Categories must contain at least one item",
         })
         .optional(),
       cover: z
@@ -637,6 +681,33 @@ const updateEventById = z.object({
           }
         )
         .optional(),
+      guests: z
+        .array(
+          z.object({
+            name: z
+              .string({
+                required_error: "Guest name is required",
+                invalid_type_error: "Guest name must be string",
+              })
+              .trim()
+              .nonempty({
+                message: "Guest name must not be empty",
+              }),
+            title: z
+              .string({
+                required_error: "Guest title is required",
+                invalid_type_error: "Guest title must be string",
+              })
+              .trim()
+              .nonempty({
+                message: "Guest title must not be empty",
+              }),
+          }),
+          {
+            invalid_type_error: "Guests must be array",
+          }
+        )
+        .optional(),
       organizer: z
         .object(
           {
@@ -766,11 +837,7 @@ const getPublishedEvents = z.object({
       .optional(),
     sortBy: z.string().optional(),
     keywords: z.string().optional(),
-    category: z
-      .nativeEnum(EventCategoryEnum, {
-        invalid_type_error: "Category is invalid",
-      })
-      .optional(),
+    category: z.string().optional(),
     location: z.string().optional(),
     date: z
       .string()

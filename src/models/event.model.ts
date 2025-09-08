@@ -30,6 +30,10 @@ interface IEventTicket {
   sold: number;
 }
 
+interface IEventGuest {
+  name: string;
+  title: string;
+}
 interface IEventOrganizer {
   name: string;
   email: string;
@@ -39,13 +43,14 @@ interface IEvent {
   slug: string;
   title: string;
   description: string;
-  category: EventCategoryEnum;
+  categories: EventCategoryEnum[];
   cover: string;
   venue: IEventVenue;
   schedule: IEventSchedule;
   isFree: boolean;
   currency: string | null;
   tickets: IEventTicket[];
+  guests: IEventGuest[];
   organizer: IEventOrganizer;
   refundPolicy: string | null;
   minimumAge: number | null;
@@ -67,6 +72,7 @@ const eventTicketSchema = new mongoose.Schema<IEventTicket>(
   {
     variant: {
       type: String,
+      trim: true,
       required: true,
     },
     price: {
@@ -80,6 +86,24 @@ const eventTicketSchema = new mongoose.Schema<IEventTicket>(
     sold: {
       type: Number,
       default: 0,
+    },
+  },
+  {
+    _id: false,
+  }
+);
+
+const eventGuestSchema = new mongoose.Schema<IEventGuest>(
+  {
+    name: {
+      type: String,
+      trim: true,
+      required: true,
+    },
+    title: {
+      type: String,
+      trim: true,
+      required: true,
     },
   },
   {
@@ -105,9 +129,13 @@ const eventSchema = new mongoose.Schema<IEvent>(
       required: true,
       trim: true,
     },
-    category: {
-      type: String,
-      enum: Object.values(EventCategoryEnum),
+    categories: {
+      type: [
+        {
+          type: String,
+          enum: Object.values(EventCategoryEnum),
+        },
+      ],
       required: true,
     },
     cover: {
@@ -187,6 +215,10 @@ const eventSchema = new mongoose.Schema<IEvent>(
     },
     tickets: {
       type: [eventTicketSchema],
+      default: [],
+    },
+    guests: {
+      type: [eventGuestSchema],
       default: [],
     },
     organizer: {

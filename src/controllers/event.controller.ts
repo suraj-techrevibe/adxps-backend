@@ -88,7 +88,7 @@ const getPublicEvents = catchAsync(
     }
 
     if (filters.category) {
-      andQueries.push({ category: filters.category });
+      andQueries.push({ categories: filters.category });
     }
 
     if (filters.location) {
