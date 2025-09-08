@@ -216,8 +216,9 @@ const checkoutEventTickets = catchAsync(
       price_data: {
         currency: eventDoc.currency.toLowerCase(),
         product_data: {
-          name: "Booking Fee",
-          description: "Booking fee for processing this transaction",
+          name: "Booking Fee (10% GST Included)",
+          description:
+            "Booking fee with 10% GST for processing this transaction",
         },
         unit_amount: Math.floor(
           (totalBookingFee + 0.1 * totalBookingFee) * 100
