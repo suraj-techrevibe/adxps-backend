@@ -10,6 +10,7 @@ export type EventBookingCreatePayload = {
   };
   currency: string;
   totalAmount: number;
+  totalBookingFee: number;
   tickets: Array<{
     id: string;
     variant: string;

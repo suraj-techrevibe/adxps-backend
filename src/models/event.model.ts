@@ -28,6 +28,7 @@ interface IEventTicket {
   price: number;
   total: number;
   sold: number;
+  bookingFee: number;
 }
 
 interface IEventGuest {
@@ -86,6 +87,10 @@ const eventTicketSchema = new mongoose.Schema<IEventTicket>(
     sold: {
       type: Number,
       default: 0,
+    },
+    bookingFee: {
+      type: Number,
+      required: true,
     },
   },
   {

@@ -21,6 +21,7 @@ interface IEventBooking {
   };
   currency: string;
   totalAmount: number;
+  totalBookingFee: number;
   tickets: IEventBookingTicket[];
   payment: {
     method: string;
@@ -106,6 +107,10 @@ const eventBookingSchema = new mongoose.Schema<IEventBooking>(
       required: true,
     },
     totalAmount: {
+      type: Number,
+      required: true,
+    },
+    totalBookingFee: {
       type: Number,
       required: true,
     },

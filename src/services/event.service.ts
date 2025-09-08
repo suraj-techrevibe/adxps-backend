@@ -56,6 +56,21 @@ async function updateEventById(
     payload.tickets = [];
     payload.refundPolicy = null;
     payload.isTransferable = null;
+  } else {
+    const existingTickets = eventDoc.tickets;
+
+    if (payload.tickets) {
+      payload.tickets = payload.tickets.map((ticket) => {
+        const existing = eventDoc.tickets.find(
+          (t) => t.variant === ticket.variant
+        );
+
+        return {
+          ...ticket,
+          sold: existing?.sold ?? 0,
+        };
+      });
+    }
   }
 
   Object.assign(eventDoc, payload);
@@ -150,6 +165,7 @@ async function createEventBooking(
   checkoutSession: Stripe.Checkout.Session,
   eventInfo: HydratedEvent
 ) {
+  let totalBookingFee = 0;
   const ticketPayloads: EventBookingCreatePayload["tickets"] = [];
 
   for (const item of checkoutSession.line_items?.data ?? []) {
@@ -193,6 +209,11 @@ async function createEventBooking(
       );
     }
 
+    if (variant.toLowerCase().includes("booking fee")) {
+      totalBookingFee = unitAmount;
+      continue;
+    }
+
     const ticket = eventInfo.tickets.find((t) => t.variant === variant);
 
     if (!ticket) {
@@ -228,6 +249,7 @@ async function createEventBooking(
     },
     currency: paymentIntent.currency.toUpperCase(),
     totalAmount: paymentIntent.amount / 100,
+    totalBookingFee: totalBookingFee / 100,
     tickets: ticketPayloads,
     payment: {
       method: paymentIntent.payment_method_types[0],

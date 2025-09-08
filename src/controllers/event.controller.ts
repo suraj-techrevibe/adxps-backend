@@ -1,15 +1,15 @@
 import Stripe from "stripe";
 import express from "express";
+import { isBefore } from "date-fns";
 import httpStatus from "http-status";
 
 import { config } from "../constants/config";
 import { ApiError } from "../utils/apiError";
 import { eventValidation } from "../validations";
 import { catchAsync } from "../utils/catchAsync";
+import { PaymentActionEnum } from "../lib/enums";
 import { filterObject } from "../utils/filterObject";
 import { eventService, stripeService } from "../services";
-import { isBefore } from "date-fns";
-import { PaymentActionEnum } from "../lib/enums";
 
 const createEvent = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -175,6 +175,7 @@ const checkoutEventTickets = catchAsync(
     }
 
     const lineItems: Array<Stripe.Checkout.SessionCreateParams.LineItem> = [];
+    let totalBookingFee = 0;
 
     for (const item of tickets) {
       const ticket = eventDoc.tickets.find((t) => t.variant === item.variant);
@@ -193,21 +194,37 @@ const checkoutEventTickets = catchAsync(
         );
       }
 
+      totalBookingFee += ticket.bookingFee * item.quantity;
+
       lineItems.push({
         price_data: {
           currency: eventDoc.currency.toLowerCase(),
           product_data: {
-            name: `${ticket.variant} - ${eventDoc.title}`,
+            name: ticket.variant,
             description: `${ticket.variant} ticket for "${eventDoc.title}"`,
             metadata: {
               ticketVariant: ticket.variant,
             },
           },
-          unit_amount: ticket.price * 100,
+          unit_amount: Math.floor(ticket.price * 100),
         },
         quantity: item.quantity,
       });
     }
+
+    lineItems.push({
+      price_data: {
+        currency: eventDoc.currency.toLowerCase(),
+        product_data: {
+          name: "Booking Fee",
+          description: "Booking fee for processing this transaction",
+        },
+        unit_amount: Math.floor(
+          (totalBookingFee + 0.1 * totalBookingFee) * 100
+        ),
+      },
+      quantity: 1,
+    });
 
     const metadata: Record<string, string> = {
       eventId: eventDoc.id.toString(),

@@ -603,6 +603,9 @@ async function sendEventTicketBookingConfirmationEmail(
         eventVenue: `${eventInfo.venue.name}, ${eventInfo.venue.address}`,
         currency: eventBookingInfo.currency,
         tickets: eventBookingInfo.tickets,
+        paymentMethod: eventBookingInfo.payment.method,
+        totalAmount: eventBookingInfo.totalAmount,
+        totalBookingFee: eventBookingInfo.totalBookingFee,
       }
     );
     await sendEmail(from, eventBookingInfo.customer.email, subject, html);

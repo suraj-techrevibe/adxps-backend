@@ -30,4 +30,18 @@ Handlebars.registerHelper(
   }
 );
 
+Handlebars.registerHelper(
+  "currencySymbol",
+  function (currencyCode: string, locale: string = "en") {
+    const formatter = new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: currencyCode,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    });
+
+    return formatter.format(0).replace(/\d/g, "").trim();
+  }
+);
+
 export default Handlebars;

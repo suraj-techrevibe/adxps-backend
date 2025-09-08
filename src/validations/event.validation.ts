@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { isValidObjectId } from "mongoose";
+import { isAfter, isBefore } from "date-fns";
 
 import { EventCategoryEnum } from "../lib/enums";
-import { isAfter, isBefore } from "date-fns";
 
 const createEvent = z.object({
   body: z
@@ -214,10 +214,18 @@ const createEvent = z.object({
             total: z
               .number({
                 required_error: "Ticket total is required",
-                invalid_type_error: "Ticket total must be string",
+                invalid_type_error: "Ticket total must be number",
               })
               .gt(0, {
                 message: "Ticket total must be greater than 0",
+              }),
+            bookingFee: z
+              .number({
+                required_error: "Ticket booking fee is required",
+                invalid_type_error: "Ticket booking fee must be number",
+              })
+              .gte(0, {
+                message: "Ticket booking fee must not be less than 0",
               }),
           }),
           {
@@ -670,10 +678,18 @@ const updateEventById = z.object({
             total: z
               .number({
                 required_error: "Ticket total is required",
-                invalid_type_error: "Ticket total must be string",
+                invalid_type_error: "Ticket total must be number",
               })
               .gt(0, {
                 message: "Ticket total must be greater than 0",
+              }),
+            bookingFee: z
+              .number({
+                required_error: "Ticket booking fee is required",
+                invalid_type_error: "Ticket booking fee must be number",
+              })
+              .gte(0, {
+                message: "Ticket booking fee must not be less than 0",
               }),
           }),
           {
