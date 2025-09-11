@@ -7,9 +7,11 @@ import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface IEventVenue {
   name: string;
-  address: string;
+  streetAddress: string;
   city: string;
+  state: string;
   country: string;
+  postalCode: string;
   coordinates: {
     lat: number;
     lng: number;
@@ -154,7 +156,7 @@ const eventSchema = new mongoose.Schema<IEvent>(
           required: true,
           trim: true,
         },
-        address: {
+        streetAddress: {
           type: String,
           required: true,
           trim: true,
@@ -164,7 +166,17 @@ const eventSchema = new mongoose.Schema<IEvent>(
           required: true,
           trim: true,
         },
+        state: {
+          type: String,
+          required: true,
+          trim: true,
+        },
         country: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+        postalCode: {
           type: String,
           required: true,
           trim: true,

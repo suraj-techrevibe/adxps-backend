@@ -600,7 +600,7 @@ async function sendEventTicketBookingConfirmationEmail(
           eventInfo.schedule.timezone,
           "EEE, dd MMM yyyy, hh:mm aa"
         )} (${getTzAbbreviation(eventInfo.schedule.timezone)})`,
-        eventVenue: `${eventInfo.venue.name}, ${eventInfo.venue.address}`,
+        eventVenue: `${eventInfo.venue.name}, ${eventInfo.venue.streetAddress}, ${eventInfo.venue.city}`,
         currency: eventBookingInfo.currency,
         tickets: eventBookingInfo.tickets,
         paymentMethod: eventBookingInfo.payment.method,

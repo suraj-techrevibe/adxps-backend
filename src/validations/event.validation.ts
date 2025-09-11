@@ -58,14 +58,15 @@ const createEvent = z.object({
             .min(2, {
               message: "Venue name must be at least 2 characters long",
             }),
-          address: z
+          streetAddress: z
             .string({
-              required_error: "Venue address is required",
-              invalid_type_error: "Venue address must be string",
+              required_error: "Venue street address is required",
+              invalid_type_error: "Venue street address must be string",
             })
             .trim()
             .min(2, {
-              message: "Venue address must be at least 2 characters long",
+              message:
+                "Venue street address must be at least 2 characters long",
             }),
           city: z
             .string({
@@ -76,6 +77,15 @@ const createEvent = z.object({
             .min(2, {
               message: "Venue city must be at least 2 characters long",
             }),
+          state: z
+            .string({
+              required_error: "Venue state is required",
+              invalid_type_error: "Venue state must be string",
+            })
+            .trim()
+            .min(2, {
+              message: "Venue state must be at least 2 characters long",
+            }),
           country: z
             .string({
               required_error: "Venue country is required",
@@ -84,6 +94,15 @@ const createEvent = z.object({
             .trim()
             .min(2, {
               message: "Venue country must be at least 2 characters long",
+            }),
+          postalCode: z
+            .string({
+              required_error: "Venue postal code is required",
+              invalid_type_error: "Venue postal code must be string",
+            })
+            .trim()
+            .nonempty({
+              message: "Venue postal code must not be empty",
             }),
           coordinates: z
             .object({
@@ -513,14 +532,15 @@ const updateEventById = z.object({
               .min(2, {
                 message: "Venue name must be at least 2 characters long",
               }),
-            address: z
+            streetAddress: z
               .string({
-                required_error: "Venue address is required",
-                invalid_type_error: "Venue address must be string",
+                required_error: "Venue street address is required",
+                invalid_type_error: "Venue street address must be string",
               })
               .trim()
               .min(2, {
-                message: "Venue address must be at least 2 characters long",
+                message:
+                  "Venue street address must be at least 2 characters long",
               }),
             city: z
               .string({
@@ -531,6 +551,15 @@ const updateEventById = z.object({
               .min(2, {
                 message: "Venue city must be at least 2 characters long",
               }),
+            state: z
+              .string({
+                required_error: "Venue state is required",
+                invalid_type_error: "Venue state must be string",
+              })
+              .trim()
+              .min(2, {
+                message: "Venue state must be at least 2 characters long",
+              }),
             country: z
               .string({
                 required_error: "Venue country is required",
@@ -539,6 +568,15 @@ const updateEventById = z.object({
               .trim()
               .min(2, {
                 message: "Venue country must be at least 2 characters long",
+              }),
+            postalCode: z
+              .string({
+                required_error: "Venue postal code is required",
+                invalid_type_error: "Venue postal code must be string",
+              })
+              .trim()
+              .nonempty({
+                message: "Venue postal code must not be empty",
               }),
             coordinates: z
               .object({
