@@ -23,6 +23,10 @@ async function createEvent(
     payload.isTransferable = null;
   }
 
+  if (!payload.isExternalEvent) {
+    payload.redirectLink = null;
+  }
+
   return await eventModel.create(payload);
 }
 
@@ -57,8 +61,6 @@ async function updateEventById(
     payload.refundPolicy = null;
     payload.isTransferable = null;
   } else {
-    const existingTickets = eventDoc.tickets;
-
     if (payload.tickets) {
       payload.tickets = payload.tickets.map((ticket) => {
         const existing = eventDoc.tickets.find(
@@ -71,6 +73,10 @@ async function updateEventById(
         };
       });
     }
+  }
+
+  if (!payload.isExternalEvent) {
+    payload.redirectLink = null;
   }
 
   Object.assign(eventDoc, payload);

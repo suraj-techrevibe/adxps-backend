@@ -29,8 +29,8 @@ interface IEventTicket {
   variant: string;
   price: number;
   total: number;
-  sold: number;
   bookingFee: number;
+  sold: number;
 }
 
 interface IEventGuest {
@@ -59,6 +59,8 @@ interface IEvent {
   minimumAge: number | null;
   isTransferable: boolean | null;
   tags: string[];
+  isExternalEvent: boolean;
+  redirectLink: string | null;
   isFeatured: boolean;
   isHidden: boolean;
 }
@@ -84,15 +86,15 @@ const eventTicketSchema = new mongoose.Schema<IEventTicket>(
     },
     total: {
       type: Number,
-      required: true,
-    },
-    sold: {
-      type: Number,
       default: 0,
     },
     bookingFee: {
       type: Number,
-      required: true,
+      default: 0,
+    },
+    sold: {
+      type: Number,
+      default: 0,
     },
   },
   {
@@ -274,6 +276,15 @@ const eventSchema = new mongoose.Schema<IEvent>(
         },
       ],
       default: [],
+    },
+    isExternalEvent: {
+      type: Boolean,
+      default: false,
+    },
+    redirectLink: {
+      type: String,
+      trim: true,
+      default: null,
     },
     isFeatured: {
       type: Boolean,

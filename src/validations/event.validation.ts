@@ -227,25 +227,25 @@ const createEvent = z.object({
                 required_error: "Ticket price is required",
                 invalid_type_error: "Ticket price must be number",
               })
-              .gt(0, {
-                message: "Ticket price must greater than 0",
+              .gte(0, {
+                message: "Ticket price must not be less than 0",
               }),
             total: z
               .number({
-                required_error: "Ticket total is required",
                 invalid_type_error: "Ticket total must be number",
               })
-              .gt(0, {
-                message: "Ticket total must be greater than 0",
-              }),
+              .gte(0, {
+                message: "Ticket total must not be less than 0",
+              })
+              .optional(),
             bookingFee: z
               .number({
-                required_error: "Ticket booking fee is required",
                 invalid_type_error: "Ticket booking fee must be number",
               })
               .gte(0, {
                 message: "Ticket booking fee must not be less than 0",
-              }),
+              })
+              .optional(),
           }),
           {
             invalid_type_error: "Tickets must be array",
@@ -346,6 +346,20 @@ const createEvent = z.object({
           }
         )
         .optional(),
+      isExternalEvent: z
+        .boolean({
+          invalid_type_error: "IsExternalEvent must be boolean",
+        })
+        .optional(),
+      redirectLink: z
+        .string({
+          invalid_type_error: "Redirect link must be string",
+        })
+        .url({
+          message: "Redirect link must be url",
+        })
+        .nullable()
+        .optional(),
     })
     .superRefine((values, ctx) => {
       if (!values.isFree) {
@@ -410,6 +424,34 @@ const createEvent = z.object({
             path: ["isTransferable"],
           });
         }
+      }
+
+      if (values.isExternalEvent) {
+        if (!values.redirectLink) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Redirect link is required",
+            path: ["redirectLink"],
+          });
+        }
+      } else {
+        values?.tickets?.forEach((ticket, index) => {
+          if (!ticket.total) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "Ticket total is required",
+              path: ["tickets", index, "total"],
+            });
+          }
+
+          if (!ticket.bookingFee) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "Ticket booking fee is required",
+              path: ["tickets", index, "bookingFee"],
+            });
+          }
+        });
       }
     }),
 });
@@ -710,25 +752,25 @@ const updateEventById = z.object({
                 required_error: "Ticket price is required",
                 invalid_type_error: "Ticket price must be number",
               })
-              .gt(0, {
-                message: "Ticket price must be greater than 0",
+              .gte(0, {
+                message: "Ticket price must not be less than 0",
               }),
             total: z
               .number({
-                required_error: "Ticket total is required",
                 invalid_type_error: "Ticket total must be number",
               })
-              .gt(0, {
-                message: "Ticket total must be greater than 0",
-              }),
+              .gte(0, {
+                message: "Ticket total must not be less than 0",
+              })
+              .optional(),
             bookingFee: z
               .number({
-                required_error: "Ticket booking fee is required",
                 invalid_type_error: "Ticket booking fee must be number",
               })
               .gte(0, {
                 message: "Ticket booking fee must not be less than 0",
-              }),
+              })
+              .optional(),
           }),
           {
             invalid_type_error: "Tickets must be array",
@@ -828,6 +870,20 @@ const updateEventById = z.object({
           }
         )
         .optional(),
+      isExternalEvent: z
+        .boolean({
+          invalid_type_error: "IsExternalEvent must be boolean",
+        })
+        .optional(),
+      redirectLink: z
+        .string({
+          invalid_type_error: "Redirect link must be string",
+        })
+        .url({
+          message: "Redirect link must be url",
+        })
+        .nullable()
+        .optional(),
     })
     .superRefine((values, ctx) => {
       if (values.isFree === false) {
@@ -871,6 +927,36 @@ const updateEventById = z.object({
             path: ["isTransferable"],
           });
         }
+      }
+
+      if (values.isExternalEvent) {
+        if (!values.redirectLink) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Redirect link is required",
+            path: ["redirectLink"],
+          });
+        }
+      } else {
+        values?.tickets?.forEach((ticket, index) => {
+          const key = ticket.variant.trim().toLowerCase();
+
+          if (!ticket.total) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "Ticket total is required",
+              path: ["tickets", index, "total"],
+            });
+          }
+
+          if (!ticket.bookingFee) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "Ticket booking fee is required",
+              path: ["tickets", index, "bookingFee"],
+            });
+          }
+        });
       }
     }),
 });

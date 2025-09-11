@@ -159,6 +159,10 @@ const checkoutEventTickets = catchAsync(
       throw new ApiError(httpStatus.FORBIDDEN, "Event is free");
     }
 
+    if (eventDoc.isExternalEvent) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event is external");
+    }
+
     if (!eventDoc.currency) {
       throw new ApiError(httpStatus.FORBIDDEN, "Event currency is not set");
     }
