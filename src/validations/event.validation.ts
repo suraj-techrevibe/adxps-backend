@@ -22,8 +22,8 @@ const createEvent = z.object({
           invalid_type_error: "Description must be string",
         })
         .trim()
-        .min(50, {
-          message: "Description must be at least 50 characters long",
+        .min(25, {
+          message: "Description must be at least 25 characters long",
         }),
       categories: z
         .array(
@@ -475,8 +475,8 @@ const updateEventById = z.object({
           invalid_type_error: "Description must be string",
         })
         .trim()
-        .min(50, {
-          message: "Description must be at least 50 characters long",
+        .min(25, {
+          message: "Description must be at least 25 characters long",
         })
         .optional(),
       categories: z
