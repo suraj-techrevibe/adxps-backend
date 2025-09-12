@@ -1,5 +1,6 @@
 import express from "express";
 
+import { UserRightEnum } from "../../lib/enums";
 import { eventController } from "../../controllers";
 import { eventValidation } from "../../validations";
 import { authenticate, validate } from "../../middlewares";
@@ -9,12 +10,12 @@ const router = express.Router();
 router
   .route("/")
   .get(
-    authenticate("getEvents"),
+    authenticate(UserRightEnum.GET_EVENTS),
     validate(eventValidation.getEvents),
     eventController.getEvents
   )
   .post(
-    authenticate("manageEvents"),
+    authenticate(UserRightEnum.MANAGE_EVENTS),
     validate(eventValidation.createEvent),
     eventController.createEvent
   );
@@ -43,15 +44,23 @@ router
 router
   .route("/bookings")
   .get(
-    authenticate("getEventBookings"),
+    authenticate(UserRightEnum.GET_EVENT_BOOKINGS),
     validate(eventValidation.getEventBookings),
     eventController.getEventBookings
   );
 
 router
+  .route("/bookings/tickets/:eventTicketId/status")
+  .patch(
+    authenticate(UserRightEnum.MANAGE_EVENT_BOOKINGS),
+    validate(eventValidation.changeEventTicketStatusById),
+    eventController.changeEventTicketStatusById
+  );
+
+router
   .route("/bookings/:eventBookingId")
   .get(
-    authenticate("getEventBookings"),
+    authenticate(UserRightEnum.GET_EVENT_BOOKINGS),
     validate(eventValidation.getEventBookingById),
     eventController.getEventBookingById
   );
@@ -59,12 +68,12 @@ router
 router
   .route("/:eventId")
   .get(
-    authenticate("getEvents"),
+    authenticate(UserRightEnum.GET_EVENTS),
     validate(eventValidation.getEventById),
     eventController.getEventById
   )
   .patch(
-    authenticate("manageEvents"),
+    authenticate(UserRightEnum.GET_EVENTS),
     validate(eventValidation.updateEventById),
     eventController.updateEventById
   );
@@ -72,7 +81,7 @@ router
 router
   .route("/:eventId/status")
   .patch(
-    authenticate("manageEvents"),
+    authenticate(UserRightEnum.MANAGE_EVENTS),
     validate(eventValidation.changeEventStatusById),
     eventController.changeEventStatusById
   );

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { isValidObjectId } from "mongoose";
 import { isAfter, isBefore } from "date-fns";
 
-import { EventCategoryEnum } from "../lib/enums";
+import { EventBookingTicketStatusEnum, EventCategoryEnum } from "../lib/enums";
 
 const createEvent = z.object({
   body: z
@@ -1103,6 +1103,22 @@ const getEventBookingById = z.object({
 
 type GetEventBookingByIdRequest = z.infer<typeof getEventBookingById>;
 
+const changeEventTicketStatusById = z.object({
+  params: z.object({
+    eventTicketId: z.string(),
+  }),
+  body: z.object({
+    status: z.nativeEnum(EventBookingTicketStatusEnum, {
+      required_error: "Status is required",
+      invalid_type_error: "Status is invalid",
+    }),
+  }),
+});
+
+type ChangeEventTicketStatusByIdRequest = z.infer<
+  typeof changeEventTicketStatusById
+>;
+
 export {
   createEvent,
   type CreateEventRequest,
@@ -1124,4 +1140,6 @@ export {
   type GetEventBookingsRequest,
   getEventBookingById,
   type GetEventBookingByIdRequest,
+  changeEventTicketStatusById,
+  type ChangeEventTicketStatusByIdRequest,
 };

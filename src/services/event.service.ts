@@ -280,6 +280,17 @@ async function getEventBookingById(id: string) {
   return await eventBookingModel.findById(id);
 }
 
+async function changeEventTicketStatusById(
+  id: string,
+  payload: eventValidation.ChangeEventTicketStatusByIdRequest["body"]
+) {
+  return await eventBookingModel.findOneAndUpdate(
+    { "tickets.id": id },
+    { $set: { "tickets.$.status": payload.status } },
+    { new: true }
+  );
+}
+
 export {
   createEvent,
   queryEvents,
@@ -292,4 +303,5 @@ export {
   createEventBooking,
   queryEventBookings,
   getEventBookingById,
+  changeEventTicketStatusById,
 };

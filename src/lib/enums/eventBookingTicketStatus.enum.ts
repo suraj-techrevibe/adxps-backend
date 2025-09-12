@@ -1,6 +1,6 @@
 export enum EventBookingTicketStatusEnum {
   VALID = "VALID",
-  USED = "USED",
+  CHECKED_IN = "CHECKED_IN",
   REFUNDED = "REFUNDED",
   CANCELLED = "CANCELLED",
 }

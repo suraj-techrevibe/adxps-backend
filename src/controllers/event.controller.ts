@@ -270,6 +270,21 @@ const getEventBookingById = catchAsync(
   }
 );
 
+const changeEventTicketStatusById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const eventBookingDoc = await eventService.changeEventTicketStatusById(
+      req.params.eventTicketId,
+      req.body
+    );
+
+    if (!eventBookingDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No event ticket found");
+    }
+
+    res.status(httpStatus.OK).send(eventBookingDoc);
+  }
+);
+
 export {
   createEvent,
   getEvents,
@@ -281,4 +296,5 @@ export {
   checkoutEventTickets,
   getEventBookings,
   getEventBookingById,
+  changeEventTicketStatusById,
 };
