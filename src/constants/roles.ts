@@ -1,13 +1,15 @@
-import { UserRoleEnum } from "../lib/enums/userRole.enum";
+import { UserRightEnum, UserRoleEnum } from "../lib/enums";
 
 const allRoles: Record<UserRoleEnum, string[]> = {
   [UserRoleEnum.ADMIN]: [
-    "manageFlightDeals",
-    "manageCurrencies",
-    "getEvents",
-    "manageEvents",
-    "getEventBookings",
-    "manageEventBookings",
+    UserRightEnum.GET_FLIGHT_DEALS,
+    UserRightEnum.MANAGE_FLIGHT_DEALS,
+    UserRightEnum.GET_CURRENCIES,
+    UserRightEnum.MANAGE_CURRENCIES,
+    UserRightEnum.GET_EVENTS,
+    UserRightEnum.MANAGE_EVENTS,
+    UserRightEnum.GET_EVENT_BOOKINGS,
+    UserRightEnum.MANAGE_EVENT_BOOKINGS,
   ],
   [UserRoleEnum.USER]: [],
   [UserRoleEnum.SUPER_ADMIN]: [],
@@ -15,8 +17,8 @@ const allRoles: Record<UserRoleEnum, string[]> = {
 
 allRoles[UserRoleEnum.SUPER_ADMIN] = [
   ...allRoles[UserRoleEnum.ADMIN],
-  "getUsers",
-  "manageUsers",
+  UserRightEnum.GET_USERS,
+  UserRightEnum.MANAGE_USERS,
 ];
 
 const roles = Object.keys(UserRoleEnum);

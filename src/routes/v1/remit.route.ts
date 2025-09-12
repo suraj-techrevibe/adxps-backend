@@ -1,5 +1,6 @@
 import express from "express";
 
+import { UserRightEnum } from "../../lib/enums";
 import { remitController } from "../../controllers";
 import { remitValidation } from "../../validations";
 import { authenticate, validate } from "../../middlewares";
@@ -13,7 +14,7 @@ router
     remitController.getRemitCurrencies
   )
   .post(
-    authenticate("manageCurrencies"),
+    authenticate(UserRightEnum.MANAGE_CURRENCIES),
     validate(remitValidation.createRemitCurrency),
     remitController.createRemitCurrency
   );
@@ -25,12 +26,12 @@ router
     remitController.getRemitCurrency
   )
   .patch(
-    authenticate("manageCurrencies"),
+    authenticate(UserRightEnum.MANAGE_CURRENCIES),
     validate(remitValidation.updateRemitCurrency),
     remitController.updateRemitCurrency
   )
   .delete(
-    authenticate("manageCurrencies"),
+    authenticate(UserRightEnum.MANAGE_CURRENCIES),
     validate(remitValidation.deleteRemitCurrency),
     remitController.deleteRemitCurrency
   );

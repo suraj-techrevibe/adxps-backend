@@ -3,6 +3,7 @@ import express from "express";
 import { travelController } from "../../controllers";
 import { travelValidation } from "../../validations";
 import { validate, authenticate } from "../../middlewares";
+import { UserRightEnum } from "../../lib/enums";
 
 const router = express.Router();
 
@@ -34,7 +35,7 @@ router
     travelController.getTravelFlightDeals
   )
   .post(
-    authenticate("manageFlightDeals"),
+    authenticate(UserRightEnum.MANAGE_FLIGHT_DEALS),
     validate(travelValidation.createTravelFlightDeal),
     travelController.createTravelFlightDeal
   );
@@ -46,7 +47,7 @@ router
     travelController.getTravelFlightDeal
   )
   .patch(
-    authenticate("manageFlightDeals"),
+    authenticate(UserRightEnum.MANAGE_FLIGHT_DEALS),
     validate(travelValidation.updateTravelFlightDeal),
     travelController.updateTravelFlightDeal
   );
