@@ -249,9 +249,17 @@ const checkoutEventTickets = catchAsync(
 
 const getEventBookings = catchAsync(
   async (req: express.Request, res: express.Response) => {
+    const filters = filterObject(req.query, ["referenceNumber"]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
-    const result = await eventService.queryEventBookings({}, options);
+    if (filters.referenceNumber) {
+      filters.referenceNumber = {
+        $regex: `^${filters.referenceNumber}`,
+        $options: "i",
+      };
+    }
+
+    const result = await eventService.queryEventBookings(filters, options);
     res.status(httpStatus.OK).send(result);
   }
 );

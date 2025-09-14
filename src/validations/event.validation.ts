@@ -1083,6 +1083,7 @@ const getEventBookings = z.object({
       })
       .optional(),
     sortBy: z.string().optional(),
+    referenceNumber: z.string().optional(),
   }),
 });
 
