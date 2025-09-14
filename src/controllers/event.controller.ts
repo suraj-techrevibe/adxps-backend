@@ -102,10 +102,30 @@ const getPublicEvents = catchAsync(
       });
     }
 
-    // if (filters.date) {
-    //   const formattedDate = format(filters.date, "EEE, dd MMM yyyy");
-    //   andQueries.push({ "schedule.start.date": formattedDate });
-    // }
+    if (filters.date) {
+      // const targetDate = new Date(filters.date);
+      // const startOfDay = new Date(targetDate.setHours(0, 0, 0, 0));
+      // const endOfDay = new Date(targetDate.setHours(23, 59, 59, 999));
+
+      // andQueries.push({
+      //   "schedule.start": { $gte: startOfDay, $lte: endOfDay },
+      // });
+
+      andQueries.push({
+        $expr: {
+          $eq: [
+            {
+              $dateToString: {
+                format: "%Y-%m-%d",
+                date: "$schedule.start",
+                timezone: "$schedule.timezone",
+              },
+            },
+            filters.date,
+          ],
+        },
+      });
+    }
 
     if (filters.isFeatured) {
       andQueries.push({ isFeatured: filters.isFeatured });
