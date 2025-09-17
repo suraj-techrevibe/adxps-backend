@@ -20,9 +20,22 @@ const createEvent = catchAsync(
 
 const getEvents = catchAsync(
   async (req: express.Request, res: express.Response) => {
+    const filters = filterObject(req.query, [
+      "categories",
+      "isFeatured",
+      "isHidden",
+    ]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
-    const result = await eventService.queryEvents({}, options);
+    if (filters.categories) {
+      const categories = Array.isArray(filters.categories)
+        ? filters.categories
+        : filters.categories.split(",");
+
+      filters.categories = { $in: categories };
+    }
+
+    const result = await eventService.queryEvents(filters, options);
     res.status(httpStatus.OK).send(result);
   }
 );
@@ -127,7 +140,7 @@ const getPublicEvents = catchAsync(
       });
     }
 
-    if (filters.isFeatured) {
+    if (typeof filters.isFeatured === "boolean") {
       andQueries.push({ isFeatured: filters.isFeatured });
     }
 

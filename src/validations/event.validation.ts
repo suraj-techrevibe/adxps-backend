@@ -471,24 +471,30 @@ const getEvents = z.object({
       })
       .optional(),
     sortBy: z.string().optional(),
-    keywords: z.string().optional(),
-    category: z
-      .nativeEnum(EventCategoryEnum, {
-        invalid_type_error: "Category is invalid",
-      })
+    categories: z
+      .union([
+        z.nativeEnum(EventCategoryEnum, {
+          invalid_type_error: "Category is invalid",
+        }),
+        z.array(
+          z.nativeEnum(EventCategoryEnum, {
+            invalid_type_error: "Category is invalid",
+          })
+        ),
+      ])
       .optional(),
-    location: z.string().optional(),
-    date: z
-      .string()
-      .optional()
-      .refine(
-        (val) => {
-          if (!val) return true;
-          const date = new Date(val);
-          return !isNaN(date.getTime());
-        },
-        { message: "Date is invalid" }
-      ),
+    isFeatured: z
+      .enum(["true", "false"], {
+        invalid_type_error: "IsFeatured must be boolean",
+      })
+      .transform((val) => val === "true")
+      .optional(),
+    isHidden: z
+      .enum(["true", "false"], {
+        invalid_type_error: "IsHidden must be boolean",
+      })
+      .transform((val) => val === "true")
+      .optional(),
   }),
 });
 
@@ -990,10 +996,11 @@ const getPublishedEvents = z.object({
         },
         { message: "Date is invalid" }
       ),
-    isFeatured: z.coerce
-      .boolean({
+    isFeatured: z
+      .enum(["true", "false"], {
         invalid_type_error: "IsFeatured must be boolean",
       })
+      .transform((val) => val === "true")
       .optional(),
   }),
 });
