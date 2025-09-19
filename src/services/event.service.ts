@@ -245,6 +245,15 @@ async function createEventBooking(
 
   const refNum = await getEventBookingRef();
 
+  const expiredAt =
+    eventInfo.schedule.occurrences.length > 0
+      ? new Date(
+          eventInfo.schedule.occurrences[
+            eventInfo.schedule.occurrences.length - 1
+          ]?.end
+        )
+      : new Date();
+
   const payload: EventBookingCreatePayload = {
     referenceNumber: refNum,
     eventId: eventInfo.id,
@@ -263,7 +272,7 @@ async function createEventBooking(
     },
     paymentIntentId: paymentIntent.id,
     sessionId: checkoutSession.id,
-    expiredAt: new Date(eventInfo.schedule.end).toISOString(),
+    expiredAt: expiredAt.toISOString(),
   };
 
   return await eventBookingModel.create(payload);

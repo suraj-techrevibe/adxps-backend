@@ -18,11 +18,15 @@ interface IEventVenue {
   } | null;
 }
 
-interface IEventSchedule {
+interface IEventScheduleOccurence {
   start: Date;
   end: Date;
   entry: Date;
+}
+
+interface IEventSchedule {
   timezone: string;
+  occurrences: IEventScheduleOccurence[];
 }
 
 interface IEventTicket {
@@ -101,6 +105,27 @@ const eventTicketSchema = new mongoose.Schema<IEventTicket>(
     _id: false,
   }
 );
+
+const eventScheduleOccurenceSchema =
+  new mongoose.Schema<IEventScheduleOccurence>(
+    {
+      start: {
+        type: Date,
+        required: true,
+      },
+      end: {
+        type: Date,
+        required: true,
+      },
+      entry: {
+        type: Date,
+        required: true,
+      },
+    },
+    {
+      _id: false,
+    }
+  );
 
 const eventGuestSchema = new mongoose.Schema<IEventGuest>(
   {
@@ -203,22 +228,14 @@ const eventSchema = new mongoose.Schema<IEvent>(
     },
     schedule: {
       type: {
-        start: {
-          type: Date,
-          required: true,
-        },
-        end: {
-          type: Date,
-          required: true,
-        },
-        entry: {
-          type: Date,
-          required: true,
-        },
         timezone: {
           type: String,
           required: true,
           trim: true,
+        },
+        occurrences: {
+          type: [eventScheduleOccurenceSchema],
+          required: true,
         },
       },
       required: true,

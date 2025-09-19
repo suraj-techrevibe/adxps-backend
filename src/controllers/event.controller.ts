@@ -207,7 +207,16 @@ const checkoutEventTickets = catchAsync(
       );
     }
 
-    if (isBefore(new Date(eventDoc.schedule.end), new Date())) {
+    const endDate =
+      eventDoc.schedule.occurrences.length > 0
+        ? new Date(
+            eventDoc.schedule.occurrences[
+              eventDoc.schedule.occurrences.length - 1
+            ]?.end
+          )
+        : new Date();
+
+    if (isBefore(new Date(endDate), new Date())) {
       throw new ApiError(httpStatus.FORBIDDEN, "Event has already ended");
     }
 

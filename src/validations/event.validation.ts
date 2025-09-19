@@ -123,79 +123,91 @@ const createEvent = z.object({
           invalid_type_error: "Venue info must be object",
         }
       ),
-      schedule: z
-        .object(
-          {
-            start: z
-              .string({
-                required_error: "Start date is required",
-                invalid_type_error: "Start date must be string",
-              })
-              .trim()
-              .datetime({
-                message: "Start date is invalid",
-              }),
-            end: z
-              .string({
-                required_error: "End date is required",
-                invalid_type_error: "End date must be string",
-              })
-              .trim()
-              .datetime({
-                message: "End date is invalid",
-              }),
-            entry: z
-              .string({
-                required_error: "Entry date is required",
-                invalid_type_error: "Entry date must be string",
-              })
-              .trim()
-              .datetime({
-                message: "Entry date is invalid",
-              }),
-            timezone: z
-              .string({
-                required_error: "Timezone is required",
-                invalid_type_error: "Timezone must be string",
-              })
-              .trim()
-              .nonempty({
-                message: "Timezone must not be empty",
-              })
-              .refine(
-                (val) => {
-                  const validTimezones = new Set(
-                    Intl.supportedValuesOf("timeZone")
-                  );
-                  return validTimezones.has(val);
-                },
-                {
-                  message: "Timezone is invalid",
-                }
-              ),
-          },
-          {
-            required_error: "Schedule info is required",
-            invalid_type_error: "Schedule info must be object",
-          }
-        )
-        .superRefine((values, ctx) => {
-          if (!isAfter(values.end, values.start)) {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: "End date must be after start date.",
-              path: ["end", "date"],
-            });
-          }
+      schedule: z.object(
+        {
+          timezone: z
+            .string({
+              required_error: "Timezone is required",
+              invalid_type_error: "Timezone must be string",
+            })
+            .trim()
+            .nonempty({
+              message: "Timezone must not be empty",
+            })
+            .refine(
+              (val) => {
+                const validTimezones = new Set(
+                  Intl.supportedValuesOf("timeZone")
+                );
+                return validTimezones.has(val);
+              },
+              {
+                message: "Timezone is invalid",
+              }
+            ),
+          occurrences: z
+            .array(
+              z
+                .object({
+                  start: z
+                    .string({
+                      required_error: "Start date is required",
+                      invalid_type_error: "Start date must be string",
+                    })
+                    .trim()
+                    .datetime({
+                      message: "Start date is invalid",
+                    }),
+                  end: z
+                    .string({
+                      required_error: "End date is required",
+                      invalid_type_error: "End date must be string",
+                    })
+                    .trim()
+                    .datetime({
+                      message: "End date is invalid",
+                    }),
+                  entry: z
+                    .string({
+                      required_error: "Entry date is required",
+                      invalid_type_error: "Entry date must be string",
+                    })
+                    .trim()
+                    .datetime({
+                      message: "Entry date is invalid",
+                    }),
+                })
+                .superRefine((values, ctx) => {
+                  if (!isAfter(values.end, values.start)) {
+                    ctx.addIssue({
+                      code: z.ZodIssueCode.custom,
+                      message: "End date must be after start date.",
+                      path: ["end"],
+                    });
+                  }
 
-          if (!isBefore(values.entry, values.start)) {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: "Entry date must be before start date.",
-              path: ["entry", "date"],
-            });
-          }
-        }),
+                  if (!isBefore(values.entry, values.start)) {
+                    ctx.addIssue({
+                      code: z.ZodIssueCode.custom,
+                      message: "Entry date must be before start date.",
+                      path: ["entry"],
+                    });
+                  }
+                }),
+              {
+                required_error: "Occurences are required",
+                invalid_type_error: "Occurences must be array",
+              }
+            )
+            .min(1, {
+              message: "Schedule must have at least one occurrence",
+            }),
+        },
+        {
+          required_error: "Schedule info is required",
+          invalid_type_error: "Schedule info must be object",
+        }
+      ),
       isFree: z.boolean({
         required_error: "IsFree is required",
         invalid_type_error: "IsFree must be boolean",
@@ -648,33 +660,6 @@ const updateEventById = z.object({
       schedule: z
         .object(
           {
-            start: z
-              .string({
-                required_error: "Start date is required",
-                invalid_type_error: "Start date must be string",
-              })
-              .trim()
-              .datetime({
-                message: "Start date is invalid",
-              }),
-            end: z
-              .string({
-                required_error: "End date is required",
-                invalid_type_error: "End date must be string",
-              })
-              .trim()
-              .datetime({
-                message: "End date is invalid",
-              }),
-            entry: z
-              .string({
-                required_error: "Entry date is required",
-                invalid_type_error: "Entry date must be string",
-              })
-              .trim()
-              .datetime({
-                message: "Entry date is invalid",
-              }),
             timezone: z
               .string({
                 required_error: "Timezone is required",
@@ -695,37 +680,69 @@ const updateEventById = z.object({
                   message: "Timezone is invalid",
                 }
               ),
+            occurrences: z
+              .array(
+                z
+                  .object({
+                    start: z
+                      .string({
+                        required_error: "Start date is required",
+                        invalid_type_error: "Start date must be string",
+                      })
+                      .trim()
+                      .datetime({
+                        message: "Start date is invalid",
+                      }),
+                    end: z
+                      .string({
+                        required_error: "End date is required",
+                        invalid_type_error: "End date must be string",
+                      })
+                      .trim()
+                      .datetime({
+                        message: "End date is invalid",
+                      }),
+                    entry: z
+                      .string({
+                        required_error: "Entry date is required",
+                        invalid_type_error: "Entry date must be string",
+                      })
+                      .trim()
+                      .datetime({
+                        message: "Entry date is invalid",
+                      }),
+                  })
+                  .superRefine((values, ctx) => {
+                    if (!isAfter(values.end, values.start)) {
+                      ctx.addIssue({
+                        code: z.ZodIssueCode.custom,
+                        message: "End date must be after start date.",
+                        path: ["end"],
+                      });
+                    }
+
+                    if (!isBefore(values.entry, values.start)) {
+                      ctx.addIssue({
+                        code: z.ZodIssueCode.custom,
+                        message: "Entry date must be before start date.",
+                        path: ["entry"],
+                      });
+                    }
+                  }),
+                {
+                  required_error: "Occurences are required",
+                  invalid_type_error: "Occurences must be array",
+                }
+              )
+              .min(1, {
+                message: "Schedule must have at least one occurrence",
+              }),
           },
           {
             invalid_type_error: "Schedule info must be object",
           }
         )
-        .optional()
-        .superRefine((values, ctx) => {
-          if (
-            values?.start &&
-            values?.end &&
-            !isAfter(values.end, values.start)
-          ) {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: "End date must be after start date.",
-              path: ["end", "date"],
-            });
-          }
-
-          if (
-            values?.start &&
-            values?.entry &&
-            !isBefore(values.entry, values.start)
-          ) {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: "Entry date must be before start date.",
-              path: ["entry", "date"],
-            });
-          }
-        }),
+        .optional(),
       isFree: z
         .boolean({
           invalid_type_error: "IsFree must be boolean",

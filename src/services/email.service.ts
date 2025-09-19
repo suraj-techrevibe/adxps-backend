@@ -596,7 +596,7 @@ async function sendEventTicketBookingConfirmationEmail(
         referenceNumber: eventBookingInfo.referenceNumber,
         eventName: eventInfo.title,
         eventStartDate: `${formatInTimeZone(
-          eventInfo.schedule.start,
+          eventInfo.schedule.occurrences[0]?.start,
           eventInfo.schedule.timezone,
           "EEE, dd MMM yyyy, hh:mm aa"
         )} (${getTzAbbreviation(eventInfo.schedule.timezone)})`,
