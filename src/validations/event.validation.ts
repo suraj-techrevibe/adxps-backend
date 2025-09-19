@@ -317,13 +317,13 @@ const createEvent = z.object({
           invalid_type_error: "Organizer info must be object",
         }
       ),
-      refundPolicy: z
+      refundDealine: z
         .string({
-          invalid_type_error: "Refund policy must be string",
+          invalid_type_error: "Refund dealine must be string",
         })
         .trim()
-        .min(25, {
-          message: "Refund policy must be at least 25 characters long",
+        .datetime({
+          message: "Refund dealine is invalid",
         })
         .nullable()
         .optional(),
@@ -418,11 +418,11 @@ const createEvent = z.object({
           });
         }
 
-        if (!values.refundPolicy) {
+        if (!values.refundDealine) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Refund policy is required",
-            path: ["refundPolicy"],
+            message: "Refund dealine is required",
+            path: ["refundDealine"],
           });
         }
 
@@ -853,13 +853,13 @@ const updateEventById = z.object({
           }
         )
         .optional(),
-      refundPolicy: z
+      refundDealine: z
         .string({
-          invalid_type_error: "Refund policy must be string",
+          invalid_type_error: "Refund dealine must be string",
         })
         .trim()
-        .min(25, {
-          message: "Refund policy must be at least 25 characters long",
+        .datetime({
+          message: "Refund dealine is invalid",
         })
         .nullable()
         .optional(),
@@ -932,11 +932,11 @@ const updateEventById = z.object({
           });
         }
 
-        if (!values.refundPolicy) {
+        if (!values.refundDealine) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Refund policy is required",
-            path: ["refundPolicy"],
+            message: "Refund dealine is required",
+            path: ["refundDealine"],
           });
         }
 

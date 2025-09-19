@@ -59,7 +59,7 @@ interface IEvent {
   tickets: IEventTicket[];
   guests: IEventGuest[];
   organizer: IEventOrganizer;
-  refundPolicy: string | null;
+  refundDealine: Date | null;
   minimumAge: number | null;
   isTransferable: boolean | null;
   tags: string[];
@@ -273,8 +273,8 @@ const eventSchema = new mongoose.Schema<IEvent>(
       required: true,
       _id: false,
     },
-    refundPolicy: {
-      type: String,
+    refundDealine: {
+      type: Date,
       default: null,
     },
     minimumAge: {
