@@ -2,7 +2,11 @@ import { z } from "zod";
 import { isValidObjectId } from "mongoose";
 import { isAfter, isBefore } from "date-fns";
 
-import { EventBookingTicketStatusEnum, EventCategoryEnum } from "../lib/enums";
+import {
+  EventBookingTicketStatusEnum,
+  EventCategoryEnum,
+  PaymentStatusEnum,
+} from "../lib/enums";
 
 const createEvent = z.object({
   body: z
@@ -1094,6 +1098,88 @@ const checkoutEventTickets = z.object({
 
 type CheckoutEventTicketsRequest = z.infer<typeof checkoutEventTickets>;
 
+const createEventBookingByAdmin = z.object({
+  params: z.object({
+    eventId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Event Id is invalid",
+      }
+    ),
+  }),
+  body: z.object({
+    tickets: z
+      .array(
+        z.object({
+          variant: z
+            .string({
+              required_error: "Ticket variant is required",
+              invalid_type_error: "Ticket variant must be string",
+            })
+            .trim()
+            .nonempty({
+              message: "Ticket variant must not be empty",
+            }),
+          quantity: z
+            .number({
+              required_error: "Ticket quantity is required",
+              invalid_type_error: "Ticket quantity must be number",
+            })
+            .gt(0, {
+              message: "Ticket quantity must be greater than 0",
+            }),
+        })
+      )
+      .min(1, {
+        message: "Tickets must contain at least one item",
+      }),
+    customer: z.object({
+      name: z
+        .string({
+          required_error: "Customer name is required",
+          invalid_type_error: "Customer name must be string",
+        })
+        .trim()
+        .nonempty({
+          message: "Customer name must not be empty",
+        }),
+      email: z
+        .string({
+          required_error: "Customer email is required",
+          invalid_type_error: "Customer email must be string",
+        })
+        .trim()
+        .email({
+          message: "Customer email is invalid",
+        }),
+      phone: z
+        .string({
+          required_error: "Customer phone is required",
+          invalid_type_error: "Customer phone must be string",
+        })
+        .trim()
+        .nonempty({
+          message: "Customer phone must not be empty",
+        }),
+    }),
+    paymentMethod: z
+      .string({
+        required_error: "Paymethod method is required",
+        invalid_type_error: "Paymethod method must be string",
+      })
+      .trim()
+      .nonempty({
+        message: "Payment method must not be empty",
+      }),
+  }),
+});
+
+type CreateEventBookingByAdminRequest = z.infer<
+  typeof createEventBookingByAdmin
+>;
+
 const getEventBookings = z.object({
   query: z.object({
     limit: z.coerce
@@ -1120,13 +1206,46 @@ const getEventBookingById = z.object({
         return isValidObjectId(val);
       },
       {
-        message: "EventId is invalid",
+        message: "Event Booking Id is invalid",
       }
     ),
   }),
 });
 
 type GetEventBookingByIdRequest = z.infer<typeof getEventBookingById>;
+
+const changeEventBookingPaymentById = z.object({
+  params: z.object({
+    eventBookingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Event Booking Id is invalid",
+      }
+    ),
+  }),
+  body: z.object({
+    method: z
+      .string({
+        invalid_type_error: "Payment method must be string",
+      })
+      .trim()
+      .nonempty({
+        message: "Payment method must not be empty",
+      })
+      .optional(),
+    status: z
+      .nativeEnum(PaymentStatusEnum, {
+        invalid_type_error: "Payment status is invalid",
+      })
+      .optional(),
+  }),
+});
+
+type ChangeEventBookingPaymentByIdRequest = z.infer<
+  typeof changeEventBookingPaymentById
+>;
 
 const changeEventTicketStatusById = z.object({
   params: z.object({
@@ -1162,9 +1281,13 @@ export {
   checkoutEventTickets,
   type CheckoutEventTicketsRequest,
   getEventBookings,
+  createEventBookingByAdmin,
+  type CreateEventBookingByAdminRequest,
   type GetEventBookingsRequest,
   getEventBookingById,
   type GetEventBookingByIdRequest,
+  changeEventBookingPaymentById,
+  type ChangeEventBookingPaymentByIdRequest,
   changeEventTicketStatusById,
   type ChangeEventTicketStatusByIdRequest,
 };

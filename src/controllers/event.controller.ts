@@ -3,13 +3,15 @@ import express from "express";
 import { isBefore } from "date-fns";
 import httpStatus from "http-status";
 
+import { logger } from "../utils/logger";
+import { HydratedUser } from "../models";
 import { config } from "../constants/config";
 import { ApiError } from "../utils/apiError";
 import { eventValidation } from "../validations";
 import { catchAsync } from "../utils/catchAsync";
-import { PaymentActionEnum } from "../lib/enums";
 import { filterObject } from "../utils/filterObject";
 import { eventService, stripeService } from "../services";
+import { EventBookingTicketStatusEnum, PaymentActionEnum } from "../lib/enums";
 
 const createEvent = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -207,16 +209,23 @@ const checkoutEventTickets = catchAsync(
       );
     }
 
-    const endDate =
-      eventDoc.schedule.occurrences.length > 0
-        ? new Date(
-            eventDoc.schedule.occurrences[
-              eventDoc.schedule.occurrences.length - 1
-            ]?.end
-          )
-        : new Date();
+    if (eventDoc.schedule.occurrences.length === 0) {
+      throw new ApiError(
+        httpStatus.FORBIDDEN,
+        "Event doesnot have any schedule details"
+      );
+    }
 
-    if (isBefore(new Date(endDate), new Date())) {
+    if (
+      isBefore(
+        new Date(
+          eventDoc.schedule.occurrences[
+            eventDoc.schedule.occurrences.length - 1
+          ]?.end
+        ),
+        new Date()
+      )
+    ) {
       throw new ApiError(httpStatus.FORBIDDEN, "Event has already ended");
     }
 
@@ -289,6 +298,99 @@ const checkoutEventTickets = catchAsync(
   }
 );
 
+const createEventBookingByAdmin = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const eventDoc = await eventService.getEventById(req.params.eventId);
+
+    if (!eventDoc) {
+      throw new ApiError(
+        httpStatus.NOT_FOUND,
+        "No event found with the provided id"
+      );
+    }
+
+    if (eventDoc.isHidden) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event is archived");
+    }
+
+    if (eventDoc.isFree) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event is free");
+    }
+
+    if (eventDoc.isExternalEvent) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event is external");
+    }
+
+    if (!eventDoc.currency) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event currency is not set");
+    }
+
+    if (eventDoc.tickets.length === 0) {
+      throw new ApiError(
+        httpStatus.FORBIDDEN,
+        "Event doesnot have any tickets"
+      );
+    }
+
+    if (eventDoc.schedule.occurrences.length === 0) {
+      throw new ApiError(
+        httpStatus.FORBIDDEN,
+        "Event doesnot have any schedule details"
+      );
+    }
+
+    if (
+      isBefore(
+        new Date(
+          eventDoc.schedule.occurrences[
+            eventDoc.schedule.occurrences.length - 1
+          ]?.end
+        ),
+        new Date()
+      )
+    ) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event has already ended");
+    }
+
+    const ticketPayloads = [];
+
+    for (const item of req.body.tickets) {
+      const ticket = eventDoc.tickets.find((t) => t.variant === item.variant);
+
+      if (!ticket) {
+        logger.error(`Ticket Variant "${item.variant}" not found`);
+        throw new ApiError(httpStatus.NOT_FOUND, "Ticket variant not found");
+      }
+
+      if (ticket.sold + item.quantity > ticket.total) {
+        logger.error(`Not enough tickets available for ${item.variant}`);
+        throw new Error("Not enough tickets available");
+      }
+
+      for (let i = 0; i < item.quantity; i++) {
+        const uniqueId = "TKT_" + crypto.randomUUID().replace(/-/g, "").trim();
+        ticketPayloads.push({
+          id: uniqueId,
+          variant: item.variant,
+          price: ticket.price,
+          status: EventBookingTicketStatusEnum.VALID,
+        });
+      }
+    }
+
+    const eventBookingInfo = await eventService.createEventBookingByAdmin(
+      eventDoc,
+      ticketPayloads,
+      req.body.customer,
+      req.body.paymentMethod,
+      (req.user as HydratedUser)?.id
+    );
+    await eventService.updateEventTicketSales(eventBookingInfo);
+
+    res.status(httpStatus.OK).send(eventBookingInfo);
+  }
+);
+
 const getEventBookings = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const filters = filterObject(req.query, ["referenceNumber"]);
@@ -320,6 +422,21 @@ const getEventBookingById = catchAsync(
   }
 );
 
+const changeEventBookingPaymentById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const eventBookingDoc = await eventService.changeEventBookingPaymentById(
+      req.params.eventBookingId,
+      req.body
+    );
+
+    if (!eventBookingDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No event ticket found");
+    }
+
+    res.status(httpStatus.OK).send(eventBookingDoc);
+  }
+);
+
 const changeEventTicketStatusById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const eventBookingDoc = await eventService.changeEventTicketStatusById(
@@ -344,7 +461,9 @@ export {
   getPublicEvents,
   getPublicEventBySlug,
   checkoutEventTickets,
+  createEventBookingByAdmin,
   getEventBookings,
   getEventBookingById,
+  changeEventBookingPaymentById,
   changeEventTicketStatusById,
 };

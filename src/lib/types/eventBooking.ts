@@ -24,4 +24,32 @@ export type EventBookingCreatePayload = {
   sessionId: string;
   paymentIntentId: string;
   expiredAt: string;
+  createdBy?: string | null;
+};
+
+export type EventBookingByAdminCreatePayload = {
+  referenceNumber: string;
+  eventId: string;
+  customer: {
+    name: string;
+    email: string;
+    phone: string;
+  };
+  currency: string;
+  totalAmount: number;
+  totalBookingFee?: number;
+  tickets: Array<{
+    id: string;
+    variant: string;
+    price: number;
+    status: EventBookingTicketStatusEnum;
+  }>;
+  payment: {
+    method: string;
+    status: PaymentStatusEnum;
+  };
+  sessionId?: string | null;
+  paymentIntentId?: string | null;
+  expiredAt: string;
+  createdBy: string;
 };

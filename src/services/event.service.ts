@@ -7,10 +7,13 @@ import {
   HydratedEvent,
   HydratedEventBooking,
 } from "../models";
+import {
+  EventBookingByAdminCreatePayload,
+  EventBookingCreatePayload,
+} from "../lib/types";
 import { logger } from "../utils/logger";
 import { ApiError } from "../utils/apiError";
 import { eventValidation } from "../validations";
-import { EventBookingCreatePayload } from "../lib/types";
 import { EventBookingTicketStatusEnum, PaymentStatusEnum } from "../lib/enums";
 
 async function createEvent(
@@ -93,57 +96,27 @@ async function changeEventStatusById(
   });
 }
 
-async function updateEventTicketSales(
-  eventId: string,
-  ticketVariant: string,
-  ticketQuantity: number
-) {
-  const eventInfo = await eventModel.findOneAndUpdate(
-    {
-      _id: eventId,
-      "tickets.variant": ticketVariant,
-    },
-    {
-      $inc: { "tickets.$.sold": ticketQuantity },
-    },
-    { new: true }
-  );
-
-  if (!eventInfo) {
-    logger.error(`Failed to update ticket sales for ${ticketVariant}`);
-    throw new ApiError(httpStatus.NOT_FOUND, "Failed to update ticket sales");
-  }
-
-  return eventInfo;
-}
-
-async function updateMultipleEventTicketSales(
-  eventBookingInfo: HydratedEventBooking
-) {
-  const eventTicketMap = new Map<
-    string,
-    { eventId: string; variant: string; quantity: number }
-  >();
+async function updateEventTicketSales(eventBookingInfo: HydratedEventBooking) {
+  const eventTicketMap = new Map<string, number>();
 
   for (const ticket of eventBookingInfo.tickets) {
-    const key = ticket.variant;
-    if (!eventTicketMap.has(key)) {
-      eventTicketMap.set(key, {
-        eventId: eventBookingInfo.eventId.toString(),
-        variant: ticket.variant,
-        quantity: 0,
-      });
-    }
-    eventTicketMap.get(key)!.quantity += 1;
+    eventTicketMap.set(
+      ticket.variant,
+      (eventTicketMap.get(ticket.variant) || 0) + 1
+    );
   }
 
-  const eventTickets = Array.from(eventTicketMap.values());
-
-  await Promise.all(
-    eventTickets.map((item) =>
-      updateEventTicketSales(item.eventId, item.variant, item.quantity)
-    )
+  const bulkOperations = Array.from(eventTicketMap.entries()).map(
+    ([variant, quantity]) => ({
+      updateOne: {
+        filter: { _id: eventBookingInfo.eventId, "tickets.variant": variant },
+        update: { $inc: { "tickets.$.sold": quantity } },
+      },
+    })
   );
+
+  const result = await eventModel.bulkWrite(bulkOperations);
+  return result;
 }
 
 async function getEventBookingRef(): Promise<string> {
@@ -245,15 +218,6 @@ async function createEventBooking(
 
   const refNum = await getEventBookingRef();
 
-  const expiredAt =
-    eventInfo.schedule.occurrences.length > 0
-      ? new Date(
-          eventInfo.schedule.occurrences[
-            eventInfo.schedule.occurrences.length - 1
-          ]?.end
-        )
-      : new Date();
-
   const payload: EventBookingCreatePayload = {
     referenceNumber: refNum,
     eventId: eventInfo.id,
@@ -267,12 +231,47 @@ async function createEventBooking(
     totalBookingFee: totalBookingFee / 100,
     tickets: ticketPayloads,
     payment: {
-      method: paymentIntent.payment_method_types[0],
+      method: paymentIntent.payment_method_types[0].toUpperCase(),
       status: PaymentStatusEnum.PAID,
     },
     paymentIntentId: paymentIntent.id,
     sessionId: checkoutSession.id,
-    expiredAt: expiredAt.toISOString(),
+    expiredAt: new Date(
+      eventInfo.schedule.occurrences[
+        eventInfo.schedule.occurrences.length - 1
+      ]?.end
+    ).toISOString(),
+  };
+
+  return await eventBookingModel.create(payload);
+}
+
+async function createEventBookingByAdmin(
+  eventInfo: HydratedEvent,
+  tickets: EventBookingCreatePayload["tickets"],
+  customer: EventBookingCreatePayload["customer"],
+  paymentMethod: string,
+  adminId: string
+) {
+  const refNum = await getEventBookingRef();
+
+  const payload: EventBookingByAdminCreatePayload = {
+    referenceNumber: refNum,
+    eventId: eventInfo.id,
+    customer,
+    currency: eventInfo.currency ?? "",
+    totalAmount: tickets.reduce((sum, t) => sum + t.price, 0),
+    tickets,
+    payment: {
+      method: paymentMethod,
+      status: PaymentStatusEnum.PENDING,
+    },
+    expiredAt: new Date(
+      eventInfo.schedule.occurrences[
+        eventInfo.schedule.occurrences.length - 1
+      ]?.end
+    ).toISOString(),
+    createdBy: adminId,
   };
 
   return await eventBookingModel.create(payload);
@@ -287,6 +286,35 @@ async function queryEventBookings(
 
 async function getEventBookingById(id: string) {
   return await eventBookingModel.findById(id);
+}
+
+async function changeEventBookingPaymentById(
+  id: string,
+  payload: eventValidation.ChangeEventBookingPaymentByIdRequest["body"]
+) {
+  const updateFields: Record<string, any> = {};
+
+  if (payload.status) {
+    updateFields["payment.status"] = payload.status;
+  }
+  if (payload.method) {
+    updateFields["payment.method"] = payload.method;
+  }
+
+  if (Object.keys(updateFields).length === 0) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "No payment fields provided to update"
+    );
+  }
+
+  return await eventBookingModel.findByIdAndUpdate(
+    id,
+    {
+      $set: updateFields,
+    },
+    { new: true }
+  );
 }
 
 async function changeEventTicketStatusById(
@@ -308,9 +336,10 @@ export {
   updateEventById,
   changeEventStatusById,
   updateEventTicketSales,
-  updateMultipleEventTicketSales,
   createEventBooking,
+  createEventBookingByAdmin,
   queryEventBookings,
   getEventBookingById,
+  changeEventBookingPaymentById,
   changeEventTicketStatusById,
 };

@@ -66,6 +66,14 @@ router
   );
 
 router
+  .route("/bookings/:eventBookingId/payment")
+  .patch(
+    authenticate(UserRightEnum.MANAGE_EVENT_BOOKINGS),
+    validate(eventValidation.changeEventBookingPaymentById),
+    eventController.changeEventBookingPaymentById
+  );
+
+router
   .route("/:eventId")
   .get(
     authenticate(UserRightEnum.GET_EVENTS),
@@ -84,6 +92,14 @@ router
     authenticate(UserRightEnum.MANAGE_EVENTS),
     validate(eventValidation.changeEventStatusById),
     eventController.changeEventStatusById
+  );
+
+router
+  .route("/:eventId/bookings")
+  .post(
+    authenticate(UserRightEnum.MANAGE_EVENT_BOOKINGS),
+    validate(eventValidation.createEventBookingByAdmin),
+    eventController.createEventBookingByAdmin
   );
 
 export default router;

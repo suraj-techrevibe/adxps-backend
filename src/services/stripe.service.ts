@@ -102,7 +102,7 @@ async function handlePaymentIntentSucceeded(
       );
 
       await Promise.allSettled([
-        eventService.updateMultipleEventTicketSales(eventBookingInfo),
+        eventService.updateEventTicketSales(eventBookingInfo),
         emailService.sendEventTicketBookingConfirmationEmail(
           eventBookingInfo,
           eventInfo

@@ -27,9 +27,10 @@ interface IEventBooking {
     method: string;
     status: PaymentStatusEnum;
   };
-  sessionId: string;
-  paymentIntentId: string;
+  sessionId: string | null;
+  paymentIntentId: string | null;
   expiredAt: Date;
+  createdBy: mongoose.Types.ObjectId | null;
 }
 
 interface IEventBookingModel
@@ -112,7 +113,7 @@ const eventBookingSchema = new mongoose.Schema<IEventBooking>(
     },
     totalBookingFee: {
       type: Number,
-      required: true,
+      default: 0,
     },
     tickets: {
       type: [eventBookingTicketSchema],
@@ -135,15 +136,20 @@ const eventBookingSchema = new mongoose.Schema<IEventBooking>(
     },
     sessionId: {
       type: String,
-      required: true,
+      default: null,
     },
     paymentIntentId: {
       type: String,
-      required: true,
+      default: null,
     },
     expiredAt: {
       type: Date,
       required: true,
+    },
+    createdBy: {
+      type: mongoose.SchemaTypes.ObjectId,
+      ref: "User",
+      default: null,
     },
   },
   {
