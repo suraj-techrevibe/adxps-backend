@@ -501,6 +501,7 @@ const getEvents = z.object({
       })
       .optional(),
     sortBy: z.string().optional(),
+    keywords: z.string().optional(),
     categories: z
       .union([
         z.nativeEnum(EventCategoryEnum, {
@@ -1222,6 +1223,17 @@ const getEventBookings = z.object({
       .optional(),
     sortBy: z.string().optional(),
     referenceNumber: z.string().optional(),
+    eventId: z
+      .string()
+      .refine(
+        (val) => {
+          return isValidObjectId(val);
+        },
+        {
+          message: "Event id is invalid",
+        }
+      )
+      .optional(),
   }),
 });
 

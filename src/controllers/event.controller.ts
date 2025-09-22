@@ -23,21 +23,45 @@ const createEvent = catchAsync(
 const getEvents = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const filters = filterObject(req.query, [
+      "keywords",
       "categories",
       "isFeatured",
       "isHidden",
     ]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
+    const andQueries: any[] = [];
+
+    if (filters.keywords) {
+      andQueries.push({
+        $or: [
+          { title: { $regex: filters.keywords, $options: "i" } },
+          { description: { $regex: filters.keywords, $options: "i" } },
+          { tags: { $regex: filters.keywords, $options: "i" } },
+        ],
+      });
+    }
+
     if (filters.categories) {
       const categories = Array.isArray(filters.categories)
         ? filters.categories
         : filters.categories.split(",");
 
-      filters.categories = { $in: categories };
+      andQueries.push({ categories: { $in: categories } });
     }
 
-    const result = await eventService.queryEvents(filters, options);
+    if (typeof filters.isFeatured === "boolean") {
+      andQueries.push({ isFeatured: filters.isFeatured });
+    }
+
+    if (typeof filters.isHidden === "boolean") {
+      andQueries.push({ isHidden: filters.isFeatured });
+    }
+
+    const filterQueries =
+      andQueries.length > 1 ? { $and: andQueries } : andQueries[0];
+
+    const result = await eventService.queryEvents(filterQueries, options);
     res.status(httpStatus.OK).send(result);
   }
 );
@@ -118,14 +142,6 @@ const getPublicEvents = catchAsync(
     }
 
     if (filters.date) {
-      // const targetDate = new Date(filters.date);
-      // const startOfDay = new Date(targetDate.setHours(0, 0, 0, 0));
-      // const endOfDay = new Date(targetDate.setHours(23, 59, 59, 999));
-
-      // andQueries.push({
-      //   "schedule.start": { $gte: startOfDay, $lte: endOfDay },
-      // });
-
       andQueries.push({
         $expr: {
           $eq: [
@@ -393,7 +409,7 @@ const createEventBookingByAdmin = catchAsync(
 
 const getEventBookings = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const filters = filterObject(req.query, ["referenceNumber"]);
+    const filters = filterObject(req.query, ["referenceNumber", "eventId"]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
     if (filters.referenceNumber) {
