@@ -22,7 +22,7 @@ async function createEvent(
   if (payload.isFree) {
     payload.currency = null;
     payload.tickets = [];
-    payload.refundDealine = null;
+    payload.refundPolicy = null;
     payload.isTransferable = null;
   }
 
@@ -61,7 +61,7 @@ async function updateEventById(
   if (payload.isFree) {
     payload.currency = null;
     payload.tickets = [];
-    payload.refundDealine = null;
+    payload.refundPolicy = null;
     payload.isTransferable = null;
   } else {
     if (payload.tickets) {
