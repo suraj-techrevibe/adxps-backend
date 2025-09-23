@@ -70,6 +70,7 @@ interface IEvent {
   tags: string[];
   isExternalEvent: boolean;
   redirectLink: string | null;
+  hightlightText: string;
   isFeatured: boolean;
   isHidden: boolean;
 }
@@ -313,6 +314,11 @@ const eventSchema = new mongoose.Schema<IEvent>(
       default: false,
     },
     redirectLink: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    hightlightText: {
       type: String,
       trim: true,
       default: null,

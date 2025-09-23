@@ -390,6 +390,12 @@ const createEvent = z.object({
         })
         .nullable()
         .optional(),
+      hightlightText: z
+        .string({
+          invalid_type_error: "Hightlight text must be string",
+        })
+        .nullable()
+        .optional(),
     })
     .superRefine((values, ctx) => {
       if (!values.isFree) {
@@ -937,6 +943,12 @@ const updateEventById = z.object({
         })
         .url({
           message: "Redirect link must be url",
+        })
+        .nullable()
+        .optional(),
+      hightlightText: z
+        .string({
+          invalid_type_error: "Hightlight text must be string",
         })
         .nullable()
         .optional(),
