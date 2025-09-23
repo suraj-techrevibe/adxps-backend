@@ -3,6 +3,7 @@ build
 dist
 
 .env
+.env.test
 .env.prod
 .DS_Store
 
