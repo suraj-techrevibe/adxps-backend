@@ -57,7 +57,7 @@
                 <span
                   style="font-size: 16px; line-height: 30px; color: #ffffff"
                 >
-                  #{{referenceNumber}}
+                  {{currentDate "dd MMM, yyyy"}}
                 </span>
               </td>
             </tr>
@@ -126,11 +126,15 @@
                 class="detail-table"
               >
                 <tr>
-                  <td><strong>Event:</strong></td>
+                  <td><strong>Ref:</strong></td>
+                  <td style="text-align: right">{{referenceNumber}}</td>
+                </tr>
+                <tr>
+                  <td><strong>Title:</strong></td>
                   <td style="text-align: right">{{eventName}}</td>
                 </tr>
                 <tr>
-                  <td><strong>Date & Time:</strong></td>
+                  <td><strong>Date:</strong></td>
                   <td style="text-align: right">{{eventStartDate}}</td>
                 </tr>
                 <tr>

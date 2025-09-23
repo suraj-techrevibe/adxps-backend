@@ -170,11 +170,11 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
       );
       break;
 
-    case EmailTypeEnum.EVENT_TICKET_BOOKING_CONFIRMATION:
+    case EmailTypeEnum.EVENT_BOOKING_CONFIRMATION:
       source = readFileSync(
         path.join(
           __dirname,
-          "../templates/eventTicketBookingConfirmation.template.html"
+          "../templates/eventBookingConfirmation.template.html"
         ),
         "utf-8"
       );
@@ -590,24 +590,21 @@ async function sendEventTicketBookingConfirmationEmail(
       address: config.emails.event.to[0],
     };
     const subject = `✅ Event Booking Confirmed – Ref #${eventBookingInfo.referenceNumber}`;
-    const html = getEmailTemplate(
-      EmailTypeEnum.EVENT_TICKET_BOOKING_CONFIRMATION,
-      {
-        referenceNumber: eventBookingInfo.referenceNumber,
-        eventName: eventInfo.title,
-        eventStartDate: `${formatInTimeZone(
-          eventInfo.schedule.occurrences[0]?.start,
-          eventInfo.schedule.timezone,
-          "EEE, dd MMM yyyy, hh:mm aa"
-        )} (${getTzAbbreviation(eventInfo.schedule.timezone)})`,
-        eventVenue: `${eventInfo.venue.name}, ${eventInfo.venue.streetAddress}, ${eventInfo.venue.city}`,
-        currency: eventBookingInfo.currency,
-        tickets: eventBookingInfo.tickets,
-        paymentMethod: eventBookingInfo.payment.method,
-        totalAmount: eventBookingInfo.totalAmount,
-        totalBookingFee: eventBookingInfo.totalBookingFee,
-      }
-    );
+    const html = getEmailTemplate(EmailTypeEnum.EVENT_BOOKING_CONFIRMATION, {
+      referenceNumber: eventBookingInfo.referenceNumber,
+      eventName: eventInfo.title,
+      eventStartDate: `${formatInTimeZone(
+        eventInfo.schedule.occurrences[0]?.start,
+        eventInfo.schedule.timezone,
+        "EEE, dd MMM yyyy, hh:mm aa"
+      )} (${getTzAbbreviation(eventInfo.schedule.timezone)})`,
+      eventVenue: `${eventInfo.venue.name}, ${eventInfo.venue.streetAddress}, ${eventInfo.venue.city}`,
+      currency: eventBookingInfo.currency,
+      tickets: eventBookingInfo.tickets,
+      paymentMethod: eventBookingInfo.payment.method,
+      totalAmount: eventBookingInfo.totalAmount,
+      totalBookingFee: eventBookingInfo.totalBookingFee,
+    });
     await sendEmail(from, eventBookingInfo.customer.email, subject, html);
   } catch (error: unknown) {
     logger.error(error);
