@@ -291,6 +291,7 @@ const eventSchema = new mongoose.Schema<IEvent>(
         },
       },
       default: null,
+      _id: false,
     },
     minimumAge: {
       type: Number,
