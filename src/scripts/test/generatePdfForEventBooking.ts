@@ -171,16 +171,16 @@ const eventBookingDoc = {
 
 async function generatePdfForEventBooking() {
   try {
-    // const pdfBuffer = await pdfService.generateEventBookingPdf(
-    //   eventDoc,
-    //   eventBookingDoc
-    // );
-    // const currentTime = new Date().getTime();
-    // const dir = path.join(__dirname, "..", "..", "..", "temp");
-    // fs.mkdirSync(path.dirname(dir), { recursive: true });
-    // const filePath = path.join(dir, `EVTBK_${currentTime}.pdf`);
-    // fs.writeFileSync(filePath, pdfBuffer);
-    // console.log(`Save event booking confirmation as ${currentTime}.pdf`);
+    const pdfBuffer = await pdfService.generateEventBookingPdf(
+      eventDoc as any,
+      eventBookingDoc as any
+    );
+    const currentTime = new Date().getTime();
+    const dir = path.join(__dirname, "..", "..", "..", "temp");
+    fs.mkdirSync(path.dirname(dir), { recursive: true });
+    const filePath = path.join(dir, `EVTBK_${currentTime}.pdf`);
+    fs.writeFileSync(filePath, pdfBuffer);
+    console.log(`Save event booking confirmation as ${currentTime}.pdf`);
   } catch (error) {
     console.log(error);
   }
