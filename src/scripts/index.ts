@@ -1,5 +1,3 @@
-// import { renameDateFieldsInFlightDeals } from "./travel/renameDateFieldsInFlightDeals";
-// import { addConversionFeesToCurrencies } from "./remit/addConversionFeesToCurrencies";
+import { generatePdfForEventBooking } from "./test/generatePdfForEventBooking";
 
-// renameDateFieldsInFlightDeals();
-// addConversionFeesToCurrencies();
+generatePdfForEventBooking();

@@ -1315,6 +1315,14 @@ type ChangeEventTicketStatusByIdRequest = z.infer<
   typeof changeEventTicketStatusById
 >;
 
+const verifyEventTicketById = z.object({
+  body: z.object({
+    ticketId: z.string(),
+  }),
+});
+
+type VerifyEventTicketByIdRequest = z.infer<typeof verifyEventTicketById>;
+
 export {
   createEvent,
   type CreateEventRequest,
@@ -1342,4 +1350,6 @@ export {
   type ChangeEventBookingPaymentByIdRequest,
   changeEventTicketStatusById,
   type ChangeEventTicketStatusByIdRequest,
+  verifyEventTicketById,
+  type VerifyEventTicketByIdRequest,
 };

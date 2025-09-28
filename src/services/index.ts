@@ -13,3 +13,5 @@ export * as otpService from "./otp.service";
 export * as remitService from "./remit.service";
 export * as eventService from "./event.service";
 export * as stripeService from "./stripe.service";
+export * as qrService from "./qr.service";
+export * as pdfService from "./pdf.service";

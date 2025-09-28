@@ -5,7 +5,13 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: ["dist/", "eslint.config.mjs"],
+    ignores: [
+      "node_modules",
+      "dist",
+      "eslint.config.mjs",
+      ".puppeteerrc.cjs",
+      ".cache",
+    ],
   },
   { files: ["src/**/*.{js,ts}"] },
   { files: ["**/*.js"], languageOptions: { sourceType: "commonjs" } },

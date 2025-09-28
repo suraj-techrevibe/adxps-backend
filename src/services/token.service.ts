@@ -48,7 +48,7 @@ async function generateAuthTokens(userId: string) {
     userId,
     getUnixTime(accessTokenExpires),
     TokenEnum.ACCESS,
-    config.jwt.secret
+    config.jwt.secrets.auth
   );
 
   const refreshTokenExpires = addDays(
@@ -59,7 +59,7 @@ async function generateAuthTokens(userId: string) {
     userId,
     getUnixTime(refreshTokenExpires),
     TokenEnum.REFRESH,
-    config.jwt.secret
+    config.jwt.secrets.auth
   );
 
   await saveToken(refreshToken, userId, refreshTokenExpires, TokenEnum.REFRESH);
@@ -76,8 +76,8 @@ async function generateAuthTokens(userId: string) {
   };
 }
 
-async function verifyToken(token: string, type: TokenEnum) {
-  const payload = jwt.verify(token, config.jwt.secret);
+async function verifyToken(token: string, type: TokenEnum, secret: string) {
+  const payload = jwt.verify(token, secret);
   const tokenDoc = await tokenModel.findOne({
     blacklisted: false,
     token,

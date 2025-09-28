@@ -14,7 +14,7 @@
     <style type="text/css">
       body {
         margin: 0px;
-        background-color: #ffffff;
+        padding: 0px;
         font-family:
           system-ui,
           -apple-system,
@@ -27,244 +27,246 @@
           "Inter",
           "Helvetica Neue",
           sans-serif;
-        padding: 0px 12px;
+        font-size: 14px;
       }
 
       .detail-table td {
         padding: 6px 0px;
+        vertical-align: top;
       }
     </style>
   </head>
-  <body>
+  <body style="background-color: #ffffff">
     <div
       style="
-        max-width: 680px;
+        max-width: 640px;
         margin: 0 auto;
-        padding: 45px 30px 60px;
+        padding: 24px 24px;
         background: #f59e0b;
-        font-size: 14px;
-        color: #434343;
+        color: #1f1f1f;
       "
     >
-      <header>
-        <table style="width: 100%">
-          <tbody>
-            <tr style="height: 0">
-              <td>
-                <h1 style="font-size: 24px; color: #ffffff">AD Events</h1>
-              </td>
-              <td style="text-align: right">
-                <span
-                  style="font-size: 16px; line-height: 30px; color: #ffffff"
-                >
-                  {{currentDate "dd MMM, yyyy"}}
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </header>
+      <table style="width: 100%">
+        <tbody>
+          <tr>
+            <td>
+              <h1 style="font-size: 24px; color: #ffffff">AD Events</h1>
+            </td>
+            <td style="text-align: right">
+              <span style="font-size: 16px; line-height: 30px; color: #ffffff">
+                {{currentDate "dd MMM, yyyy"}}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
 
-      <main>
-        <div
-          style="
-            margin: 0;
-            margin-top: 64px;
-            padding: 48px 24px;
-            background: #ffffff;
-            border-radius: 30px;
-          "
-        >
-          <div style="width: 100%; max-width: 489px; margin: 0 auto">
-            <h1
-              style="
-                margin: 0;
-                font-size: 24px;
-                font-weight: 700;
-                color: #1f1f1f;
-                text-transform: capitalize;
-                text-align: center;
-              "
-            >
-              Event Booking Confirmed
-            </h1>
-            <p
-              style="
-                margin: 0;
-                margin-top: 17px;
-                font-weight: 500;
-                letter-spacing: 0.56px;
-                text-align: center;
-              "
-            >
-              Thank you for your booking. We are pleased to confirm your
-              reservation for the event.
-            </p>
-
-            <div style="margin-top: 48px">
-              <table
-                cellpadding="0"
-                cellspacing="0"
-                border="0"
-                style="width: 100%; border-collapse: collapse"
-                class="detail-table"
-              >
-                <tr>
-                  <td><strong>Event Details</strong></td>
-                </tr>
-              </table>
-
-              <table
-                cellpadding="0"
-                cellspacing="0"
-                border="0"
-                style="
-                  width: 100%;
-                  border-collapse: collapse;
-                  border-top: 1px solid #eee;
-                "
-                class="detail-table"
-              >
-                <tr>
-                  <td><strong>Ref:</strong></td>
-                  <td style="text-align: right">{{referenceNumber}}</td>
-                </tr>
-                <tr>
-                  <td><strong>Title:</strong></td>
-                  <td style="text-align: right">{{eventName}}</td>
-                </tr>
-                <tr>
-                  <td><strong>Date:</strong></td>
-                  <td style="text-align: right">{{eventStartDate}}</td>
-                </tr>
-                <tr>
-                  <td><strong>Venue:</strong></td>
-                  <td style="text-align: right">{{eventVenue}}</td>
-                </tr>
-              </table>
-            </div>
-
-            <div style="margin-top: 24px">
-              <table
-                cellpadding="0"
-                cellspacing="0"
-                border="0"
-                style="width: 100%; border-collapse: collapse"
-                class="detail-table"
-              >
-                <tr>
-                  <td><strong>Tickets Details</strong></td>
-                </tr>
-              </table>
-
-              {{#each tickets}}
-              <table
-                cellpadding="0"
-                cellspacing="0"
-                border="0"
-                style="
-                  width: 100%;
-                  border-collapse: collapse;
-                  border-top: 1px solid #eee;
-                "
-                class="detail-table"
-              >
-                <tr>
-                  <td><strong>Ticket Number:</strong></td>
-                  <td style="text-align: right">{{id}}</td>
-                </tr>
-                <tr>
-                  <td><strong>Ticket Type:</strong></td>
-                  <td style="text-align: right">{{variant}}</td>
-                </tr>
-                <tr>
-                  <td><strong>Ticket Price:</strong></td>
-                  <td style="text-align: right">
-                    {{currencySymbol ../currency}} {{price}}
-                  </td>
-                </tr>
-              </table>
-              {{/each}}
-            </div>
-
-            <div style="margin-top: 24px">
-              <table
-                cellpadding="0"
-                cellspacing="0"
-                border="0"
-                style="width: 100%; border-collapse: collapse"
-                class="detail-table"
-              >
-                <tr>
-                  <td><strong>Payment Details</strong></td>
-                </tr>
-              </table>
-
-              <table
-                cellpadding="0"
-                cellspacing="0"
-                border="0"
-                style="
-                  width: 100%;
-                  border-collapse: collapse;
-                  border-top: 1px solid #eee;
-                "
-                class="detail-table"
-              >
-                <tr>
-                  <td><strong>Payment Method:</strong></td>
-                  <td style="text-align: right">{{paymentMethod}}</td>
-                </tr>
-                <tr>
-                  <td><strong>Total Amount:</strong></td>
-                  <td style="text-align: right">
-                    {{currencySymbol currency}} {{totalAmount}}
-                  </td>
-                </tr>
-                <tr>
-                  <td><strong>Total Booking Fee:</strong></td>
-                  <td style="text-align: right">
-                    {{currencySymbol currency}} {{totalBookingFee}}
-                  </td>
-                </tr>
-              </table>
-            </div>
-
-            <p
-              style="
-                margin: 0;
-                margin-top: 48px;
-                font-weight: 500;
-                letter-spacing: 0.56px;
-                text-align: center;
-              "
-            >
-              Please save this confirmation and present it, either in printed or
-              digital form, upon arrival at the event. Our staff will verify
-              your booking against this confirmation along with a valid form of
-              identification.
-            </p>
-          </div>
-        </div>
-        <p
-          style="
-            max-width: 400px;
-            margin: 0 auto;
-            margin-top: 90px;
-            text-align: center;
-            font-weight: 500;
-            color: #ffffff;
-          "
-        >
-          Have any kind of questions? Ask at
-          <a
-            href="mailto:info@adxps.com.au"
-            style="color: #ffffff; text-decoration: underline"
+      <div
+        style="
+          margin: 0;
+          margin-top: 48px;
+          padding: 32px 16px;
+          background: #ffffff;
+          border-radius: 32px;
+        "
+      >
+        <div style="width: 100%; max-width: 480px; margin: 0 auto">
+          <h1
+            style="
+              margin: 0;
+              font-size: 24px;
+              font-weight: 700;
+              text-transform: capitalize;
+              text-align: center;
+            "
           >
-            events@adxps.com.au
-          </a>
-        </p>
-      </main>
+            Event Booking Confirmed
+          </h1>
+
+          <p
+            style="
+              margin: 0;
+              margin-top: 20px;
+              font-weight: 400;
+              letter-spacing: 0.56px;
+              text-align: center;
+            "
+          >
+            Thank you for your booking. We are pleased to confirm your
+            reservation for the event.
+          </p>
+
+          <div style="margin-top: 48px">
+            <table
+              cellpadding="0"
+              cellspacing="0"
+              border="0"
+              style="width: 100%; border-collapse: collapse"
+              class="detail-table"
+            >
+              <tr>
+                <td><strong>Event Details</strong></td>
+              </tr>
+            </table>
+
+            <table
+              cellpadding="0"
+              cellspacing="4"
+              border="0"
+              style="
+                width: 100%;
+                border-collapse: collapse;
+                border-top: 1px solid #eee;
+              "
+              class="detail-table"
+            >
+              <tr>
+                <td valign="top"><strong>Ref:</strong></td>
+                <td valign="top" style="text-align: right">
+                  #{{referenceNumber}}
+                </td>
+              </tr>
+              <tr>
+                <td valign="top"><strong>Title:</strong></td>
+                <td valign="top" style="text-align: right">{{eventName}}</td>
+              </tr>
+              <tr>
+                <td valign="top"><strong>Date:</strong></td>
+                <td valign="top" style="text-align: right">
+                  {{eventStartDate}}
+                </td>
+              </tr>
+              <tr>
+                <td valign="top"><strong>Venue:</strong></td>
+                <td valign="top" style="text-align: right">{{eventVenue}}</td>
+              </tr>
+            </table>
+          </div>
+
+          <div style="margin-top: 24px">
+            <table
+              cellpadding="0"
+              cellspacing="0"
+              border="0"
+              style="width: 100%; border-collapse: collapse"
+              class="detail-table"
+            >
+              <tr>
+                <td><strong>Tickets Details</strong></td>
+              </tr>
+            </table>
+
+            {{#each tickets}}
+            <table
+              cellpadding="0"
+              cellspacing="4"
+              border="0"
+              style="
+                width: 100%;
+                border-collapse: collapse;
+                border-top: 1px solid #eee;
+              "
+              class="detail-table"
+            >
+              <tr>
+                <td valign="top"><strong>Id:</strong></td>
+                <td valign="top" style="text-align: right">{{id}}</td>
+              </tr>
+              <tr>
+                <td valign="top"><strong>Type:</strong></td>
+                <td valign="top" style="text-align: right">{{variant}}</td>
+              </tr>
+              <tr>
+                <td valign="top"><strong>Price:</strong></td>
+                <td valign="top" style="text-align: right">
+                  {{currencySymbol ../currency}}{{price}}
+                </td>
+              </tr>
+            </table>
+            {{/each}}
+          </div>
+
+          <div style="margin-top: 24px">
+            <table
+              cellpadding="0"
+              cellspacing="0"
+              border="0"
+              style="width: 100%; border-collapse: collapse"
+              class="detail-table"
+            >
+              <tr>
+                <td><strong>Payment Details</strong></td>
+              </tr>
+            </table>
+
+            <table
+              cellpadding="0"
+              cellspacing=""
+              border="0"
+              style="
+                width: 100%;
+                border-collapse: collapse;
+                border-top: 1px solid #eee;
+              "
+              class="detail-table"
+            >
+              <tr>
+                <td valign="top"><strong>Paid by:</strong></td>
+                <td valign="top" style="text-align: right">
+                  {{paymentMethod}}
+                </td>
+              </tr>
+              <tr>
+                <td valign="top"><strong>Total amount:</strong></td>
+                <td valign="top" style="text-align: right">
+                  {{currencySymbol currency}}{{totalAmount}}
+                </td>
+              </tr>
+              <tr>
+                <td valign="top"><strong>Total booking fee:</strong></td>
+                <td valign="top" style="text-align: right">
+                  {{currencySymbol currency}}{{totalBookingFee}}
+                </td>
+              </tr>
+            </table>
+          </div>
+
+          <p
+            style="
+              margin: 0;
+              margin-top: 48px;
+              font-weight: 400;
+              letter-spacing: 0.56px;
+              text-align: center;
+            "
+          >
+            Please find your event tickets attached to this email in PDF format.
+            Kindly save or print the tickets and present them when you arrive at
+            the event. Our team will verify your booking using the tickets along
+            with a valid form of identification. We look forward to seeing you
+            there!
+          </p>
+        </div>
+      </div>
+
+      <p
+        style="
+          max-width: 400px;
+          margin: 0 auto;
+          margin-top: 48px;
+          text-align: center;
+          font-weight: 400;
+          color: #ffffff;
+        "
+      >
+        Have any kind of questions? Ask at
+        <a
+          href="mailto:info@adxps.com.au"
+          style="color: #ffffff; text-decoration: underline"
+        >
+          events@adxps.com.au
+        </a>
+      </p>
     </div>
   </body>
 </html>

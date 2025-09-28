@@ -2,6 +2,7 @@ import httpStatus from "http-status";
 
 import * as otpService from "./otp.service";
 import { ApiError } from "../utils/apiError";
+import { config } from "../constants/config";
 import * as userService from "./user.service";
 import { authValidation } from "../validations";
 import * as tokenService from "./token.service";
@@ -113,7 +114,8 @@ async function refreshToken(
 ) {
   const refreshTokenDoc = await tokenService.verifyToken(
     payload.refreshToken,
-    TokenEnum.REFRESH
+    TokenEnum.REFRESH,
+    config.jwt.secrets.auth
   );
 
   const user = await userService.getUserById(refreshTokenDoc.user.toString());
@@ -132,7 +134,8 @@ async function refreshToken(
 async function logoutUser(payload: authValidation.LogoutUserRequest["body"]) {
   const refreshTokenDoc = await tokenService.verifyToken(
     payload.refreshToken,
-    TokenEnum.REFRESH
+    TokenEnum.REFRESH,
+    config.jwt.secrets.auth
   );
 
   const user = await userService.getUserById(refreshTokenDoc.user.toString());

@@ -468,6 +468,15 @@ const changeEventTicketStatusById = catchAsync(
   }
 );
 
+const verifyEventTicketById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const eventBookingDoc = await eventService.verifyEventTicketById(
+      req.body.ticketId
+    );
+    res.status(httpStatus.OK).send(eventBookingDoc);
+  }
+);
+
 export {
   createEvent,
   getEvents,
@@ -482,4 +491,5 @@ export {
   getEventBookingById,
   changeEventBookingPaymentById,
   changeEventTicketStatusById,
+  verifyEventTicketById,
 };

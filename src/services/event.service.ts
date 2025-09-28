@@ -15,6 +15,7 @@ import { logger } from "../utils/logger";
 import { ApiError } from "../utils/apiError";
 import { eventValidation } from "../validations";
 import { EventBookingTicketStatusEnum, PaymentStatusEnum } from "../lib/enums";
+import { isBefore } from "date-fns";
 
 async function createEvent(
   payload: eventValidation.CreateEventRequest["body"]
@@ -142,7 +143,7 @@ async function getEventBookingRef(): Promise<string> {
 async function createEventBooking(
   paymentIntent: Stripe.PaymentIntent,
   checkoutSession: Stripe.Checkout.Session,
-  eventInfo: HydratedEvent
+  eventDoc: HydratedEvent
 ) {
   let totalBookingFee = 0;
   const ticketPayloads: EventBookingCreatePayload["tickets"] = [];
@@ -193,7 +194,7 @@ async function createEventBooking(
       continue;
     }
 
-    const ticket = eventInfo.tickets.find((t) => t.variant === variant);
+    const ticket = eventDoc.tickets.find((t) => t.variant === variant);
 
     if (!ticket) {
       logger.error(`Ticket Variant "${variant}" not found`);
@@ -220,7 +221,7 @@ async function createEventBooking(
 
   const payload: EventBookingCreatePayload = {
     referenceNumber: refNum,
-    eventId: eventInfo.id,
+    eventId: eventDoc.id,
     customer: {
       name: checkoutSession.customer_details?.name ?? "",
       email: checkoutSession.customer_details?.email ?? "",
@@ -237,8 +238,8 @@ async function createEventBooking(
     paymentIntentId: paymentIntent.id,
     sessionId: checkoutSession.id,
     expiredAt: new Date(
-      eventInfo.schedule.occurrences[
-        eventInfo.schedule.occurrences.length - 1
+      eventDoc.schedule.occurrences[
+        eventDoc.schedule.occurrences.length - 1
       ]?.end
     ).toISOString(),
   };
@@ -247,7 +248,7 @@ async function createEventBooking(
 }
 
 async function createEventBookingByAdmin(
-  eventInfo: HydratedEvent,
+  eventDoc: HydratedEvent,
   tickets: EventBookingCreatePayload["tickets"],
   customer: EventBookingCreatePayload["customer"],
   paymentMethod: string,
@@ -257,9 +258,9 @@ async function createEventBookingByAdmin(
 
   const payload: EventBookingByAdminCreatePayload = {
     referenceNumber: refNum,
-    eventId: eventInfo.id,
+    eventId: eventDoc.id,
     customer,
-    currency: eventInfo.currency ?? "",
+    currency: eventDoc.currency ?? "",
     totalAmount: tickets.reduce((sum, t) => sum + t.price, 0),
     tickets,
     payment: {
@@ -267,8 +268,8 @@ async function createEventBookingByAdmin(
       status: PaymentStatusEnum.PENDING,
     },
     expiredAt: new Date(
-      eventInfo.schedule.occurrences[
-        eventInfo.schedule.occurrences.length - 1
+      eventDoc.schedule.occurrences[
+        eventDoc.schedule.occurrences.length - 1
       ]?.end
     ).toISOString(),
     createdBy: adminId,
@@ -328,6 +329,35 @@ async function changeEventTicketStatusById(
   );
 }
 
+async function verifyEventTicketById(id: string) {
+  const eventBookingDoc = await eventBookingModel.findOne({ "tickets.id": id });
+
+  if (!eventBookingDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No event ticket found");
+  }
+
+  const ticket = eventBookingDoc.tickets.find((t) => t.id === id);
+
+  if (!ticket) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No event ticket found");
+  }
+
+  if (ticket.status !== "VALID") {
+    throw new ApiError(
+      httpStatus.NOT_FOUND,
+      "Event ticket already used or invalid"
+    );
+  }
+
+  if (isBefore(eventBookingDoc.expiredAt, new Date())) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Event ticket expired");
+  }
+
+  ticket.status = EventBookingTicketStatusEnum.CHECKED_IN;
+  await eventBookingDoc.save();
+  return eventBookingDoc;
+}
+
 export {
   createEvent,
   queryEvents,
@@ -342,4 +372,5 @@ export {
   getEventBookingById,
   changeEventBookingPaymentById,
   changeEventTicketStatusById,
+  verifyEventTicketById,
 };

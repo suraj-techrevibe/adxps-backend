@@ -10,7 +10,7 @@ import { config } from "../constants/config";
 
 const jwtOptions = {
   jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-  secretOrKey: config.jwt.secret,
+  secretOrKey: config.jwt.secrets.auth,
 };
 
 async function jwtVerify(payload: any, done: VerifiedCallback) {

@@ -11,9 +11,10 @@ export const envVarsSchema = z.object({
   ALLOWED_ORIGIN: z.string(),
   RATE_LIMIT_INTERVAL_MINUTES: z.coerce.number(),
   RATE_LIMIT_MAX_REQUESTS: z.coerce.number(),
+  JWT_AUTH_SECRET: z.string(),
   JWT_ACCESS_EXPIRATION_MINUTES: z.coerce.number(),
   JWT_REFRESH_EXPIRATION_DAYS: z.coerce.number(),
-  JWT_SECRET: z.string(),
+  JWT_EVENT_TICKET_SECRET: z.string(),
   OTP_VERIFY_ACCOUNT_EXPIRATION_MINUTES: z.coerce.number(),
   OTP_RESET_PASSWORD_EXPIRATION_MINUTES: z.coerce.number(),
   CLOUDINARY_CLOUD_NAME: z.string(),
@@ -76,7 +77,10 @@ export const config = {
   jwt: {
     accessExpirationMinutes: envVars.JWT_ACCESS_EXPIRATION_MINUTES,
     refreshExpirationDays: envVars.JWT_REFRESH_EXPIRATION_DAYS,
-    secret: envVars.JWT_SECRET,
+    secrets: {
+      auth: envVars.JWT_AUTH_SECRET,
+      eventTicket: envVars.JWT_EVENT_TICKET_SECRET,
+    },
   },
   otp: {
     verifyAccountExpirationMinutes:

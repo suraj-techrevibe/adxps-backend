@@ -81,11 +81,11 @@ async function handlePaymentIntentSucceeded(
 
   switch (action) {
     case PaymentActionEnum.BUY_EVENT_TICKET: {
-      const eventInfo = await eventService.getEventById(
+      const eventDoc = await eventService.getEventById(
         checkoutSession.metadata?.eventId ?? ""
       );
 
-      if (!eventInfo) {
+      if (!eventDoc) {
         logger.error(
           "Event not found for the given eventId from checkoutSession's metatag"
         );
@@ -95,17 +95,17 @@ async function handlePaymentIntentSucceeded(
         );
       }
 
-      const eventBookingInfo = await eventService.createEventBooking(
+      const eventBookingDoc = await eventService.createEventBooking(
         paymentIntent,
         checkoutSession,
-        eventInfo
+        eventDoc
       );
 
       await Promise.allSettled([
-        eventService.updateEventTicketSales(eventBookingInfo),
-        emailService.sendEventTicketBookingConfirmationEmail(
-          eventBookingInfo,
-          eventInfo
+        eventService.updateEventTicketSales(eventBookingDoc),
+        emailService.sendEventBookingConfirmationEmail(
+          eventDoc,
+          eventBookingDoc
         ),
       ]);
       break;

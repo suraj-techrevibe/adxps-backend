@@ -1,3 +1,4 @@
+import { HydratedEventBooking } from "../../models";
 import { EventBookingTicketStatusEnum, PaymentStatusEnum } from "../enums";
 
 export type EventBookingCreatePayload = {
@@ -53,3 +54,8 @@ export type EventBookingByAdminCreatePayload = {
   expiredAt: string;
   createdBy: string;
 };
+
+export type EventBookingTicketWithQr =
+  HydratedEventBooking["tickets"][number] & {
+    qrUrl: string;
+  };

@@ -50,6 +50,14 @@ router
   );
 
 router
+  .route("/bookings/tickets/verify")
+  .post(
+    authenticate(UserRightEnum.MANAGE_EVENT_BOOKINGS),
+    validate(eventValidation.verifyEventTicketById),
+    eventController.verifyEventTicketById
+  );
+
+router
   .route("/bookings/tickets/:eventTicketId/status")
   .patch(
     authenticate(UserRightEnum.MANAGE_EVENT_BOOKINGS),

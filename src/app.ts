@@ -68,9 +68,13 @@ const limitedPaths = [
   "/v1/taxation/expert-booking",
   "/v1/travel/flight-booking",
   "/v1/travel/package-booking",
+  "/v1/travel/contact",
   "/v1/consult/appointment-booking",
   "/v1/consult/instructor-booking",
   "/v1/auth",
+  "/v1/events/public/",
+  "/v1/events/public/:eventSlug",
+  "/v1/events/public/:eventSlug/checkout",
 ];
 
 limitedPaths.forEach((path) => {

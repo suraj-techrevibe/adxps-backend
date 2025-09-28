@@ -14,6 +14,7 @@ import {
   HydratedTravelPackageBooking,
 } from "../models";
 import { logger } from "../utils/logger";
+import * as pdfService from "./pdf.service";
 import Handlebars from "../utils/handlebars";
 import { config } from "../constants/config";
 import { EmailTypeEnum } from "../lib/enums";
@@ -191,9 +192,10 @@ async function sendEmail(
   from: string | Address,
   to: string | Address | string[] | Address[],
   subject: string,
-  html: string
+  html: string,
+  attachments?: Mail.Attachment[]
 ) {
-  const options: Mail.Options = { from, html, subject, to };
+  const options: Mail.Options = { from, html, subject, to, attachments };
   await transport.sendMail(options);
 }
 
@@ -580,32 +582,44 @@ async function sendResetPasswordEmail(to: string, code: string) {
   }
 }
 
-async function sendEventTicketBookingConfirmationEmail(
-  eventBookingInfo: HydratedEventBooking,
-  eventInfo: HydratedEvent
+async function sendEventBookingConfirmationEmail(
+  eventDoc: HydratedEvent,
+  eventBookingDoc: HydratedEventBooking
 ) {
   try {
     const from = {
       name: "AD Events",
       address: config.emails.event.to[0],
     };
-    const subject = `✅ Event Booking Confirmed – Ref #${eventBookingInfo.referenceNumber}`;
+    const subject = `✅ Event Booking Confirmed – Ref #${eventBookingDoc.referenceNumber}`;
     const html = getEmailTemplate(EmailTypeEnum.EVENT_BOOKING_CONFIRMATION, {
-      referenceNumber: eventBookingInfo.referenceNumber,
-      eventName: eventInfo.title,
+      referenceNumber: eventBookingDoc.referenceNumber,
+      eventName: eventDoc.title,
       eventStartDate: `${formatInTimeZone(
-        eventInfo.schedule.occurrences[0]?.start,
-        eventInfo.schedule.timezone,
+        eventDoc.schedule.occurrences[0]?.start,
+        eventDoc.schedule.timezone,
         "EEE, dd MMM yyyy, hh:mm aa"
-      )} (${getTzAbbreviation(eventInfo.schedule.timezone)})`,
-      eventVenue: `${eventInfo.venue.name}, ${eventInfo.venue.streetAddress}, ${eventInfo.venue.city}`,
-      currency: eventBookingInfo.currency,
-      tickets: eventBookingInfo.tickets,
-      paymentMethod: eventBookingInfo.payment.method,
-      totalAmount: eventBookingInfo.totalAmount,
-      totalBookingFee: eventBookingInfo.totalBookingFee,
+      )} (${getTzAbbreviation(eventDoc.schedule.timezone)})`,
+      eventVenue: eventDoc.venue.name,
+      currency: eventBookingDoc.currency,
+      tickets: eventBookingDoc.tickets,
+      paymentMethod: eventBookingDoc.payment.method,
+      totalAmount: eventBookingDoc.totalAmount,
+      totalBookingFee: eventBookingDoc.totalBookingFee,
     });
-    await sendEmail(from, eventBookingInfo.customer.email, subject, html);
+
+    const pdfBuffer = await pdfService.generateEventBookingPdf(
+      eventDoc,
+      eventBookingDoc
+    );
+
+    await sendEmail(from, eventBookingDoc.customer.email, subject, html, [
+      {
+        filename: `EVTBK_${eventBookingDoc.referenceNumber}.pdf`,
+        content: pdfBuffer,
+        contentType: "application/pdf",
+      },
+    ]);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -628,5 +642,5 @@ export {
   sendConsultInstructorBookingConfirmationEmail,
   sendAccountVerificationEmail,
   sendResetPasswordEmail,
-  sendEventTicketBookingConfirmationEmail,
+  sendEventBookingConfirmationEmail,
 };
