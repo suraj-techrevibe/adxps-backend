@@ -8,7 +8,7 @@ import { logger } from "../utils/logger";
 import * as qrService from "./qr.service";
 import Handlebars from "../utils/handlebars";
 import { ApiError } from "../utils/apiError";
-import { EventBookingTicketWithQr } from "../lib/types";
+// import { EventBookingTicketWithQr } from "../lib/types";
 import { HydratedEvent, HydratedEventBooking } from "../models";
 
 // using pdfkit
@@ -70,13 +70,18 @@ async function getPdfFromHtml(htmlContent: string) {
   try {
     const page = await browser.newPage();
     await page.setContent(htmlContent, { waitUntil: "networkidle0" });
+
+    // Width: 794px, Height: 1123px, Aspect ratio: 1/1.414
     const pdfBuffer = await page.pdf({
       format: "A4",
       printBackground: true,
+      scale: 1,
+      width: "794px",
+      height: "1123px",
       margin: {
-        left: "24px",
         top: "24px",
         bottom: "24px",
+        left: "24px",
         right: "24px",
       },
     });
