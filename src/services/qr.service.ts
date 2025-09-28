@@ -11,7 +11,7 @@ async function getQrUrl(content: string) {
     margin: 1,
     color: {
       dark: "#000000",
-      light: "#f5f0d9",
+      light: "#ffffff",
     },
   };
   const qrDataUrl = await QRCode.toDataURL(content, opts);

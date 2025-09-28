@@ -137,6 +137,7 @@ async function generateEventBookingPdf(
       "dd MMM yyyy, hh:mm aa"
     ),
     eventVenue: eventDoc.venue.name,
+    eventCover: eventDoc.cover,
     currency: eventBookingDoc.currency,
     tickets,
   });
