@@ -7,16 +7,16 @@ import * as pdfService from "../../services/pdf.service";
 
 const eventDoc = {
   slug: "gold-coast-health-and-wellness-expo-2025-17585577356004999",
-  // title: "Gold Coast Health & Wellness Expo 2025",
-  title: "Gold Coast Health Expo 2025",
+  title: "Gold Coast Health & Wellness Expo 2025",
+  // title: "Gold Coast Health Expo 2025",
   description:
     '<p class="text-node"><span style="color:var(--mt-accent-gray)">Sed sit amet mi tellus. Sed vel rutrum ligula. Vestibulum ac purus est. Sed tincidunt elit id lectus scelerisque commodo. Maecenas felis turpis, cursus ut laoreet id, lobortis eget nunc. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; Praesent vel volutpat lorem. Curabitur vitae nulla vel nisi hendrerit porttitor in sit amet libero.</span></p><p class="text-node"><span style="color:var(--mt-accent-gray)">Mauris a maximus magna. Nulla sollicitudin mi at venenatis vulputate. Aliquam non ipsum quis ipsum fringilla volutpat vel eget felis. Duis rhoncus nec tortor ac efficitur. Sed eu cursus est. Nunc varius venenatis vulputate. Maecenas hendrerit lectus non convallis porta. Suspendisse id faucibus nunc.</span></p>',
   categories: ["Health"],
   cover:
     "https://res.cloudinary.com/dhq62j2x0/image/upload/v1757251348/qur7xzgnqbjhtivoslbj.jpg",
   venue: {
-    // name: "Gold Coast Convention & Exhibition Centre",
-    name: "Gold Coast Exhibition Centre",
+    name: "Gold Coast Convention & Exhibition Centre",
+    // name: "Gold Coast Exhibition Centre",
     streetAddress: "Broadbeach Blvd",
     city: "Gold Coast",
     state: "Brisbane",

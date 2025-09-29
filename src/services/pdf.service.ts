@@ -45,13 +45,14 @@ async function generateEventBookingPdf(
   eventBookingDoc: HydratedEventBooking
 ) {
   const tickets = await Promise.all(
-    eventBookingDoc.tickets.map(async (ticket) => {
+    eventBookingDoc.tickets.map(async (ticket, index) => {
       const qrUrl = await qrService.getQrUrl(ticket.id);
 
       return {
         variant: ticket.variant,
         price: ticket.price,
         qrUrl,
+        paddingTop: index !== 0 && index % 4 === 0 ? "74px" : "24px",
       };
     })
   );
