@@ -1,55 +1,28 @@
 import path from "path";
+import htmlPdf from "html-pdf";
 import { readFileSync } from "fs";
-import httpStatus from "http-status";
 import { formatInTimeZone } from "date-fns-tz";
-import puppeteer, { LaunchOptions, PDFOptions } from "puppeteer";
 
-import { logger } from "../utils/logger";
 import * as qrService from "./qr.service";
 import Handlebars from "../utils/handlebars";
-import { ApiError } from "../utils/apiError";
 import { HydratedEvent, HydratedEventBooking } from "../models";
 
-async function getPdfFromHtml(htmlContent: string) {
-  const launchOptions: LaunchOptions = {
-    headless: true,
-    args: [
-      "--no-sandbox",
-      "--disable-setuid-sandbox",
-      "--disable-dev-shm-usage",
-    ],
+async function getPdfFromHtml(
+  htmlContent: string
+): Promise<Buffer<ArrayBufferLike>> {
+  const pdfOptions: htmlPdf.CreateOptions = {
+    format: "A4",
+    width: "794px",
+    height: "1123px",
+    orientation: "portrait",
   };
-  const browser = await puppeteer.launch(launchOptions);
 
-  try {
-    const page = await browser.newPage();
-    await page.setContent(htmlContent, { waitUntil: "networkidle0" });
-
-    // Width: 794px, Height: 1123px, Aspect ratio: 1/1.414
-    const pdfOptions: PDFOptions = {
-      format: "A4",
-      printBackground: true,
-      scale: 1,
-      width: "794px",
-      height: "1123px",
-      margin: {
-        top: "24px",
-        bottom: "24px",
-        left: "24px",
-        right: "24px",
-      },
-    };
-    const pdfBuffer = await page.pdf(pdfOptions);
-    return Buffer.from(pdfBuffer);
-  } catch (error) {
-    logger.error("Failed to generate pdf from puppeteer");
-    throw new ApiError(
-      httpStatus.INTERNAL_SERVER_ERROR,
-      "Failed to generate pdf from puppeteer"
-    );
-  } finally {
-    await browser.close();
-  }
+  return new Promise(function (resolve, reject) {
+    htmlPdf.create(htmlContent, pdfOptions).toBuffer(function (error, buffer) {
+      if (error) reject(error);
+      resolve(buffer);
+    });
+  });
 }
 
 function getEventBookingHtmlTemplate(context: Record<string, any>) {
