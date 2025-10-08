@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { isBefore } from "date-fns";
 import httpStatus from "http-status";
 
 import {
@@ -15,7 +16,6 @@ import { logger } from "../utils/logger";
 import { ApiError } from "../utils/apiError";
 import { eventValidation } from "../validations";
 import { EventBookingTicketStatusEnum, PaymentStatusEnum } from "../lib/enums";
-import { isBefore } from "date-fns";
 
 async function createEvent(
   payload: eventValidation.CreateEventRequest["body"]
@@ -286,7 +286,7 @@ async function queryEventBookings(
 }
 
 async function getEventBookingById(id: string) {
-  return await eventBookingModel.findById(id);
+  return await eventBookingModel.findById(id).populate("createdBy");
 }
 
 async function changeEventBookingPaymentById(
@@ -309,28 +309,34 @@ async function changeEventBookingPaymentById(
     );
   }
 
-  return await eventBookingModel.findByIdAndUpdate(
-    id,
-    {
-      $set: updateFields,
-    },
-    { new: true }
-  );
+  return await eventBookingModel
+    .findByIdAndUpdate(
+      id,
+      {
+        $set: updateFields,
+      },
+      { new: true }
+    )
+    .populate("createdBy");
 }
 
 async function changeEventTicketStatusById(
   id: string,
   payload: eventValidation.ChangeEventTicketStatusByIdRequest["body"]
 ) {
-  return await eventBookingModel.findOneAndUpdate(
-    { "tickets.id": id },
-    { $set: { "tickets.$.status": payload.status } },
-    { new: true }
-  );
+  return await eventBookingModel
+    .findOneAndUpdate(
+      { "tickets.id": id },
+      { $set: { "tickets.$.status": payload.status } },
+      { new: true }
+    )
+    .populate("createdBy");
 }
 
 async function verifyEventTicketById(id: string) {
-  const eventBookingDoc = await eventBookingModel.findOne({ "tickets.id": id });
+  const eventBookingDoc = await eventBookingModel
+    .findOne({ "tickets.id": id })
+    .populate("createdBy");
 
   if (!eventBookingDoc) {
     throw new ApiError(httpStatus.NOT_FOUND, "No event ticket found");

@@ -419,6 +419,8 @@ const getEventBookings = catchAsync(
       };
     }
 
+    options.populate = "createdBy";
+
     const result = await eventService.queryEventBookings(filters, options);
     res.status(httpStatus.OK).send(result);
   }
