@@ -1,4 +1,5 @@
 import httpStatus from "http-status";
+import { customAlphabet } from "nanoid";
 
 import {
   travelFlightBookingModel,
@@ -12,12 +13,16 @@ import { CreateTravelFlightBookingPayload } from "../lib/types";
 async function getTravelFlightBookingRef() {
   const MAX_ATTEMPTS = 10;
 
+  const alphabet = "0123456789";
+  const nanoid = customAlphabet(alphabet, 12);
+
   for (let attempts = 0; attempts < MAX_ATTEMPTS; attempts++) {
-    const ref = Math.floor(100000 + Math.random() * 900000).toString();
+    const ref = nanoid();
 
     const exists = await travelFlightBookingModel.exists({
       referenceNumber: ref,
     });
+
     if (!exists) {
       return ref;
     }
@@ -32,12 +37,16 @@ async function getTravelFlightBookingRef() {
 async function getTravelPackageBookingRef() {
   const MAX_ATTEMPTS = 10;
 
+  const alphabet = "0123456789";
+  const nanoid = customAlphabet(alphabet, 12);
+
   for (let attempts = 0; attempts < MAX_ATTEMPTS; attempts++) {
-    const ref = Math.floor(100000 + Math.random() * 900000).toString();
+    const ref = nanoid();
 
     const exists = await travelPackageBookingModel.exists({
       referenceNumber: ref,
     });
+
     if (!exists) {
       return ref;
     }

@@ -1,4 +1,5 @@
 import httpStatus from "http-status";
+import { customAlphabet } from "nanoid";
 
 import { ApiError } from "../utils/apiError";
 import { taxationValidation } from "../validations";
@@ -7,12 +8,16 @@ import { taxFilingModel, taxExpertBookingModel } from "../models";
 async function getTaxFilingRef(): Promise<string> {
   const MAX_ATTEMPTS = 10;
 
+  const alphabet = "0123456789";
+  const nanoid = customAlphabet(alphabet, 12);
+
   for (let attempts = 0; attempts < MAX_ATTEMPTS; attempts++) {
-    const ref = Math.floor(100000 + Math.random() * 900000).toString();
+    const ref = nanoid();
 
     const exists = await taxFilingModel.exists({
       referenceNumber: ref,
     });
+
     if (!exists) {
       return ref;
     }
@@ -27,12 +32,16 @@ async function getTaxFilingRef(): Promise<string> {
 async function getTaxExpertBookingRef(): Promise<string> {
   const MAX_ATTEMPTS = 10;
 
+  const alphabet = "0123456789";
+  const nanoid = customAlphabet(alphabet, 12);
+
   for (let attempts = 0; attempts < MAX_ATTEMPTS; attempts++) {
-    const ref = Math.floor(100000 + Math.random() * 900000).toString();
+    const ref = nanoid();
 
     const exists = await taxExpertBookingModel.exists({
       referenceNumber: ref,
     });
+
     if (!exists) {
       return ref;
     }

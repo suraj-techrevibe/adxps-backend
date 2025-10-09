@@ -1,4 +1,5 @@
 import httpStatus from "http-status";
+import { customAlphabet } from "nanoid";
 
 import {
   consultAppointmentBookingModel,
@@ -10,12 +11,16 @@ import { consultValidation } from "../validations";
 async function getConsultAppointmentBookingRef(): Promise<string> {
   const MAX_ATTEMPTS = 10;
 
+  const alphabet = "0123456789";
+  const nanoid = customAlphabet(alphabet, 12);
+
   for (let attempts = 0; attempts < MAX_ATTEMPTS; attempts++) {
-    const ref = Math.floor(100000 + Math.random() * 900000).toString();
+    const ref = nanoid();
 
     const exists = await consultAppointmentBookingModel.exists({
       referenceNumber: ref,
     });
+
     if (!exists) {
       return ref;
     }
@@ -30,12 +35,16 @@ async function getConsultAppointmentBookingRef(): Promise<string> {
 async function getConsultInstructorBookingRef(): Promise<string> {
   const MAX_ATTEMPTS = 10;
 
+  const alphabet = "0123456789";
+  const nanoid = customAlphabet(alphabet, 12);
+
   for (let attempts = 0; attempts < MAX_ATTEMPTS; attempts++) {
-    const ref = Math.floor(100000 + Math.random() * 900000).toString();
+    const ref = nanoid();
 
     const exists = await consultInstructorBookingModel.exists({
       referenceNumber: ref,
     });
+
     if (!exists) {
       return ref;
     }
