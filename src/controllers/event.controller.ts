@@ -475,6 +475,8 @@ const verifyEventTicketById = catchAsync(
     const eventBookingDoc = await eventService.verifyEventTicketById(
       req.body.ticketId
     );
+    // const eventBookingDoc =
+    //   await eventService.verifyEventTicketByToken(req.body.ticketToken);
     res.status(httpStatus.OK).send(eventBookingDoc);
   }
 );

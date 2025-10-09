@@ -1318,6 +1318,7 @@ type ChangeEventTicketStatusByIdRequest = z.infer<
 const verifyEventTicketById = z.object({
   body: z.object({
     ticketId: z.string(),
+    // ticketToken: z.string(),
   }),
 });
 

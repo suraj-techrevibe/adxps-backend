@@ -1,6 +1,7 @@
 import Stripe from "stripe";
 import { isBefore } from "date-fns";
 import httpStatus from "http-status";
+import { customAlphabet } from "nanoid";
 
 import {
   eventBookingModel,
@@ -206,8 +207,11 @@ async function createEventBooking(
       throw new Error("Not enough tickets available");
     }
 
+    const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const nanoid = customAlphabet(alphabet, 21);
+
     for (let i = 0; i < quantity; i++) {
-      const uniqueId = "TKT_" + crypto.randomUUID().replace(/-/g, "").trim();
+      const uniqueId = "TKT_" + nanoid();
       ticketPayloads.push({
         id: uniqueId,
         variant,
@@ -363,6 +367,41 @@ async function verifyEventTicketById(id: string) {
   await eventBookingDoc.save();
   return eventBookingDoc;
 }
+
+// async function verifyEventTicketByToken(token: string) {
+//   const tokenPayload = await tokenService.decodeToken(
+//     token,
+//     config.jwt.secrets.eventTicket
+//   );
+
+//   const eventBookingDoc = await eventBookingModel
+//     .findOne({ "tickets.id": tokenPayload.sub })
+//     .populate("createdBy");
+
+//   if (!eventBookingDoc) {
+//     throw new ApiError(
+//       httpStatus.NOT_FOUND,
+//       "No associated event booking found"
+//     );
+//   }
+
+//   const ticket = eventBookingDoc.tickets.find((t) => t.id === tokenPayload.sub);
+
+//   if (!ticket) {
+//     throw new ApiError(httpStatus.NOT_FOUND, "No event ticket found");
+//   }
+
+//   if (ticket.status !== "VALID") {
+//     throw new ApiError(
+//       httpStatus.NOT_FOUND,
+//       "Event ticket already used or invalid"
+//     );
+//   }
+
+//   ticket.status = EventBookingTicketStatusEnum.CHECKED_IN;
+//   await eventBookingDoc.save();
+//   return eventBookingDoc;
+// }
 
 export {
   createEvent,

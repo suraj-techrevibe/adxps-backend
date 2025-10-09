@@ -1,8 +1,4 @@
-import jwt from "jsonwebtoken";
-import { getUnixTime } from "date-fns";
 import QRCode, { type QRCodeToDataURLOptions } from "qrcode";
-
-import { config } from "../constants/config";
 
 async function getQrUrl(content: string) {
   const opts: QRCodeToDataURLOptions = {
@@ -18,14 +14,14 @@ async function getQrUrl(content: string) {
   return qrDataUrl;
 }
 
-async function getEventTicketQrUrl(ticketId: string, expiredAt: string | Date) {
-  const tokenPayload = {
-    sub: ticketId,
-    iat: getUnixTime(new Date()),
-    exp: getUnixTime(expiredAt),
-  };
-  const token = jwt.sign(tokenPayload, config.jwt.secrets.eventTicket);
-  return await getQrUrl(token);
-}
+// async function getEventTicketQrUrl(ticketId: string, expiredAt: string | Date) {
+//   const token = tokenService.generateToken(
+//     ticketId,
+//     expiredAt,
+//     config.jwt.secrets.eventTicket
+//   );
 
-export { getQrUrl, getEventTicketQrUrl };
+//   return await getQrUrl(token);
+// }
+
+export { getQrUrl };
