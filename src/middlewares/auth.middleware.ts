@@ -13,9 +13,25 @@ const verifyCallback =
     reject: (reason: any) => void,
     requiredRights: string[]
   ) =>
-  (err: any, user: HydratedUser | null, info: any) => {
+  (
+    err: any,
+    user: HydratedUser | null,
+    info: object | string | Array<string | undefined>
+  ) => {
     if (err || info || !user) {
-      const isTokenExpired = info?.message === "jwt expired";
+      console.log(err);
+      let isTokenExpired = false;
+
+      if (
+        typeof info === "object" &&
+        !Array.isArray(info) &&
+        info !== null &&
+        "name" in info
+      ) {
+        isTokenExpired =
+          (info as { name?: string }).name === "TokenExpiredError";
+      }
+
       const message = isTokenExpired ? "Token expired" : "Please authenticate";
       const statusCode = httpStatus.UNAUTHORIZED;
 

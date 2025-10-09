@@ -7,7 +7,7 @@ import { ApiError } from "../utils/apiError";
 import { config } from "../constants/config";
 import { OtpEnum } from "../lib/enums/otp.enum";
 
-function generateOtp(): string {
+function generateOtpCode(): string {
   const otpCode = otpGenerator.generate(6, {
     digits: true,
     lowerCaseAlphabets: false,
@@ -18,50 +18,45 @@ function generateOtp(): string {
 }
 
 async function saveOtp(
+  type: OtpEnum,
   code: string,
   userId: string,
-  type: string,
-  expires: Date
+  expiredAt: Date
 ) {
   const otpDoc = await otpModel.create({
-    code,
-    expires,
     type,
+    code,
     user: userId,
+    expiredAt,
   });
   return otpDoc;
 }
 
 async function generateVerifyAccountOtp(userId: string) {
-  const expires = addMinutes(
+  const expiredAt = addMinutes(
     new Date(),
     config.otp.verifyAccountExpirationMinutes
   );
-  const verifyEmailOtp = generateOtp();
+  const otpCode = generateOtpCode();
 
-  return await saveOtp(verifyEmailOtp, userId, OtpEnum.VERIFY_ACCOUNT, expires);
+  return await saveOtp(OtpEnum.VERIFY_ACCOUNT, otpCode, userId, expiredAt);
 }
 
 async function generateResetPasswordOtp(userId: string) {
-  const expires = addMinutes(
+  const expiredAt = addMinutes(
     new Date(),
     config.otp.resetPasswordExpirationMinutes
   );
-  const resetPasswordOtp = generateOtp();
+  const otpCode = generateOtpCode();
 
-  return await saveOtp(
-    resetPasswordOtp,
-    userId,
-    OtpEnum.RESET_PASSWORD,
-    expires
-  );
+  return await saveOtp(OtpEnum.RESET_PASSWORD, otpCode, userId, expiredAt);
 }
 
-async function verifyOtp(userId: string, code: string, type: OtpEnum) {
+async function verifyOtp(type: OtpEnum, code: string, userId: string) {
   const [otpDoc] = await otpModel
     .find({
-      user: userId,
       type,
+      user: userId,
     })
     .sort({ createdAt: -1 })
     .limit(1);
@@ -74,14 +69,14 @@ async function verifyOtp(userId: string, code: string, type: OtpEnum) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP");
   }
 
-  if (!isBefore(new Date(), otpDoc.expires)) {
+  if (!isBefore(new Date(), otpDoc.expiredAt)) {
     throw new ApiError(httpStatus.UNAUTHORIZED, "OTP already expired");
   }
 
   return otpDoc;
 }
 
-async function deleteOtpsByUserId(userId: string, type: OtpEnum) {
+async function deleteOtpsByUserId(type: OtpEnum, userId: string) {
   return await otpModel.deleteMany({
     type,
     user: userId,

@@ -4,17 +4,22 @@ import { TokenEnum } from "../lib/enums";
 import { ITimestamps } from "../lib/types";
 
 interface IToken {
-  blacklisted: boolean;
-  expires: Date;
-  token: string;
   type: TokenEnum;
+  token: string;
   user: mongoose.Types.ObjectId;
+  blacklisted: boolean;
+  expiredAt: Date;
 }
 
 type ITokenModel = mongoose.Model<IToken & ITimestamps>;
 
 const tokenSchema = new mongoose.Schema<IToken>(
   {
+    type: {
+      type: String,
+      enum: [TokenEnum.REFRESH],
+      required: true,
+    },
     token: {
       type: String,
       required: true,
@@ -25,18 +30,13 @@ const tokenSchema = new mongoose.Schema<IToken>(
       ref: "User",
       required: true,
     },
-    type: {
-      type: String,
-      enum: [TokenEnum.REFRESH],
-      required: true,
-    },
-    expires: {
-      type: Date,
-      required: true,
-    },
     blacklisted: {
       type: Boolean,
       default: false,
+    },
+    expiredAt: {
+      type: Date,
+      required: true,
     },
   },
   {

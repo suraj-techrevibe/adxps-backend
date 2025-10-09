@@ -50,11 +50,11 @@ async function verifyAccount(
     throw new ApiError(httpStatus.FORBIDDEN, "Account already verified");
   }
 
-  await otpService.verifyOtp(user.id, payload.code, OtpEnum.VERIFY_ACCOUNT);
+  await otpService.verifyOtp(OtpEnum.VERIFY_ACCOUNT, payload.code, user.id);
 
   await Promise.all([
     userService.updateUserById(user.id, { isEmailVerified: true }),
-    otpService.deleteOtpsByUserId(user.id, OtpEnum.VERIFY_ACCOUNT),
+    otpService.deleteOtpsByUserId(OtpEnum.VERIFY_ACCOUNT, user.id),
   ]);
 }
 
@@ -97,15 +97,15 @@ async function resetPassword(
     throw new ApiError(httpStatus.NOT_FOUND, "No user found");
   }
 
-  await otpService.verifyOtp(user.id, payload.code, OtpEnum.RESET_PASSWORD);
+  await otpService.verifyOtp(OtpEnum.RESET_PASSWORD, payload.code, user.id);
 
   // TODO: check whether the new password is same as old password or not.
   await Promise.all([
     userService.updateUserById(user.id, {
       password: payload.password,
     }),
-    otpService.deleteOtpsByUserId(user.id, OtpEnum.RESET_PASSWORD),
-    tokenService.deleteTokensByUserId(user.id, TokenEnum.REFRESH),
+    otpService.deleteOtpsByUserId(OtpEnum.RESET_PASSWORD, user.id),
+    tokenService.deleteTokensByUserId(TokenEnum.REFRESH, user.id),
   ]);
 }
 
@@ -113,8 +113,8 @@ async function refreshToken(
   payload: authValidation.RefreshTokenRequest["body"]
 ) {
   const refreshTokenDoc = await tokenService.verifyToken(
-    payload.refreshToken,
     TokenEnum.REFRESH,
+    payload.refreshToken,
     config.jwt.secrets.auth
   );
 
@@ -133,8 +133,8 @@ async function refreshToken(
 
 async function logoutUser(payload: authValidation.LogoutUserRequest["body"]) {
   const refreshTokenDoc = await tokenService.verifyToken(
-    payload.refreshToken,
     TokenEnum.REFRESH,
+    payload.refreshToken,
     config.jwt.secrets.auth
   );
 

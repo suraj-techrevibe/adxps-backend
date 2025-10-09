@@ -8,32 +8,32 @@ import { ApiError } from "../utils/apiError";
 import { config } from "../constants/config";
 
 function generateToken(
-  userId: string,
-  expires: number,
-  type: string,
+  sub: string,
+  type: TokenEnum,
+  expiredAt: string | number | Date,
   secret: string
 ) {
   const payload = {
-    exp: expires,
-    iat: getUnixTime(new Date()),
-    sub: userId,
+    sub,
     type,
+    iat: getUnixTime(new Date()),
+    exp: getUnixTime(expiredAt),
   };
   return jwt.sign(payload, secret);
 }
 
 async function saveToken(
+  type: TokenEnum,
   token: string,
   userId: string,
-  expires: Date,
-  type: TokenEnum,
+  expiredAt: Date,
   blacklisted = false
 ) {
   const tokenDoc = await tokenModel.create({
     type,
     token,
     user: userId,
-    expires,
+    expiredAt,
     blacklisted,
   });
   return tokenDoc;
@@ -46,8 +46,8 @@ async function generateAuthTokens(userId: string) {
   );
   const accessToken = generateToken(
     userId,
-    getUnixTime(accessTokenExpires),
     TokenEnum.ACCESS,
+    accessTokenExpires,
     config.jwt.secrets.auth
   );
 
@@ -57,32 +57,84 @@ async function generateAuthTokens(userId: string) {
   );
   const refreshToken = generateToken(
     userId,
-    getUnixTime(refreshTokenExpires),
     TokenEnum.REFRESH,
+    refreshTokenExpires,
     config.jwt.secrets.auth
   );
 
-  await saveToken(refreshToken, userId, refreshTokenExpires, TokenEnum.REFRESH);
+  await saveToken(TokenEnum.REFRESH, refreshToken, userId, refreshTokenExpires);
 
   return {
     access: {
-      expires: accessTokenExpires,
       token: accessToken,
+      expiredAt: accessTokenExpires,
     },
     refresh: {
-      expires: refreshTokenExpires,
       token: refreshToken,
+      expiredAt: refreshTokenExpires,
     },
   };
 }
 
-async function verifyToken(token: string, type: TokenEnum, secret: string) {
-  const payload = jwt.verify(token, secret);
+async function decodeToken(
+  token: string,
+  secret: string,
+  options?: {
+    expiredMessage?: string;
+    invalidMessage?: string;
+    failedMessage?: string;
+  }
+) {
+  return new Promise<string | jwt.JwtPayload>((resolve, reject) => {
+    jwt.verify(token, secret, (err, decoded) => {
+      if (err) {
+        if (err.name === "TokenExpiredError") {
+          return reject(
+            new ApiError(
+              httpStatus.UNAUTHORIZED,
+              options?.expiredMessage || "Token expired"
+            )
+          );
+        }
+
+        if (err.name === "JsonWebTokenError") {
+          return reject(
+            new ApiError(
+              httpStatus.UNAUTHORIZED,
+              options?.invalidMessage || "Invalid token"
+            )
+          );
+        }
+
+        return reject(
+          new ApiError(
+            httpStatus.UNAUTHORIZED,
+            options?.failedMessage || "Failed to verify token"
+          )
+        );
+      }
+
+      if (!decoded) {
+        return reject(
+          new ApiError(
+            httpStatus.UNAUTHORIZED,
+            options?.invalidMessage || "Invalid token"
+          )
+        );
+      }
+
+      resolve(decoded);
+    });
+  });
+}
+
+async function verifyToken(type: TokenEnum, token: string, secret: string) {
+  const payload = await decodeToken(token, secret);
   const tokenDoc = await tokenModel.findOne({
-    blacklisted: false,
-    token,
     type,
+    token,
     user: payload.sub,
+    blacklisted: false,
   });
 
   if (!tokenDoc) {
@@ -91,11 +143,17 @@ async function verifyToken(token: string, type: TokenEnum, secret: string) {
   return tokenDoc;
 }
 
-async function deleteTokensByUserId(userId: string, type: TokenEnum) {
+async function deleteTokensByUserId(type: TokenEnum, userId: string) {
   return await tokenModel.deleteMany({
     type,
     user: userId,
   });
 }
 
-export { generateAuthTokens, verifyToken, deleteTokensByUserId };
+export {
+  generateToken,
+  generateAuthTokens,
+  decodeToken,
+  verifyToken,
+  deleteTokensByUserId,
+};
