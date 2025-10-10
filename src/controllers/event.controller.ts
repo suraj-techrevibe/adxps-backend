@@ -314,6 +314,58 @@ const checkoutEventTickets = catchAsync(
   }
 );
 
+const reserveFreeEvent = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const eventDoc = await eventService.getEventBySlug(req.params.eventSlug);
+
+    if (!eventDoc) {
+      throw new ApiError(
+        httpStatus.NOT_FOUND,
+        "No event found with the provided slug"
+      );
+    }
+
+    if (eventDoc.isHidden) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event is archived");
+    }
+
+    if (!eventDoc.isFree) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event is not free");
+    }
+
+    if (eventDoc.isExternalEvent) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event is external");
+    }
+
+    if (eventDoc.schedule.occurrences.length === 0) {
+      throw new ApiError(
+        httpStatus.FORBIDDEN,
+        "Event doesnot have any schedule details"
+      );
+    }
+
+    if (
+      isBefore(
+        new Date(
+          eventDoc.schedule.occurrences[
+            eventDoc.schedule.occurrences.length - 1
+          ]?.end
+        ),
+        new Date()
+      )
+    ) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event has already ended");
+    }
+
+    const eventBookingDoc = await eventService.reserveFreeEvent(
+      eventDoc,
+      req.body.customer
+    );
+
+    res.status(httpStatus.OK).send(eventBookingDoc);
+  }
+);
+
 const createEventBookingByAdmin = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const eventDoc = await eventService.getEventById(req.params.eventId);
@@ -490,6 +542,7 @@ export {
   getPublicEvents,
   getPublicEventBySlug,
   checkoutEventTickets,
+  reserveFreeEvent,
   createEventBookingByAdmin,
   getEventBookings,
   getEventBookingById,

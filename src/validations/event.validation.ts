@@ -1139,6 +1139,45 @@ const checkoutEventTickets = z.object({
 
 type CheckoutEventTicketsRequest = z.infer<typeof checkoutEventTickets>;
 
+const reserveFreeEvent = z.object({
+  params: z.object({
+    eventSlug: z.string(),
+  }),
+  body: z.object({
+    customer: z.object({
+      name: z
+        .string({
+          required_error: "Customer name is required",
+          invalid_type_error: "Customer name must be string",
+        })
+        .trim()
+        .nonempty({
+          message: "Customer name must not be empty",
+        }),
+      email: z
+        .string({
+          required_error: "Customer email is required",
+          invalid_type_error: "Customer email must be string",
+        })
+        .trim()
+        .email({
+          message: "Customer email is invalid",
+        }),
+      phone: z
+        .string({
+          required_error: "Customer phone is required",
+          invalid_type_error: "Customer phone must be string",
+        })
+        .trim()
+        .nonempty({
+          message: "Customer phone must not be empty",
+        }),
+    }),
+  }),
+});
+
+type ReserveFreeEventRequest = z.infer<typeof reserveFreeEvent>;
+
 const createEventBookingByAdmin = z.object({
   params: z.object({
     eventId: z.string().refine(
@@ -1341,6 +1380,8 @@ export {
   type ChangeEventStatusByIdRequest,
   checkoutEventTickets,
   type CheckoutEventTicketsRequest,
+  reserveFreeEvent,
+  type ReserveFreeEventRequest,
   getEventBookings,
   createEventBookingByAdmin,
   type CreateEventBookingByAdminRequest,

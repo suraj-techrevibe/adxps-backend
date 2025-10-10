@@ -12,6 +12,7 @@ import {
 import {
   EventBookingByAdminCreatePayload,
   EventBookingCreatePayload,
+  FreeEventBookingCreatePayload,
 } from "../lib/types";
 import { logger } from "../utils/logger";
 import { ApiError } from "../utils/apiError";
@@ -286,6 +287,30 @@ async function createEventBookingByAdmin(
   return await eventBookingModel.create(payload);
 }
 
+async function reserveFreeEvent(
+  eventDoc: HydratedEvent,
+  customer: EventBookingCreatePayload["customer"]
+) {
+  const refNum = await getEventBookingRef();
+
+  const payload: FreeEventBookingCreatePayload = {
+    referenceNumber: refNum,
+    eventId: eventDoc.id,
+    customer,
+    payment: {
+      method: "FREE",
+      status: PaymentStatusEnum.PAID,
+    },
+    expiredAt: new Date(
+      eventDoc.schedule.occurrences[
+        eventDoc.schedule.occurrences.length - 1
+      ]?.end
+    ).toISOString(),
+  };
+
+  return await eventBookingModel.create(payload);
+}
+
 async function queryEventBookings(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
@@ -416,6 +441,7 @@ export {
   changeEventStatusById,
   updateEventTicketSales,
   createEventBooking,
+  reserveFreeEvent,
   createEventBookingByAdmin,
   queryEventBookings,
   getEventBookingById,

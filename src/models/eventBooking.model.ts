@@ -19,7 +19,7 @@ interface IEventBooking {
     email: string;
     phone: string;
   };
-  currency: string;
+  currency: string | null;
   totalAmount: number;
   totalBookingFee: number;
   tickets: IEventBookingTicket[];
@@ -105,11 +105,11 @@ const eventBookingSchema = new mongoose.Schema<IEventBooking>(
     },
     currency: {
       type: String,
-      required: true,
+      default: null,
     },
     totalAmount: {
       type: Number,
-      required: true,
+      default: 0,
     },
     totalBookingFee: {
       type: Number,
@@ -117,7 +117,7 @@ const eventBookingSchema = new mongoose.Schema<IEventBooking>(
     },
     tickets: {
       type: [eventBookingTicketSchema],
-      required: true,
+      default: [],
     },
     payment: {
       type: {

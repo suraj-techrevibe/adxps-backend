@@ -55,6 +55,21 @@ export type EventBookingByAdminCreatePayload = {
   createdBy: string;
 };
 
+export type FreeEventBookingCreatePayload = {
+  referenceNumber: string;
+  eventId: string;
+  customer: {
+    name: string;
+    email: string;
+    phone: string;
+  };
+  payment: {
+    method: string;
+    status: PaymentStatusEnum;
+  };
+  expiredAt: string;
+};
+
 export type EventBookingTicketWithQr =
   HydratedEventBooking["tickets"][number] & {
     qrUrl: string;

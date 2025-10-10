@@ -42,6 +42,13 @@ router
   );
 
 router
+  .route("/public/:eventSlug/free-reserve")
+  .post(
+    validate(eventValidation.reserveFreeEvent),
+    eventController.reserveFreeEvent
+  );
+
+router
   .route("/bookings")
   .get(
     authenticate(UserRightEnum.GET_EVENT_BOOKINGS),
