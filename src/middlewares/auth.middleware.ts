@@ -19,7 +19,6 @@ const verifyCallback =
     info: object | string | Array<string | undefined>
   ) => {
     if (err || info || !user) {
-      console.log(err);
       let isTokenExpired = false;
 
       if (

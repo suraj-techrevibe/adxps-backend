@@ -3,6 +3,7 @@ import express from "express";
 import passport from "passport";
 import httpStatus from "http-status";
 import compression from "compression";
+import cookieParser from "cookie-parser";
 import cors, { type CorsOptions } from "cors";
 import { rateLimit } from "express-rate-limit";
 
@@ -35,13 +36,15 @@ app.use("/v1/stripe", stripeRoute);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+app.use(cookieParser());
+
 app.use(xssSanitize());
 app.use(mongoSanitize());
 
 app.use(compression());
 
 const corsOptions: CorsOptions = {
-  origin: config.allowedOrigin,
+  origin: Object.values(config.clientDomains),
   methods: "GET,POST,PATCH,DELETE,OPTIONS",
   credentials: true,
 };

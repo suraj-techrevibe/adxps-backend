@@ -2,7 +2,9 @@ import express from "express";
 import httpStatus from "http-status";
 
 import { catchAsync } from "../utils/catchAsync";
+import { cookieOptions } from "../constants/cookieOptions";
 import { authService, emailService, tokenService } from "../services";
+import { ApiError } from "../utils/apiError";
 
 const signupUser = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -35,7 +37,10 @@ const loginUser = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const user = await authService.loginUser(req.body);
     const tokens = await tokenService.generateAuthTokens(user.id);
-    res.status(httpStatus.OK).send({ tokens, account: user });
+
+    res.cookie("access_token", tokens.access.token, cookieOptions);
+    res.cookie("refresh_token", tokens.refresh.token, cookieOptions);
+    res.status(httpStatus.OK).send(user);
   }
 );
 
@@ -56,14 +61,33 @@ const resetPassword = catchAsync(async (req, res) => {
 
 const refreshToken = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const tokens = await authService.refreshToken(req.body);
-    res.status(httpStatus.OK).send(tokens);
+    const token: string | undefined = req.cookies.refresh_token;
+
+    if (!token) {
+      throw new ApiError(httpStatus.BAD_REQUEST, "Token not found");
+    }
+
+    const tokens = await authService.refreshToken(token);
+
+    res.cookie("access_token", tokens.access.token, cookieOptions);
+    res.cookie("refresh_token", tokens.refresh.token, cookieOptions);
+    res.status(httpStatus.OK).send({
+      message: "Refresh token successfully",
+    });
   }
 );
 
 const logoutUser = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    await authService.logoutUser(req.body);
+    const token: string | undefined = req.cookies.refresh_token;
+
+    if (!token) {
+      throw new ApiError(httpStatus.BAD_REQUEST, "Token not found");
+    }
+
+    await authService.logoutUser(token);
+    res.clearCookie("access_token");
+    res.clearCookie("refresh_token");
     res.status(httpStatus.OK).send({
       message: "User logged out successfully",
     });

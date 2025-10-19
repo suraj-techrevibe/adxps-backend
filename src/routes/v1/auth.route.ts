@@ -44,13 +44,13 @@ router.post(
 
 router.post(
   "/refresh-token",
-  validate(authValidation.refreshToken),
+  // validate(authValidation.refreshToken),
   authController.refreshToken
 );
 
 router.post(
   "/logout",
-  validate(authValidation.logoutUser),
+  // validate(authValidation.logoutUser),
   authController.logoutUser
 );
 

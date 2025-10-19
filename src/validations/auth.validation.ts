@@ -131,25 +131,25 @@ const resetPassword = z.object({
 
 type ResetPasswordRequest = z.infer<typeof resetPassword>;
 
-const refreshToken = z.object({
-  body: z.object({
-    refreshToken: z.string({
-      message: "Refresh Token is required",
-    }),
-  }),
-});
+// const refreshToken = z.object({
+//   body: z.object({
+//     refreshToken: z.string({
+//       message: "Refresh Token is required",
+//     }),
+//   }),
+// });
 
-type RefreshTokenRequest = z.infer<typeof refreshToken>;
+// type RefreshTokenRequest = z.infer<typeof refreshToken>;
 
-const logoutUser = z.object({
-  body: z.object({
-    refreshToken: z.string({
-      message: "Refresh Token is required",
-    }),
-  }),
-});
+// const logoutUser = z.object({
+//   body: z.object({
+//     refreshToken: z.string({
+//       message: "Refresh Token is required",
+//     }),
+//   }),
+// });
 
-type LogoutUserRequest = z.infer<typeof logoutUser>;
+// type LogoutUserRequest = z.infer<typeof logoutUser>;
 
 export {
   signupUser,
@@ -164,8 +164,8 @@ export {
   type ForgotPasswordRequest,
   resetPassword,
   type ResetPasswordRequest,
-  refreshToken,
-  type RefreshTokenRequest,
-  logoutUser,
-  type LogoutUserRequest,
+  // refreshToken,
+  // type RefreshTokenRequest,
+  // logoutUser,
+  // type LogoutUserRequest,
 };

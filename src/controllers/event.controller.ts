@@ -306,8 +306,8 @@ const checkoutEventTickets = catchAsync(
     const session = await stripeService.createCheckoutSession(
       lineItems,
       metadata,
-      `${config.clientBaseUrl}/events/checkout/success`,
-      `${config.clientBaseUrl}/events/checkout/cancel`
+      `${config.clientDomains.event}/checkout/success`,
+      `${config.clientDomains.event}/checkout/cancel`
     );
 
     res.status(httpStatus.OK).send({ url: session.url });

@@ -109,12 +109,10 @@ async function resetPassword(
   ]);
 }
 
-async function refreshToken(
-  payload: authValidation.RefreshTokenRequest["body"]
-) {
+async function refreshToken(token: string) {
   const refreshTokenDoc = await tokenService.verifyToken(
     TokenEnum.REFRESH,
-    payload.refreshToken,
+    token,
     config.jwt.secrets.auth
   );
 
@@ -131,10 +129,10 @@ async function refreshToken(
   return await tokenService.generateAuthTokens(user.id);
 }
 
-async function logoutUser(payload: authValidation.LogoutUserRequest["body"]) {
+async function logoutUser(token: string) {
   const refreshTokenDoc = await tokenService.verifyToken(
     TokenEnum.REFRESH,
-    payload.refreshToken,
+    token,
     config.jwt.secrets.auth
   );
 

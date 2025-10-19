@@ -1,15 +1,19 @@
-import {
-  ExtractJwt,
-  Strategy as JwtStrategy,
-  type VerifiedCallback,
-} from "passport-jwt";
+import express from "express";
+import { Strategy as JwtStrategy, type VerifiedCallback } from "passport-jwt";
 
 import { TokenEnum } from "../lib/enums";
 import { userService } from "../services";
 import { config } from "../constants/config";
 
+function extractCookie(req: express.Request) {
+  if (req && req.cookies && req.cookies.access_token) {
+    return req.cookies.access_token;
+  }
+  return null;
+}
+
 const jwtOptions = {
-  jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+  jwtFromRequest: extractCookie,
   secretOrKey: config.jwt.secrets.auth,
 };
 
