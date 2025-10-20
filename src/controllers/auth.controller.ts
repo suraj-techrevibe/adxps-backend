@@ -86,8 +86,8 @@ const logoutUser = catchAsync(
     }
 
     await authService.logoutUser(token);
-    res.clearCookie("access_token");
-    res.clearCookie("refresh_token");
+    res.clearCookie("access_token", cookieOptions);
+    res.clearCookie("refresh_token", cookieOptions);
     res.status(httpStatus.OK).send({
       message: "User logged out successfully",
     });
