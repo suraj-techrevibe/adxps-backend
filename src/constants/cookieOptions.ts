@@ -10,6 +10,7 @@ const cookieOptions: CookieOptions = {
   sameSite: isProd ? "none" : "lax",
   domain: config.cookieDomain,
   path: "/",
+  maxAge: config.jwt.refreshExpirationDays * 24 * 60 * 60 * 1000,
 };
 
 export { cookieOptions };
