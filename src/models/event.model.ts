@@ -2,7 +2,7 @@ import slugify from "slugify";
 import mongoose, { HydratedDocument } from "mongoose";
 
 import { paginate, toJSON } from "../plugins";
-import { EventCategoryEnum } from "../lib/enums";
+import { EventCategoryEnum, EventStatusEnum } from "../lib/enums";
 import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface IEventVenue {
@@ -72,7 +72,7 @@ interface IEvent {
   redirectLink: string | null;
   hightlightText: string;
   isFeatured: boolean;
-  isHidden: boolean;
+  status: EventStatusEnum;
 }
 
 interface IEventModel extends mongoose.Model<IEvent & ITimestamps> {
@@ -328,9 +328,10 @@ const eventSchema = new mongoose.Schema<IEvent>(
       type: Boolean,
       default: false,
     },
-    isHidden: {
-      type: Boolean,
-      default: false,
+    status: {
+      type: String,
+      enum: Object.values(EventStatusEnum),
+      default: EventStatusEnum.DRAFT,
     },
   },
   {
