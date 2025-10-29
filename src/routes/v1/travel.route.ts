@@ -68,4 +68,12 @@ router
     travelController.updateTravelFlightDeal
   );
 
+router
+  .route("/flight-deals/:flightDealId/status")
+  .patch(
+    authenticate(UserRightEnum.MANAGE_FLIGHT_DEALS),
+    validate(travelValidation.changeTravelFlightDealStatus),
+    travelController.changeTravelFlightDealStatus
+  );
+
 export default router;

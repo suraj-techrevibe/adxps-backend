@@ -441,9 +441,6 @@ const createTravelFlightDeal = z.object({
       .url({
         message: "Cover must be url",
       }),
-    status: z.nativeEnum(FlightDealStatusEnum, {
-      message: "Status is invalid",
-    }),
     order: z
       .number({
         message: "Order is required",
@@ -548,11 +545,6 @@ const updateTravelFlightDeal = z.object({
         message: "Cover must be url",
       })
       .optional(),
-    status: z
-      .nativeEnum(FlightDealStatusEnum, {
-        message: "Status is invalid",
-      })
-      .optional(),
     order: z
       .number({
         message: "Order must be number",
@@ -570,6 +562,28 @@ const updateTravelFlightDeal = z.object({
 });
 
 type UpdateTravelFlightDealRequest = z.infer<typeof updateTravelFlightDeal>;
+
+const changeTravelFlightDealStatus = z.object({
+  params: z.object({
+    flightDealId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "FlightDealId is invalid",
+      }
+    ),
+  }),
+  body: z.object({
+    status: z.nativeEnum(FlightDealStatusEnum, {
+      message: "Status is invalid",
+    }),
+  }),
+});
+
+type ChangeTravelFlightDealStatusRequest = z.infer<
+  typeof changeTravelFlightDealStatus
+>;
 
 export {
   createTravelFlightBooking,
@@ -590,4 +604,6 @@ export {
   type CreateTravelFlightDealRequest,
   updateTravelFlightDeal,
   type UpdateTravelFlightDealRequest,
+  changeTravelFlightDealStatus,
+  type ChangeTravelFlightDealStatusRequest,
 };

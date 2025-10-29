@@ -144,6 +144,22 @@ const updateTravelFlightDeal = catchAsync(
   }
 );
 
+const changeTravelFlightDealStatus = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const travelFlightDeal =
+      await travelService.changeTravelFlightDealStatusById(
+        req.params.flightDealId,
+        req.body
+      );
+
+    if (!travelFlightDeal) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No flight deal found");
+    }
+
+    res.status(httpStatus.OK).send(travelFlightDeal);
+  }
+);
+
 export {
   createTravelFlightBooking,
   createTravelPackageBooking,
@@ -154,4 +170,5 @@ export {
   getPublicTravelFlightDeal,
   createTravelFlightDeal,
   updateTravelFlightDeal,
+  changeTravelFlightDealStatus,
 };

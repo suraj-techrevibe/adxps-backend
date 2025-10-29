@@ -125,6 +125,15 @@ async function updateTravelFlightDealById(
   });
 }
 
+async function changeTravelFlightDealStatusById(
+  id: string,
+  payload: travelValidation.ChangeTravelFlightDealStatusRequest["body"]
+) {
+  return await travelFlightDealModel.findByIdAndUpdate(id, payload, {
+    new: true,
+  });
+}
+
 export {
   createTravelFlightBooking,
   createTravelPackageBooking,
@@ -132,4 +141,5 @@ export {
   getTravelFlightDealById,
   createTravelFlightDeal,
   updateTravelFlightDealById,
+  changeTravelFlightDealStatusById,
 };
