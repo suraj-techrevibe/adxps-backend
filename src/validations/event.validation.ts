@@ -5,6 +5,7 @@ import { isAfter, isBefore } from "date-fns";
 import {
   EventBookingTicketStatusEnum,
   EventCategoryEnum,
+  EventStatusEnum,
   PaymentStatusEnum,
 } from "../lib/enums";
 
@@ -526,11 +527,17 @@ const getEvents = z.object({
       })
       .transform((val) => val === "true")
       .optional(),
-    isHidden: z
-      .enum(["true", "false"], {
-        invalid_type_error: "IsHidden must be boolean",
-      })
-      .transform((val) => val === "true")
+    status: z
+      .union([
+        z.nativeEnum(EventStatusEnum, {
+          invalid_type_error: "Status is invalid",
+        }),
+        z.array(
+          z.nativeEnum(EventStatusEnum, {
+            invalid_type_error: "Status is invalid",
+          })
+        ),
+      ])
       .optional(),
   }),
 });
@@ -1089,20 +1096,33 @@ const changeEventStatusById = z.object({
     ),
   }),
   body: z.object({
-    isHidden: z
-      .boolean({
-        invalid_type_error: "IsHidden must be boolean",
-      })
-      .optional(),
-    isFeatured: z
-      .boolean({
-        invalid_type_error: "IsFeatured must be boolean",
-      })
-      .optional(),
+    status: z.nativeEnum(EventStatusEnum, {
+      message: "Status is invalid",
+    }),
   }),
 });
 
 type ChangeEventStatusByIdRequest = z.infer<typeof changeEventStatusById>;
+
+const featureEventById = z.object({
+  params: z.object({
+    eventId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "EventId is invalid",
+      }
+    ),
+  }),
+  body: z.object({
+    isFeatured: z.boolean({
+      invalid_type_error: "IsFeatured must be boolean",
+    }),
+  }),
+});
+
+type FeatureEventByIdRequest = z.infer<typeof featureEventById>;
 
 const checkoutEventTickets = z.object({
   params: z.object({
@@ -1378,6 +1398,8 @@ export {
   type GetPublishedEventBySlugRequest,
   changeEventStatusById,
   type ChangeEventStatusByIdRequest,
+  featureEventById,
+  type FeatureEventByIdRequest,
   checkoutEventTickets,
   type CheckoutEventTicketsRequest,
   reserveFreeEvent,

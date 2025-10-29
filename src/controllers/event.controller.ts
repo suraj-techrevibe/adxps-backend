@@ -3,6 +3,11 @@ import express from "express";
 import { isBefore } from "date-fns";
 import httpStatus from "http-status";
 
+import {
+  EventStatusEnum,
+  PaymentActionEnum,
+  EventBookingTicketStatusEnum,
+} from "../lib/enums";
 import { logger } from "../utils/logger";
 import { HydratedUser } from "../models";
 import { config } from "../constants/config";
@@ -11,7 +16,6 @@ import { eventValidation } from "../validations";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
 import { eventService, stripeService } from "../services";
-import { EventBookingTicketStatusEnum, PaymentActionEnum } from "../lib/enums";
 
 const createEvent = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -26,7 +30,7 @@ const getEvents = catchAsync(
       "keywords",
       "categories",
       "isFeatured",
-      "isHidden",
+      "status",
     ]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
@@ -50,12 +54,16 @@ const getEvents = catchAsync(
       andQueries.push({ categories: { $in: categories } });
     }
 
-    if (typeof filters.isFeatured === "boolean") {
-      andQueries.push({ isFeatured: filters.isFeatured });
+    if (filters.status) {
+      const status = Array.isArray(filters.status)
+        ? filters.status
+        : filters.status.split(",");
+
+      andQueries.push({ status: { $in: status } });
     }
 
-    if (typeof filters.isHidden === "boolean") {
-      andQueries.push({ isHidden: filters.isFeatured });
+    if (typeof filters.isFeatured === "boolean") {
+      andQueries.push({ isFeatured: filters.isFeatured });
     }
 
     const filterQueries =
@@ -103,6 +111,21 @@ const changeEventStatusById = catchAsync(
   }
 );
 
+const featureEventById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const eventDoc = await eventService.featureEventById(
+      req.params.eventId,
+      req.body
+    );
+
+    if (!eventDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No event found");
+    }
+
+    res.status(httpStatus.OK).send(eventDoc);
+  }
+);
+
 const getPublicEvents = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const filters = filterObject(req.query, [
@@ -114,7 +137,7 @@ const getPublicEvents = catchAsync(
     ]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
-    const andQueries: any[] = [{ isHidden: false }];
+    const andQueries: any[] = [{ status: EventStatusEnum.PUBLISHED }];
 
     if (filters.keywords) {
       andQueries.push({
@@ -181,8 +204,8 @@ const getPublicEventBySlug = catchAsync(
       );
     }
 
-    if (eventDoc.isHidden) {
-      throw new ApiError(httpStatus.FORBIDDEN, "Event is archived");
+    if (eventDoc.status !== EventStatusEnum.PUBLISHED) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event is not published");
     }
 
     res.status(httpStatus.OK).send(eventDoc);
@@ -202,8 +225,8 @@ const checkoutEventTickets = catchAsync(
       );
     }
 
-    if (eventDoc.isHidden) {
-      throw new ApiError(httpStatus.FORBIDDEN, "Event is archived");
+    if (eventDoc.status !== EventStatusEnum.PUBLISHED) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event is not published");
     }
 
     if (eventDoc.isFree) {
@@ -325,8 +348,8 @@ const reserveFreeEvent = catchAsync(
       );
     }
 
-    if (eventDoc.isHidden) {
-      throw new ApiError(httpStatus.FORBIDDEN, "Event is archived");
+    if (eventDoc.status !== EventStatusEnum.PUBLISHED) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event is not published");
     }
 
     if (!eventDoc.isFree) {
@@ -377,8 +400,8 @@ const createEventBookingByAdmin = catchAsync(
       );
     }
 
-    if (eventDoc.isHidden) {
-      throw new ApiError(httpStatus.FORBIDDEN, "Event is archived");
+    if (eventDoc.status !== EventStatusEnum.PUBLISHED) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event is not published");
     }
 
     if (eventDoc.isFree) {
@@ -539,6 +562,7 @@ export {
   getEventById,
   updateEventById,
   changeEventStatusById,
+  featureEventById,
   getPublicEvents,
   getPublicEventBySlug,
   checkoutEventTickets,

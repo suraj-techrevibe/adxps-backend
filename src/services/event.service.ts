@@ -17,7 +17,11 @@ import {
 import { logger } from "../utils/logger";
 import { ApiError } from "../utils/apiError";
 import { eventValidation } from "../validations";
-import { EventBookingTicketStatusEnum, PaymentStatusEnum } from "../lib/enums";
+import {
+  EventBookingTicketStatusEnum,
+  EventStatusEnum,
+  PaymentStatusEnum,
+} from "../lib/enums";
 
 async function createEvent(
   payload: eventValidation.CreateEventRequest["body"]
@@ -93,6 +97,21 @@ async function updateEventById(
 async function changeEventStatusById(
   id: string,
   payload: eventValidation.ChangeEventStatusByIdRequest["body"]
+) {
+  let formattedPayload: any = { ...payload };
+
+  if (payload.status !== EventStatusEnum.PUBLISHED) {
+    formattedPayload.isFeatured = false;
+  }
+
+  return await eventModel.findByIdAndUpdate(id, formattedPayload, {
+    new: true,
+  });
+}
+
+async function featureEventById(
+  id: string,
+  payload: eventValidation.FeatureEventByIdRequest["body"]
 ) {
   return await eventModel.findByIdAndUpdate(id, payload, {
     new: true,
@@ -439,6 +458,7 @@ export {
   getEventById,
   updateEventById,
   changeEventStatusById,
+  featureEventById,
   updateEventTicketSales,
   createEventBooking,
   reserveFreeEvent,

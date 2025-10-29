@@ -70,7 +70,7 @@ const eventDoc = {
   isExternalEvent: false,
   redirectLink: null,
   isFeatured: true,
-  isHidden: false,
+  status: "PUBLISHED",
   guests: [
     {
       name: "Mich Ley",

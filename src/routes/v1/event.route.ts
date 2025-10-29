@@ -110,6 +110,14 @@ router
   );
 
 router
+  .route("/:eventId/feature")
+  .patch(
+    authenticate(UserRightEnum.MANAGE_EVENTS),
+    validate(eventValidation.featureEventById),
+    eventController.featureEventById
+  );
+
+router
   .route("/:eventId/bookings")
   .post(
     authenticate(UserRightEnum.MANAGE_EVENT_BOOKINGS),
