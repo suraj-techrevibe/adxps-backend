@@ -317,6 +317,63 @@ const getTravelFlightDeal = z.object({
 
 type GetTravelFlightDealRequest = z.infer<typeof getTravelFlightDeal>;
 
+const getPublicTravelFlightDeals = z.object({
+  query: z.object({
+    limit: z.coerce
+      .number({
+        message: "Limit must be number",
+      })
+      .optional(),
+    page: z.coerce
+      .number({
+        message: "Page must be number",
+      })
+      .optional(),
+    sortBy: z.string().optional(),
+    travelType: z
+      .union([
+        z.nativeEnum(TravelTypeEnum, { message: "Travel type is invalid" }),
+        z.array(
+          z.nativeEnum(TravelTypeEnum, { message: "Travel type is invalid" })
+        ),
+      ])
+      .optional(),
+    ticketCategory: z
+      .union([
+        z.nativeEnum(TicketCategoryEnum, {
+          message: "Ticket category is invalid",
+        }),
+        z.array(
+          z.nativeEnum(TicketCategoryEnum, {
+            message: "Ticket category is invalid",
+          })
+        ),
+      ])
+      .optional(),
+  }),
+});
+
+type GetPublicTravelFlightDealsRequest = z.infer<
+  typeof getPublicTravelFlightDeals
+>;
+
+const getPublicTravelFlightDeal = z.object({
+  params: z.object({
+    flightDealId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "FlightDealId is invalid",
+      }
+    ),
+  }),
+});
+
+type GetPublicTravelFlightDealRequest = z.infer<
+  typeof getPublicTravelFlightDeal
+>;
+
 const createTravelFlightDeal = z.object({
   body: z.object({
     airlines: z
@@ -525,6 +582,10 @@ export {
   type GetTravelFlightDealsRequest,
   getTravelFlightDeal,
   type GetTravelFlightDealRequest,
+  getPublicTravelFlightDeals,
+  type GetPublicTravelFlightDealsRequest,
+  getPublicTravelFlightDeal,
+  type GetPublicTravelFlightDealRequest,
   createTravelFlightDeal,
   type CreateTravelFlightDealRequest,
   updateTravelFlightDeal,

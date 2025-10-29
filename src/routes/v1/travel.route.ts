@@ -1,9 +1,9 @@
 import express from "express";
 
+import { UserRightEnum } from "../../lib/enums";
 import { travelController } from "../../controllers";
 import { travelValidation } from "../../validations";
 import { validate, authenticate } from "../../middlewares";
-import { UserRightEnum } from "../../lib/enums";
 
 const router = express.Router();
 
@@ -31,6 +31,7 @@ router
 router
   .route("/flight-deals")
   .get(
+    authenticate(UserRightEnum.GET_FLIGHT_DEALS),
     validate(travelValidation.getTravelFlightDeals),
     travelController.getTravelFlightDeals
   )
@@ -41,8 +42,23 @@ router
   );
 
 router
+  .route("/flight-deals/public")
+  .get(
+    validate(travelValidation.getPublicTravelFlightDeals),
+    travelController.getPublicTravelFlightDeals
+  );
+
+router
+  .route("/flight-deals/public/:flightDealId")
+  .get(
+    validate(travelValidation.getPublicTravelFlightDeal),
+    travelController.getPublicTravelFlightDeal
+  );
+
+router
   .route("/flight-deals/:flightDealId")
   .get(
+    authenticate(UserRightEnum.GET_FLIGHT_DEALS),
     validate(travelValidation.getTravelFlightDeal),
     travelController.getTravelFlightDeal
   )

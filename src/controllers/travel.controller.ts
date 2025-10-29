@@ -9,6 +9,7 @@ import {
 } from "../services";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
+import { FlightDealStatusEnum } from "../lib/enums";
 import { filterObject } from "../utils/filterObject";
 
 const createTravelFlightBooking = catchAsync(
@@ -89,6 +90,36 @@ const getTravelFlightDeal = catchAsync(
   }
 );
 
+const getPublicTravelFlightDeals = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    let filter = filterObject(req.query, ["travelType", "ticketCategory"]);
+    filter = { ...filter, status: FlightDealStatusEnum.PUBLISHED };
+
+    const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+
+    const result = await travelService.queryTravelFlightDeals(filter, options);
+    res.status(httpStatus.OK).send(result);
+  }
+);
+
+const getPublicTravelFlightDeal = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const travelFlightDeal = await travelService.getTravelFlightDealById(
+      req.params.flightDealId
+    );
+
+    if (!travelFlightDeal) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No flight deal found");
+    }
+
+    if (travelFlightDeal.status !== FlightDealStatusEnum.PUBLISHED) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Flight is not published");
+    }
+
+    res.status(httpStatus.OK).send(travelFlightDeal);
+  }
+);
+
 const createTravelFlightDeal = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const travelFlightDeal = await travelService.createTravelFlightDeal(
@@ -118,7 +149,9 @@ export {
   createTravelPackageBooking,
   submitTravelContact,
   getTravelFlightDeals,
+  getTravelFlightDeal,
+  getPublicTravelFlightDeals,
+  getPublicTravelFlightDeal,
   createTravelFlightDeal,
   updateTravelFlightDeal,
-  getTravelFlightDeal,
 };
