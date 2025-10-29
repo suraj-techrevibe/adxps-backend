@@ -82,7 +82,7 @@ const travelFlightDealSchema = new mongoose.Schema<ITravelFlightDeal>(
     status: {
       type: String,
       enum: Object.values(FlightDealStatusEnum),
-      default: FlightDealStatusEnum.PUBLISHED,
+      default: FlightDealStatusEnum.DRAFT,
     },
     order: {
       type: Number,
