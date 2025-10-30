@@ -14,14 +14,14 @@ import {
   EventBookingCreatePayload,
   FreeEventBookingCreatePayload,
 } from "../lib/types";
-import { logger } from "../utils/logger";
-import { ApiError } from "../utils/apiError";
-import { eventValidation } from "../validations";
 import {
   EventBookingTicketStatusEnum,
   EventStatusEnum,
   PaymentStatusEnum,
 } from "../lib/enums";
+import { logger } from "../utils/logger";
+import { ApiError } from "../utils/apiError";
+import { eventValidation } from "../validations";
 
 async function createEvent(
   payload: eventValidation.CreateEventRequest["body"]
@@ -98,7 +98,7 @@ async function changeEventStatusById(
   id: string,
   payload: eventValidation.ChangeEventStatusByIdRequest["body"]
 ) {
-  let formattedPayload: any = { ...payload };
+  const formattedPayload: any = { ...payload };
 
   if (payload.status !== EventStatusEnum.PUBLISHED) {
     formattedPayload.isFeatured = false;
