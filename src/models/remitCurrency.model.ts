@@ -3,14 +3,19 @@ import mongoose, { HydratedDocument } from "mongoose";
 import { paginate, toJSON } from "../plugins";
 import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
+interface ICurrencyConversion {
+  target: string;
+  rate: number;
+  fee: number;
+  isDefault: boolean;
+}
+
 interface IRemitCurrency {
   code: string;
-  rate: number;
-  countryCode: string;
-  isBaseCurrency: boolean;
-  isConversionRestricted: boolean;
-  allowedTargetCurrencies: string[];
-  conversionFees: Record<string, number>;
+  country: string;
+  isConversionAllowed: boolean;
+  conversions: ICurrencyConversion[];
+  isDefault: boolean;
 }
 
 interface IRemitCurrencyModel
@@ -32,6 +37,31 @@ interface IRemitCurrencyModel
   ) => Promise<IRemitCurrency & ITimestamps & { id: string }>;
 }
 
+const currencyConversionSchema = new mongoose.Schema<ICurrencyConversion>(
+  {
+    target: {
+      type: String,
+      required: true,
+    },
+    rate: {
+      type: Number,
+      required: true,
+    },
+    fee: {
+      type: Number,
+      required: true,
+    },
+    isDefault: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  {
+    _id: false,
+    versionKey: false,
+  }
+);
+
 const remitCurrencySchema = new mongoose.Schema<IRemitCurrency>(
   {
     code: {
@@ -39,31 +69,22 @@ const remitCurrencySchema = new mongoose.Schema<IRemitCurrency>(
       unique: true,
       required: true,
     },
-    rate: {
-      type: Number,
-      required: true,
-    },
-    countryCode: {
+    country: {
       type: String,
       unique: true,
       required: true,
     },
-    isBaseCurrency: {
+    isConversionAllowed: {
       type: Boolean,
       default: false,
     },
-    isConversionRestricted: {
-      type: Boolean,
-      default: false,
-    },
-    allowedTargetCurrencies: {
-      type: [String],
+    conversions: {
+      type: [currencyConversionSchema],
       default: [],
     },
-    conversionFees: {
-      type: Map,
-      of: Number,
-      default: { default: 0 },
+    isDefault: {
+      type: Boolean,
+      default: false,
     },
   },
   {
@@ -90,7 +111,7 @@ remitCurrencySchema.static(
   "isCountryCodeTaken",
   async function (countryCode: string, excludeCurrencyId: string) {
     const currency: IRemitCurrency | null = await this.findOne({
-      countryCode,
+      country: countryCode,
       _id: { $ne: excludeCurrencyId },
     });
     return !!currency;

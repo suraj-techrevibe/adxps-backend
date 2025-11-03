@@ -15,16 +15,26 @@ const createRemitCurrency = catchAsync(
 
 const getRemitCurrencies = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const filters = filterObject(req.query, ["code"]);
+    const filters = filterObject(req.query, ["code", "excludeCode"]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
+    const codeFilter: any = {};
+
+    if (filters.code) {
+      codeFilter.$regex = filters.code;
+      codeFilter.$options = "i";
+    }
+
+    if (filters.excludeCode) {
+      codeFilter.$ne = filters.excludeCode;
+    }
+
+    const actualFilters = Object.keys(codeFilter).length
+      ? { code: codeFilter }
+      : {};
+
     const result = await remitService.queryRemitCurrencies(
-      {
-        ...filters,
-        code: filters.code
-          ? { $regex: filters.code, $options: "i" }
-          : undefined,
-      },
+      actualFilters,
       options
     );
     res.status(httpStatus.OK).send(result);

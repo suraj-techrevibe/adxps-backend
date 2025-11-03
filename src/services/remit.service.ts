@@ -15,26 +15,8 @@ async function getRemitCurrencyById(id: string) {
   return await remitCurrencyModel.findById(id);
 }
 
-async function checkAllowedTargetCurrenciesExist(currencies: string[]) {
+async function checkTargetCurrenciesExist(currencies: string[]) {
   if (!currencies || currencies.length === 0) return;
-
-  const count = await remitCurrencyModel.countDocuments({
-    code: { $in: currencies },
-  });
-
-  if (count !== currencies.length) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "One or more target currencies are invalid"
-    );
-  }
-}
-
-async function checkIfConversionFeesValid(fees: Record<string, number>) {
-  const feeKeys = Object.keys(fees);
-  const currencies = feeKeys.filter((k) => k !== "default");
-
-  if (currencies.length === 0) return;
 
   const count = await remitCurrencyModel.countDocuments({
     code: { $in: currencies },
@@ -55,33 +37,27 @@ async function createRemitCurrency(
     throw new ApiError(httpStatus.BAD_REQUEST, "Currency code already taken");
   }
 
-  if (await remitCurrencyModel.isCountryCodeTaken(payload.countryCode)) {
+  if (await remitCurrencyModel.isCountryCodeTaken(payload.country)) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Country code already taken");
   }
 
-  if (payload.isConversionRestricted) {
-    await checkAllowedTargetCurrenciesExist(
-      payload.allowedTargetCurrencies ?? []
-    );
+  if (payload.isConversionAllowed) {
+    const targets = payload.conversions
+      ? payload.conversions.map((conv) => conv.target)
+      : [];
+
+    await checkTargetCurrenciesExist(targets);
   }
 
-  if (payload.conversionFees) {
-    await checkIfConversionFeesValid(payload.conversionFees ?? {});
-  }
-
-  if (payload.isBaseCurrency) {
+  if (payload.isDefault) {
     await remitCurrencyModel.updateMany(
-      { isBaseCurrency: true },
-      { isBaseCurrency: false }
+      { isDefault: true },
+      { isDefault: false }
     );
   }
 
   return await remitCurrencyModel.create({
     ...payload,
-    rate: payload.isBaseCurrency ? 1 : payload.rate,
-    allowedTargetCurrencies: payload.isConversionRestricted
-      ? payload.allowedTargetCurrencies
-      : [],
   });
 }
 
@@ -106,38 +82,32 @@ async function updateRemitCurrencyById(
   }
 
   if (
-    payload.countryCode &&
+    payload.country &&
     (await remitCurrencyModel.isCountryCodeTaken(
-      payload.countryCode,
+      payload.country,
       currencyInfo.id
     ))
   ) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Country code already taken");
   }
 
-  if (payload.isConversionRestricted) {
-    await checkAllowedTargetCurrenciesExist(
-      payload.allowedTargetCurrencies ?? []
-    );
+  if (payload.isConversionAllowed) {
+    const targets = payload.conversions
+      ? payload.conversions.map((conv) => conv.target)
+      : [];
+
+    await checkTargetCurrenciesExist(targets);
   }
 
-  if (payload.conversionFees) {
-    await checkIfConversionFeesValid(payload.conversionFees ?? {});
-  }
-
-  if (payload.isBaseCurrency) {
+  if (payload.isDefault) {
     await remitCurrencyModel.updateMany(
-      { isBaseCurrency: true },
-      { isBaseCurrency: false }
+      { isDefault: true },
+      { isDefault: false }
     );
   }
 
   Object.assign(currencyInfo, {
     ...payload,
-    rate: payload.isBaseCurrency ? 1 : payload.rate,
-    allowedTargetCurrencies: payload.isConversionRestricted
-      ? payload.allowedTargetCurrencies
-      : [],
   });
   await currencyInfo.save();
   return currencyInfo;
@@ -151,14 +121,14 @@ async function deleteRemitCurrencyById(id: string) {
   }
 
   await remitCurrencyModel.updateMany(
-    { allowedTargetCurrencies: currencyInfo.code },
-    { $pull: { allowedTargetCurrencies: currencyInfo.code } }
+    {
+      "conversions.target": currencyInfo.code,
+    },
+    {
+      $pull: { conversions: { target: currencyInfo.code } },
+    }
   );
 
-  await remitCurrencyModel.updateMany(
-    { [`conversionFees.${currencyInfo.code}`]: { $exists: true } },
-    { $unset: { [`conversionFees.${currencyInfo.code}`]: "" } }
-  );
   await currencyInfo.deleteOne();
   return currencyInfo;
 }
