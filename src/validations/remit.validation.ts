@@ -38,15 +38,15 @@ const createRemitCurrency = z.object({
                 invalid_type_error: "Currency rate must be number",
               })
               .gt(0, {
-                message: "Currency rate must be greater than 0.",
+                message: "Currency rate must be greater than 0",
               }),
             fee: z
               .number({
                 required_error: "Currency fee is required",
                 invalid_type_error: "Currency fee must be number",
               })
-              .gt(0, {
-                message: "Currency fee must be greater than 0.",
+              .gte(0, {
+                message: "Currency fee must not be less than 0",
               }),
             isDefault: z
               .boolean({
@@ -195,15 +195,15 @@ const updateRemitCurrency = z.object({
                 invalid_type_error: "Currency rate must be number",
               })
               .gt(0, {
-                message: "Currency rate must be greater than 0.",
+                message: "Currency rate must be greater than 0",
               }),
             fee: z
               .number({
                 required_error: "Currency fee is required",
                 invalid_type_error: "Currency fee must be number",
               })
-              .gt(0, {
-                message: "Currency fee must be greater than 0.",
+              .gte(0, {
+                message: "Currency fee must not be less than 0",
               }),
             isDefault: z
               .boolean({
