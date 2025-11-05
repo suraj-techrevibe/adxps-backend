@@ -48,6 +48,14 @@ const createRemitCurrency = z.object({
               .gte(0, {
                 message: "Currency fee must not be less than 0",
               }),
+            defaultAmount: z
+              .number({
+                required_error: "Default amount is required",
+                invalid_type_error: "Default amount must be number",
+              })
+              .gte(0, {
+                message: "Default amount must not be less than 0",
+              }),
             isDefault: z
               .boolean({
                 invalid_type_error: "IsDefault must be boolean",
@@ -204,6 +212,14 @@ const updateRemitCurrency = z.object({
               })
               .gte(0, {
                 message: "Currency fee must not be less than 0",
+              }),
+            defaultAmount: z
+              .number({
+                required_error: "Default amount is required",
+                invalid_type_error: "Default amount must be number",
+              })
+              .gte(0, {
+                message: "Default amount must not be less than 0",
               }),
             isDefault: z
               .boolean({

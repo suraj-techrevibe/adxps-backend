@@ -7,6 +7,7 @@ interface ICurrencyConversion {
   target: string;
   rate: number;
   fee: number;
+  defaultAmount: number;
   isDefault: boolean;
 }
 
@@ -48,6 +49,10 @@ const currencyConversionSchema = new mongoose.Schema<ICurrencyConversion>(
       required: true,
     },
     fee: {
+      type: Number,
+      required: true,
+    },
+    defaultAmount: {
       type: Number,
       required: true,
     },
