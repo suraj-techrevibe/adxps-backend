@@ -10,6 +10,7 @@ const router = express.Router();
 router
   .route("/currencies")
   .get(
+    authenticate(UserRightEnum.GET_CURRENCIES),
     validate(remitValidation.getRemitCurrencies),
     remitController.getRemitCurrencies
   )
@@ -20,8 +21,23 @@ router
   );
 
 router
+  .route("/currencies/public")
+  .get(
+    validate(remitValidation.getPublicRemitCurrencies),
+    remitController.getPublicRemitCurrencies
+  );
+
+router
+  .route("/currencies/public/:currencyId")
+  .get(
+    validate(remitValidation.getPublicRemitCurrency),
+    remitController.getPublicRemitCurrency
+  );
+
+router
   .route("/currencies/:currencyId")
   .get(
+    authenticate(UserRightEnum.GET_CURRENCIES),
     validate(remitValidation.getRemitCurrency),
     remitController.getRemitCurrency
   )

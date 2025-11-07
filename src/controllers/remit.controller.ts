@@ -55,6 +55,36 @@ const getRemitCurrency = catchAsync(
   }
 );
 
+const getPublicRemitCurrencies = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+
+    const result = await remitService.queryRemitCurrencies({}, options);
+    res.status(httpStatus.OK).send(result);
+  }
+);
+
+const getPublicRemitCurrency = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const currencyInfo = await remitService.getRemitCurrencyById(
+      req.params.currencyId
+    );
+
+    if (!currencyInfo) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No currency found");
+    }
+
+    if (!currencyInfo.isConversionAllowed) {
+      throw new ApiError(
+        httpStatus.FORBIDDEN,
+        "Conversion for this currency is forbidden"
+      );
+    }
+
+    res.status(httpStatus.OK).send(currencyInfo);
+  }
+);
+
 const updateRemitCurrency = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const currencyInfo = await remitService.updateRemitCurrencyById(
@@ -78,6 +108,8 @@ export {
   createRemitCurrency,
   getRemitCurrencies,
   getRemitCurrency,
+  getPublicRemitCurrencies,
+  getPublicRemitCurrency,
   updateRemitCurrency,
   deleteRemitCurrency,
 };

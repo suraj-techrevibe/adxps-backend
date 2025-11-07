@@ -121,6 +121,39 @@ const createRemitCurrency = z.object({
 
 type CreateRemitCurrencyRequest = z.infer<typeof createRemitCurrency>;
 
+const getPublicRemitCurrencies = z.object({
+  query: z.object({
+    limit: z.coerce
+      .number({
+        message: "Limit must be number",
+      })
+      .optional(),
+    page: z.coerce
+      .number({
+        message: "Page must be number",
+      })
+      .optional(),
+    sortBy: z.string().optional(),
+  }),
+});
+
+type GetPublicRemitCurrenciesRequest = z.infer<typeof getPublicRemitCurrencies>;
+
+const getPublicRemitCurrency = z.object({
+  params: z.object({
+    currencyId: z.string().refine(
+      (val) => {
+        return mongoose.isValidObjectId(val);
+      },
+      {
+        message: "CurrencyId is invalid",
+      }
+    ),
+  }),
+});
+
+type GetPublicRemitCurrencyRequest = z.infer<typeof getPublicRemitCurrency>;
+
 const getRemitCurrencies = z.object({
   query: z.object({
     limit: z.coerce
@@ -308,6 +341,10 @@ export {
   type GetRemitCurrenciesRequest,
   getRemitCurrency,
   type GetRemitCurrencyRequest,
+  getPublicRemitCurrencies,
+  type GetPublicRemitCurrenciesRequest,
+  getPublicRemitCurrency,
+  type GetPublicRemitCurrencyRequest,
   updateRemitCurrency,
   type UpdateRemitCurrencyRequest,
   deleteRemitCurrency,
