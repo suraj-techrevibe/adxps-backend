@@ -4,7 +4,8 @@ const dispatchInquiry = z.object({
   body: z.object({
     firstName: z
       .string({
-        message: "First name is required",
+        required_error: "First name is required",
+        invalid_type_error: "First name must be string",
       })
       .trim()
       .min(2, {
@@ -12,7 +13,8 @@ const dispatchInquiry = z.object({
       }),
     lastName: z
       .string({
-        message: "Last name is required",
+        required_error: "Last name is required",
+        invalid_type_error: "Last name must be string",
       })
       .trim()
       .min(2, {
@@ -23,14 +25,24 @@ const dispatchInquiry = z.object({
     }),
     email: z
       .string({
-        message: "Email is required",
+        required_error: "Email is required",
+        invalid_type_error: "Email must be string",
       })
       .email({
         message: "Email is invalid",
       }),
+    purpose: z
+      .string({
+        required_error: "Purpose is required",
+        invalid_type_error: "Purpose must be string",
+      })
+      .nonempty({
+        message: "Purpose must not be empty",
+      }),
     notes: z
       .string({
-        message: "Notes is required",
+        required_error: "Notes is required",
+        invalid_type_error: "Notes must be string",
       })
       .trim()
       .min(25, {

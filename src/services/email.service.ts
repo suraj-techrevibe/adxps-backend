@@ -307,7 +307,7 @@ async function sendInquiryEmail(
       address: config.emails.inquiry.from,
     };
     const to = config.emails.inquiry.to;
-    const subject = `General Inquiry Summary - ${inquiryInfo.firstName} ${inquiryInfo.lastName}`;
+    const subject = `Inquiry Summary - ${inquiryInfo.firstName} ${inquiryInfo.lastName}`;
     const html = getEmailTemplate(
       EmailTypeEnum.GENERAL_INQUIRY_EMAIL,
       inquiryInfo

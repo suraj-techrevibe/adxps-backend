@@ -15,8 +15,17 @@
       body {
         color: black;
         background-color: #ffffff;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-          Roboto, Oxygen, Ubuntu, Cantarell, "Inter", "Helvetica Neue",
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          Oxygen,
+          Ubuntu,
+          Cantarell,
+          "Inter",
+          "Helvetica Neue",
           sans-serif;
         padding: 0px 12px;
       }
@@ -47,9 +56,9 @@
       <tbody>
         <tr>
           <td>
-            <h1>General Inquiry Summary</h1>
+            <h1>Inquiry Summary</h1>
             <p>
-              A general inquiry form has been successfully submitted by
+              An inquiry form has been successfully submitted by
               <strong>{{firstName}} {{lastName}}</strong>. Please find the
               complete submission details below.
             </p>
@@ -82,6 +91,10 @@
         <tr>
           <td>Email</td>
           <td style="text-align: right">{{email}}</td>
+        </tr>
+        <tr>
+          <td>Purpose</td>
+          <td style="text-align: right">{{purpose}}</td>
         </tr>
       </tbody>
     </table>
