@@ -14,3 +14,4 @@ export * from "./paymentStatus.enum";
 export * from "./userRight.enum";
 export * from "./userRole.enum";
 export * from "./eventStatus.enum";
+export * from "./testimonialStatus.enum";

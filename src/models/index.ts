@@ -12,3 +12,4 @@ export * from "./travelFlightDeal.model";
 export * from "./remitCurrency.model";
 export * from "./event.model";
 export * from "./eventBooking.model";
+export * from "./testimonial.model";

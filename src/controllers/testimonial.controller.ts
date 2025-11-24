@@ -1,0 +1,97 @@
+import express from "express";
+import httpStatus from "http-status";
+
+import { ApiError } from "../utils/apiError";
+import { testimonialService } from "../services";
+import { catchAsync } from "../utils/catchAsync";
+import { filterObject } from "../utils/filterObject";
+import { TestimonialStatusEnum } from "../lib/enums";
+
+const getTestimonials = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const filter = filterObject(req.query, ["status", "siteScopes"]);
+    const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+
+    const result = await testimonialService.queryTestimonials(filter, options);
+    res.status(httpStatus.OK).send(result);
+  }
+);
+
+const getTestimonial = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const testimonialDoc = await testimonialService.getTestimonialById(
+      req.params.testimonialId
+    );
+
+    if (!testimonialDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No testimonial found");
+    }
+
+    res.status(httpStatus.OK).send(testimonialDoc);
+  }
+);
+
+const getPublicTestimonials = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const filter = filterObject(req.query, ["siteScopes"]);
+    const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+
+    const result = await testimonialService.queryTestimonials(
+      {
+        ...filter,
+        status: TestimonialStatusEnum.PUBLISHED,
+      },
+      options
+    );
+    res.status(httpStatus.OK).send(result);
+  }
+);
+
+const getPublicTestimonial = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const testimonialDoc = await testimonialService.getTestimonialById(
+      req.params.testimonialId
+    );
+
+    if (!testimonialDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No testimonial found");
+    }
+
+    if (testimonialDoc.status !== TestimonialStatusEnum.PUBLISHED) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Testimonial is not published");
+    }
+
+    res.status(httpStatus.OK).send(testimonialDoc);
+  }
+);
+
+const createTestimonial = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const testimonialDoc = await testimonialService.createTestimonial(req.body);
+    res.status(httpStatus.CREATED).send(testimonialDoc);
+  }
+);
+
+const updateTestimonial = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const testimonialDoc = await testimonialService.updateTestimonialById(
+      req.params.testimonialId,
+      req.body
+    );
+
+    if (!testimonialDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No testimonial found");
+    }
+
+    res.status(httpStatus.OK).send(testimonialDoc);
+  }
+);
+
+export {
+  getTestimonials,
+  getTestimonial,
+  getPublicTestimonials,
+  getPublicTestimonial,
+  createTestimonial,
+  updateTestimonial,
+};

@@ -9,3 +9,4 @@ export * as userController from "./user.controller";
 export * as remitController from "./remit.controller";
 export * as eventController from "./event.controller";
 export * as stripeController from "./stripe.controller";
+export * as testimonialController from "./testimonial.controller";
