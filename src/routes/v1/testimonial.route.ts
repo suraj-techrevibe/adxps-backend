@@ -47,4 +47,12 @@ router
     testimonialController.updateTestimonial
   );
 
+router
+  .route("/:testimonialId/status")
+  .patch(
+    authenticate(UserRightEnum.MANAGE_TESTIMONIALS),
+    validate(testimonialValidation.changeTestimonialStatus),
+    testimonialController.changeTestimonialStatus
+  );
+
 export default router;

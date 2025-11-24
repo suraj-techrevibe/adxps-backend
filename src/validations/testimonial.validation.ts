@@ -243,6 +243,26 @@ const updateTestimonial = z.object({
 
 type UpdateTestimonialRequest = z.infer<typeof updateTestimonial>;
 
+const changeTestimonialStatus = z.object({
+  params: z.object({
+    testimonialId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Testimonial id is invalid",
+      }
+    ),
+  }),
+  body: z.object({
+    status: z.nativeEnum(TestimonialStatusEnum, {
+      message: "Status is invalid",
+    }),
+  }),
+});
+
+type ChangeTestimonialStatusRequest = z.infer<typeof changeTestimonialStatus>;
+
 export {
   getTestimonials,
   type GetTestimonialRequest,
@@ -256,4 +276,6 @@ export {
   type CreateTestimonialRequest,
   updateTestimonial,
   type UpdateTestimonialRequest,
+  changeTestimonialStatus,
+  type ChangeTestimonialStatusRequest,
 };

@@ -87,6 +87,21 @@ const updateTestimonial = catchAsync(
   }
 );
 
+const changeTestimonialStatus = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const testimonialDoc = await testimonialService.changeTestimonialStatusById(
+      req.params.testimonialId,
+      req.body
+    );
+
+    if (!testimonialDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No testimonial found");
+    }
+
+    res.status(httpStatus.OK).send(testimonialDoc);
+  }
+);
+
 export {
   getTestimonials,
   getTestimonial,
@@ -94,4 +109,5 @@ export {
   getPublicTestimonial,
   createTestimonial,
   updateTestimonial,
+  changeTestimonialStatus,
 };

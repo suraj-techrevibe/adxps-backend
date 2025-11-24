@@ -27,9 +27,19 @@ async function updateTestimonialById(
   });
 }
 
+async function changeTestimonialStatusById(
+  id: string,
+  payload: testimonialValidation.ChangeTestimonialStatusRequest["body"]
+) {
+  return await testimonialModel.findByIdAndUpdate(id, payload, {
+    new: true,
+  });
+}
+
 export {
   createTestimonial,
   queryTestimonials,
   getTestimonialById,
   updateTestimonialById,
+  changeTestimonialStatusById,
 };
