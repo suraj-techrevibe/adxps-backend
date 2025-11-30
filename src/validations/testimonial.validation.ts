@@ -110,13 +110,13 @@ const createTestimonial = z.object({
           .nonempty({
             message: "User name must not be empty",
           }),
-        role: z
+        tagline: z
           .string({
-            required_error: "User role is required",
-            invalid_type_error: "User role must be string",
+            required_error: "User tagline is required",
+            invalid_type_error: "User tagline must be string",
           })
           .nonempty({
-            message: "User role must not be empty",
+            message: "User tagline must not be empty",
           }),
         avatar: z
           .string({
@@ -148,6 +148,14 @@ const createTestimonial = z.object({
       )
       .min(1, {
         message: "Site scopes must contain at least one item",
+      }),
+    order: z
+      .number({
+        required_error: "Order is required",
+        invalid_type_error: "Order must be number",
+      })
+      .int({
+        message: "Order must be whole number",
       }),
   }),
 });
@@ -199,13 +207,13 @@ const updateTestimonial = z.object({
             .nonempty({
               message: "User name must not be empty",
             }),
-          role: z
+          tagline: z
             .string({
-              required_error: "User role is required",
-              invalid_type_error: "User role must be string",
+              required_error: "User tagline is required",
+              invalid_type_error: "User tagline must be string",
             })
             .nonempty({
-              message: "User role must not be empty",
+              message: "User tagline must not be empty",
             }),
           avatar: z
             .string({
@@ -236,6 +244,15 @@ const updateTestimonial = z.object({
       )
       .min(1, {
         message: "Site scopes must contain at least one item",
+      })
+      .optional(),
+    order: z
+      .number({
+        required_error: "Order is required",
+        invalid_type_error: "Order must be number",
+      })
+      .int({
+        message: "Order must be whole number",
       })
       .optional(),
   }),

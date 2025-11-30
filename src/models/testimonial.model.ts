@@ -9,11 +9,12 @@ interface ITestimonial {
   rating: number;
   user: {
     name: string;
-    role: string;
+    tagline: string;
     avatar: string;
   };
   siteScopes: string[];
   status: TestimonialStatusEnum;
+  order: number;
 }
 
 interface ITestimonialModel extends mongoose.Model<ITestimonial & ITimestamps> {
@@ -37,7 +38,7 @@ const testimonialSchema = new mongoose.Schema<ITestimonial>(
           type: String,
           required: true,
         },
-        role: {
+        tagline: {
           type: String,
           required: true,
         },
@@ -46,7 +47,6 @@ const testimonialSchema = new mongoose.Schema<ITestimonial>(
           required: true,
         },
       },
-
       required: true,
     },
     siteScopes: {
@@ -57,6 +57,10 @@ const testimonialSchema = new mongoose.Schema<ITestimonial>(
       type: String,
       enum: Object.values(TestimonialStatusEnum),
       default: TestimonialStatusEnum.DRAFT,
+    },
+    order: {
+      type: Number,
+      default: 0,
     },
   },
   {
