@@ -9,6 +9,11 @@ async function createUser(payload: authValidation.SignupUserRequest["body"]) {
   if (await userModel.isEmailTaken(payload.email)) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Email already taken");
   }
+
+  if (await userModel.isPhoneTaken(payload.phone)) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Phone already taken");
+  }
+
   return await userModel.create(payload);
 }
 

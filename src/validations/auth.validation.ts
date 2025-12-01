@@ -1,8 +1,10 @@
 import { z } from "zod";
+import { isValidPhoneNumber } from "libphonenumber-js";
 
 const passwordSchema = z
   .string({
-    message: "Password is required",
+    required_error: "Password is required",
+    invalid_type_error: "Password must be string",
   })
   .regex(/^.{8,20}$/, {
     message: "Password must be between 8 and 20 characters long",
@@ -24,14 +26,27 @@ const signupUser = z.object({
   body: z.object({
     email: z
       .string({
-        message: "Email is required",
+        required_error: "Email is required",
+        invalid_type_error: "Email must be string",
       })
       .email({
         message: "Email is invalid",
       }),
+    phone: z
+      .string({
+        required_error: "Phone is required",
+        invalid_type_error: "Phone must be string",
+      })
+      .nonempty({
+        message: "Phone must not be empty",
+      })
+      .refine((value) => isValidPhoneNumber(value), {
+        message: "Phone is invalid",
+      }),
     name: z
       .string({
-        message: "Name is required",
+        required_error: "Name is required",
+        invalid_type_error: "Name must be string",
       })
       .trim()
       .min(2, {
@@ -47,7 +62,8 @@ const sendAccountVerificationCode = z.object({
   body: z.object({
     email: z
       .string({
-        message: "Email is required",
+        required_error: "Email is required",
+        invalid_type_error: "Email must be string",
       })
       .email({
         message: "Email is invalid",
@@ -63,14 +79,16 @@ const verifyAccount = z.object({
   body: z.object({
     email: z
       .string({
-        message: "Email is required",
+        required_error: "Email is required",
+        invalid_type_error: "Email must be string",
       })
       .email({
         message: "Email is invalid",
       }),
     code: z
       .string({
-        message: "OTP code is required",
+        required_error: "OTP code is required",
+        invalid_type_error: "OTP code must be string",
       })
       .length(6, {
         message: "OTP code must be 6 characters long",
@@ -84,7 +102,8 @@ const loginUser = z.object({
   body: z.object({
     email: z
       .string({
-        message: "Email is required",
+        required_error: "Email is required",
+        invalid_type_error: "Email must be string",
       })
       .email({
         message: "Invalid email",
@@ -99,7 +118,8 @@ const forgotPassword = z.object({
   body: z.object({
     email: z
       .string({
-        message: "Email is required",
+        required_error: "Email is required",
+        invalid_type_error: "Email must be string",
       })
       .email({
         message: "Invalid email",
@@ -113,14 +133,16 @@ const resetPassword = z.object({
   body: z.object({
     email: z
       .string({
-        message: "Email is required",
+        required_error: "Email is required",
+        invalid_type_error: "Email must be string",
       })
       .email({
-        message: "Email is invalid",
+        message: "Invalid email",
       }),
     code: z
       .string({
-        message: "OTP code is required",
+        required_error: "OTP code is required",
+        invalid_type_error: "OTP code must be string",
       })
       .length(6, {
         message: "OTP code must be 6 characters long",

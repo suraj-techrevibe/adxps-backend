@@ -8,10 +8,12 @@ import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 interface IUser {
   name: string;
   email: string;
+  phone: string;
   password: string;
   role: string;
   avatar: string;
   isEmailVerified: boolean;
+  isPhoneVerified: boolean;
 }
 
 interface IUserMethods {
@@ -22,6 +24,10 @@ export interface IUserModel
   extends mongoose.Model<IUser & ITimestamps, unknown, IUserMethods> {
   isEmailTaken(
     email: string,
+    excludeUserId?: mongoose.Types.ObjectId | string
+  ): Promise<boolean>;
+  isPhoneTaken(
+    phone: string,
     excludeUserId?: mongoose.Types.ObjectId | string
   ): Promise<boolean>;
   paginate: (
@@ -45,6 +51,12 @@ const userSchema = new mongoose.Schema<IUser>(
       trim: true,
       lowercase: true,
     },
+    phone: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+    },
     password: {
       type: String,
       required: true,
@@ -64,6 +76,10 @@ const userSchema = new mongoose.Schema<IUser>(
       type: Boolean,
       default: false,
     },
+    isPhoneVerified: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,
@@ -79,6 +95,17 @@ userSchema.static(
   async function (email: string, excludeUserId?: string) {
     const user: IUser | null = await this.findOne({
       email,
+      _id: { $ne: excludeUserId },
+    });
+    return !!user;
+  }
+);
+
+userSchema.static(
+  "isPhoneTaken",
+  async function (phone: string, excludeUserId?: string) {
+    const user: IUser | null = await this.findOne({
+      phone,
       _id: { $ne: excludeUserId },
     });
     return !!user;
