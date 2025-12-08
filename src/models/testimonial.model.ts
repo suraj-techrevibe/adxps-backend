@@ -48,6 +48,7 @@ const testimonialSchema = new mongoose.Schema<ITestimonial>(
         },
       },
       required: true,
+      _id: false,
     },
     siteScopes: {
       type: [String],
