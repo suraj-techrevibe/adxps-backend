@@ -20,6 +20,7 @@ interface ITravelFlightDeal {
   cover: string;
   status: FlightDealStatusEnum;
   order: number;
+  targetForm: string;
 }
 
 interface ITravelFlightDealModel
@@ -87,6 +88,10 @@ const travelFlightDealSchema = new mongoose.Schema<ITravelFlightDeal>(
     order: {
       type: Number,
       default: 0,
+    },
+    targetForm: {
+      type: String,
+      default: "FLIGHT",
     },
   },
   {

@@ -453,6 +453,15 @@ const createTravelFlightDeal = z.object({
           message: "Order must not be less than 0",
         }
       ),
+    targetForm: z
+      .string({
+        required_error: "Target form is required",
+        invalid_type_error: "Target form must be string",
+      })
+      .trim()
+      .nonempty({
+        message: "Target form must not be empty",
+      }),
   }),
 });
 
@@ -557,6 +566,15 @@ const updateTravelFlightDeal = z.object({
           message: "Order must not be less than 0",
         }
       )
+      .optional(),
+    targetForm: z
+      .string({
+        invalid_type_error: "Target form must be string",
+      })
+      .trim()
+      .nonempty({
+        message: "Target form must not be empty",
+      })
       .optional(),
   }),
 });
