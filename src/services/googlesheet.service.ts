@@ -1,5 +1,5 @@
-import { google } from "googleapis";
 import path from "path";
+import { google } from "googleapis";
 
 import {
   HydratedConsultAppointmentBooking,
@@ -12,6 +12,7 @@ import {
 import { logger } from "../utils/logger";
 import { config } from "../constants/config";
 import { TravelTypeEnum } from "../lib/enums";
+import { consultValidation } from "../validations";
 
 function getGoogleSheetSInstance() {
   const scopes = ["https://www.googleapis.com/auth/spreadsheets"];
@@ -523,6 +524,48 @@ async function updateConsultInstructorBookingSheet(
   }
 }
 
+async function updateConsultInquirySheet(
+  consultInstructorBookingInfo: consultValidation.SubmitConsultInquiryRequest["body"]
+) {
+  try {
+    const range = `${config.googleSheets.consult.pages.inquiry}!A:G`;
+    const spreadsheetId = config.googleSheets.consult.id;
+
+    const values = [
+      // [
+      //   "First Name",
+      //   "Last Name",
+      //   "Phone",
+      //   "Email",
+      //   "Purpose",
+      //   "Notes",
+      //   "Submitted At",
+      // ],
+      [
+        consultInstructorBookingInfo.firstName,
+        consultInstructorBookingInfo.lastName,
+        consultInstructorBookingInfo.phone,
+        consultInstructorBookingInfo.email,
+        consultInstructorBookingInfo.purpose,
+        consultInstructorBookingInfo.notes ?? "",
+        new Date().toISOString(),
+      ],
+    ];
+
+    const googleSheetsInstance = getGoogleSheetSInstance();
+    return await googleSheetsInstance.spreadsheets.values.append({
+      spreadsheetId,
+      range,
+      valueInputOption: "USER_ENTERED",
+      requestBody: {
+        values,
+      },
+    });
+  } catch (error) {
+    logger.error(error);
+  }
+}
+
 export {
   updateTaxFilingSheet,
   updateTaxExpertBookingSheet,
@@ -530,4 +573,5 @@ export {
   updateTravelPackageBookingSheet,
   updateConsultAppointmentBookingSheet,
   updateConsultInstructorBookingSheet,
+  updateConsultInquirySheet,
 };

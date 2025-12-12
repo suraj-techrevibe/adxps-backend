@@ -13,6 +13,11 @@ import {
   HydratedTravelFlightBooking,
   HydratedTravelPackageBooking,
 } from "../models";
+import {
+  consultValidation,
+  inquiryValidation,
+  travelValidation,
+} from "../validations";
 import { logger } from "../utils/logger";
 import * as pdfService from "./pdf.service";
 import Handlebars from "../utils/handlebars";
@@ -20,7 +25,6 @@ import { config } from "../constants/config";
 import { EmailTypeEnum } from "../lib/enums";
 import { transport } from "../utils/nodemailer";
 import { getTzAbbreviation } from "../helpers/getTzAbbreviation";
-import { inquiryValidation, travelValidation } from "../validations";
 
 function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
   let source: string = "";
@@ -143,6 +147,13 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
           __dirname,
           "../templates/consultInstructorBookingReport.template.html"
         ),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.CONSULT_INQUIRY_EMAIL:
+      source = readFileSync(
+        path.join(__dirname, "../templates/consultInquiry.template.html"),
         "utf-8"
       );
       break;
@@ -432,7 +443,7 @@ async function sendTravelInquiryEmail(
       address: config.emails.travel.from,
     };
     const to = config.emails.travel.to;
-    const subject = `Travel Contact Summary - ${travelInquiryInfo.firstName} ${travelInquiryInfo.lastName}`;
+    const subject = `Travel Inquiry Summary - ${travelInquiryInfo.firstName} ${travelInquiryInfo.lastName}`;
     const html = getEmailTemplate(
       EmailTypeEnum.TRAVEL_INQUIRY_EMAIL,
       travelInquiryInfo
@@ -548,6 +559,27 @@ async function sendConsultInstructorBookingConfirmationEmail(
   }
 }
 
+async function sendConsultInquiryEmail(
+  consultInquiryInfo: consultValidation.SubmitConsultInquiryRequest["body"]
+) {
+  try {
+    const from = {
+      name: "AD Admin",
+      address: config.emails.consult.from,
+    };
+    const to = config.emails.consult.to;
+    const subject = `Consult Inquiry Summary - ${consultInquiryInfo.firstName} ${consultInquiryInfo.lastName}`;
+    const html = getEmailTemplate(
+      EmailTypeEnum.CONSULT_INQUIRY_EMAIL,
+      consultInquiryInfo
+    );
+
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
 async function sendAccountVerificationEmail(to: string, code: string) {
   try {
     const from = {
@@ -640,6 +672,7 @@ export {
   sendConsultAppointmentBookingConfirmationEmail,
   sendConsultInstructorBookingReportEmail,
   sendConsultInstructorBookingConfirmationEmail,
+  sendConsultInquiryEmail,
   sendAccountVerificationEmail,
   sendResetPasswordEmail,
   sendEventBookingConfirmationEmail,
