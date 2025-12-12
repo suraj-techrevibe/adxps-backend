@@ -110,9 +110,9 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
       );
       break;
 
-    case EmailTypeEnum.TRAVEL_CONTACT_EMAIL:
+    case EmailTypeEnum.TRAVEL_INQUIRY_EMAIL:
       source = readFileSync(
-        path.join(__dirname, "../templates/travelContact.template.html"),
+        path.join(__dirname, "../templates/travelInquiry.template.html"),
         "utf-8"
       );
       break;
@@ -423,8 +423,8 @@ async function sendTravelPackageBookingConfirmationEmail(
   }
 }
 
-async function sendTravelContactEmail(
-  travelContactInfo: travelValidation.SubmitTravelContactRequest["body"]
+async function sendTravelInquiryEmail(
+  travelInquiryInfo: travelValidation.SubmitTravelInquiryRequest["body"]
 ) {
   try {
     const from = {
@@ -432,10 +432,10 @@ async function sendTravelContactEmail(
       address: config.emails.travel.from,
     };
     const to = config.emails.travel.to;
-    const subject = `Travel Contact Summary - ${travelContactInfo.firstName} ${travelContactInfo.lastName}`;
+    const subject = `Travel Contact Summary - ${travelInquiryInfo.firstName} ${travelInquiryInfo.lastName}`;
     const html = getEmailTemplate(
-      EmailTypeEnum.TRAVEL_CONTACT_EMAIL,
-      travelContactInfo
+      EmailTypeEnum.TRAVEL_INQUIRY_EMAIL,
+      travelInquiryInfo
     );
 
     await sendEmail(from, to, subject, html);
@@ -635,7 +635,7 @@ export {
   sendTravelFlightBookingConfirmationEmail,
   sendTravelPackageBookingReportEmail,
   sendTravelPackageBookingConfirmationEmail,
-  sendTravelContactEmail,
+  sendTravelInquiryEmail,
   sendConsultAppointmentBookingReportEmail,
   sendConsultAppointmentBookingConfirmationEmail,
   sendConsultInstructorBookingReportEmail,

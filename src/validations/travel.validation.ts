@@ -210,11 +210,12 @@ type CreateTravelPackageBookingRequest = z.infer<
   typeof createTravelPackageBooking
 >;
 
-const submitTravelContact = z.object({
+const submitTravelInquiry = z.object({
   body: z.object({
     firstName: z
       .string({
-        message: "First name is required",
+        required_error: "First name is required",
+        invalid_type_error: "First name must be string",
       })
       .trim()
       .min(2, {
@@ -222,25 +223,34 @@ const submitTravelContact = z.object({
       }),
     lastName: z
       .string({
-        message: "Last name is required",
+        required_error: "Last name is required",
+        invalid_type_error: "Last name must be string",
       })
       .trim()
       .min(2, {
         message: "Last name must be at least 2 characters long",
       }),
-    phone: z.string({ message: "Phone is required" }).trim().nonempty({
-      message: "Phone must not be empty",
-    }),
+    phone: z
+      .string({
+        required_error: "Phone is required",
+        invalid_type_error: "Phone must be string",
+      })
+      .trim()
+      .nonempty({
+        message: "Phone must not be empty",
+      }),
     email: z
       .string({
-        message: "Email is required",
+        required_error: "Email is required",
+        invalid_type_error: "Email must be string",
       })
       .email({
         message: "Email is invalid",
       }),
     purpose: z
       .string({
-        message: "Purpose is required",
+        required_error: "Purpose is required",
+        invalid_type_error: "Purpose must be string",
       })
       .trim()
       .nonempty({
@@ -248,7 +258,8 @@ const submitTravelContact = z.object({
       }),
     notes: z
       .string({
-        message: "Notes is required",
+        required_error: "Notes is required",
+        invalid_type_error: "Notes must be string",
       })
       .trim()
       .min(25, {
@@ -257,7 +268,7 @@ const submitTravelContact = z.object({
   }),
 });
 
-type SubmitTravelContactRequest = z.infer<typeof submitTravelContact>;
+type SubmitTravelInquiryRequest = z.infer<typeof submitTravelInquiry>;
 
 const getTravelFlightDeals = z.object({
   query: z.object({
@@ -608,8 +619,8 @@ export {
   type CreateTravelFlightBookingRequest,
   createTravelPackageBooking,
   type CreateTravelPackageBookingRequest,
-  submitTravelContact,
-  type SubmitTravelContactRequest,
+  submitTravelInquiry,
+  type SubmitTravelInquiryRequest,
   getTravelFlightDeals,
   type GetTravelFlightDealsRequest,
   getTravelFlightDeal,

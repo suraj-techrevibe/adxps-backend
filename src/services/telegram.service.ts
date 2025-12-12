@@ -131,11 +131,11 @@ async function sendTravelPackageBookingMessage(
   }
 }
 
-async function sendTravelContactMessage(
-  travelContactInfo: travelValidation.SubmitTravelContactRequest["body"]
+async function sendTravelInquiryMessage(
+  travelInquiryInfo: travelValidation.SubmitTravelInquiryRequest["body"]
 ) {
   try {
-    const text = `A travel contact form has been submitted. \n\nName: ${travelContactInfo.firstName} ${travelContactInfo.lastName} \nContact: ${travelContactInfo.phone} \nEmail: ${travelContactInfo.email} \nPurpose: ${travelContactInfo.purpose} \nNotes: ${travelContactInfo.notes}`;
+    const text = `A travel contact form has been submitted. \n\nName: ${travelInquiryInfo.firstName} ${travelInquiryInfo.lastName} \nContact: ${travelInquiryInfo.phone} \nEmail: ${travelInquiryInfo.email} \nPurpose: ${travelInquiryInfo.purpose} \nNotes: ${travelInquiryInfo.notes}`;
 
     return await sendMessage({
       chat_id: config.telegram.groupIds.travel,
@@ -179,7 +179,7 @@ async function sendConsultInstructorBookingMessage(
 export {
   sendTravelFlightBookingMessage,
   sendTravelPackageBookingMessage,
-  sendTravelContactMessage,
+  sendTravelInquiryMessage,
   sendConsultAppointmentBookingMessage,
   sendConsultInstructorBookingMessage,
 };

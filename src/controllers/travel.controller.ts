@@ -50,11 +50,11 @@ const createTravelPackageBooking = catchAsync(
   }
 );
 
-const submitTravelContact = catchAsync(
+const submitTravelInquiry = catchAsync(
   async (req: express.Request, res: express.Response) => {
     await Promise.allSettled([
-      emailService.sendTravelContactEmail(req.body),
-      telegramService.sendTravelContactMessage(req.body),
+      emailService.sendTravelInquiryEmail(req.body),
+      telegramService.sendTravelInquiryMessage(req.body),
     ]);
     res.status(httpStatus.CREATED).send({
       message: "Your contact form has been sent successfully.",
@@ -163,7 +163,7 @@ const changeTravelFlightDealStatus = catchAsync(
 export {
   createTravelFlightBooking,
   createTravelPackageBooking,
-  submitTravelContact,
+  submitTravelInquiry,
   getTravelFlightDeals,
   getTravelFlightDeal,
   getPublicTravelFlightDeals,

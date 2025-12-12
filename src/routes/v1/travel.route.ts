@@ -22,10 +22,10 @@ router
   );
 
 router
-  .route("/contact")
+  .route("/inquiry")
   .post(
-    validate(travelValidation.submitTravelContact),
-    travelController.submitTravelContact
+    validate(travelValidation.submitTravelInquiry),
+    travelController.submitTravelInquiry
   );
 
 router
