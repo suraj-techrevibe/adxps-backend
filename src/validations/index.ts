@@ -7,3 +7,4 @@ export * as userValidation from "./user.validation";
 export * as remitValidation from "./remit.validation";
 export * as eventValidation from "./event.validation";
 export * as testimonialValidation from "./testimonial.validation";
+export * as careerValidation from "./career.validation";

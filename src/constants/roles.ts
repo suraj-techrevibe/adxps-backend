@@ -12,6 +12,8 @@ const allRoles: Record<UserRoleEnum, string[]> = {
     UserRightEnum.MANAGE_EVENT_BOOKINGS,
     UserRightEnum.GET_TESTIMONIALS,
     UserRightEnum.MANAGE_TESTIMONIALS,
+    UserRightEnum.GET_CAREERS,
+    UserRightEnum.MANAGE_CAREERS,
   ],
   [UserRoleEnum.USER]: [],
   [UserRoleEnum.SUPER_ADMIN]: [],
