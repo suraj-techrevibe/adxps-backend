@@ -23,14 +23,14 @@ router
 router
   .route("/public")
   .get(
-    validate(eventValidation.getPublishedEvents),
+    validate(eventValidation.getPublicEvents),
     eventController.getPublicEvents
   );
 
 router
   .route("/public/:eventSlug")
   .get(
-    validate(eventValidation.getPublishedEventBySlug),
+    validate(eventValidation.getPublicEventBySlug),
     eventController.getPublicEventBySlug
   );
 

@@ -1038,7 +1038,7 @@ const updateEventById = z.object({
 
 type UpdateEventByIdRequest = z.infer<typeof updateEventById>;
 
-const getPublishedEvents = z.object({
+const getPublicEvents = z.object({
   query: z.object({
     limit: z.coerce
       .number({
@@ -1074,15 +1074,15 @@ const getPublishedEvents = z.object({
   }),
 });
 
-type GetPublishedEventsRequest = z.infer<typeof getPublishedEvents>;
+type GetPublicEventsRequest = z.infer<typeof getPublicEvents>;
 
-const getPublishedEventBySlug = z.object({
+const getPublicEventBySlug = z.object({
   params: z.object({
     eventSlug: z.string(),
   }),
 });
 
-type GetPublishedEventBySlugRequest = z.infer<typeof getPublishedEventBySlug>;
+type GetPublicEventBySlugRequest = z.infer<typeof getPublicEventBySlug>;
 
 const changeEventStatusById = z.object({
   params: z.object({
@@ -1392,10 +1392,10 @@ export {
   type GetEventByIdRequest,
   updateEventById,
   type UpdateEventByIdRequest,
-  getPublishedEvents,
-  type GetPublishedEventsRequest,
-  getPublishedEventBySlug,
-  type GetPublishedEventBySlugRequest,
+  getPublicEvents,
+  type GetPublicEventsRequest,
+  getPublicEventBySlug,
+  type GetPublicEventBySlugRequest,
   changeEventStatusById,
   type ChangeEventStatusByIdRequest,
   featureEventById,
