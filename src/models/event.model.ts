@@ -1,4 +1,5 @@
 import slugify from "slugify";
+import { nanoid } from "nanoid";
 import mongoose, { HydratedDocument } from "mongoose";
 
 import { paginate, toJSON } from "../plugins";
@@ -156,7 +157,7 @@ const eventSchema = new mongoose.Schema<IEvent>(
     slug: {
       type: String,
       unique: true,
-      default: "",
+      default: nanoid(10),
       trim: true,
     },
     title: {
@@ -351,9 +352,8 @@ eventSchema.pre("save", async function (next) {
       trim: true,
     });
 
-    const timestamp = Date.now();
-    const randomNum = Math.floor(Math.random() * 10000);
-    this.slug = `${base}-${timestamp}${randomNum}`;
+    const randomString = nanoid(10);
+    this.slug = `${base}-${randomString}`;
   }
   next();
 });
