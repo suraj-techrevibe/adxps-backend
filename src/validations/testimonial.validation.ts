@@ -17,9 +17,16 @@ const getTestimonials = z.object({
       .optional(),
     sortBy: z.string().optional(),
     status: z
-      .nativeEnum(TestimonialStatusEnum, {
-        message: "Status is invalid",
-      })
+      .union([
+        z.nativeEnum(TestimonialStatusEnum, {
+          message: "Status is invalid",
+        }),
+        z.array(
+          z.nativeEnum(TestimonialStatusEnum, {
+            message: "Status is invalid",
+          })
+        ),
+      ])
       .optional(),
     siteScopes: z.union([z.string(), z.array(z.string())]).optional(),
   }),
