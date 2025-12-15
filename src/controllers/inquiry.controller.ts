@@ -1,16 +1,28 @@
 import express from "express";
 import httpStatus from "http-status";
 
-import { emailService } from "../services";
+import { emailService, googleSheetService } from "../services";
 import { catchAsync } from "../utils/catchAsync";
 
-const dispatchInquiry = catchAsync(
+const dispatchGeneralInquiry = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    await emailService.sendInquiryEmail(req.body);
+    await emailService.sendGeneralInquiryEmail(req.body);
     res.status(httpStatus.CREATED).send({
       message: "Your inquiry has been sent successfully.",
     });
   }
 );
 
-export { dispatchInquiry };
+const dispatchMortgageBrokerInquiry = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await Promise.allSettled([
+      emailService.sendMortgageBrokerInquiryEmail(req.body),
+      googleSheetService.updateMortgageBrokerInquirySheet(req.body),
+    ]);
+    res.status(httpStatus.CREATED).send({
+      message: "Your inquiry has been sent successfully.",
+    });
+  }
+);
+
+export { dispatchGeneralInquiry, dispatchMortgageBrokerInquiry };

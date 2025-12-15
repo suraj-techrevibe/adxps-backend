@@ -48,6 +48,7 @@ export const envVarsSchema = z.object({
   TAXATION_GOOGLESHEET_ID: z.string(),
   TAXATION_GOOGLESHEET_TAX_FILING_PAGE: z.string(),
   TAXATION_GOOGLESHEET_EXPERT_BOOKING_PAGE: z.string(),
+  TAXATION_GOOGLESHEET_MORTGAGE_BROKER_PAGE: z.string(),
   TRAVEL_GOOGLESHEET_ID: z.string(),
   TRAVEL_GOOGLESHEET_FLIGHT_BOOKING_PAGE: z.string(),
   TRAVEL_GOOGLESHEET_MULTI_FLIGHT_BOOKING_PAGE: z.string(),
@@ -155,6 +156,7 @@ export const config = {
       pages: {
         taxFiling: envVars.TAXATION_GOOGLESHEET_TAX_FILING_PAGE,
         expertBooking: envVars.TAXATION_GOOGLESHEET_EXPERT_BOOKING_PAGE,
+        mortgageBroker: envVars.TAXATION_GOOGLESHEET_MORTGAGE_BROKER_PAGE,
       },
     },
     travel: {

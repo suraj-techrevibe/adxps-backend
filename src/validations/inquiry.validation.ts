@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const dispatchInquiry = z.object({
+const dispatchGeneralInquiry = z.object({
   body: z.object({
     firstName: z
       .string({
@@ -51,6 +51,66 @@ const dispatchInquiry = z.object({
   }),
 });
 
-type DispatchInquiryRequest = z.infer<typeof dispatchInquiry>;
+type DispatchGeneralInquiryRequest = z.infer<typeof dispatchGeneralInquiry>;
 
-export { dispatchInquiry, type DispatchInquiryRequest };
+const dispatchMortgageBrokerInquiry = z.object({
+  body: z.object({
+    firstName: z
+      .string({
+        required_error: "First name is required",
+        invalid_type_error: "First name must be string",
+      })
+      .trim()
+      .min(2, {
+        message: "First name must be at least 2 characters long",
+      }),
+    lastName: z
+      .string({
+        required_error: "Last name is required",
+        invalid_type_error: "Last name must be string",
+      })
+      .trim()
+      .min(2, {
+        message: "Last name must be at least 2 characters long",
+      }),
+    phone: z.string({ message: "Phone is required" }).trim().nonempty({
+      message: "Phone must not be empty",
+    }),
+    email: z
+      .string({
+        required_error: "Email is required",
+        invalid_type_error: "Email must be string",
+      })
+      .email({
+        message: "Email is invalid",
+      }),
+    purpose: z
+      .string({
+        required_error: "Purpose is required",
+        invalid_type_error: "Purpose must be string",
+      })
+      .nonempty({
+        message: "Purpose must not be empty",
+      }),
+    notes: z
+      .string({
+        required_error: "Notes is required",
+        invalid_type_error: "Notes must be string",
+      })
+      .trim()
+      .min(25, {
+        message: "Notes must be at least 25 characters long",
+      }),
+  }),
+});
+
+type DispatchMortgageBrokerInquiry = z.infer<
+  typeof dispatchMortgageBrokerInquiry
+>;
+
+export {
+  dispatchGeneralInquiry,
+  type DispatchGeneralInquiryRequest,
+  dispatchMortgageBrokerInquiry,
+  type DispatchMortgageBrokerInquiry,
+};

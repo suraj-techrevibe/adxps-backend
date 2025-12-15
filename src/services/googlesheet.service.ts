@@ -12,7 +12,7 @@ import {
 import { logger } from "../utils/logger";
 import { config } from "../constants/config";
 import { TravelTypeEnum } from "../lib/enums";
-import { consultValidation } from "../validations";
+import { consultValidation, inquiryValidation } from "../validations";
 
 function getGoogleSheetSInstance() {
   const scopes = ["https://www.googleapis.com/auth/spreadsheets"];
@@ -566,6 +566,48 @@ async function updateConsultInquirySheet(
   }
 }
 
+async function updateMortgageBrokerInquirySheet(
+  inquiryInfo: inquiryValidation.DispatchMortgageBrokerInquiry["body"]
+) {
+  try {
+    const range = `${config.googleSheets.taxation.pages.mortgageBroker}!A:G`;
+    const spreadsheetId = config.googleSheets.taxation.id;
+
+    const values = [
+      // [
+      //   "First Name",
+      //   "Last Name",
+      //   "Phone",
+      //   "Email",
+      //   "Purpose",
+      //   "Notes",
+      //   "Submitted At",
+      // ],
+      [
+        inquiryInfo.firstName,
+        inquiryInfo.lastName,
+        inquiryInfo.phone,
+        inquiryInfo.email,
+        inquiryInfo.purpose,
+        inquiryInfo.notes ?? "",
+        new Date().toISOString(),
+      ],
+    ];
+
+    const googleSheetsInstance = getGoogleSheetSInstance();
+    return await googleSheetsInstance.spreadsheets.values.append({
+      spreadsheetId,
+      range,
+      valueInputOption: "USER_ENTERED",
+      requestBody: {
+        values,
+      },
+    });
+  } catch (error) {
+    logger.error(error);
+  }
+}
+
 export {
   updateTaxFilingSheet,
   updateTaxExpertBookingSheet,
@@ -574,4 +616,5 @@ export {
   updateConsultAppointmentBookingSheet,
   updateConsultInstructorBookingSheet,
   updateConsultInquirySheet,
+  updateMortgageBrokerInquirySheet,
 };

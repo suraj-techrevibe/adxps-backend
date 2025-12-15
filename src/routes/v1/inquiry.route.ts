@@ -9,8 +9,15 @@ const router = express.Router();
 router
   .route("/")
   .post(
-    validate(inquiryValidation.dispatchInquiry),
-    inquiryController.dispatchInquiry
+    validate(inquiryValidation.dispatchGeneralInquiry),
+    inquiryController.dispatchGeneralInquiry
+  );
+
+router
+  .route("/mortgage-broker")
+  .post(
+    validate(inquiryValidation.dispatchMortgageBrokerInquiry),
+    inquiryController.dispatchMortgageBrokerInquiry
   );
 
 export default router;

@@ -67,13 +67,6 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
       );
       break;
 
-    case EmailTypeEnum.GENERAL_INQUIRY_EMAIL:
-      source = readFileSync(
-        path.join(__dirname, "../templates/generalInquiry.template.html"),
-        "utf-8"
-      );
-      break;
-
     case EmailTypeEnum.TRAVEL_FLIGHT_BOOKING_REPORT_EMAIL:
       source = readFileSync(
         path.join(
@@ -168,6 +161,16 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
       );
       break;
 
+    case EmailTypeEnum.EVENT_BOOKING_CONFIRMATION:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/eventBookingConfirmation.template.html"
+        ),
+        "utf-8"
+      );
+      break;
+
     case EmailTypeEnum.ACCOUNT_VERIFICATION_EMAIL:
       source = readFileSync(
         path.join(__dirname, "../templates/accountVerification.template.html"),
@@ -182,11 +185,18 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
       );
       break;
 
-    case EmailTypeEnum.EVENT_BOOKING_CONFIRMATION:
+    case EmailTypeEnum.GENERAL_INQUIRY_EMAIL:
+      source = readFileSync(
+        path.join(__dirname, "../templates/generalInquiry.template.html"),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.MORTGAGE_BROKER_INQUIRY_EMAIL:
       source = readFileSync(
         path.join(
           __dirname,
-          "../templates/eventBookingConfirmation.template.html"
+          "../templates/mortgageBrokerInquiry.template.html"
         ),
         "utf-8"
       );
@@ -309,8 +319,8 @@ async function sendTaxExpertBookingConfirmationEmail(
   }
 }
 
-async function sendInquiryEmail(
-  inquiryInfo: inquiryValidation.DispatchInquiryRequest["body"]
+async function sendGeneralInquiryEmail(
+  inquiryInfo: inquiryValidation.DispatchGeneralInquiryRequest["body"]
 ) {
   try {
     const from = {
@@ -657,12 +667,32 @@ async function sendEventBookingConfirmationEmail(
   }
 }
 
+async function sendMortgageBrokerInquiryEmail(
+  inquiryInfo: inquiryValidation.DispatchMortgageBrokerInquiry["body"]
+) {
+  try {
+    const from = {
+      name: "AD Admin",
+      address: config.emails.inquiry.from,
+    };
+    const to = config.emails.inquiry.to;
+    const subject = `Mortgage Broker's Inquiry Summary - ${inquiryInfo.firstName} ${inquiryInfo.lastName}`;
+    const html = getEmailTemplate(
+      EmailTypeEnum.MORTGAGE_BROKER_INQUIRY_EMAIL,
+      inquiryInfo
+    );
+
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
 export {
   sendTaxFilingReportEmail,
   sendTaxFilingConfirmationEmail,
   sendTaxExpertBookingReportEmail,
   sendTaxExpertBookingConfirmationEmail,
-  sendInquiryEmail,
   sendTravelFlightBookingReportEmail,
   sendTravelFlightBookingConfirmationEmail,
   sendTravelPackageBookingReportEmail,
@@ -676,4 +706,6 @@ export {
   sendAccountVerificationEmail,
   sendResetPasswordEmail,
   sendEventBookingConfirmationEmail,
+  sendGeneralInquiryEmail,
+  sendMortgageBrokerInquiryEmail,
 };
