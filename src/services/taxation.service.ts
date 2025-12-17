@@ -29,6 +29,67 @@ async function getTaxFilingRef(): Promise<string> {
   );
 }
 
+async function createTaxFiling(
+  payload: taxationValidation.CreateTaxFilingRequest["body"]
+) {
+  const referenceNumber = await getTaxFilingRef();
+  return await taxFilingModel.create({
+    ...payload,
+    referenceNumber,
+  });
+}
+
+async function queryTaxFilings(
+  filter: Record<string, any> = {},
+  options: Record<string, any> = {}
+) {
+  return await taxFilingModel.paginate(filter, options);
+}
+
+async function getTaxFilingById(id: string) {
+  return await taxFilingModel.findById(id);
+}
+
+async function updateTaxFilingWorkflowById(
+  id: string,
+  payload: taxationValidation.UpdateTaxFilingWorkflowByIdRequest["body"]
+) {
+  const taxFilingDoc = await getTaxFilingById(id);
+
+  if (!taxFilingDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No tax filing found");
+  }
+
+  const workFlow = {
+    ...taxFilingDoc.workflow,
+    ...payload,
+  };
+
+  Object.assign(taxFilingDoc, { workFlow });
+  await taxFilingDoc.save();
+  return taxFilingDoc;
+}
+
+async function updateTaxFilingPaymentById(
+  id: string,
+  payload: taxationValidation.UpdateTaxFilingPaymentByIdRequest["body"]
+) {
+  const taxFilingDoc = await getTaxFilingById(id);
+
+  if (!taxFilingDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No tax filing found");
+  }
+
+  const payment = {
+    ...taxFilingDoc.payment,
+    ...payload,
+  };
+
+  Object.assign(taxFilingDoc, { payment });
+  await taxFilingDoc.save();
+  return taxFilingDoc;
+}
+
 async function getTaxExpertBookingRef(): Promise<string> {
   const MAX_ATTEMPTS = 10;
 
@@ -53,16 +114,6 @@ async function getTaxExpertBookingRef(): Promise<string> {
   );
 }
 
-async function createTaxFiling(
-  payload: taxationValidation.CreateTaxFilingRequest["body"]
-) {
-  const referenceNumber = await getTaxFilingRef();
-  return await taxFilingModel.create({
-    ...payload,
-    referenceNumber,
-  });
-}
-
 async function createTaxExpertBooking(
   payload: taxationValidation.CreateTaxExpertBookingRequest["body"]
 ) {
@@ -73,4 +124,11 @@ async function createTaxExpertBooking(
   });
 }
 
-export { createTaxFiling, createTaxExpertBooking };
+export {
+  createTaxFiling,
+  queryTaxFilings,
+  getTaxFilingById,
+  updateTaxFilingWorkflowById,
+  updateTaxFilingPaymentById,
+  createTaxExpertBooking,
+};

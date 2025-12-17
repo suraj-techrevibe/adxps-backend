@@ -1,6 +1,13 @@
 import { z } from "zod";
+import { isValidObjectId } from "mongoose";
 
-import { GenderEnum, SalutationEnum, VisaStatusEnum } from "../lib/enums";
+import {
+  BookingPaymentStatusEnum,
+  BookingWorkflowStatusEnum,
+  GenderEnum,
+  SalutationEnum,
+  VisaStatusEnum,
+} from "../lib/enums";
 
 const createTaxFiling = z.object({
   body: z.object(
@@ -272,6 +279,109 @@ const createTaxFiling = z.object({
 
 type CreateTaxFilingRequest = z.infer<typeof createTaxFiling>;
 
+const getTaxFilings = z.object({
+  query: z.object({
+    limit: z.coerce
+      .number({
+        message: "Limit must be number",
+      })
+      .optional(),
+    page: z.coerce
+      .number({
+        message: "Page must be number",
+      })
+      .optional(),
+    sortBy: z.string().optional(),
+    referenceNumber: z.string().optional(),
+  }),
+});
+
+type GetTaxFilingsRequest = z.infer<typeof getTaxFilings>;
+
+const getTaxFilingById = z.object({
+  params: z.object({
+    taxFilingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Tax filing id is invalid",
+      }
+    ),
+  }),
+});
+
+type GetTaxFilingByIdRequest = z.infer<typeof getTaxFilingById>;
+
+const updateTaxFilingWorkflowById = z.object({
+  params: z.object({
+    taxFilingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Tax Filing id is invalid",
+      }
+    ),
+  }),
+  body: z.object({
+    status: z
+      .nativeEnum(BookingWorkflowStatusEnum, {
+        invalid_type_error: "Status is invalid",
+      })
+      .optional(),
+    adminNotes: z
+      .string({
+        invalid_type_error: "Admin notes must be string",
+      })
+      .optional(),
+  }),
+});
+
+type UpdateTaxFilingWorkflowByIdRequest = z.infer<
+  typeof updateTaxFilingWorkflowById
+>;
+
+const updateTaxFilingPaymentById = z.object({
+  params: z.object({
+    taxFilingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Tax Filing id is invalid",
+      }
+    ),
+  }),
+  body: z.object({
+    status: z
+      .nativeEnum(BookingPaymentStatusEnum, {
+        invalid_type_error: "Status is invalid",
+      })
+      .optional(),
+    amount: z
+      .number({
+        invalid_type_error: "Amount must number",
+      })
+      .gte(0, {
+        message: "Amount must not be less than 0",
+      })
+      .optional(),
+    currency: z
+      .string({
+        invalid_type_error: "Currency must be string",
+      })
+      .length(3, {
+        message: "Currency must be 3 characters long",
+      })
+      .optional(),
+  }),
+});
+
+type UpdateTaxFilingPaymentByIdRequest = z.infer<
+  typeof updateTaxFilingPaymentById
+>;
+
 const createTaxExpertBooking = z.object({
   body: z.object(
     {
@@ -339,6 +449,14 @@ type CreateTaxExpertBookingRequest = z.infer<typeof createTaxExpertBooking>;
 export {
   createTaxFiling,
   type CreateTaxFilingRequest,
+  getTaxFilings,
+  type GetTaxFilingsRequest,
+  getTaxFilingById,
+  type GetTaxFilingByIdRequest,
+  updateTaxFilingWorkflowById,
+  type UpdateTaxFilingWorkflowByIdRequest,
+  updateTaxFilingPaymentById,
+  type UpdateTaxFilingPaymentByIdRequest,
   createTaxExpertBooking,
   type CreateTaxExpertBookingRequest,
 };

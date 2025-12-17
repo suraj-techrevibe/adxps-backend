@@ -2,16 +2,23 @@ import { UserRightEnum, UserRoleEnum } from "../lib/enums";
 
 const allRoles: Record<UserRoleEnum, string[]> = {
   [UserRoleEnum.ADMIN]: [
+    UserRightEnum.GET_TAX_FILINGS,
+    UserRightEnum.MANAGE_TAX_FILINGS,
+
     UserRightEnum.GET_FLIGHT_DEALS,
     UserRightEnum.MANAGE_FLIGHT_DEALS,
+
     UserRightEnum.GET_CURRENCIES,
     UserRightEnum.MANAGE_CURRENCIES,
+
     UserRightEnum.GET_EVENTS,
     UserRightEnum.MANAGE_EVENTS,
     UserRightEnum.GET_EVENT_BOOKINGS,
     UserRightEnum.MANAGE_EVENT_BOOKINGS,
+
     UserRightEnum.GET_TESTIMONIALS,
     UserRightEnum.MANAGE_TESTIMONIALS,
+
     UserRightEnum.GET_CAREERS,
     UserRightEnum.MANAGE_CAREERS,
   ],
