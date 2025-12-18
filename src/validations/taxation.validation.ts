@@ -334,6 +334,7 @@ const updateTaxFilingWorkflowById = z.object({
       .string({
         invalid_type_error: "Admin notes must be string",
       })
+      .nullable()
       .optional(),
   }),
 });
@@ -366,6 +367,7 @@ const updateTaxFilingPaymentById = z.object({
       .gte(0, {
         message: "Amount must not be less than 0",
       })
+      .nullable()
       .optional(),
     currency: z
       .string({
@@ -374,6 +376,7 @@ const updateTaxFilingPaymentById = z.object({
       .length(3, {
         message: "Currency must be 3 characters long",
       })
+      .nullable()
       .optional(),
   }),
 });
