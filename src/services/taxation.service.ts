@@ -60,12 +60,12 @@ async function updateTaxFilingWorkflowById(
     throw new ApiError(httpStatus.NOT_FOUND, "No tax filing found");
   }
 
-  const workFlow = {
+  const workflow = {
     ...taxFilingDoc.workflow,
     ...payload,
   };
 
-  Object.assign(taxFilingDoc, { workFlow });
+  Object.assign(taxFilingDoc, { workflow });
   await taxFilingDoc.save();
   return taxFilingDoc;
 }
