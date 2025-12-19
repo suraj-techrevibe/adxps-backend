@@ -300,7 +300,7 @@ type GetTaxFilingsRequest = z.infer<typeof getTaxFilings>;
 
 const getTaxFilingById = z.object({
   params: z.object({
-    taxFilingId: z.string().refine(
+    filingId: z.string().refine(
       (val) => {
         return isValidObjectId(val);
       },
@@ -315,7 +315,7 @@ type GetTaxFilingByIdRequest = z.infer<typeof getTaxFilingById>;
 
 const updateTaxFilingWorkflowById = z.object({
   params: z.object({
-    taxFilingId: z.string().refine(
+    filingId: z.string().refine(
       (val) => {
         return isValidObjectId(val);
       },
@@ -345,7 +345,7 @@ type UpdateTaxFilingWorkflowByIdRequest = z.infer<
 
 const updateTaxFilingPaymentById = z.object({
   params: z.object({
-    taxFilingId: z.string().refine(
+    filingId: z.string().refine(
       (val) => {
         return isValidObjectId(val);
       },
@@ -495,7 +495,7 @@ type GetTaxExpertBookingsRequest = z.infer<typeof getTaxExpertBookings>;
 
 const getTaxExpertBookingById = z.object({
   params: z.object({
-    taxExpertBookingId: z.string().refine(
+    expertBookingId: z.string().refine(
       (val) => {
         return isValidObjectId(val);
       },
@@ -510,7 +510,7 @@ type GetTaxExpertBookingByIdRequest = z.infer<typeof getTaxExpertBookingById>;
 
 const updateTaxExpertBookingWorkflowById = z.object({
   params: z.object({
-    taxExpertBookingId: z.string().refine(
+    expertBookingId: z.string().refine(
       (val) => {
         return isValidObjectId(val);
       },
@@ -540,7 +540,7 @@ type UpdateTaxExpertBookingWorkflowByIdRequest = z.infer<
 
 const updateTaxExpertBookingPaymentById = z.object({
   params: z.object({
-    taxExpertBookingId: z.string().refine(
+    expertBookingId: z.string().refine(
       (val) => {
         return isValidObjectId(val);
       },

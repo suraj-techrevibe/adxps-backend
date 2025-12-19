@@ -38,7 +38,7 @@ const getTaxFilings = catchAsync(
 const getTaxFilingById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const taxFilingDoc = await taxationService.getTaxFilingById(
-      req.params.taxFilingId
+      req.params.filingId
     );
 
     if (!taxFilingDoc) {
@@ -52,7 +52,7 @@ const getTaxFilingById = catchAsync(
 const updateTaxFilingWorkflowById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const taxFilingDoc = await taxationService.updateTaxFilingWorkflowById(
-      req.params.taxFilingId,
+      req.params.filingId,
       req.body
     );
 
@@ -63,7 +63,7 @@ const updateTaxFilingWorkflowById = catchAsync(
 const updateTaxFilingPaymentById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const taxFilingDoc = await taxationService.updateTaxFilingPaymentById(
-      req.params.taxFilingId,
+      req.params.filingId,
       req.body
     );
 
@@ -108,7 +108,7 @@ const getTaxExpertBookings = catchAsync(
 const getTaxExpertBookingById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const taxExpertBookingDoc = await taxationService.getTaxExpertBookingById(
-      req.params.taxExpertBookingId
+      req.params.expertBookingId
     );
 
     if (!taxExpertBookingDoc) {
@@ -123,7 +123,7 @@ const updateTaxExpertBookingWorkflowById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const taxExpertBookingDoc =
       await taxationService.updateTaxExpertBookingWorkflowById(
-        req.params.taxExpertBookingId,
+        req.params.expertBookingId,
         req.body
       );
 
@@ -135,7 +135,7 @@ const updateTaxExpertBookingPaymentById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const taxExpertBookingDoc =
       await taxationService.updateTaxExpertBookingPaymentById(
-        req.params.taxExpertBookingId,
+        req.params.expertBookingId,
         req.body
       );
 

@@ -8,7 +8,7 @@ import { authenticate, validate } from "../../middlewares";
 const router = express.Router();
 
 router
-  .route("/tax-filings")
+  .route("/filings")
   .get(
     authenticate(UserRightEnum.GET_TAX_FILINGS),
     validate(taxationValidation.getTaxFilings),
@@ -20,7 +20,7 @@ router
   );
 
 router
-  .route("/tax-filings/:taxFilingId")
+  .route("/filings/:filingId")
   .get(
     authenticate(UserRightEnum.GET_TAX_FILINGS),
     validate(taxationValidation.getTaxFilingById),
@@ -28,7 +28,7 @@ router
   );
 
 router
-  .route("/tax-filings/:taxFilingId/workflow")
+  .route("/filings/:filingId/workflow")
   .patch(
     authenticate(UserRightEnum.MANAGE_TAX_FILINGS),
     validate(taxationValidation.updateTaxFilingWorkflowById),
@@ -36,7 +36,7 @@ router
   );
 
 router
-  .route("/tax-filings/:taxFilingId/payment")
+  .route("/filings/:filingId/payment")
   .patch(
     authenticate(UserRightEnum.MANAGE_TAX_FILINGS),
     validate(taxationValidation.updateTaxFilingPaymentById),
@@ -56,7 +56,7 @@ router
   );
 
 router
-  .route("/expert-bookings/:taxExpertBookingId")
+  .route("/expert-bookings/:expertBookingId")
   .get(
     authenticate(UserRightEnum.GET_TAX_EXPERT_BOOKINGS),
     validate(taxationValidation.getTaxExpertBookingById),
@@ -64,7 +64,7 @@ router
   );
 
 router
-  .route("/expert-bookings/:taxExpertBookingId/workflow")
+  .route("/expert-bookings/:expertBookingId/workflow")
   .patch(
     authenticate(UserRightEnum.MANAGE_TAX_EXPERT_BOOKINGS),
     validate(taxationValidation.updateTaxExpertBookingWorkflowById),
@@ -72,7 +72,7 @@ router
   );
 
 router
-  .route("/expert-bookings/:taxExpertBookingId/payment")
+  .route("/expert-bookings/:expertBookingId/payment")
   .patch(
     authenticate(UserRightEnum.MANAGE_TAX_EXPERT_BOOKINGS),
     validate(taxationValidation.updateTaxExpertBookingPaymentById),
