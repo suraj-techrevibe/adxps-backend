@@ -22,13 +22,6 @@ router
   );
 
 router
-  .route("/inquiry")
-  .post(
-    validate(travelValidation.submitTravelInquiry),
-    travelController.submitTravelInquiry
-  );
-
-router
   .route("/flight-deals")
   .get(
     authenticate(UserRightEnum.GET_FLIGHT_DEALS),

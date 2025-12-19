@@ -6,7 +6,7 @@ import {
 } from "../models";
 import { logger } from "../utils/logger";
 import { config } from "../constants/config";
-import { travelValidation } from "../validations";
+import { inquiryValidation } from "../validations";
 import { TelegramMessageResponse } from "../lib/types";
 
 type MessagePayload = {
@@ -132,7 +132,7 @@ async function sendTravelPackageBookingMessage(
 }
 
 async function sendTravelInquiryMessage(
-  travelInquiryInfo: travelValidation.SubmitTravelInquiryRequest["body"]
+  travelInquiryInfo: inquiryValidation.DispatchTravelInquiryRequest["body"]
 ) {
   try {
     const text = `A travel contact form has been submitted. \n\nName: ${travelInquiryInfo.firstName} ${travelInquiryInfo.lastName} \nContact: ${travelInquiryInfo.phone} \nEmail: ${travelInquiryInfo.email} \nPurpose: ${travelInquiryInfo.purpose} \nNotes: ${travelInquiryInfo.notes}`;

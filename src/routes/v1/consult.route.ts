@@ -20,11 +20,4 @@ router
     consultController.createConsultInstructorBooking
   );
 
-router
-  .route("/inquiry")
-  .post(
-    validate(consultValidation.submitConsultInquiry),
-    consultController.submitConsultInquiry
-  );
-
 export default router;

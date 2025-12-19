@@ -50,18 +50,6 @@ const createTravelPackageBooking = catchAsync(
   }
 );
 
-const submitTravelInquiry = catchAsync(
-  async (req: express.Request, res: express.Response) => {
-    await Promise.allSettled([
-      emailService.sendTravelInquiryEmail(req.body),
-      telegramService.sendTravelInquiryMessage(req.body),
-    ]);
-    res.status(httpStatus.CREATED).send({
-      message: "Your contact form has been sent successfully.",
-    });
-  }
-);
-
 const getTravelFlightDeals = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const filter = filterObject(req.query, [
@@ -163,7 +151,6 @@ const changeTravelFlightDealStatus = catchAsync(
 export {
   createTravelFlightBooking,
   createTravelPackageBooking,
-  submitTravelInquiry,
   getTravelFlightDeals,
   getTravelFlightDeal,
   getPublicTravelFlightDeals,

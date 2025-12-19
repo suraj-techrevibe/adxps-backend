@@ -12,7 +12,7 @@ import {
 import { logger } from "../utils/logger";
 import { config } from "../constants/config";
 import { TravelTypeEnum } from "../lib/enums";
-import { consultValidation, inquiryValidation } from "../validations";
+import { inquiryValidation } from "../validations";
 
 function getGoogleSheetSInstance() {
   const scopes = ["https://www.googleapis.com/auth/spreadsheets"];
@@ -525,7 +525,7 @@ async function updateConsultInstructorBookingSheet(
 }
 
 async function updateConsultInquirySheet(
-  consultInstructorBookingInfo: consultValidation.SubmitConsultInquiryRequest["body"]
+  consultInstructorBookingInfo: inquiryValidation.DispatchConsultInquiryRequest["body"]
 ) {
   try {
     const range = `${config.googleSheets.consult.pages.inquiry}!A:G`;

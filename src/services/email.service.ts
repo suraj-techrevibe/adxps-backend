@@ -444,27 +444,6 @@ async function sendTravelPackageBookingConfirmationEmail(
   }
 }
 
-async function sendTravelInquiryEmail(
-  travelInquiryInfo: travelValidation.SubmitTravelInquiryRequest["body"]
-) {
-  try {
-    const from = {
-      name: "AD Admin",
-      address: config.emails.travel.from,
-    };
-    const to = config.emails.travel.to;
-    const subject = `Travel Inquiry Summary - ${travelInquiryInfo.firstName} ${travelInquiryInfo.lastName}`;
-    const html = getEmailTemplate(
-      EmailTypeEnum.TRAVEL_INQUIRY_EMAIL,
-      travelInquiryInfo
-    );
-
-    await sendEmail(from, to, subject, html);
-  } catch (error: unknown) {
-    logger.error(error);
-  }
-}
-
 async function sendConsultAppointmentBookingReportEmail(
   consultAppointmentBookingInfo: HydratedConsultAppointmentBooking
 ) {
@@ -561,27 +540,6 @@ async function sendConsultInstructorBookingConfirmationEmail(
         referenceNumber: consultInstructorBookingInfo.referenceNumber,
         whatsappUrl: whatsappUrl,
       }
-    );
-
-    await sendEmail(from, to, subject, html);
-  } catch (error: unknown) {
-    logger.error(error);
-  }
-}
-
-async function sendConsultInquiryEmail(
-  consultInquiryInfo: consultValidation.SubmitConsultInquiryRequest["body"]
-) {
-  try {
-    const from = {
-      name: "AD Admin",
-      address: config.emails.consult.from,
-    };
-    const to = config.emails.consult.to;
-    const subject = `Consult Inquiry Summary - ${consultInquiryInfo.firstName} ${consultInquiryInfo.lastName}`;
-    const html = getEmailTemplate(
-      EmailTypeEnum.CONSULT_INQUIRY_EMAIL,
-      consultInquiryInfo
     );
 
     await sendEmail(from, to, subject, html);
@@ -688,6 +646,48 @@ async function sendMortgageBrokerInquiryEmail(
   }
 }
 
+async function sendTravelInquiryEmail(
+  travelInquiryInfo: inquiryValidation.DispatchTravelInquiryRequest["body"]
+) {
+  try {
+    const from = {
+      name: "AD Admin",
+      address: config.emails.travel.from,
+    };
+    const to = config.emails.travel.to;
+    const subject = `Travel Inquiry Summary - ${travelInquiryInfo.firstName} ${travelInquiryInfo.lastName}`;
+    const html = getEmailTemplate(
+      EmailTypeEnum.TRAVEL_INQUIRY_EMAIL,
+      travelInquiryInfo
+    );
+
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
+async function sendConsultInquiryEmail(
+  consultInquiryInfo: inquiryValidation.DispatchConsultInquiryRequest["body"]
+) {
+  try {
+    const from = {
+      name: "AD Admin",
+      address: config.emails.consult.from,
+    };
+    const to = config.emails.consult.to;
+    const subject = `Consult Inquiry Summary - ${consultInquiryInfo.firstName} ${consultInquiryInfo.lastName}`;
+    const html = getEmailTemplate(
+      EmailTypeEnum.CONSULT_INQUIRY_EMAIL,
+      consultInquiryInfo
+    );
+
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
 export {
   sendTaxFilingReportEmail,
   sendTaxFilingConfirmationEmail,
@@ -697,15 +697,15 @@ export {
   sendTravelFlightBookingConfirmationEmail,
   sendTravelPackageBookingReportEmail,
   sendTravelPackageBookingConfirmationEmail,
-  sendTravelInquiryEmail,
   sendConsultAppointmentBookingReportEmail,
   sendConsultAppointmentBookingConfirmationEmail,
   sendConsultInstructorBookingReportEmail,
   sendConsultInstructorBookingConfirmationEmail,
-  sendConsultInquiryEmail,
   sendAccountVerificationEmail,
   sendResetPasswordEmail,
   sendEventBookingConfirmationEmail,
   sendGeneralInquiryEmail,
   sendMortgageBrokerInquiryEmail,
+  sendTravelInquiryEmail,
+  sendConsultInquiryEmail,
 };

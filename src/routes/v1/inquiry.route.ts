@@ -20,4 +20,18 @@ router
     inquiryController.dispatchMortgageBrokerInquiry
   );
 
+router
+  .route("/travel")
+  .post(
+    validate(inquiryValidation.dispatchTravelInquiry),
+    inquiryController.dispatchTravelInquiry
+  );
+
+router
+  .route("/consult")
+  .post(
+    validate(inquiryValidation.dispatchConsultInquiry),
+    inquiryController.dispatchConsultInquiry
+  );
+
 export default router;

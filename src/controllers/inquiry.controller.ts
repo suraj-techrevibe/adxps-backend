@@ -1,8 +1,8 @@
 import express from "express";
 import httpStatus from "http-status";
 
-import { emailService, googleSheetService } from "../services";
 import { catchAsync } from "../utils/catchAsync";
+import { emailService, googleSheetService, telegramService } from "../services";
 
 const dispatchGeneralInquiry = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -25,4 +25,33 @@ const dispatchMortgageBrokerInquiry = catchAsync(
   }
 );
 
-export { dispatchGeneralInquiry, dispatchMortgageBrokerInquiry };
+const dispatchTravelInquiry = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await Promise.allSettled([
+      emailService.sendTravelInquiryEmail(req.body),
+      telegramService.sendTravelInquiryMessage(req.body),
+    ]);
+    res.status(httpStatus.CREATED).send({
+      message: "Your contact form has been sent successfully.",
+    });
+  }
+);
+
+const dispatchConsultInquiry = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await Promise.allSettled([
+      emailService.sendConsultInquiryEmail(req.body),
+      googleSheetService.updateConsultInquirySheet(req.body),
+    ]);
+    res.status(httpStatus.CREATED).send({
+      message: "Your contact form has been sent successfully.",
+    });
+  }
+);
+
+export {
+  dispatchGeneralInquiry,
+  dispatchMortgageBrokerInquiry,
+  dispatchTravelInquiry,
+  dispatchConsultInquiry,
+};
