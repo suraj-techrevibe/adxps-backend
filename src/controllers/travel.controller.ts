@@ -109,6 +109,74 @@ const createTravelPackageBooking = catchAsync(
   }
 );
 
+const getTravelPackageBookings = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const filters = filterObject(req.query, ["referenceNumber"]);
+    const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+
+    if (filters.referenceNumber) {
+      filters.referenceNumber = {
+        $regex: `^${filters.referenceNumber}`,
+        $options: "i",
+      };
+    }
+
+    const result = await travelService.queryTravelPackageBookings(
+      filters,
+      options
+    );
+    res.status(httpStatus.CREATED).send(result);
+  }
+);
+
+const getTravelPackageBookingById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const travelPackageBookingDoc =
+      await travelService.getTravelPackageBookingById(
+        req.params.packageBookingId
+      );
+
+    if (!travelPackageBookingDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
+    }
+
+    res.status(httpStatus.OK).send(travelPackageBookingDoc);
+  }
+);
+
+const updateTravelPackageBookingWorkflowById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const travelPackageBookingDoc =
+      await travelService.updateTravelPackageBookingWorkflowById(
+        req.params.packageBookingId,
+        req.body
+      );
+
+    res.status(httpStatus.OK).send(travelPackageBookingDoc);
+  }
+);
+
+const updateTravelPackageBookingPaymentById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const travelPackageBookingDoc =
+      await travelService.updateTravelPackageBookingPaymentById(
+        req.params.packageBookingId,
+        req.body
+      );
+
+    res.status(httpStatus.OK).send(travelPackageBookingDoc);
+  }
+);
+
+const createTravelFlightDeal = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const travelFlightDeal = await travelService.createTravelFlightDeal(
+      req.body
+    );
+    res.status(httpStatus.CREATED).send(travelFlightDeal);
+  }
+);
+
 const getTravelFlightDeals = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const filter = filterObject(req.query, [
@@ -167,15 +235,6 @@ const getPublicTravelFlightDeal = catchAsync(
   }
 );
 
-const createTravelFlightDeal = catchAsync(
-  async (req: express.Request, res: express.Response) => {
-    const travelFlightDeal = await travelService.createTravelFlightDeal(
-      req.body
-    );
-    res.status(httpStatus.CREATED).send(travelFlightDeal);
-  }
-);
-
 const updateTravelFlightDeal = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const travelFlightDeal = await travelService.updateTravelFlightDealById(
@@ -214,11 +273,15 @@ export {
   updateTravelFlightBookingWorkflowById,
   updateTravelFlightBookingPaymentById,
   createTravelPackageBooking,
+  getTravelPackageBookings,
+  getTravelPackageBookingById,
+  updateTravelPackageBookingWorkflowById,
+  updateTravelPackageBookingPaymentById,
+  createTravelFlightDeal,
   getTravelFlightDeals,
   getTravelFlightDeal,
   getPublicTravelFlightDeals,
   getPublicTravelFlightDeal,
-  createTravelFlightDeal,
   updateTravelFlightDeal,
   changeTravelFlightDealStatus,
 };

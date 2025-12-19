@@ -144,7 +144,7 @@ const getTravelFlightBookingById = z.object({
         return isValidObjectId(val);
       },
       {
-        message: "Travel flight booking id is invalid",
+        message: "Booking id is invalid",
       }
     ),
   }),
@@ -161,7 +161,7 @@ const updateTravelFlightBookingWorkflowById = z.object({
         return isValidObjectId(val);
       },
       {
-        message: "Travel flight booking id is invalid",
+        message: "Booking id is invalid",
       }
     ),
   }),
@@ -191,7 +191,7 @@ const updateTravelFlightBookingPaymentById = z.object({
         return isValidObjectId(val);
       },
       {
-        message: "Travel flight booking id is invalid",
+        message: "Booking id is invalid",
       }
     ),
   }),
@@ -343,6 +343,139 @@ const createTravelPackageBooking = z.object({
 
 type CreateTravelPackageBookingRequest = z.infer<
   typeof createTravelPackageBooking
+>;
+
+const getTravelPackageBookings = z.object({
+  query: z.object({
+    limit: z.coerce
+      .number({
+        message: "Limit must be number",
+      })
+      .optional(),
+    page: z.coerce
+      .number({
+        message: "Page must be number",
+      })
+      .optional(),
+    sortBy: z.string().optional(),
+    referenceNumber: z.string().optional(),
+  }),
+});
+
+type GetTravelPackageBookingsRequest = z.infer<typeof getTravelPackageBookings>;
+
+const getTravelPackageBookingById = z.object({
+  params: z.object({
+    packageBookingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Booking id is invalid",
+      }
+    ),
+  }),
+});
+
+type GetTravelPackageBookingByIdRequest = z.infer<
+  typeof getTravelPackageBookingById
+>;
+
+const updateTravelPackageBookingWorkflowById = z.object({
+  params: z.object({
+    packageBookingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Booking id is invalid",
+      }
+    ),
+  }),
+  body: z.object({
+    status: z
+      .nativeEnum(BookingWorkflowStatusEnum, {
+        invalid_type_error: "Status is invalid",
+      })
+      .optional(),
+    adminNotes: z
+      .string({
+        invalid_type_error: "Admin notes must be string",
+      })
+      .nullable()
+      .optional(),
+  }),
+});
+
+type UpdateTravelPackageBookingWorkflowByIdRequest = z.infer<
+  typeof updateTravelPackageBookingWorkflowById
+>;
+
+const updateTravelPackageBookingPaymentById = z.object({
+  params: z.object({
+    flightBookingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Booking id is invalid",
+      }
+    ),
+  }),
+  body: z
+    .object({
+      status: z
+        .nativeEnum(BookingPaymentStatusEnum, {
+          invalid_type_error: "Status is invalid",
+        })
+        .optional(),
+      amount: z
+        .number({
+          invalid_type_error: "Amount must number",
+        })
+        .gte(0, {
+          message: "Amount must not be less than 0",
+        })
+        .nullable()
+        .optional(),
+      currency: z
+        .string({
+          invalid_type_error: "Currency must be string",
+        })
+        .length(3, {
+          message: "Currency must be 3 characters long",
+        })
+        .nullable()
+        .optional(),
+    })
+    .superRefine((values, ctx) => {
+      if (
+        [
+          BookingPaymentStatusEnum.PAID,
+          BookingPaymentStatusEnum.REFUNDED,
+        ].includes(values.status as BookingPaymentStatusEnum)
+      ) {
+        if (!values.amount) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["amount"],
+            message: "Amount is required",
+          });
+        }
+
+        if (!values.currency) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["currency"],
+            message: "Currency is required",
+          });
+        }
+      }
+    }),
+});
+
+type UpdateTravelPackageBookingPaymentByIdRequest = z.infer<
+  typeof updateTravelPackageBookingPaymentById
 >;
 
 const getTravelFlightDeals = z.object({
@@ -702,6 +835,14 @@ export {
   type UpdateTravelFlightBookingPaymentByIdRequest,
   createTravelPackageBooking,
   type CreateTravelPackageBookingRequest,
+  getTravelPackageBookings,
+  type GetTravelPackageBookingsRequest,
+  getTravelPackageBookingById,
+  type GetTravelPackageBookingByIdRequest,
+  updateTravelPackageBookingWorkflowById,
+  type UpdateTravelPackageBookingWorkflowByIdRequest,
+  updateTravelPackageBookingPaymentById,
+  type UpdateTravelPackageBookingPaymentByIdRequest,
   getTravelFlightDeals,
   type GetTravelFlightDealsRequest,
   getTravelFlightDeal,

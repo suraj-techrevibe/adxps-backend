@@ -34,6 +34,37 @@ async function getTravelFlightBookingRef() {
   );
 }
 
+async function createTravelFlightBooking(
+  payload: travelValidation.CreateTravelFlightBookingRequest["body"]
+) {
+  const referenceNumber = await getTravelFlightBookingRef();
+
+  const { dealId, ...others } = payload;
+  const parsedPayload: CreateTravelFlightBookingPayload = {
+    ...others,
+    referenceNumber,
+    deal: null,
+  };
+
+  if (dealId) {
+    const dealInfo = await getTravelFlightDealById(dealId);
+
+    if (dealInfo) {
+      parsedPayload.deal = {
+        id: dealInfo.id,
+        airlines: dealInfo.airlines,
+        departureDate: dealInfo.departureDate,
+        returnDate: dealInfo.returnDate ?? null,
+        price: dealInfo.price,
+      };
+    }
+  }
+
+  return await travelFlightBookingModel.create({
+    ...parsedPayload,
+  });
+}
+
 async function queryTravelFlightBookings(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
@@ -85,37 +116,6 @@ async function updateTravelFlightBookingPaymentById(
   return travelFlightBookingDoc;
 }
 
-async function createTravelFlightBooking(
-  payload: travelValidation.CreateTravelFlightBookingRequest["body"]
-) {
-  const referenceNumber = await getTravelFlightBookingRef();
-
-  const { dealId, ...others } = payload;
-  const parsedPayload: CreateTravelFlightBookingPayload = {
-    ...others,
-    referenceNumber,
-    deal: null,
-  };
-
-  if (dealId) {
-    const dealInfo = await getTravelFlightDealById(dealId);
-
-    if (dealInfo) {
-      parsedPayload.deal = {
-        id: dealInfo.id,
-        airlines: dealInfo.airlines,
-        departureDate: dealInfo.departureDate,
-        returnDate: dealInfo.returnDate ?? null,
-        price: dealInfo.price,
-      };
-    }
-  }
-
-  return await travelFlightBookingModel.create({
-    ...parsedPayload,
-  });
-}
-
 async function getTravelPackageBookingRef() {
   const MAX_ATTEMPTS = 10;
 
@@ -150,6 +150,63 @@ async function createTravelPackageBooking(
   });
 }
 
+async function queryTravelPackageBookings(
+  filter: Record<string, any> = {},
+  options: Record<string, any> = {}
+) {
+  return await travelPackageBookingModel.paginate(filter, options);
+}
+
+async function getTravelPackageBookingById(id: string) {
+  return await travelPackageBookingModel.findById(id);
+}
+
+async function updateTravelPackageBookingWorkflowById(
+  id: string,
+  payload: travelValidation.UpdateTravelPackageBookingWorkflowByIdRequest["body"]
+) {
+  const travelPackageBookingDoc = await getTravelPackageBookingById(id);
+
+  if (!travelPackageBookingDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
+  }
+
+  const workflow = {
+    ...travelPackageBookingDoc.workflow,
+    ...payload,
+  };
+
+  Object.assign(travelPackageBookingDoc, { workflow });
+  await travelPackageBookingDoc.save();
+  return travelPackageBookingDoc;
+}
+
+async function updateTravelPackageBookingPaymentById(
+  id: string,
+  payload: travelValidation.UpdateTravelPackageBookingPaymentByIdRequest["body"]
+) {
+  const travelPackageBookingDoc = await getTravelPackageBookingById(id);
+
+  if (!travelPackageBookingDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
+  }
+
+  const payment = {
+    ...travelPackageBookingDoc.payment,
+    ...payload,
+  };
+
+  Object.assign(travelPackageBookingDoc, { payment });
+  await travelPackageBookingDoc.save();
+  return travelPackageBookingDoc;
+}
+
+async function createTravelFlightDeal(
+  payload: travelValidation.CreateTravelFlightDealRequest["body"]
+) {
+  return await travelFlightDealModel.create(payload);
+}
+
 async function queryTravelFlightDeals(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
@@ -159,12 +216,6 @@ async function queryTravelFlightDeals(
 
 async function getTravelFlightDealById(id: string) {
   return await travelFlightDealModel.findById(id);
-}
-
-async function createTravelFlightDeal(
-  payload: travelValidation.CreateTravelFlightDealRequest["body"]
-) {
-  return await travelFlightDealModel.create(payload);
 }
 
 async function updateTravelFlightDealById(
@@ -192,9 +243,13 @@ export {
   updateTravelFlightBookingWorkflowById,
   updateTravelFlightBookingPaymentById,
   createTravelPackageBooking,
+  queryTravelPackageBookings,
+  getTravelPackageBookingById,
+  updateTravelPackageBookingWorkflowById,
+  updateTravelPackageBookingPaymentById,
+  createTravelFlightDeal,
   queryTravelFlightDeals,
   getTravelFlightDealById,
-  createTravelFlightDeal,
   updateTravelFlightDealById,
   changeTravelFlightDealStatusById,
 };

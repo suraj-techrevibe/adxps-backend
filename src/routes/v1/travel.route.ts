@@ -44,10 +44,39 @@ router
   );
 
 router
-  .route("/package-booking")
+  .route("/package-bookings")
+  .get(
+    authenticate(UserRightEnum.GET_TRAVEL_PACKAGE_BOOKINGS),
+    validate(travelValidation.getTravelPackageBookings),
+    travelController.getTravelPackageBookings
+  )
   .post(
     validate(travelValidation.createTravelPackageBooking),
     travelController.createTravelPackageBooking
+  );
+
+router
+  .route("/package-bookings/:packageBookingId")
+  .get(
+    authenticate(UserRightEnum.GET_TRAVEL_PACKAGE_BOOKINGS),
+    validate(travelValidation.getTravelPackageBookingById),
+    travelController.getTravelPackageBookingById
+  );
+
+router
+  .route("/package-bookings/:packageBookingId/workflow")
+  .patch(
+    authenticate(UserRightEnum.MANAGE_TRAVEL_PACKAGE_BOOKINGS),
+    validate(travelValidation.updateTravelPackageBookingWorkflowById),
+    travelController.updateTravelPackageBookingWorkflowById
+  );
+
+router
+  .route("/package-bookings/:packageBookingId/payment")
+  .patch(
+    authenticate(UserRightEnum.MANAGE_TRAVEL_PACKAGE_BOOKINGS),
+    validate(travelValidation.updateTravelPackageBookingPaymentById),
+    travelController.updateTravelPackageBookingPaymentById
   );
 
 router
