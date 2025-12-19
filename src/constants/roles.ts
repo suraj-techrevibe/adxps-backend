@@ -7,8 +7,10 @@ const allRoles: Record<UserRoleEnum, string[]> = {
     UserRightEnum.GET_TAX_EXPERT_BOOKINGS,
     UserRightEnum.MANAGE_TAX_EXPERT_BOOKINGS,
 
-    UserRightEnum.GET_FLIGHT_DEALS,
-    UserRightEnum.MANAGE_FLIGHT_DEALS,
+    UserRightEnum.GET_TRAVEL_FLIGHT_BOOKINGS,
+    UserRightEnum.MANAGE_TRAVEL_FLIGHT_BOOKINGS,
+    UserRightEnum.GET_TRAVEL_FLIGHT_DEALS,
+    UserRightEnum.MANAGE_TRAVEL_FLIGHT_DEALS,
 
     UserRightEnum.GET_CURRENCIES,
     UserRightEnum.MANAGE_CURRENCIES,

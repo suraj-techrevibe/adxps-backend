@@ -34,28 +34,55 @@ async function getTravelFlightBookingRef() {
   );
 }
 
-async function getTravelPackageBookingRef() {
-  const MAX_ATTEMPTS = 10;
+async function queryTravelFlightBookings(
+  filter: Record<string, any> = {},
+  options: Record<string, any> = {}
+) {
+  return await travelFlightBookingModel.paginate(filter, options);
+}
 
-  const alphabet = "0123456789";
-  const nanoid = customAlphabet(alphabet, 12);
+async function getTravelFlightBookingById(id: string) {
+  return await travelFlightBookingModel.findById(id);
+}
 
-  for (let attempts = 0; attempts < MAX_ATTEMPTS; attempts++) {
-    const ref = nanoid();
+async function updateTravelFlightBookingWorkflowById(
+  id: string,
+  payload: travelValidation.UpdateTravelFlightBookingWorkflowByIdRequest["body"]
+) {
+  const travelFlightBookingDoc = await getTravelFlightBookingById(id);
 
-    const exists = await travelPackageBookingModel.exists({
-      referenceNumber: ref,
-    });
-
-    if (!exists) {
-      return ref;
-    }
+  if (!travelFlightBookingDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
   }
 
-  throw new ApiError(
-    httpStatus.INTERNAL_SERVER_ERROR,
-    "Failed to generate unique reference number"
-  );
+  const workflow = {
+    ...travelFlightBookingDoc.workflow,
+    ...payload,
+  };
+
+  Object.assign(travelFlightBookingDoc, { workflow });
+  await travelFlightBookingDoc.save();
+  return travelFlightBookingDoc;
+}
+
+async function updateTravelFlightBookingPaymentById(
+  id: string,
+  payload: travelValidation.UpdateTravelFlightBookingPaymentByIdRequest["body"]
+) {
+  const travelFlightBookingDoc = await getTravelFlightBookingById(id);
+
+  if (!travelFlightBookingDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
+  }
+
+  const payment = {
+    ...travelFlightBookingDoc.payment,
+    ...payload,
+  };
+
+  Object.assign(travelFlightBookingDoc, { payment });
+  await travelFlightBookingDoc.save();
+  return travelFlightBookingDoc;
 }
 
 async function createTravelFlightBooking(
@@ -87,6 +114,30 @@ async function createTravelFlightBooking(
   return await travelFlightBookingModel.create({
     ...parsedPayload,
   });
+}
+
+async function getTravelPackageBookingRef() {
+  const MAX_ATTEMPTS = 10;
+
+  const alphabet = "0123456789";
+  const nanoid = customAlphabet(alphabet, 12);
+
+  for (let attempts = 0; attempts < MAX_ATTEMPTS; attempts++) {
+    const ref = nanoid();
+
+    const exists = await travelPackageBookingModel.exists({
+      referenceNumber: ref,
+    });
+
+    if (!exists) {
+      return ref;
+    }
+  }
+
+  throw new ApiError(
+    httpStatus.INTERNAL_SERVER_ERROR,
+    "Failed to generate unique reference number"
+  );
 }
 
 async function createTravelPackageBooking(
@@ -136,6 +187,10 @@ async function changeTravelFlightDealStatusById(
 
 export {
   createTravelFlightBooking,
+  queryTravelFlightBookings,
+  getTravelFlightBookingById,
+  updateTravelFlightBookingWorkflowById,
+  updateTravelFlightBookingPaymentById,
   createTravelPackageBooking,
   queryTravelFlightDeals,
   getTravelFlightDealById,

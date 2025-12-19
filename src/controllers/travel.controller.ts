@@ -30,6 +30,65 @@ const createTravelFlightBooking = catchAsync(
   }
 );
 
+const getTravelFlightBookings = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const filters = filterObject(req.query, ["referenceNumber"]);
+    const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+
+    if (filters.referenceNumber) {
+      filters.referenceNumber = {
+        $regex: `^${filters.referenceNumber}`,
+        $options: "i",
+      };
+    }
+
+    const result = await travelService.queryTravelFlightBookings(
+      filters,
+      options
+    );
+    res.status(httpStatus.CREATED).send(result);
+  }
+);
+
+const getTravelFlightBookingById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const travelFlightBookingDoc =
+      await travelService.getTravelFlightBookingById(
+        req.params.flightBookingId
+      );
+
+    if (!travelFlightBookingDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
+    }
+
+    res.status(httpStatus.OK).send(travelFlightBookingDoc);
+  }
+);
+
+const updateTravelFlightBookingWorkflowById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const travelFlightBookingDoc =
+      await travelService.updateTravelFlightBookingWorkflowById(
+        req.params.flightBookingId,
+        req.body
+      );
+
+    res.status(httpStatus.OK).send(travelFlightBookingDoc);
+  }
+);
+
+const updateTravelFlightBookingPaymentById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const travelFlightBookingDoc =
+      await travelService.updateTravelFlightBookingPaymentById(
+        req.params.flightBookingId,
+        req.body
+      );
+
+    res.status(httpStatus.OK).send(travelFlightBookingDoc);
+  }
+);
+
 const createTravelPackageBooking = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const travelPackageBookingInfo =
@@ -150,6 +209,10 @@ const changeTravelFlightDealStatus = catchAsync(
 
 export {
   createTravelFlightBooking,
+  getTravelFlightBookings,
+  getTravelFlightBookingById,
+  updateTravelFlightBookingWorkflowById,
+  updateTravelFlightBookingPaymentById,
   createTravelPackageBooking,
   getTravelFlightDeals,
   getTravelFlightDeal,

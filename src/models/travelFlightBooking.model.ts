@@ -1,8 +1,19 @@
 import mongoose, { HydratedDocument } from "mongoose";
 
+import {
+  BookingPaymentStatusEnum,
+  BookingWorkflowStatusEnum,
+  TicketCategoryEnum,
+  TravelTypeEnum,
+} from "../lib/enums";
+import {
+  IBookingPayment,
+  IBookingWorkflow,
+  IPaginateOptions,
+  ITimestamps,
+  PaginatedData,
+} from "../lib/types";
 import { paginate, toJSON } from "../plugins";
-import { TicketCategoryEnum, TravelTypeEnum } from "../lib/enums";
-import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface ITravelPassengerGroup {
   adults: string[];
@@ -38,6 +49,8 @@ interface ITravelFlightBooking {
   deal: ITravelFlightDeal | null;
   notes: string | null;
   hasAgreed: boolean;
+  workflow: IBookingWorkflow;
+  payment: IBookingPayment;
 }
 
 interface ITravelFlightBookingModel
@@ -52,6 +65,62 @@ interface ITravelFlightBookingModel
     schema: any
   ) => Promise<ITravelFlightBooking & ITimestamps & { id: string }>;
 }
+
+const bookingWorkflowSchema = new mongoose.Schema<IBookingWorkflow>(
+  {
+    status: {
+      type: String,
+      enum: Object.values(BookingWorkflowStatusEnum),
+      default: BookingWorkflowStatusEnum.SUBMITTED,
+    },
+    completedAt: {
+      type: Date,
+      default: null,
+    },
+    cancelledAt: {
+      type: Date,
+      default: null,
+    },
+    adminNotes: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+  },
+  {
+    _id: false,
+  }
+);
+
+const bookingPaymentSchema = new mongoose.Schema<IBookingPayment>(
+  {
+    status: {
+      type: String,
+      enum: Object.values(BookingPaymentStatusEnum),
+      default: BookingPaymentStatusEnum.PENDING,
+    },
+    amount: {
+      type: Number,
+      default: null,
+    },
+    currency: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    paidAt: {
+      type: Date,
+      default: null,
+    },
+    refundedAt: {
+      type: Date,
+      default: null,
+    },
+  },
+  {
+    _id: false,
+  }
+);
 
 const travelFlightSegmentSchema = new mongoose.Schema<ITravelFlightSegment>(
   {
@@ -182,6 +251,14 @@ const travelFlightBookingSchema = new mongoose.Schema<ITravelFlightBooking>(
       type: Boolean,
       required: true,
     },
+    workflow: {
+      type: bookingWorkflowSchema,
+      default: () => ({}),
+    },
+    payment: {
+      type: bookingPaymentSchema,
+      default: () => ({}),
+    },
   },
   {
     timestamps: true,
@@ -191,6 +268,29 @@ const travelFlightBookingSchema = new mongoose.Schema<ITravelFlightBooking>(
 
 travelFlightBookingSchema.plugin(toJSON);
 travelFlightBookingSchema.plugin(paginate);
+
+travelFlightBookingSchema.pre("save", async function (next) {
+  if (this.isModified("workflow.status")) {
+    if (this.workflow.status === BookingWorkflowStatusEnum.COMPLETED) {
+      this.workflow.completedAt = new Date();
+    }
+
+    if (this.workflow.status === BookingWorkflowStatusEnum.CANCELLED) {
+      this.workflow.cancelledAt = new Date();
+    }
+  }
+
+  if (this.isModified("payment.status")) {
+    if (this.payment.status === BookingPaymentStatusEnum.PAID) {
+      this.payment.paidAt = new Date();
+    }
+
+    if (this.payment.status === BookingPaymentStatusEnum.REFUNDED) {
+      this.payment.refundedAt = new Date();
+    }
+  }
+  next();
+});
 
 const travelFlightBookingModel = mongoose.model<
   ITravelFlightBooking,

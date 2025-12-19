@@ -8,10 +8,39 @@ import { validate, authenticate } from "../../middlewares";
 const router = express.Router();
 
 router
-  .route("/flight-booking")
+  .route("/flight-bookings")
+  .get(
+    authenticate(UserRightEnum.GET_TRAVEL_FLIGHT_BOOKINGS),
+    validate(travelValidation.getTravelFlightBookings),
+    travelController.getTravelFlightBookings
+  )
   .post(
     validate(travelValidation.createTravelFlightBooking),
     travelController.createTravelFlightBooking
+  );
+
+router
+  .route("/flight-bookings/:flightBookingId")
+  .get(
+    authenticate(UserRightEnum.GET_TRAVEL_FLIGHT_BOOKINGS),
+    validate(travelValidation.getTravelFlightBookingById),
+    travelController.getTravelFlightBookingById
+  );
+
+router
+  .route("/flight-bookings/:flightBookingId/workflow")
+  .patch(
+    authenticate(UserRightEnum.MANAGE_TRAVEL_FLIGHT_BOOKINGS),
+    validate(travelValidation.updateTravelFlightBookingWorkflowById),
+    travelController.updateTravelFlightBookingWorkflowById
+  );
+
+router
+  .route("/flight-bookings/:flightBookingId/payment")
+  .patch(
+    authenticate(UserRightEnum.MANAGE_TRAVEL_FLIGHT_BOOKINGS),
+    validate(travelValidation.updateTravelFlightBookingPaymentById),
+    travelController.updateTravelFlightBookingPaymentById
   );
 
 router
@@ -24,12 +53,12 @@ router
 router
   .route("/flight-deals")
   .get(
-    authenticate(UserRightEnum.GET_FLIGHT_DEALS),
+    authenticate(UserRightEnum.GET_TRAVEL_FLIGHT_DEALS),
     validate(travelValidation.getTravelFlightDeals),
     travelController.getTravelFlightDeals
   )
   .post(
-    authenticate(UserRightEnum.MANAGE_FLIGHT_DEALS),
+    authenticate(UserRightEnum.MANAGE_TRAVEL_FLIGHT_DEALS),
     validate(travelValidation.createTravelFlightDeal),
     travelController.createTravelFlightDeal
   );
@@ -51,12 +80,12 @@ router
 router
   .route("/flight-deals/:flightDealId")
   .get(
-    authenticate(UserRightEnum.GET_FLIGHT_DEALS),
+    authenticate(UserRightEnum.GET_TRAVEL_FLIGHT_DEALS),
     validate(travelValidation.getTravelFlightDeal),
     travelController.getTravelFlightDeal
   )
   .patch(
-    authenticate(UserRightEnum.MANAGE_FLIGHT_DEALS),
+    authenticate(UserRightEnum.MANAGE_TRAVEL_FLIGHT_DEALS),
     validate(travelValidation.updateTravelFlightDeal),
     travelController.updateTravelFlightDeal
   );
@@ -64,7 +93,7 @@ router
 router
   .route("/flight-deals/:flightDealId/status")
   .patch(
-    authenticate(UserRightEnum.MANAGE_FLIGHT_DEALS),
+    authenticate(UserRightEnum.MANAGE_TRAVEL_FLIGHT_DEALS),
     validate(travelValidation.changeTravelFlightDealStatus),
     travelController.changeTravelFlightDealStatus
   );

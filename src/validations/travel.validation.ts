@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 import {
+  BookingPaymentStatusEnum,
+  BookingWorkflowStatusEnum,
   FlightDealStatusEnum,
   TicketCategoryEnum,
   TravelTypeEnum,
@@ -114,6 +116,139 @@ const createTravelFlightBooking = z.object({
 
 type CreateTravelFlightBookingRequest = z.infer<
   typeof createTravelFlightBooking
+>;
+
+const getTravelFlightBookings = z.object({
+  query: z.object({
+    limit: z.coerce
+      .number({
+        message: "Limit must be number",
+      })
+      .optional(),
+    page: z.coerce
+      .number({
+        message: "Page must be number",
+      })
+      .optional(),
+    sortBy: z.string().optional(),
+    referenceNumber: z.string().optional(),
+  }),
+});
+
+type GetTravelFlightBookingsRequest = z.infer<typeof getTravelFlightBookings>;
+
+const getTravelFlightBookingById = z.object({
+  params: z.object({
+    flightBookingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Travel flight booking id is invalid",
+      }
+    ),
+  }),
+});
+
+type GetTravelFlightBookingByIdRequest = z.infer<
+  typeof getTravelFlightBookingById
+>;
+
+const updateTravelFlightBookingWorkflowById = z.object({
+  params: z.object({
+    flightBookingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Travel flight booking id is invalid",
+      }
+    ),
+  }),
+  body: z.object({
+    status: z
+      .nativeEnum(BookingWorkflowStatusEnum, {
+        invalid_type_error: "Status is invalid",
+      })
+      .optional(),
+    adminNotes: z
+      .string({
+        invalid_type_error: "Admin notes must be string",
+      })
+      .nullable()
+      .optional(),
+  }),
+});
+
+type UpdateTravelFlightBookingWorkflowByIdRequest = z.infer<
+  typeof updateTravelFlightBookingWorkflowById
+>;
+
+const updateTravelFlightBookingPaymentById = z.object({
+  params: z.object({
+    flightBookingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Travel flight booking id is invalid",
+      }
+    ),
+  }),
+  body: z
+    .object({
+      status: z
+        .nativeEnum(BookingPaymentStatusEnum, {
+          invalid_type_error: "Status is invalid",
+        })
+        .optional(),
+      amount: z
+        .number({
+          invalid_type_error: "Amount must number",
+        })
+        .gte(0, {
+          message: "Amount must not be less than 0",
+        })
+        .nullable()
+        .optional(),
+      currency: z
+        .string({
+          invalid_type_error: "Currency must be string",
+        })
+        .length(3, {
+          message: "Currency must be 3 characters long",
+        })
+        .nullable()
+        .optional(),
+    })
+    .superRefine((values, ctx) => {
+      if (
+        [
+          BookingPaymentStatusEnum.PAID,
+          BookingPaymentStatusEnum.REFUNDED,
+        ].includes(values.status as BookingPaymentStatusEnum)
+      ) {
+        if (!values.amount) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["amount"],
+            message: "Amount is required",
+          });
+        }
+
+        if (!values.currency) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["currency"],
+            message: "Currency is required",
+          });
+        }
+      }
+    }),
+});
+
+type UpdateTravelFlightBookingPaymentByIdRequest = z.infer<
+  typeof updateTravelFlightBookingPaymentById
 >;
 
 const createTravelPackageBooking = z.object({
@@ -557,6 +692,14 @@ type ChangeTravelFlightDealStatusRequest = z.infer<
 export {
   createTravelFlightBooking,
   type CreateTravelFlightBookingRequest,
+  getTravelFlightBookings,
+  type GetTravelFlightBookingsRequest,
+  getTravelFlightBookingById,
+  type GetTravelFlightBookingByIdRequest,
+  updateTravelFlightBookingWorkflowById,
+  type UpdateTravelFlightBookingWorkflowByIdRequest,
+  updateTravelFlightBookingPaymentById,
+  type UpdateTravelFlightBookingPaymentByIdRequest,
   createTravelPackageBooking,
   type CreateTravelPackageBookingRequest,
   getTravelFlightDeals,
