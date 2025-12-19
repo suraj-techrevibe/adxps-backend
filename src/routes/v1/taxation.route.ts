@@ -44,10 +44,39 @@ router
   );
 
 router
-  .route("/expert-booking")
+  .route("/expert-bookings")
+  .get(
+    authenticate(UserRightEnum.GET_TAX_EXPERT_BOOKINGS),
+    validate(taxationValidation.getTaxExpertBookings),
+    taxationController.getTaxExpertBookings
+  )
   .post(
     validate(taxationValidation.createTaxExpertBooking),
     taxationController.createTaxExpertBooking
+  );
+
+router
+  .route("/expert-bookings/:taxExpertBookingId")
+  .get(
+    authenticate(UserRightEnum.GET_TAX_EXPERT_BOOKINGS),
+    validate(taxationValidation.getTaxExpertBookingById),
+    taxationController.getTaxExpertBookingById
+  );
+
+router
+  .route("/expert-bookings/:taxExpertBookingId/workflow")
+  .patch(
+    authenticate(UserRightEnum.MANAGE_TAX_EXPERT_BOOKINGS),
+    validate(taxationValidation.updateTaxExpertBookingWorkflowById),
+    taxationController.updateTaxExpertBookingWorkflowById
+  );
+
+router
+  .route("/expert-bookings/:taxExpertBookingId/payment")
+  .patch(
+    authenticate(UserRightEnum.MANAGE_TAX_EXPERT_BOOKINGS),
+    validate(taxationValidation.updateTaxExpertBookingPaymentById),
+    taxationController.updateTaxExpertBookingPaymentById
   );
 
 export default router;

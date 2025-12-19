@@ -124,6 +124,57 @@ async function createTaxExpertBooking(
   });
 }
 
+async function queryTaxExpertBookings(
+  filter: Record<string, any> = {},
+  options: Record<string, any> = {}
+) {
+  return await taxExpertBookingModel.paginate(filter, options);
+}
+
+async function getTaxExpertBookingById(id: string) {
+  return await taxExpertBookingModel.findById(id);
+}
+
+async function updateTaxExpertBookingWorkflowById(
+  id: string,
+  payload: taxationValidation.UpdateTaxExpertBookingWorkflowByIdRequest["body"]
+) {
+  const taxExpertBookingDoc = await getTaxExpertBookingById(id);
+
+  if (!taxExpertBookingDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No tax expert booking found");
+  }
+
+  const workflow = {
+    ...taxExpertBookingDoc.workflow,
+    ...payload,
+  };
+
+  Object.assign(taxExpertBookingDoc, { workflow });
+  await taxExpertBookingDoc.save();
+  return taxExpertBookingDoc;
+}
+
+async function updateTaxExpertBookingPaymentById(
+  id: string,
+  payload: taxationValidation.UpdateTaxExpertBookingPaymentByIdRequest["body"]
+) {
+  const taxExpertBookingDoc = await getTaxExpertBookingById(id);
+
+  if (!taxExpertBookingDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No tax expert booking found");
+  }
+
+  const payment = {
+    ...taxExpertBookingDoc.payment,
+    ...payload,
+  };
+
+  Object.assign(taxExpertBookingDoc, { payment });
+  await taxExpertBookingDoc.save();
+  return taxExpertBookingDoc;
+}
+
 export {
   createTaxFiling,
   queryTaxFilings,
@@ -131,4 +182,8 @@ export {
   updateTaxFilingWorkflowById,
   updateTaxFilingPaymentById,
   createTaxExpertBooking,
+  queryTaxExpertBookings,
+  getTaxExpertBookingById,
+  updateTaxExpertBookingWorkflowById,
+  updateTaxExpertBookingPaymentById,
 };

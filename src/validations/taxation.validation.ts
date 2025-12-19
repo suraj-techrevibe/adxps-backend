@@ -354,31 +354,56 @@ const updateTaxFilingPaymentById = z.object({
       }
     ),
   }),
-  body: z.object({
-    status: z
-      .nativeEnum(BookingPaymentStatusEnum, {
-        invalid_type_error: "Status is invalid",
-      })
-      .optional(),
-    amount: z
-      .number({
-        invalid_type_error: "Amount must number",
-      })
-      .gte(0, {
-        message: "Amount must not be less than 0",
-      })
-      .nullable()
-      .optional(),
-    currency: z
-      .string({
-        invalid_type_error: "Currency must be string",
-      })
-      .length(3, {
-        message: "Currency must be 3 characters long",
-      })
-      .nullable()
-      .optional(),
-  }),
+  body: z
+    .object({
+      status: z
+        .nativeEnum(BookingPaymentStatusEnum, {
+          invalid_type_error: "Status is invalid",
+        })
+        .optional(),
+      amount: z
+        .number({
+          invalid_type_error: "Amount must number",
+        })
+        .gte(0, {
+          message: "Amount must not be less than 0",
+        })
+        .nullable()
+        .optional(),
+      currency: z
+        .string({
+          invalid_type_error: "Currency must be string",
+        })
+        .length(3, {
+          message: "Currency must be 3 characters long",
+        })
+        .nullable()
+        .optional(),
+    })
+    .superRefine((values, ctx) => {
+      if (
+        [
+          BookingPaymentStatusEnum.PAID,
+          BookingPaymentStatusEnum.REFUNDED,
+        ].includes(values.status as BookingPaymentStatusEnum)
+      ) {
+        if (!values.amount) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["amount"],
+            message: "Amount is required",
+          });
+        }
+
+        if (!values.currency) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["currency"],
+            message: "Currency is required",
+          });
+        }
+      }
+    }),
 });
 
 type UpdateTaxFilingPaymentByIdRequest = z.infer<
@@ -449,6 +474,137 @@ const createTaxExpertBooking = z.object({
 
 type CreateTaxExpertBookingRequest = z.infer<typeof createTaxExpertBooking>;
 
+const getTaxExpertBookings = z.object({
+  query: z.object({
+    limit: z.coerce
+      .number({
+        message: "Limit must be number",
+      })
+      .optional(),
+    page: z.coerce
+      .number({
+        message: "Page must be number",
+      })
+      .optional(),
+    sortBy: z.string().optional(),
+    referenceNumber: z.string().optional(),
+  }),
+});
+
+type GetTaxExpertBookingsRequest = z.infer<typeof getTaxExpertBookings>;
+
+const getTaxExpertBookingById = z.object({
+  params: z.object({
+    taxExpertBookingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Tax expert booking id is invalid",
+      }
+    ),
+  }),
+});
+
+type GetTaxExpertBookingByIdRequest = z.infer<typeof getTaxExpertBookingById>;
+
+const updateTaxExpertBookingWorkflowById = z.object({
+  params: z.object({
+    taxExpertBookingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Tax expert booking id is invalid",
+      }
+    ),
+  }),
+  body: z.object({
+    status: z
+      .nativeEnum(BookingWorkflowStatusEnum, {
+        invalid_type_error: "Status is invalid",
+      })
+      .optional(),
+    adminNotes: z
+      .string({
+        invalid_type_error: "Admin notes must be string",
+      })
+      .nullable()
+      .optional(),
+  }),
+});
+
+type UpdateTaxExpertBookingWorkflowByIdRequest = z.infer<
+  typeof updateTaxExpertBookingWorkflowById
+>;
+
+const updateTaxExpertBookingPaymentById = z.object({
+  params: z.object({
+    taxExpertBookingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Tax expert booking id is invalid",
+      }
+    ),
+  }),
+  body: z
+    .object({
+      status: z
+        .nativeEnum(BookingPaymentStatusEnum, {
+          invalid_type_error: "Status is invalid",
+        })
+        .optional(),
+      amount: z
+        .number({
+          invalid_type_error: "Amount must number",
+        })
+        .gte(0, {
+          message: "Amount must not be less than 0",
+        })
+        .nullable()
+        .optional(),
+      currency: z
+        .string({
+          invalid_type_error: "Currency must be string",
+        })
+        .length(3, {
+          message: "Currency must be 3 characters long",
+        })
+        .nullable()
+        .optional(),
+    })
+    .superRefine((values, ctx) => {
+      if (
+        [
+          BookingPaymentStatusEnum.PAID,
+          BookingPaymentStatusEnum.REFUNDED,
+        ].includes(values.status as BookingPaymentStatusEnum)
+      ) {
+        if (!values.amount) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["amount"],
+            message: "Amount is required",
+          });
+        }
+
+        if (!values.currency) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["currency"],
+            message: "Currency is required",
+          });
+        }
+      }
+    }),
+});
+
+type UpdateTaxExpertBookingPaymentByIdRequest = z.infer<
+  typeof updateTaxExpertBookingPaymentById
+>;
+
 export {
   createTaxFiling,
   type CreateTaxFilingRequest,
@@ -462,4 +618,12 @@ export {
   type UpdateTaxFilingPaymentByIdRequest,
   createTaxExpertBooking,
   type CreateTaxExpertBookingRequest,
+  getTaxExpertBookings,
+  type GetTaxExpertBookingsRequest,
+  getTaxExpertBookingById,
+  type GetTaxExpertBookingByIdRequest,
+  updateTaxExpertBookingWorkflowById,
+  type UpdateTaxExpertBookingWorkflowByIdRequest,
+  updateTaxExpertBookingPaymentById,
+  type UpdateTaxExpertBookingPaymentByIdRequest,
 };

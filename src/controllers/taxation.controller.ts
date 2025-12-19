@@ -42,7 +42,7 @@ const getTaxFilingById = catchAsync(
     );
 
     if (!taxFilingDoc) {
-      throw new ApiError(httpStatus.NOT_FOUND, "No testimonial found");
+      throw new ApiError(httpStatus.NOT_FOUND, "No tax filing found");
     }
 
     res.status(httpStatus.OK).send(taxFilingDoc);
@@ -85,6 +85,64 @@ const createTaxExpertBooking = catchAsync(
   }
 );
 
+const getTaxExpertBookings = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const filters = filterObject(req.query, ["referenceNumber"]);
+    const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+
+    if (filters.referenceNumber) {
+      filters.referenceNumber = {
+        $regex: `^${filters.referenceNumber}`,
+        $options: "i",
+      };
+    }
+
+    const result = await taxationService.queryTaxExpertBookings(
+      filters,
+      options
+    );
+    res.status(httpStatus.CREATED).send(result);
+  }
+);
+
+const getTaxExpertBookingById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const taxExpertBookingDoc = await taxationService.getTaxExpertBookingById(
+      req.params.taxExpertBookingId
+    );
+
+    if (!taxExpertBookingDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
+    }
+
+    res.status(httpStatus.OK).send(taxExpertBookingDoc);
+  }
+);
+
+const updateTaxExpertBookingWorkflowById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const taxExpertBookingDoc =
+      await taxationService.updateTaxExpertBookingWorkflowById(
+        req.params.taxExpertBookingId,
+        req.body
+      );
+
+    res.status(httpStatus.OK).send(taxExpertBookingDoc);
+  }
+);
+
+const updateTaxExpertBookingPaymentById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const taxExpertBookingDoc =
+      await taxationService.updateTaxExpertBookingPaymentById(
+        req.params.taxExpertBookingId,
+        req.body
+      );
+
+    res.status(httpStatus.OK).send(taxExpertBookingDoc);
+  }
+);
+
 export {
   createTaxFiling,
   getTaxFilings,
@@ -92,4 +150,8 @@ export {
   updateTaxFilingWorkflowById,
   updateTaxFilingPaymentById,
   createTaxExpertBooking,
+  getTaxExpertBookings,
+  getTaxExpertBookingById,
+  updateTaxExpertBookingWorkflowById,
+  updateTaxExpertBookingPaymentById,
 };

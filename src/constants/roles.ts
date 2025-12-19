@@ -4,6 +4,8 @@ const allRoles: Record<UserRoleEnum, string[]> = {
   [UserRoleEnum.ADMIN]: [
     UserRightEnum.GET_TAX_FILINGS,
     UserRightEnum.MANAGE_TAX_FILINGS,
+    UserRightEnum.GET_TAX_EXPERT_BOOKINGS,
+    UserRightEnum.MANAGE_TAX_EXPERT_BOOKINGS,
 
     UserRightEnum.GET_FLIGHT_DEALS,
     UserRightEnum.MANAGE_FLIGHT_DEALS,
