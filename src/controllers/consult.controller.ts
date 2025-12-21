@@ -7,7 +7,9 @@ import {
   googleSheetService,
   telegramService,
 } from "../services";
+import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
+import { filterObject } from "../utils/filterObject";
 
 const createConsultAppointmentBooking = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -28,6 +30,65 @@ const createConsultAppointmentBooking = catchAsync(
       ),
     ]);
     res.status(httpStatus.CREATED).send(consultAppointmentBookingInfo);
+  }
+);
+
+const getConsultAppointmentBookings = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const filters = filterObject(req.query, ["referenceNumber"]);
+    const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+
+    if (filters.referenceNumber) {
+      filters.referenceNumber = {
+        $regex: `^${filters.referenceNumber}`,
+        $options: "i",
+      };
+    }
+
+    const result = await consultService.queryConsultAppointmentBookings(
+      filters,
+      options
+    );
+    res.status(httpStatus.CREATED).send(result);
+  }
+);
+
+const getConsultAppointmentBookingById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const consultAppointmentBookingDoc =
+      await consultService.getConsultAppointmentBookingById(
+        req.params.appointmentBookingId
+      );
+
+    if (!consultAppointmentBookingDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
+    }
+
+    res.status(httpStatus.OK).send(consultAppointmentBookingDoc);
+  }
+);
+
+const updateConsultAppointmentBookingWorkflowById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const consultAppointmentBookingDoc =
+      await consultService.updateConsultAppointmentBookingWorkflowById(
+        req.params.appointmentBookingId,
+        req.body
+      );
+
+    res.status(httpStatus.OK).send(consultAppointmentBookingDoc);
+  }
+);
+
+const updateConsultAppointmentBookingPaymentById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const consultAppointmentBookingDoc =
+      await consultService.updateConsultAppointmentBookingPaymentById(
+        req.params.appointmentBookingId,
+        req.body
+      );
+
+    res.status(httpStatus.OK).send(consultAppointmentBookingDoc);
   }
 );
 
@@ -53,4 +114,11 @@ const createConsultInstructorBooking = catchAsync(
   }
 );
 
-export { createConsultAppointmentBooking, createConsultInstructorBooking };
+export {
+  createConsultAppointmentBooking,
+  getConsultAppointmentBookings,
+  getConsultAppointmentBookingById,
+  updateConsultAppointmentBookingWorkflowById,
+  updateConsultAppointmentBookingPaymentById,
+  createConsultInstructorBooking,
+};

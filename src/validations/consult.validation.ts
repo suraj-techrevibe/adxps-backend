@@ -1,4 +1,10 @@
 import { z } from "zod";
+import { isValidObjectId } from "mongoose";
+
+import {
+  BookingPaymentStatusEnum,
+  BookingWorkflowStatusEnum,
+} from "../lib/enums";
 
 const createConsultAppointmentBooking = z.object({
   body: z.object({
@@ -77,6 +83,141 @@ const createConsultAppointmentBooking = z.object({
 
 type CreateConsultAppointmentRequest = z.infer<
   typeof createConsultAppointmentBooking
+>;
+
+const getConsultAppointmentBookings = z.object({
+  query: z.object({
+    limit: z.coerce
+      .number({
+        message: "Limit must be number",
+      })
+      .optional(),
+    page: z.coerce
+      .number({
+        message: "Page must be number",
+      })
+      .optional(),
+    sortBy: z.string().optional(),
+    referenceNumber: z.string().optional(),
+  }),
+});
+
+type GetConsultAppointmentBookingsRequest = z.infer<
+  typeof getConsultAppointmentBookings
+>;
+
+const getConsultAppointmentBookingById = z.object({
+  params: z.object({
+    appointmentBookingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Booking id is invalid",
+      }
+    ),
+  }),
+});
+
+type GetConsultAppointmentBookingByIdRequest = z.infer<
+  typeof getConsultAppointmentBookingById
+>;
+
+const updateConsultAppointmentBookingWorkflowById = z.object({
+  params: z.object({
+    appointmentBookingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Booking id is invalid",
+      }
+    ),
+  }),
+  body: z.object({
+    status: z
+      .nativeEnum(BookingWorkflowStatusEnum, {
+        invalid_type_error: "Status is invalid",
+      })
+      .optional(),
+    adminNotes: z
+      .string({
+        invalid_type_error: "Admin notes must be string",
+      })
+      .nullable()
+      .optional(),
+  }),
+});
+
+type UpdateConsultAppointmentBookingWorkflowByIdRequest = z.infer<
+  typeof updateConsultAppointmentBookingWorkflowById
+>;
+
+const updateConsultAppointmentBookingPaymentById = z.object({
+  params: z.object({
+    appointmentBookingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Booking id is invalid",
+      }
+    ),
+  }),
+  body: z
+    .object({
+      status: z
+        .nativeEnum(BookingPaymentStatusEnum, {
+          invalid_type_error: "Status is invalid",
+        })
+        .optional(),
+      amount: z
+        .number({
+          invalid_type_error: "Amount must number",
+        })
+        .gte(0, {
+          message: "Amount must not be less than 0",
+        })
+        .nullable()
+        .optional(),
+      currency: z
+        .string({
+          invalid_type_error: "Currency must be string",
+        })
+        .length(3, {
+          message: "Currency must be 3 characters long",
+        })
+        .nullable()
+        .optional(),
+    })
+    .superRefine((values, ctx) => {
+      if (
+        [
+          BookingPaymentStatusEnum.PAID,
+          BookingPaymentStatusEnum.REFUNDED,
+        ].includes(values.status as BookingPaymentStatusEnum)
+      ) {
+        if (!values.amount) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["amount"],
+            message: "Amount is required",
+          });
+        }
+
+        if (!values.currency) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["currency"],
+            message: "Currency is required",
+          });
+        }
+      }
+    }),
+});
+
+type UpdateConsultAppointmentBookingPaymentByIdRequest = z.infer<
+  typeof updateConsultAppointmentBookingPaymentById
 >;
 
 const createConsultInstructorBooking = z.object({
@@ -182,4 +323,12 @@ export {
   type CreateConsultAppointmentRequest,
   createConsultInstructorBooking,
   type CreateConsultInstructorRequest,
+  getConsultAppointmentBookings,
+  type GetConsultAppointmentBookingsRequest,
+  getConsultAppointmentBookingById,
+  type GetConsultAppointmentBookingByIdRequest,
+  updateConsultAppointmentBookingWorkflowById,
+  type UpdateConsultAppointmentBookingWorkflowByIdRequest,
+  updateConsultAppointmentBookingPaymentById,
+  type UpdateConsultAppointmentBookingPaymentByIdRequest,
 };
