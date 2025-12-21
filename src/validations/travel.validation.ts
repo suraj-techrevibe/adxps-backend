@@ -413,7 +413,7 @@ type UpdateTravelPackageBookingWorkflowByIdRequest = z.infer<
 
 const updateTravelPackageBookingPaymentById = z.object({
   params: z.object({
-    flightBookingId: z.string().refine(
+    packageBookingId: z.string().refine(
       (val) => {
         return isValidObjectId(val);
       },
