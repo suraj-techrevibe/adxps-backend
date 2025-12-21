@@ -16,6 +16,8 @@ const allRoles: Record<UserRoleEnum, string[]> = {
 
     UserRightEnum.GET_CONSULT_APPOINTMENT_BOOKINGS,
     UserRightEnum.MANAGE_CONSULT_APPOINTMENT_BOOKINGS,
+    UserRightEnum.GET_CONSULT_INSTRUCTOR_BOOKINGS,
+    UserRightEnum.MANAGE_CONSULT_INSTRUCTOR_BOOKINGS,
 
     UserRightEnum.GET_EVENTS,
     UserRightEnum.MANAGE_EVENTS,

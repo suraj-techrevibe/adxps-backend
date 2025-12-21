@@ -44,10 +44,39 @@ router
   );
 
 router
-  .route("/instructor-booking")
+  .route("/instructor-bookings")
+  .get(
+    authenticate(UserRightEnum.GET_CONSULT_INSTRUCTOR_BOOKINGS),
+    validate(consultValidation.getConsultInstructorBookings),
+    consultController.getConsultInstructorBookings
+  )
   .post(
     validate(consultValidation.createConsultInstructorBooking),
     consultController.createConsultInstructorBooking
+  );
+
+router
+  .route("/instructor-bookings/:instructorBookingId")
+  .get(
+    authenticate(UserRightEnum.GET_CONSULT_INSTRUCTOR_BOOKINGS),
+    validate(consultValidation.getConsultInstructorBookingById),
+    consultController.getConsultInstructorBookingById
+  );
+
+router
+  .route("/instructor-bookings/:instructorBookingId/workflow")
+  .patch(
+    authenticate(UserRightEnum.MANAGE_CONSULT_INSTRUCTOR_BOOKINGS),
+    validate(consultValidation.updateConsultInstructorBookingWorkflowById),
+    consultController.updateConsultInstructorBookingWorkflowById
+  );
+
+router
+  .route("/instructor-bookings/:instructorBookingId/payment")
+  .patch(
+    authenticate(UserRightEnum.MANAGE_CONSULT_INSTRUCTOR_BOOKINGS),
+    validate(consultValidation.updateConsultInstructorBookingPaymentById),
+    consultController.updateConsultInstructorBookingPaymentById
   );
 
 export default router;

@@ -114,6 +114,65 @@ const createConsultInstructorBooking = catchAsync(
   }
 );
 
+const getConsultInstructorBookings = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const filters = filterObject(req.query, ["referenceNumber"]);
+    const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+
+    if (filters.referenceNumber) {
+      filters.referenceNumber = {
+        $regex: `^${filters.referenceNumber}`,
+        $options: "i",
+      };
+    }
+
+    const result = await consultService.queryConsultInstructorBookings(
+      filters,
+      options
+    );
+    res.status(httpStatus.CREATED).send(result);
+  }
+);
+
+const getConsultInstructorBookingById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const consultInstructorBookingDoc =
+      await consultService.getConsultInstructorBookingById(
+        req.params.instructorBookingId
+      );
+
+    if (!consultInstructorBookingDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
+    }
+
+    res.status(httpStatus.OK).send(consultInstructorBookingDoc);
+  }
+);
+
+const updateConsultInstructorBookingWorkflowById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const consultInstructorBookingDoc =
+      await consultService.updateConsultInstructorBookingWorkflowById(
+        req.params.instructorBookingId,
+        req.body
+      );
+
+    res.status(httpStatus.OK).send(consultInstructorBookingDoc);
+  }
+);
+
+const updateConsultInstructorBookingPaymentById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const consultInstructorBookingDoc =
+      await consultService.updateConsultInstructorBookingPaymentById(
+        req.params.instructorBookingId,
+        req.body
+      );
+
+    res.status(httpStatus.OK).send(consultInstructorBookingDoc);
+  }
+);
+
 export {
   createConsultAppointmentBooking,
   getConsultAppointmentBookings,
@@ -121,4 +180,8 @@ export {
   updateConsultAppointmentBookingWorkflowById,
   updateConsultAppointmentBookingPaymentById,
   createConsultInstructorBooking,
+  getConsultInstructorBookings,
+  getConsultInstructorBookingById,
+  updateConsultInstructorBookingWorkflowById,
+  updateConsultInstructorBookingPaymentById,
 };

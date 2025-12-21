@@ -318,11 +318,144 @@ type CreateConsultInstructorRequest = z.infer<
   typeof createConsultInstructorBooking
 >;
 
+const getConsultInstructorBookings = z.object({
+  query: z.object({
+    limit: z.coerce
+      .number({
+        message: "Limit must be number",
+      })
+      .optional(),
+    page: z.coerce
+      .number({
+        message: "Page must be number",
+      })
+      .optional(),
+    sortBy: z.string().optional(),
+    referenceNumber: z.string().optional(),
+  }),
+});
+
+type GetConsultInstructorBookingsRequest = z.infer<
+  typeof getConsultInstructorBookings
+>;
+
+const getConsultInstructorBookingById = z.object({
+  params: z.object({
+    instructorBookingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Booking id is invalid",
+      }
+    ),
+  }),
+});
+
+type GetConsultInstructorBookingByIdRequest = z.infer<
+  typeof getConsultInstructorBookingById
+>;
+
+const updateConsultInstructorBookingWorkflowById = z.object({
+  params: z.object({
+    instructorBookingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Booking id is invalid",
+      }
+    ),
+  }),
+  body: z.object({
+    status: z
+      .nativeEnum(BookingWorkflowStatusEnum, {
+        invalid_type_error: "Status is invalid",
+      })
+      .optional(),
+    adminNotes: z
+      .string({
+        invalid_type_error: "Admin notes must be string",
+      })
+      .nullable()
+      .optional(),
+  }),
+});
+
+type UpdateConsultInstructorBookingWorkflowByIdRequest = z.infer<
+  typeof updateConsultInstructorBookingWorkflowById
+>;
+
+const updateConsultInstructorBookingPaymentById = z.object({
+  params: z.object({
+    instructorBookingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Booking id is invalid",
+      }
+    ),
+  }),
+  body: z
+    .object({
+      status: z
+        .nativeEnum(BookingPaymentStatusEnum, {
+          invalid_type_error: "Status is invalid",
+        })
+        .optional(),
+      amount: z
+        .number({
+          invalid_type_error: "Amount must number",
+        })
+        .gte(0, {
+          message: "Amount must not be less than 0",
+        })
+        .nullable()
+        .optional(),
+      currency: z
+        .string({
+          invalid_type_error: "Currency must be string",
+        })
+        .length(3, {
+          message: "Currency must be 3 characters long",
+        })
+        .nullable()
+        .optional(),
+    })
+    .superRefine((values, ctx) => {
+      if (
+        [
+          BookingPaymentStatusEnum.PAID,
+          BookingPaymentStatusEnum.REFUNDED,
+        ].includes(values.status as BookingPaymentStatusEnum)
+      ) {
+        if (!values.amount) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["amount"],
+            message: "Amount is required",
+          });
+        }
+
+        if (!values.currency) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["currency"],
+            message: "Currency is required",
+          });
+        }
+      }
+    }),
+});
+
+type UpdateConsultInstructorBookingPaymentByIdRequest = z.infer<
+  typeof updateConsultInstructorBookingPaymentById
+>;
+
 export {
   createConsultAppointmentBooking,
   type CreateConsultAppointmentRequest,
-  createConsultInstructorBooking,
-  type CreateConsultInstructorRequest,
   getConsultAppointmentBookings,
   type GetConsultAppointmentBookingsRequest,
   getConsultAppointmentBookingById,
@@ -331,4 +464,14 @@ export {
   type UpdateConsultAppointmentBookingWorkflowByIdRequest,
   updateConsultAppointmentBookingPaymentById,
   type UpdateConsultAppointmentBookingPaymentByIdRequest,
+  createConsultInstructorBooking,
+  type CreateConsultInstructorRequest,
+  getConsultInstructorBookings,
+  type GetConsultInstructorBookingsRequest,
+  getConsultInstructorBookingById,
+  type GetConsultInstructorBookingByIdRequest,
+  updateConsultInstructorBookingWorkflowById,
+  type UpdateConsultInstructorBookingWorkflowByIdRequest,
+  updateConsultInstructorBookingPaymentById,
+  type UpdateConsultInstructorBookingPaymentByIdRequest,
 };

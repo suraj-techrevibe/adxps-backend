@@ -129,6 +129,57 @@ async function createConsultInstructorBooking(
   });
 }
 
+async function queryConsultInstructorBookings(
+  filter: Record<string, any> = {},
+  options: Record<string, any> = {}
+) {
+  return await consultInstructorBookingModel.paginate(filter, options);
+}
+
+async function getConsultInstructorBookingById(id: string) {
+  return await consultInstructorBookingModel.findById(id);
+}
+
+async function updateConsultInstructorBookingWorkflowById(
+  id: string,
+  payload: consultValidation.UpdateConsultInstructorBookingWorkflowByIdRequest["body"]
+) {
+  const consultInstructorBookingDoc = await getConsultInstructorBookingById(id);
+
+  if (!consultInstructorBookingDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
+  }
+
+  const workflow = {
+    ...consultInstructorBookingDoc.workflow,
+    ...payload,
+  };
+
+  Object.assign(consultInstructorBookingDoc, { workflow });
+  await consultInstructorBookingDoc.save();
+  return consultInstructorBookingDoc;
+}
+
+async function updateConsultInstructorBookingPaymentById(
+  id: string,
+  payload: consultValidation.UpdateConsultInstructorBookingPaymentByIdRequest["body"]
+) {
+  const consultInstructorBookingDoc = await getConsultInstructorBookingById(id);
+
+  if (!consultInstructorBookingDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
+  }
+
+  const payment = {
+    ...consultInstructorBookingDoc.payment,
+    ...payload,
+  };
+
+  Object.assign(consultInstructorBookingDoc, { payment });
+  await consultInstructorBookingDoc.save();
+  return consultInstructorBookingDoc;
+}
+
 export {
   createConsultAppointmentBooking,
   queryConsultAppointmentBookings,
@@ -136,4 +187,8 @@ export {
   updateConsultAppointmentBookingWorkflowById,
   updateConsultAppointmentBookingPaymentById,
   createConsultInstructorBooking,
+  queryConsultInstructorBookings,
+  getConsultInstructorBookingById,
+  updateConsultInstructorBookingWorkflowById,
+  updateConsultInstructorBookingPaymentById,
 };
