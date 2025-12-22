@@ -53,7 +53,26 @@ const verifyCallback =
     resolve();
   };
 
-export const authenticate =
+const verifyCallbackOptional =
+  (
+    req: express.Request,
+    resolve: (value?: unknown) => void,
+    _reject: (reason: any) => void
+  ) =>
+  (
+    err: any,
+    user: HydratedUser | null,
+    info: object | string | Array<string | undefined>
+  ) => {
+    if (err || info || !user) {
+      return resolve();
+    }
+
+    req.user = user;
+    resolve();
+  };
+
+const authenticate =
   (...requiredRights: string[]) =>
   async (
     req: express.Request,
@@ -70,3 +89,23 @@ export const authenticate =
       .then(() => next())
       .catch((err: unknown) => next(err));
   };
+
+const optionalAuthenticate =
+  () =>
+  async (
+    req: express.Request,
+    res: express.Response,
+    next: express.NextFunction
+  ) => {
+    return new Promise((resolve, reject) => {
+      passport.authenticate(
+        "jwt",
+        { session: false },
+        verifyCallbackOptional(req, resolve, reject)
+      )(req, res, next);
+    })
+      .then(() => next())
+      .catch((err: unknown) => next(err));
+  };
+
+export { authenticate, optionalAuthenticate };

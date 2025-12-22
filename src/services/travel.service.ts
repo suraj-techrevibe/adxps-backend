@@ -35,7 +35,8 @@ async function getTravelFlightBookingRef() {
 }
 
 async function createTravelFlightBooking(
-  payload: travelValidation.CreateTravelFlightBookingRequest["body"]
+  payload: travelValidation.CreateTravelFlightBookingRequest["body"],
+  userId: string | null
 ) {
   const referenceNumber = await getTravelFlightBookingRef();
 
@@ -43,6 +44,7 @@ async function createTravelFlightBooking(
   const parsedPayload: CreateTravelFlightBookingPayload = {
     ...others,
     referenceNumber,
+    userId,
     deal: null,
   };
 
@@ -141,12 +143,14 @@ async function getTravelPackageBookingRef() {
 }
 
 async function createTravelPackageBooking(
-  payload: travelValidation.CreateTravelPackageBookingRequest["body"]
+  payload: travelValidation.CreateTravelPackageBookingRequest["body"],
+  userId: string | null
 ) {
   const referenceNumber = await getTravelPackageBookingRef();
   return await travelPackageBookingModel.create({
     ...payload,
     referenceNumber,
+    userId,
   });
 }
 

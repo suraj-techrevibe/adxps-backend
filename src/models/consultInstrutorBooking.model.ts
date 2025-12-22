@@ -30,6 +30,7 @@ interface IConsultInstructorBooking {
   hasAgreed: boolean;
   workflow: IBookingWorkflow;
   payment: IBookingPayment;
+  userId: mongoose.Types.ObjectId | null;
 }
 
 interface IConsultInstructorBookingModel
@@ -173,6 +174,11 @@ const consultInstructorBookingSchema =
       payment: {
         type: bookingPaymentSchema,
         default: () => ({}),
+      },
+      userId: {
+        type: mongoose.SchemaTypes.ObjectId,
+        ref: "User",
+        default: null,
       },
     },
     {

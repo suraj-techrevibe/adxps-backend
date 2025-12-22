@@ -1,6 +1,7 @@
 import express from "express";
 import httpStatus from "http-status";
 
+import { HydratedUser } from "../models";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
@@ -8,7 +9,10 @@ import { taxationService, emailService, googleSheetService } from "../services";
 
 const createTaxFiling = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const taxFilingInfo = await taxationService.createTaxFiling(req.body);
+    const taxFilingInfo = await taxationService.createTaxFiling(
+      req.body,
+      (req.user as HydratedUser | null)?.id ?? null
+    );
     await Promise.allSettled([
       emailService.sendTaxFilingReportEmail(taxFilingInfo),
       emailService.sendTaxFilingConfirmationEmail(taxFilingInfo),
@@ -74,7 +78,8 @@ const updateTaxFilingPaymentById = catchAsync(
 const createTaxExpertBooking = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const taxExpertBookingInfo = await taxationService.createTaxExpertBooking(
-      req.body
+      req.body,
+      (req.user as HydratedUser | null)?.id ?? null
     );
     await Promise.allSettled([
       emailService.sendTaxExpertBookingReportEmail(taxExpertBookingInfo),

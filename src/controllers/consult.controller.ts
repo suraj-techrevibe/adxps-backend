@@ -7,6 +7,7 @@ import {
   googleSheetService,
   telegramService,
 } from "../services";
+import { HydratedUser } from "../models";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
@@ -14,7 +15,10 @@ import { filterObject } from "../utils/filterObject";
 const createConsultAppointmentBooking = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const consultAppointmentBookingInfo =
-      await consultService.createConsultAppointmentBooking(req.body);
+      await consultService.createConsultAppointmentBooking(
+        req.body,
+        (req.user as HydratedUser | null)?.id ?? null
+      );
     await Promise.allSettled([
       emailService.sendConsultAppointmentBookingReportEmail(
         consultAppointmentBookingInfo
@@ -95,7 +99,10 @@ const updateConsultAppointmentBookingPaymentById = catchAsync(
 const createConsultInstructorBooking = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const consultInstructorBookingInfo =
-      await consultService.createConsultInstructorBooking(req.body);
+      await consultService.createConsultInstructorBooking(
+        req.body,
+        (req.user as HydratedUser | null)?.id ?? null
+      );
     await Promise.allSettled([
       emailService.sendConsultInstructorBookingReportEmail(
         consultInstructorBookingInfo

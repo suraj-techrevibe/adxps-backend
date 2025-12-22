@@ -30,12 +30,14 @@ async function getTaxFilingRef(): Promise<string> {
 }
 
 async function createTaxFiling(
-  payload: taxationValidation.CreateTaxFilingRequest["body"]
+  payload: taxationValidation.CreateTaxFilingRequest["body"],
+  userId: string | null
 ) {
   const referenceNumber = await getTaxFilingRef();
   return await taxFilingModel.create({
     ...payload,
     referenceNumber,
+    userId,
   });
 }
 
@@ -115,12 +117,14 @@ async function getTaxExpertBookingRef(): Promise<string> {
 }
 
 async function createTaxExpertBooking(
-  payload: taxationValidation.CreateTaxExpertBookingRequest["body"]
+  payload: taxationValidation.CreateTaxExpertBookingRequest["body"],
+  userId: string | null
 ) {
   const referenceNumber = await getTaxExpertBookingRef();
   return await taxExpertBookingModel.create({
     ...payload,
     referenceNumber,
+    userId,
   });
 }
 

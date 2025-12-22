@@ -69,6 +69,7 @@ interface ITaxFiling {
   hasAgreed: boolean;
   workflow: IBookingWorkflow;
   payment: IBookingPayment;
+  userId: mongoose.Types.ObjectId | null;
 }
 
 interface ITaxFilingModel extends mongoose.Model<ITaxFiling & ITimestamps> {
@@ -346,6 +347,11 @@ const taxFilingSchema = new mongoose.Schema<ITaxFiling>(
     payment: {
       type: bookingPaymentSchema,
       default: () => ({}),
+    },
+    userId: {
+      type: mongoose.SchemaTypes.ObjectId,
+      ref: "User",
+      default: null,
     },
   },
   {

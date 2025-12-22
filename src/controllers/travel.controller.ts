@@ -7,6 +7,7 @@ import {
   travelService,
   telegramService,
 } from "../services";
+import { HydratedUser } from "../models";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
 import { FlightDealStatusEnum } from "../lib/enums";
@@ -15,7 +16,10 @@ import { filterObject } from "../utils/filterObject";
 const createTravelFlightBooking = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const travelFlightBookingInfo =
-      await travelService.createTravelFlightBooking(req.body);
+      await travelService.createTravelFlightBooking(
+        req.body,
+        (req.user as HydratedUser | null)?.id ?? null
+      );
     await Promise.allSettled([
       emailService.sendTravelFlightBookingReportEmail(travelFlightBookingInfo),
       emailService.sendTravelFlightBookingConfirmationEmail(
@@ -92,7 +96,10 @@ const updateTravelFlightBookingPaymentById = catchAsync(
 const createTravelPackageBooking = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const travelPackageBookingInfo =
-      await travelService.createTravelPackageBooking(req.body);
+      await travelService.createTravelPackageBooking(
+        req.body,
+        (req.user as HydratedUser | null)?.id ?? null
+      );
     await Promise.allSettled([
       emailService.sendTravelPackageBookingReportEmail(
         travelPackageBookingInfo

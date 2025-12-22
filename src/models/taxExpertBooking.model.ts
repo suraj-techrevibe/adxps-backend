@@ -25,6 +25,7 @@ interface ITaxExpertBooking {
   hasAgreed: boolean;
   workflow: IBookingWorkflow;
   payment: IBookingPayment;
+  userId: mongoose.Types.ObjectId | null;
 }
 
 interface ITaxExpertBookingModel
@@ -146,6 +147,11 @@ const taxExpertBookingSchema = new mongoose.Schema<ITaxExpertBooking>(
     payment: {
       type: bookingPaymentSchema,
       default: () => ({}),
+    },
+    userId: {
+      type: mongoose.SchemaTypes.ObjectId,
+      ref: "User",
+      default: null,
     },
   },
   {

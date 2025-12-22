@@ -1,9 +1,13 @@
 import express from "express";
 
+import {
+  validate,
+  authenticate,
+  optionalAuthenticate,
+} from "../../middlewares";
 import { UserRightEnum } from "../../lib/enums";
 import { travelController } from "../../controllers";
 import { travelValidation } from "../../validations";
-import { validate, authenticate } from "../../middlewares";
 
 const router = express.Router();
 
@@ -15,6 +19,7 @@ router
     travelController.getTravelFlightBookings
   )
   .post(
+    optionalAuthenticate(),
     validate(travelValidation.createTravelFlightBooking),
     travelController.createTravelFlightBooking
   );
@@ -51,6 +56,7 @@ router
     travelController.getTravelPackageBookings
   )
   .post(
+    optionalAuthenticate(),
     validate(travelValidation.createTravelPackageBooking),
     travelController.createTravelPackageBooking
   );

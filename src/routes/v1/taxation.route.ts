@@ -1,9 +1,13 @@
 import express from "express";
 
+import {
+  authenticate,
+  optionalAuthenticate,
+  validate,
+} from "../../middlewares";
 import { UserRightEnum } from "../../lib/enums";
 import { taxationController } from "../../controllers";
 import { taxationValidation } from "../../validations";
-import { authenticate, validate } from "../../middlewares";
 
 const router = express.Router();
 
@@ -15,6 +19,7 @@ router
     taxationController.getTaxFilings
   )
   .post(
+    optionalAuthenticate(),
     validate(taxationValidation.createTaxFiling),
     taxationController.createTaxFiling
   );
@@ -51,6 +56,7 @@ router
     taxationController.getTaxExpertBookings
   )
   .post(
+    optionalAuthenticate(),
     validate(taxationValidation.createTaxExpertBooking),
     taxationController.createTaxExpertBooking
   );

@@ -33,12 +33,14 @@ async function getConsultAppointmentBookingRef(): Promise<string> {
 }
 
 async function createConsultAppointmentBooking(
-  payload: consultValidation.CreateConsultAppointmentRequest["body"]
+  payload: consultValidation.CreateConsultAppointmentRequest["body"],
+  userId: string | null
 ) {
   const referenceNumber = await getConsultAppointmentBookingRef();
   return await consultAppointmentBookingModel.create({
     ...payload,
     referenceNumber,
+    userId,
   });
 }
 
@@ -120,12 +122,14 @@ async function updateConsultAppointmentBookingPaymentById(
 }
 
 async function createConsultInstructorBooking(
-  payload: consultValidation.CreateConsultInstructorRequest["body"]
+  payload: consultValidation.CreateConsultInstructorRequest["body"],
+  userId: string | null
 ) {
   const referenceNumber = await getConsultInstructorBookingRef();
   return await consultInstructorBookingModel.create({
     ...payload,
     referenceNumber,
+    userId,
   });
 }
 

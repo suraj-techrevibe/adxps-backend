@@ -35,6 +35,7 @@ interface ITravelPackageBooking {
   hasAgreed: boolean;
   workflow: IBookingWorkflow;
   payment: IBookingPayment;
+  userId: mongoose.Types.ObjectId | null;
 }
 
 interface ITravelPackageBookingModel
@@ -198,6 +199,11 @@ const travelPackageBookingSchema = new mongoose.Schema<ITravelPackageBooking>(
     payment: {
       type: bookingPaymentSchema,
       default: () => ({}),
+    },
+    userId: {
+      type: mongoose.SchemaTypes.ObjectId,
+      ref: "User",
+      default: null,
     },
   },
   {

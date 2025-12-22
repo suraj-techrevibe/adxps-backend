@@ -12,4 +12,5 @@ export type CreateTravelFlightBookingPayload = Omit<
     returnDate: string | null;
     price: number;
   } | null;
+  userId: string | null;
 };
