@@ -33,7 +33,7 @@ const getUsers = z.object({
 
 type GetUsersRequest = z.infer<typeof getUsers>;
 
-const getUser = z.object({
+const getUserById = z.object({
   params: z.object({
     userId: z.string().refine(
       (val) => {
@@ -46,49 +46,33 @@ const getUser = z.object({
   }),
 });
 
-type GetUserRequest = z.infer<typeof getUser>;
+type GetUserByIdRequest = z.infer<typeof getUserById>;
 
-const updateUser = z.object({
+const updateUserRoleById = z.object({
   params: z.object({
     userId: z.string().refine(
       (val) => {
         return mongoose.isValidObjectId(val);
       },
       {
-        message: "UserId is invalid",
+        message: "User id is invalid",
       }
     ),
   }),
   body: z.object({
-    name: z
-      .string({
-        message: "Name must be string",
-      })
-      .trim()
-      .min(2, {
-        message: "Name must be at least 2 characters",
-      })
-      .optional(),
-    role: z
-      .nativeEnum(UserRoleEnum, {
-        message: "Role is invalid",
-      })
-      .optional(),
-    isEmailVerified: z
-      .boolean({
-        message: "IsEmailVerified must be boolean",
-      })
-      .optional(),
+    role: z.nativeEnum(UserRoleEnum, {
+      message: "Role is invalid",
+    }),
   }),
 });
 
-type UpdateUserRequest = z.infer<typeof updateUser>;
+type UpdateUserRoleByIdRequest = z.infer<typeof updateUserRoleById>;
 
 export {
   getUsers,
   type GetUsersRequest,
-  getUser,
-  type GetUserRequest,
-  updateUser,
-  type UpdateUserRequest,
+  getUserById,
+  type GetUserByIdRequest,
+  updateUserRoleById,
+  type UpdateUserRoleByIdRequest,
 };

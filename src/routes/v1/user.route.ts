@@ -21,13 +21,16 @@ router
   .route("/:userId")
   .get(
     authenticate(UserRightEnum.GET_USERS),
-    validate(userValidation.getUser),
-    userController.getUser
-  )
+    validate(userValidation.getUserById),
+    userController.getUserById
+  );
+
+router
+  .route("/:userId/role")
   .patch(
     authenticate(UserRightEnum.MANAGE_USERS),
-    validate(userValidation.updateUser),
-    userController.updateUser
+    validate(userValidation.updateUserRoleById),
+    userController.updateUserRoleById
   );
 
 export default router;

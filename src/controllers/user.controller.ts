@@ -22,7 +22,7 @@ const getMyProfile = catchAsync(
   }
 );
 
-const getUser = catchAsync(
+const getUserById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const user = await userService.getUserById(req.params.userId);
 
@@ -34,7 +34,7 @@ const getUser = catchAsync(
   }
 );
 
-const updateUser = catchAsync(
+const updateUserRoleById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const user = await userService.updateUserById(req.params.userId, req.body);
 
@@ -46,4 +46,4 @@ const updateUser = catchAsync(
   }
 );
 
-export { getUsers, getMyProfile, getUser, updateUser };
+export { getUsers, getMyProfile, getUserById, updateUserRoleById };
