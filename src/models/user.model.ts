@@ -5,6 +5,11 @@ import { roles } from "../constants/roles";
 import { paginate, toJSON } from "../plugins";
 import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
+interface IUserLoyaltyPoints {
+  available: number;
+  expired: number;
+  total: number;
+}
 interface IUser {
   name: string;
   email: string;
@@ -14,6 +19,7 @@ interface IUser {
   avatar: string;
   isEmailVerified: boolean;
   isPhoneVerified: boolean;
+  loyaltyPoints: IUserLoyaltyPoints;
 }
 
 interface IUserMethods {
@@ -36,6 +42,26 @@ export interface IUserModel
   ) => Promise<PaginatedData<IUser & ITimestamps & { id: string }>>;
   toJSON: (schema: any) => Promise<IUser & ITimestamps & { id: string }>;
 }
+
+const userLoyaltyPointsSchema = new mongoose.Schema<IUserLoyaltyPoints>(
+  {
+    available: {
+      type: Number,
+      default: 0,
+    },
+    expired: {
+      type: Number,
+      default: 0,
+    },
+    total: {
+      type: Number,
+      default: 0,
+    },
+  },
+  {
+    _id: false,
+  }
+);
 
 const userSchema = new mongoose.Schema<IUser>(
   {
@@ -79,6 +105,10 @@ const userSchema = new mongoose.Schema<IUser>(
     isPhoneVerified: {
       type: Boolean,
       default: false,
+    },
+    loyaltyPoints: {
+      type: userLoyaltyPointsSchema,
+      default: () => ({}),
     },
   },
   {
