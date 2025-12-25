@@ -42,6 +42,7 @@ const dispatchConsultInquiry = catchAsync(
     await Promise.allSettled([
       emailService.sendConsultInquiryEmail(req.body),
       googleSheetService.updateConsultInquirySheet(req.body),
+      telegramService.sendConsultInquiryMessage(req.body),
     ]);
     res.status(httpStatus.CREATED).send({
       message: "Your contact form has been sent successfully.",

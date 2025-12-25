@@ -176,10 +176,26 @@ async function sendConsultInstructorBookingMessage(
   }
 }
 
+async function sendConsultInquiryMessage(
+  consultInquiryInfo: inquiryValidation.DispatchConsultInquiryRequest["body"]
+) {
+  try {
+    const text = `A consult contact form has been submitted. \n\nName: ${consultInquiryInfo.firstName} ${consultInquiryInfo.lastName} \nContact: ${consultInquiryInfo.phone} \nEmail: ${consultInquiryInfo.email} \nPurpose: ${consultInquiryInfo.purpose} \nNotes: ${consultInquiryInfo.notes}`;
+
+    return await sendMessage({
+      chat_id: config.telegram.groupIds.consult,
+      text,
+    });
+  } catch (error) {
+    logger.error(error);
+  }
+}
+
 export {
   sendTravelFlightBookingMessage,
   sendTravelPackageBookingMessage,
   sendTravelInquiryMessage,
   sendConsultAppointmentBookingMessage,
   sendConsultInstructorBookingMessage,
+  sendConsultInquiryMessage,
 };
