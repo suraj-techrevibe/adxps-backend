@@ -11,3 +11,4 @@ export * as eventController from "./event.controller";
 export * as stripeController from "./stripe.controller";
 export * as testimonialController from "./testimonial.controller";
 export * as careerController from "./career.controller";
+export * as loyaltyController from "./loyalty.controller";

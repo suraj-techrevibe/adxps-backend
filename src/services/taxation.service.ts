@@ -1,9 +1,18 @@
+import mongoose from "mongoose";
 import httpStatus from "http-status";
 import { customAlphabet } from "nanoid";
 
+import {
+  BookingPaymentStatusEnum,
+  LoyaltyTransactionSourceEnum,
+} from "../lib/enums";
 import { ApiError } from "../utils/apiError";
 import { taxationValidation } from "../validations";
+import * as loyaltyService from "./loyalty.service";
 import { taxFilingModel, taxExpertBookingModel } from "../models";
+import { bookingPaymentStatusTransitions } from "../constants/bookingPaymentStatusTransitions";
+import { resolveBookingWorkflowPayload } from "../helpers/resolveBookingWorkflowPayload";
+import { resolveBookingPaymentPayload } from "../helpers/resolveBookingPaymentPayload";
 
 async function getTaxFilingRef(): Promise<string> {
   const MAX_ATTEMPTS = 10;
@@ -143,40 +152,73 @@ async function updateTaxExpertBookingWorkflowById(
   id: string,
   payload: taxationValidation.UpdateTaxExpertBookingWorkflowByIdRequest["body"]
 ) {
-  const taxExpertBookingDoc = await getTaxExpertBookingById(id);
+  const bookingDoc = await getTaxExpertBookingById(id);
 
-  if (!taxExpertBookingDoc) {
-    throw new ApiError(httpStatus.NOT_FOUND, "No tax expert booking found");
+  if (!bookingDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
   }
 
-  const workflow = {
-    ...taxExpertBookingDoc.workflow,
-    ...payload,
-  };
+  const mongoClientSession = await mongoose.startSession();
+  mongoClientSession.startTransaction();
 
-  Object.assign(taxExpertBookingDoc, { workflow });
-  await taxExpertBookingDoc.save();
-  return taxExpertBookingDoc;
+  try {
+    const resolvedPayload = await resolveBookingWorkflowPayload(
+      bookingDoc.workflow,
+      payload,
+      async () => {
+        if (bookingDoc.userId) {
+          await loyaltyService.earnLoyaltyPoints(
+            bookingDoc.userId.toString(),
+            LoyaltyTransactionSourceEnum.TAX_EXPERT_BOOKING,
+            bookingDoc.id,
+            mongoClientSession
+          );
+        }
+      }
+    );
+
+    const updatedBookingDoc = await taxExpertBookingModel.findByIdAndUpdate(
+      id,
+      { $set: resolvedPayload },
+      {
+        new: true,
+        session: mongoClientSession,
+      }
+    );
+
+    await mongoClientSession.commitTransaction();
+    return updatedBookingDoc;
+  } catch (error) {
+    await mongoClientSession.abortTransaction();
+    throw new ApiError(
+      httpStatus.FORBIDDEN,
+      "Failed to update workflow detail"
+    );
+  } finally {
+    mongoClientSession.endSession();
+  }
 }
 
 async function updateTaxExpertBookingPaymentById(
   id: string,
   payload: taxationValidation.UpdateTaxExpertBookingPaymentByIdRequest["body"]
 ) {
-  const taxExpertBookingDoc = await getTaxExpertBookingById(id);
+  const bookingDoc = await getTaxExpertBookingById(id);
 
-  if (!taxExpertBookingDoc) {
-    throw new ApiError(httpStatus.NOT_FOUND, "No tax expert booking found");
+  if (!bookingDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
   }
 
-  const payment = {
-    ...taxExpertBookingDoc.payment,
-    ...payload,
-  };
+  const resolvedPayload = await resolveBookingPaymentPayload(
+    bookingDoc.payment,
+    payload
+  );
 
-  Object.assign(taxExpertBookingDoc, { payment });
-  await taxExpertBookingDoc.save();
-  return taxExpertBookingDoc;
+  return await taxExpertBookingModel.findByIdAndUpdate(
+    id,
+    { $set: resolvedPayload },
+    { new: true }
+  );
 }
 
 export {

@@ -305,7 +305,7 @@ const getTaxFilingById = z.object({
         return isValidObjectId(val);
       },
       {
-        message: "Tax filing id is invalid",
+        message: "Booking id is invalid",
       }
     ),
   }),
@@ -320,7 +320,7 @@ const updateTaxFilingWorkflowById = z.object({
         return isValidObjectId(val);
       },
       {
-        message: "Tax Filing id is invalid",
+        message: "Booking id is invalid",
       }
     ),
   }),
@@ -350,7 +350,7 @@ const updateTaxFilingPaymentById = z.object({
         return isValidObjectId(val);
       },
       {
-        message: "Tax Filing id is invalid",
+        message: "Booking id is invalid",
       }
     ),
   }),
@@ -500,7 +500,7 @@ const getTaxExpertBookingById = z.object({
         return isValidObjectId(val);
       },
       {
-        message: "Tax expert booking id is invalid",
+        message: "Booking id is invalid",
       }
     ),
   }),
@@ -515,7 +515,7 @@ const updateTaxExpertBookingWorkflowById = z.object({
         return isValidObjectId(val);
       },
       {
-        message: "Tax expert booking id is invalid",
+        message: "Booking id is invalid",
       }
     ),
   }),
@@ -545,7 +545,7 @@ const updateTaxExpertBookingPaymentById = z.object({
         return isValidObjectId(val);
       },
       {
-        message: "Tax expert booking id is invalid",
+        message: "Booking id is invalid",
       }
     ),
   }),

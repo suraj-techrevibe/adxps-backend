@@ -14,4 +14,4 @@ export * from "./event.model";
 export * from "./eventBooking.model";
 export * from "./testimonial.model";
 export * from "./career.model";
-export * from "./loyaltyPointTransaction.model";
+export * from "./loyaltyTransaction.model";

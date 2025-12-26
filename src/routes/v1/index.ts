@@ -12,6 +12,7 @@ import remitRoute from "./remit.route";
 import eventRoute from "./event.route";
 import testimonialRoute from "./testimonial.route";
 import careerRoute from "./career.route";
+import loyaltyRoute from "./loyalty.route";
 
 const router = express.Router();
 
@@ -63,6 +64,10 @@ const routes = [
   {
     path: "/careers",
     route: careerRoute,
+  },
+  {
+    path: "/loyalty",
+    route: loyaltyRoute,
   },
 ];
 

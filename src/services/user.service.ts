@@ -2,7 +2,7 @@ import httpStatus from "http-status";
 
 import { userModel } from "../models";
 import { ApiError } from "../utils/apiError";
-import { authValidation, userValidation } from "../validations";
+import { authValidation } from "../validations";
 import { UpdateUserPayload } from "../lib/types";
 
 async function createUser(payload: authValidation.SignupUserRequest["body"]) {

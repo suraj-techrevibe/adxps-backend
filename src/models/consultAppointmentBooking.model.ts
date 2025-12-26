@@ -175,29 +175,6 @@ const consultAppointmentBookingSchema =
 consultAppointmentBookingSchema.plugin(toJSON);
 consultAppointmentBookingSchema.plugin(paginate);
 
-consultAppointmentBookingSchema.pre("save", async function (next) {
-  if (this.isModified("workflow.status")) {
-    if (this.workflow.status === BookingWorkflowStatusEnum.COMPLETED) {
-      this.workflow.completedAt = new Date();
-    }
-
-    if (this.workflow.status === BookingWorkflowStatusEnum.CANCELLED) {
-      this.workflow.cancelledAt = new Date();
-    }
-  }
-
-  if (this.isModified("payment.status")) {
-    if (this.payment.status === BookingPaymentStatusEnum.PAID) {
-      this.payment.paidAt = new Date();
-    }
-
-    if (this.payment.status === BookingPaymentStatusEnum.REFUNDED) {
-      this.payment.refundedAt = new Date();
-    }
-  }
-  next();
-});
-
 const consultAppointmentBookingModel = mongoose.model<
   IConsultAppointmentBooking,
   IConsultAppointmentBookingModel

@@ -275,29 +275,6 @@ const travelFlightBookingSchema = new mongoose.Schema<ITravelFlightBooking>(
 travelFlightBookingSchema.plugin(toJSON);
 travelFlightBookingSchema.plugin(paginate);
 
-travelFlightBookingSchema.pre("save", async function (next) {
-  if (this.isModified("workflow.status")) {
-    if (this.workflow.status === BookingWorkflowStatusEnum.COMPLETED) {
-      this.workflow.completedAt = new Date();
-    }
-
-    if (this.workflow.status === BookingWorkflowStatusEnum.CANCELLED) {
-      this.workflow.cancelledAt = new Date();
-    }
-  }
-
-  if (this.isModified("payment.status")) {
-    if (this.payment.status === BookingPaymentStatusEnum.PAID) {
-      this.payment.paidAt = new Date();
-    }
-
-    if (this.payment.status === BookingPaymentStatusEnum.REFUNDED) {
-      this.payment.refundedAt = new Date();
-    }
-  }
-  next();
-});
-
 const travelFlightBookingModel = mongoose.model<
   ITravelFlightBooking,
   ITravelFlightBookingModel

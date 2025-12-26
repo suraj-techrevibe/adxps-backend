@@ -1,4 +1,4 @@
-export enum LoyaltyPointTransactionTypeEnum {
+export enum LoyaltyTransactionTypeEnum {
   EARN = "EARN",
   REDEEM = "REDEEM",
   ADJUST = "ADJUST",

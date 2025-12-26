@@ -363,29 +363,6 @@ const taxFilingSchema = new mongoose.Schema<ITaxFiling>(
 taxFilingSchema.plugin(toJSON);
 taxFilingSchema.plugin(paginate);
 
-taxFilingSchema.pre("save", async function (next) {
-  if (this.isModified("workflow.status")) {
-    if (this.workflow.status === BookingWorkflowStatusEnum.COMPLETED) {
-      this.workflow.completedAt = new Date();
-    }
-
-    if (this.workflow.status === BookingWorkflowStatusEnum.CANCELLED) {
-      this.workflow.cancelledAt = new Date();
-    }
-  }
-
-  if (this.isModified("payment.status")) {
-    if (this.payment.status === BookingPaymentStatusEnum.PAID) {
-      this.payment.paidAt = new Date();
-    }
-
-    if (this.payment.status === BookingPaymentStatusEnum.REFUNDED) {
-      this.payment.refundedAt = new Date();
-    }
-  }
-  next();
-});
-
 const taxFilingModel = mongoose.model<ITaxFiling, ITaxFilingModel>(
   "TaxFiling",
   taxFilingSchema

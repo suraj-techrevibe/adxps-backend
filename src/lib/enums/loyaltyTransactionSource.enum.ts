@@ -1,4 +1,4 @@
-export enum LoyaltyPointTransactionSourceEnum {
+export enum LoyaltyTransactionSourceEnum {
   "SIGNUP" = "SIGNUP",
   "REFERAL" = "REFERAL",
   "TAX_FILING" = "TAX_FILING",

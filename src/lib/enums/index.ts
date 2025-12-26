@@ -21,5 +21,5 @@ export * from "./workSetting.enum";
 export * from "./careerStatus.enum";
 export * from "./bookingWorkflowStatus.enum";
 export * from "./bookingPaymentStatus.enum";
-export * from "./loyaltyPointTransactionType.enum";
-export * from "./loyaltyPointTransactionSource.enum";
+export * from "./loyaltyTransactionType.enum";
+export * from "./loyaltyTransactionSource.enum";

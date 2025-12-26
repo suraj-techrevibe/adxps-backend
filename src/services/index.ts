@@ -17,3 +17,4 @@ export * as qrService from "./qr.service";
 export * as pdfService from "./pdf.service";
 export * as testimonialService from "./testimonial.service";
 export * as careerService from "./career.service";
+export * as loyaltyService from "./loyalty.service";
