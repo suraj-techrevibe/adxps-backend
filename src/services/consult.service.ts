@@ -110,6 +110,16 @@ async function updateConsultAppointmentBookingWorkflowById(
             mongoClientSession
           );
         }
+      },
+      async () => {
+        if (bookingDoc.userId) {
+          await loyaltyService.cancelLoyaltyPoints(
+            bookingDoc.userId.toString(),
+            LoyaltyTransactionSourceEnum.CONSULT_APPOINTMENT_BOOKING,
+            bookingDoc.id,
+            mongoClientSession
+          );
+        }
       }
     );
 
@@ -201,6 +211,16 @@ async function updateConsultInstructorBookingWorkflowById(
       async () => {
         if (bookingDoc.userId) {
           await loyaltyService.earnLoyaltyPoints(
+            bookingDoc.userId.toString(),
+            LoyaltyTransactionSourceEnum.CONSULT_INSTRUCTOR_BOOKING,
+            bookingDoc.id,
+            mongoClientSession
+          );
+        }
+      },
+      async () => {
+        if (bookingDoc.userId) {
+          await loyaltyService.cancelLoyaltyPoints(
             bookingDoc.userId.toString(),
             LoyaltyTransactionSourceEnum.CONSULT_INSTRUCTOR_BOOKING,
             bookingDoc.id,

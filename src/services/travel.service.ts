@@ -109,6 +109,16 @@ async function updateTravelFlightBookingWorkflowById(
             mongoClientSession
           );
         }
+      },
+      async () => {
+        if (bookingDoc.userId) {
+          await loyaltyService.cancelLoyaltyPoints(
+            bookingDoc.userId.toString(),
+            LoyaltyTransactionSourceEnum.TRAVEL_FLIGHT_BOOKING,
+            bookingDoc.id,
+            mongoClientSession
+          );
+        }
       }
     );
 
@@ -223,6 +233,16 @@ async function updateTravelPackageBookingWorkflowById(
       async () => {
         if (bookingDoc.userId) {
           await loyaltyService.earnLoyaltyPoints(
+            bookingDoc.userId.toString(),
+            LoyaltyTransactionSourceEnum.TRAVEL_PACKAGE_BOOKING,
+            bookingDoc.id,
+            mongoClientSession
+          );
+        }
+      },
+      async () => {
+        if (bookingDoc.userId) {
+          await loyaltyService.cancelLoyaltyPoints(
             bookingDoc.userId.toString(),
             LoyaltyTransactionSourceEnum.TRAVEL_PACKAGE_BOOKING,
             bookingDoc.id,

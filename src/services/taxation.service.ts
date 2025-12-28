@@ -87,6 +87,16 @@ async function updateTaxFilingWorkflowById(
             mongoClientSession
           );
         }
+      },
+      async () => {
+        if (bookingDoc.userId) {
+          await loyaltyService.cancelLoyaltyPoints(
+            bookingDoc.userId.toString(),
+            LoyaltyTransactionSourceEnum.TAX_FILING,
+            bookingDoc.id,
+            mongoClientSession
+          );
+        }
       }
     );
 
@@ -201,6 +211,16 @@ async function updateTaxExpertBookingWorkflowById(
       async () => {
         if (bookingDoc.userId) {
           await loyaltyService.earnLoyaltyPoints(
+            bookingDoc.userId.toString(),
+            LoyaltyTransactionSourceEnum.TAX_EXPERT_BOOKING,
+            bookingDoc.id,
+            mongoClientSession
+          );
+        }
+      },
+      async () => {
+        if (bookingDoc.userId) {
+          await loyaltyService.cancelLoyaltyPoints(
             bookingDoc.userId.toString(),
             LoyaltyTransactionSourceEnum.TAX_EXPERT_BOOKING,
             bookingDoc.id,
