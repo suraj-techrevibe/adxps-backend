@@ -5,7 +5,7 @@ import {
   LoyaltyTransactionTypeEnum,
 } from "../lib/enums";
 import { paginate, toJSON } from "../plugins";
-import { IPaginateOptions, ITimestamps } from "../lib/types";
+import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface ILoyaltyTransaction {
   userId: mongoose.Types.ObjectId;
@@ -18,7 +18,12 @@ interface ILoyaltyTransaction {
 
 interface ILoyaltyTransactionModel
   extends mongoose.Model<ILoyaltyTransaction & ITimestamps> {
-  paginate: (filter: any, options: IPaginateOptions) => Promise<void>;
+  paginate: (
+    filter: any,
+    options: IPaginateOptions
+  ) => Promise<
+    PaginatedData<ILoyaltyTransaction & ITimestamps & { id: string }>
+  >;
   toJSON: (schema: any) => Promise<void>;
 }
 

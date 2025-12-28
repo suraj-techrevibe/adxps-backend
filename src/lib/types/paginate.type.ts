@@ -6,7 +6,7 @@ export interface IPaginateOptions {
 }
 
 export type PaginatedData<Doc> = {
-  limi: number;
+  limit: number;
   page: number;
   results: Doc[];
   totalPages: number;
