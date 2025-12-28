@@ -9,7 +9,7 @@ import {
   WorkSettingEnum,
 } from "../lib/enums";
 import { paginate, toJSON } from "../plugins";
-import { IPaginateOptions, ITimestamps } from "../lib/types";
+import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface ICareer {
   slug: string;
@@ -35,8 +35,13 @@ interface ICareer {
 }
 
 interface ICareerModel extends mongoose.Model<ICareer & ITimestamps> {
-  paginate: (filter: any, options: IPaginateOptions) => Promise<void>;
-  toJSON: (schema: any) => Promise<void>;
+  paginate: (
+    filter: any,
+    options: IPaginateOptions
+  ) => Promise<PaginatedData<ICareer & ITimestamps & { id: string }>>;
+  toJSON: (
+    schema: any
+  ) => Promise<PaginatedData<ICareer & ITimestamps & { id: string }>>;
 }
 
 const careerSchema = new mongoose.Schema<ICareer>(

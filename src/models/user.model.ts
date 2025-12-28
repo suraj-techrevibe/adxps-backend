@@ -3,9 +3,9 @@ import mongoose, { type HydratedDocument } from "mongoose";
 
 import { roles } from "../constants/roles";
 import { paginate, toJSON } from "../plugins";
-import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
-import { loyaltyPointEarnings } from "../constants/loyaltyPointEarnings";
 import { LoyaltyTransactionSourceEnum } from "../lib/enums";
+import { loyaltyPointEarnings } from "../constants/loyaltyPointEarnings";
+import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface IUserLoyaltyPoints {
   available: number;

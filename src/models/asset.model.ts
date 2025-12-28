@@ -1,7 +1,7 @@
 import mongoose, { HydratedDocument } from "mongoose";
 
 import { paginate, toJSON } from "../plugins";
-import { IPaginateOptions, ITimestamps } from "../lib/types";
+import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface IAsset {
   publicId: string;
@@ -13,8 +13,13 @@ interface IAsset {
 }
 
 interface IAssetModel extends mongoose.Model<IAsset & ITimestamps> {
-  paginate: (filter: any, options: IPaginateOptions) => Promise<void>;
-  toJSON: (schema: any) => Promise<void>;
+  paginate: (
+    filter: any,
+    options: IPaginateOptions
+  ) => Promise<PaginatedData<IAsset & ITimestamps & { id: string }>>;
+  toJSON: (
+    schema: any
+  ) => Promise<PaginatedData<IAsset & ITimestamps & { id: string }>>;
 }
 
 const assetSchema = new mongoose.Schema<IAsset>(

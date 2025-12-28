@@ -2,7 +2,7 @@ import mongoose, { HydratedDocument } from "mongoose";
 
 import { paginate, toJSON } from "../plugins";
 import { TestimonialStatusEnum } from "../lib/enums";
-import { IPaginateOptions, ITimestamps } from "../lib/types";
+import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface ITestimonial {
   quote: string;
@@ -18,7 +18,10 @@ interface ITestimonial {
 }
 
 interface ITestimonialModel extends mongoose.Model<ITestimonial & ITimestamps> {
-  paginate: (filter: any, options: IPaginateOptions) => Promise<void>;
+  paginate: (
+    filter: any,
+    options: IPaginateOptions
+  ) => Promise<PaginatedData<ITestimonial & ITimestamps & { id: string }>>;
   toJSON: (schema: any) => Promise<void>;
 }
 
