@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import httpStatus from "http-status";
 import { customAlphabet } from "nanoid";
 
@@ -7,6 +8,10 @@ import {
 } from "../models";
 import { ApiError } from "../utils/apiError";
 import { consultValidation } from "../validations";
+import { resolveBookingWorkflowPayload } from "../helpers/resolveBookingWorkflowPayload";
+import * as loyaltyService from "./loyalty.service";
+import { LoyaltyTransactionSourceEnum } from "../lib/enums";
+import { resolveBookingPaymentPayload } from "../helpers/resolveBookingPaymentPayload";
 
 async function getConsultAppointmentBookingRef(): Promise<string> {
   const MAX_ATTEMPTS = 10;
@@ -83,42 +88,74 @@ async function updateConsultAppointmentBookingWorkflowById(
   id: string,
   payload: consultValidation.UpdateConsultAppointmentBookingWorkflowByIdRequest["body"]
 ) {
-  const consultAppointmentBookingDoc =
-    await getConsultAppointmentBookingById(id);
+  const bookingDoc = await getConsultAppointmentBookingById(id);
 
-  if (!consultAppointmentBookingDoc) {
+  if (!bookingDoc) {
     throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
   }
 
-  const workflow = {
-    ...consultAppointmentBookingDoc.workflow,
-    ...payload,
-  };
+  const mongoClientSession = await mongoose.startSession();
+  mongoClientSession.startTransaction();
 
-  Object.assign(consultAppointmentBookingDoc, { workflow });
-  await consultAppointmentBookingDoc.save();
-  return consultAppointmentBookingDoc;
+  try {
+    const resolvedPayload = await resolveBookingWorkflowPayload(
+      bookingDoc.workflow,
+      payload,
+      async () => {
+        if (bookingDoc.userId) {
+          await loyaltyService.earnLoyaltyPoints(
+            bookingDoc.userId.toString(),
+            LoyaltyTransactionSourceEnum.CONSULT_APPOINTMENT_BOOKING,
+            bookingDoc.id,
+            mongoClientSession
+          );
+        }
+      }
+    );
+
+    const updatedBookingDoc =
+      await consultAppointmentBookingModel.findByIdAndUpdate(
+        id,
+        { $set: resolvedPayload },
+        {
+          new: true,
+          session: mongoClientSession,
+        }
+      );
+
+    await mongoClientSession.commitTransaction();
+    return updatedBookingDoc;
+  } catch (error) {
+    await mongoClientSession.abortTransaction();
+    throw new ApiError(
+      httpStatus.FORBIDDEN,
+      "Failed to update workflow detail"
+    );
+  } finally {
+    mongoClientSession.endSession();
+  }
 }
 
 async function updateConsultAppointmentBookingPaymentById(
   id: string,
   payload: consultValidation.UpdateConsultAppointmentBookingPaymentByIdRequest["body"]
 ) {
-  const consultAppointmentBookingDoc =
-    await getConsultAppointmentBookingById(id);
+  const bookingDoc = await getConsultAppointmentBookingById(id);
 
-  if (!consultAppointmentBookingDoc) {
+  if (!bookingDoc) {
     throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
   }
 
-  const payment = {
-    ...consultAppointmentBookingDoc.payment,
-    ...payload,
-  };
+  const resolvedPayload = await resolveBookingPaymentPayload(
+    bookingDoc.payment,
+    payload
+  );
 
-  Object.assign(consultAppointmentBookingDoc, { payment });
-  await consultAppointmentBookingDoc.save();
-  return consultAppointmentBookingDoc;
+  return await consultAppointmentBookingModel.findByIdAndUpdate(
+    id,
+    { $set: resolvedPayload },
+    { new: true }
+  );
 }
 
 async function createConsultInstructorBooking(
@@ -148,40 +185,74 @@ async function updateConsultInstructorBookingWorkflowById(
   id: string,
   payload: consultValidation.UpdateConsultInstructorBookingWorkflowByIdRequest["body"]
 ) {
-  const consultInstructorBookingDoc = await getConsultInstructorBookingById(id);
+  const bookingDoc = await getConsultInstructorBookingById(id);
 
-  if (!consultInstructorBookingDoc) {
+  if (!bookingDoc) {
     throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
   }
 
-  const workflow = {
-    ...consultInstructorBookingDoc.workflow,
-    ...payload,
-  };
+  const mongoClientSession = await mongoose.startSession();
+  mongoClientSession.startTransaction();
 
-  Object.assign(consultInstructorBookingDoc, { workflow });
-  await consultInstructorBookingDoc.save();
-  return consultInstructorBookingDoc;
+  try {
+    const resolvedPayload = await resolveBookingWorkflowPayload(
+      bookingDoc.workflow,
+      payload,
+      async () => {
+        if (bookingDoc.userId) {
+          await loyaltyService.earnLoyaltyPoints(
+            bookingDoc.userId.toString(),
+            LoyaltyTransactionSourceEnum.CONSULT_INSTRUCTOR_BOOKING,
+            bookingDoc.id,
+            mongoClientSession
+          );
+        }
+      }
+    );
+
+    const updatedBookingDoc =
+      await consultInstructorBookingModel.findByIdAndUpdate(
+        id,
+        { $set: resolvedPayload },
+        {
+          new: true,
+          session: mongoClientSession,
+        }
+      );
+
+    await mongoClientSession.commitTransaction();
+    return updatedBookingDoc;
+  } catch (error) {
+    await mongoClientSession.abortTransaction();
+    throw new ApiError(
+      httpStatus.FORBIDDEN,
+      "Failed to update workflow detail"
+    );
+  } finally {
+    mongoClientSession.endSession();
+  }
 }
 
 async function updateConsultInstructorBookingPaymentById(
   id: string,
   payload: consultValidation.UpdateConsultInstructorBookingPaymentByIdRequest["body"]
 ) {
-  const consultInstructorBookingDoc = await getConsultInstructorBookingById(id);
+  const bookingDoc = await getConsultInstructorBookingById(id);
 
-  if (!consultInstructorBookingDoc) {
+  if (!bookingDoc) {
     throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
   }
 
-  const payment = {
-    ...consultInstructorBookingDoc.payment,
-    ...payload,
-  };
+  const resolvedPayload = await resolveBookingPaymentPayload(
+    bookingDoc.payment,
+    payload
+  );
 
-  Object.assign(consultInstructorBookingDoc, { payment });
-  await consultInstructorBookingDoc.save();
-  return consultInstructorBookingDoc;
+  return await consultInstructorBookingModel.findByIdAndUpdate(
+    id,
+    { $set: resolvedPayload },
+    { new: true }
+  );
 }
 
 export {

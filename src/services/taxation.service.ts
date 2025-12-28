@@ -65,40 +65,73 @@ async function updateTaxFilingWorkflowById(
   id: string,
   payload: taxationValidation.UpdateTaxFilingWorkflowByIdRequest["body"]
 ) {
-  const taxFilingDoc = await getTaxFilingById(id);
+  const bookingDoc = await getTaxFilingById(id);
 
-  if (!taxFilingDoc) {
-    throw new ApiError(httpStatus.NOT_FOUND, "No tax filing found");
+  if (!bookingDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
   }
 
-  const workflow = {
-    ...taxFilingDoc.workflow,
-    ...payload,
-  };
+  const mongoClientSession = await mongoose.startSession();
+  mongoClientSession.startTransaction();
 
-  Object.assign(taxFilingDoc, { workflow });
-  await taxFilingDoc.save();
-  return taxFilingDoc;
+  try {
+    const resolvedPayload = await resolveBookingWorkflowPayload(
+      bookingDoc.workflow,
+      payload,
+      async () => {
+        if (bookingDoc.userId) {
+          await loyaltyService.earnLoyaltyPoints(
+            bookingDoc.userId.toString(),
+            LoyaltyTransactionSourceEnum.TAX_FILING,
+            bookingDoc.id,
+            mongoClientSession
+          );
+        }
+      }
+    );
+
+    const updatedBookingDoc = await taxFilingModel.findByIdAndUpdate(
+      id,
+      { $set: resolvedPayload },
+      {
+        new: true,
+        session: mongoClientSession,
+      }
+    );
+
+    await mongoClientSession.commitTransaction();
+    return updatedBookingDoc;
+  } catch (error) {
+    await mongoClientSession.abortTransaction();
+    throw new ApiError(
+      httpStatus.FORBIDDEN,
+      "Failed to update workflow detail"
+    );
+  } finally {
+    mongoClientSession.endSession();
+  }
 }
 
 async function updateTaxFilingPaymentById(
   id: string,
   payload: taxationValidation.UpdateTaxFilingPaymentByIdRequest["body"]
 ) {
-  const taxFilingDoc = await getTaxFilingById(id);
+  const bookingDoc = await getTaxFilingById(id);
 
-  if (!taxFilingDoc) {
-    throw new ApiError(httpStatus.NOT_FOUND, "No tax filing found");
+  if (!bookingDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
   }
 
-  const payment = {
-    ...taxFilingDoc.payment,
-    ...payload,
-  };
+  const resolvedPayload = await resolveBookingPaymentPayload(
+    bookingDoc.payment,
+    payload
+  );
 
-  Object.assign(taxFilingDoc, { payment });
-  await taxFilingDoc.save();
-  return taxFilingDoc;
+  return await taxFilingModel.findByIdAndUpdate(
+    id,
+    { $set: resolvedPayload },
+    { new: true }
+  );
 }
 
 async function getTaxExpertBookingRef(): Promise<string> {

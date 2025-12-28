@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import httpStatus from "http-status";
 import { customAlphabet } from "nanoid";
 
@@ -8,7 +9,11 @@ import {
 } from "../models";
 import { ApiError } from "../utils/apiError";
 import { travelValidation } from "../validations";
+import * as loyaltyService from "./loyalty.service";
+import { resolveBookingWorkflowPayload } from "../helpers/resolveBookingWorkflowPayload";
+import { LoyaltyTransactionSourceEnum } from "../lib/enums";
 import { CreateTravelFlightBookingPayload } from "../lib/types";
+import { resolveBookingPaymentPayload } from "../helpers/resolveBookingPaymentPayload";
 
 async function getTravelFlightBookingRef() {
   const MAX_ATTEMPTS = 10;
@@ -82,40 +87,73 @@ async function updateTravelFlightBookingWorkflowById(
   id: string,
   payload: travelValidation.UpdateTravelFlightBookingWorkflowByIdRequest["body"]
 ) {
-  const travelFlightBookingDoc = await getTravelFlightBookingById(id);
+  const bookingDoc = await getTravelFlightBookingById(id);
 
-  if (!travelFlightBookingDoc) {
+  if (!bookingDoc) {
     throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
   }
 
-  const workflow = {
-    ...travelFlightBookingDoc.workflow,
-    ...payload,
-  };
+  const mongoClientSession = await mongoose.startSession();
+  mongoClientSession.startTransaction();
 
-  Object.assign(travelFlightBookingDoc, { workflow });
-  await travelFlightBookingDoc.save();
-  return travelFlightBookingDoc;
+  try {
+    const resolvedPayload = await resolveBookingWorkflowPayload(
+      bookingDoc.workflow,
+      payload,
+      async () => {
+        if (bookingDoc.userId) {
+          await loyaltyService.earnLoyaltyPoints(
+            bookingDoc.userId.toString(),
+            LoyaltyTransactionSourceEnum.TRAVEL_FLIGHT_BOOKING,
+            bookingDoc.id,
+            mongoClientSession
+          );
+        }
+      }
+    );
+
+    const updatedBookingDoc = await travelFlightBookingModel.findByIdAndUpdate(
+      id,
+      { $set: resolvedPayload },
+      {
+        new: true,
+        session: mongoClientSession,
+      }
+    );
+
+    await mongoClientSession.commitTransaction();
+    return updatedBookingDoc;
+  } catch (error) {
+    await mongoClientSession.abortTransaction();
+    throw new ApiError(
+      httpStatus.FORBIDDEN,
+      "Failed to update workflow detail"
+    );
+  } finally {
+    mongoClientSession.endSession();
+  }
 }
 
 async function updateTravelFlightBookingPaymentById(
   id: string,
   payload: travelValidation.UpdateTravelFlightBookingPaymentByIdRequest["body"]
 ) {
-  const travelFlightBookingDoc = await getTravelFlightBookingById(id);
+  const bookingDoc = await getTravelFlightBookingById(id);
 
-  if (!travelFlightBookingDoc) {
+  if (!bookingDoc) {
     throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
   }
 
-  const payment = {
-    ...travelFlightBookingDoc.payment,
-    ...payload,
-  };
+  const resolvedPayload = await resolveBookingPaymentPayload(
+    bookingDoc.payment,
+    payload
+  );
 
-  Object.assign(travelFlightBookingDoc, { payment });
-  await travelFlightBookingDoc.save();
-  return travelFlightBookingDoc;
+  return await travelFlightBookingModel.findByIdAndUpdate(
+    id,
+    { $set: resolvedPayload },
+    { new: true }
+  );
 }
 
 async function getTravelPackageBookingRef() {
@@ -169,40 +207,73 @@ async function updateTravelPackageBookingWorkflowById(
   id: string,
   payload: travelValidation.UpdateTravelPackageBookingWorkflowByIdRequest["body"]
 ) {
-  const travelPackageBookingDoc = await getTravelPackageBookingById(id);
+  const bookingDoc = await getTravelPackageBookingById(id);
 
-  if (!travelPackageBookingDoc) {
+  if (!bookingDoc) {
     throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
   }
 
-  const workflow = {
-    ...travelPackageBookingDoc.workflow,
-    ...payload,
-  };
+  const mongoClientSession = await mongoose.startSession();
+  mongoClientSession.startTransaction();
 
-  Object.assign(travelPackageBookingDoc, { workflow });
-  await travelPackageBookingDoc.save();
-  return travelPackageBookingDoc;
+  try {
+    const resolvedPayload = await resolveBookingWorkflowPayload(
+      bookingDoc.workflow,
+      payload,
+      async () => {
+        if (bookingDoc.userId) {
+          await loyaltyService.earnLoyaltyPoints(
+            bookingDoc.userId.toString(),
+            LoyaltyTransactionSourceEnum.TRAVEL_PACKAGE_BOOKING,
+            bookingDoc.id,
+            mongoClientSession
+          );
+        }
+      }
+    );
+
+    const updatedBookingDoc = await travelFlightBookingModel.findByIdAndUpdate(
+      id,
+      { $set: resolvedPayload },
+      {
+        new: true,
+        session: mongoClientSession,
+      }
+    );
+
+    await mongoClientSession.commitTransaction();
+    return updatedBookingDoc;
+  } catch (error) {
+    await mongoClientSession.abortTransaction();
+    throw new ApiError(
+      httpStatus.FORBIDDEN,
+      "Failed to update workflow detail"
+    );
+  } finally {
+    mongoClientSession.endSession();
+  }
 }
 
 async function updateTravelPackageBookingPaymentById(
   id: string,
   payload: travelValidation.UpdateTravelPackageBookingPaymentByIdRequest["body"]
 ) {
-  const travelPackageBookingDoc = await getTravelPackageBookingById(id);
+  const bookingDoc = await getTravelPackageBookingById(id);
 
-  if (!travelPackageBookingDoc) {
+  if (!bookingDoc) {
     throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
   }
 
-  const payment = {
-    ...travelPackageBookingDoc.payment,
-    ...payload,
-  };
+  const resolvedPayload = await resolveBookingPaymentPayload(
+    bookingDoc.payment,
+    payload
+  );
 
-  Object.assign(travelPackageBookingDoc, { payment });
-  await travelPackageBookingDoc.save();
-  return travelPackageBookingDoc;
+  return await travelPackageBookingModel.findByIdAndUpdate(
+    id,
+    { $set: resolvedPayload },
+    { new: true }
+  );
 }
 
 async function createTravelFlightDeal(
