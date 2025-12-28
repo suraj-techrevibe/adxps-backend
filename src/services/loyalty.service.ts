@@ -25,15 +25,7 @@ async function earnLoyaltyPoints(
   referenceId: string,
   mongoClientSession: mongoose.mongo.ClientSession
 ) {
-  const earning = loyaltyPointEarnings.find((i) => i.key === source);
-
-  if (!earning) {
-    throw new ApiError(
-      httpStatus.FORBIDDEN,
-      "Unable to find earning points for given source"
-    );
-  }
-
+  const earningPoints = loyaltyPointEarnings[source];
   const userDoc = await userService.getUserById(userId);
 
   if (!userDoc) {
@@ -50,7 +42,7 @@ async function earnLoyaltyPoints(
         transactionType: LoyaltyTransactionTypeEnum.EARN,
         source,
         referenceId,
-        points: earning.points,
+        points: earningPoints,
         expiresAt: addMonths(new Date(), 12),
       },
     ],
@@ -63,8 +55,8 @@ async function earnLoyaltyPoints(
     userId,
     {
       $inc: {
-        "loyaltyPoints.available": earning.points,
-        "loyaltyPoints.total": earning.points,
+        "loyaltyPoints.available": earningPoints,
+        "loyaltyPoints.total": earningPoints,
       },
     },
     {
