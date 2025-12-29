@@ -8,8 +8,10 @@ import {
 } from "../lib/enums";
 import { ApiError } from "../utils/apiError";
 import * as userService from "./user.service";
-import { loyaltyTransactionModel, userModel } from "../models";
-import { loyaltyPointEarnings } from "../constants/loyaltyPointEarnings";
+import { HydratedUser, loyaltyTransactionModel, userModel } from "../models";
+import { loyaltyPointConfig } from "../constants/loyaltyPointConfig";
+
+const LOYALTY_REDEMPTION_MINIMUM_THRESHOLD = 75;
 
 async function queryLoyaltyTransactions(
   filter: Record<string, any> = {},
@@ -45,7 +47,7 @@ async function earnLoyaltyPoints(
     throw new ApiError(httpStatus.BAD_REQUEST, "Transaction already created");
   }
 
-  const earningPoints = loyaltyPointEarnings[source];
+  const earningPoints = loyaltyPointConfig[source];
 
   await loyaltyTransactionModel.create(
     [
@@ -149,4 +151,56 @@ async function cancelLoyaltyPoints(
   );
 }
 
-export { queryLoyaltyTransactions, earnLoyaltyPoints, cancelLoyaltyPoints };
+async function redeemLoyaltyPoints(
+  userDoc: HydratedUser,
+  source: LoyaltyTransactionSourceEnum,
+  referenceId: string,
+  pointsToRedeem: number,
+  mongoClientSession: mongoose.mongo.ClientSession
+) {
+  if (userDoc.loyaltyPoints.available < LOYALTY_REDEMPTION_MINIMUM_THRESHOLD) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Minimum 75 points required to redeem"
+    );
+  }
+
+  if (userDoc.loyaltyPoints.available < pointsToRedeem) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient points");
+  }
+
+  await loyaltyTransactionModel.create(
+    [
+      {
+        userId: userDoc.id,
+        transactionType: LoyaltyTransactionTypeEnum.REDEEM,
+        source,
+        referenceId,
+        points: -pointsToRedeem,
+        expiresAt: new Date(),
+      },
+    ],
+    {
+      session: mongoClientSession,
+    }
+  );
+
+  await userModel.findByIdAndUpdate(
+    userDoc.id,
+    {
+      $inc: {
+        "loyaltyPoints.available": -pointsToRedeem,
+      },
+    },
+    {
+      session: mongoClientSession,
+    }
+  );
+}
+
+export {
+  queryLoyaltyTransactions,
+  earnLoyaltyPoints,
+  cancelLoyaltyPoints,
+  redeemLoyaltyPoints,
+};

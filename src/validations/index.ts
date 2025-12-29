@@ -8,4 +8,5 @@ export * as remitValidation from "./remit.validation";
 export * as eventValidation from "./event.validation";
 export * as testimonialValidation from "./testimonial.validation";
 export * as careerValidation from "./career.validation";
-export * as loyaltyValidtion from "./loyalty.validation";
+export * as loyaltyValidation from "./loyalty.validation";
+export * as voucherValidation from "./voucher.validation";

@@ -34,6 +34,9 @@ const allRoles: Record<UserRoleEnum, string[]> = {
     UserRightEnum.MANAGE_CAREERS,
     UserRightEnum.GET_LOYALTY_TRANSACTIONS,
     UserRightEnum.MANAGE_LOYALTY_TRANSACTIONS,
+
+    UserRightEnum.GET_VOUCHERS,
+    UserRightEnum.MANAGE_VOUCHERS,
   ],
   [UserRoleEnum.USER]: [],
   [UserRoleEnum.SUPER_ADMIN]: [],
