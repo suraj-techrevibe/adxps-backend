@@ -4,7 +4,7 @@ import mongoose, { type HydratedDocument } from "mongoose";
 import { roles } from "../constants/roles";
 import { paginate, toJSON } from "../plugins";
 import { LoyaltyTransactionSourceEnum } from "../lib/enums";
-import { loyaltyPointEarnings } from "../constants/loyaltyPointEarnings";
+import { loyaltyPointConfig } from "../constants/loyaltyPointConfig";
 import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface IUserLoyaltyPoints {
@@ -49,7 +49,7 @@ const userLoyaltyPointsSchema = new mongoose.Schema<IUserLoyaltyPoints>(
   {
     available: {
       type: Number,
-      default: loyaltyPointEarnings[LoyaltyTransactionSourceEnum.SIGNUP],
+      default: loyaltyPointConfig[LoyaltyTransactionSourceEnum.SIGNUP],
     },
     expired: {
       type: Number,
@@ -57,7 +57,7 @@ const userLoyaltyPointsSchema = new mongoose.Schema<IUserLoyaltyPoints>(
     },
     total: {
       type: Number,
-      default: loyaltyPointEarnings[LoyaltyTransactionSourceEnum.SIGNUP],
+      default: loyaltyPointConfig[LoyaltyTransactionSourceEnum.SIGNUP],
     },
   },
   {

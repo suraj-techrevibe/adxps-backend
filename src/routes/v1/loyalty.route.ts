@@ -1,7 +1,7 @@
 import express from "express";
 
 import { UserRightEnum } from "../../lib/enums";
-import { loyaltyValidtion } from "../../validations";
+import { loyaltyValidation } from "../../validations";
 import { loyaltyController } from "../../controllers";
 import { authenticate, validate } from "../../middlewares";
 
@@ -11,7 +11,7 @@ router
   .route("/transactions")
   .get(
     authenticate(UserRightEnum.GET_LOYALTY_TRANSACTIONS),
-    validate(loyaltyValidtion.getLoyaltyTransactions),
+    validate(loyaltyValidation.getLoyaltyTransactions),
     loyaltyController.getLoyaltyTransactions
   );
 

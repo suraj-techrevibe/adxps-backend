@@ -252,7 +252,7 @@ async function updateTravelPackageBookingWorkflowById(
       }
     );
 
-    const updatedBookingDoc = await travelFlightBookingModel.findByIdAndUpdate(
+    const updatedBookingDoc = await travelPackageBookingModel.findByIdAndUpdate(
       id,
       { $set: resolvedPayload },
       {
