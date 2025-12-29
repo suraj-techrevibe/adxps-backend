@@ -10,7 +10,7 @@ import { CareerStatusEnum } from "../lib/enums";
 const createCareer = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const careerDoc = await careerService.createCareer(req.body);
-    res.status(httpStatus.OK).send(careerDoc);
+    res.status(httpStatus.CREATED).send(careerDoc);
   }
 );
 

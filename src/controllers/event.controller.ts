@@ -20,7 +20,7 @@ import { eventService, stripeService } from "../services";
 const createEvent = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const eventBookingInfo = await eventService.createEvent(req.body);
-    res.status(httpStatus.OK).send(eventBookingInfo);
+    res.status(httpStatus.CREATED).send(eventBookingInfo);
   }
 );
 
@@ -385,7 +385,7 @@ const reserveFreeEvent = catchAsync(
       req.body.customer
     );
 
-    res.status(httpStatus.OK).send(eventBookingDoc);
+    res.status(httpStatus.CREATED).send(eventBookingDoc);
   }
 );
 
@@ -478,7 +478,7 @@ const createEventBookingByAdmin = catchAsync(
     );
     await eventService.updateEventTicketSales(eventBookingInfo);
 
-    res.status(httpStatus.OK).send(eventBookingInfo);
+    res.status(httpStatus.CREATED).send(eventBookingInfo);
   }
 );
 

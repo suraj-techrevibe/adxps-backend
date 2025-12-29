@@ -53,7 +53,7 @@ const getConsultAppointmentBookings = catchAsync(
       filters,
       options
     );
-    res.status(httpStatus.CREATED).send(result);
+    res.status(httpStatus.OK).send(result);
   }
 );
 
@@ -137,7 +137,7 @@ const getConsultInstructorBookings = catchAsync(
       filters,
       options
     );
-    res.status(httpStatus.CREATED).send(result);
+    res.status(httpStatus.OK).send(result);
   }
 );
 

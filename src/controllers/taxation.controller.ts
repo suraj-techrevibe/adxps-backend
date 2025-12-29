@@ -35,7 +35,7 @@ const getTaxFilings = catchAsync(
     }
 
     const result = await taxationService.queryTaxFilings(filters, options);
-    res.status(httpStatus.CREATED).send(result);
+    res.status(httpStatus.OK).send(result);
   }
 );
 
@@ -106,7 +106,7 @@ const getTaxExpertBookings = catchAsync(
       filters,
       options
     );
-    res.status(httpStatus.CREATED).send(result);
+    res.status(httpStatus.OK).send(result);
   }
 );
 

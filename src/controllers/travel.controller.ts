@@ -50,7 +50,7 @@ const getTravelFlightBookings = catchAsync(
       filters,
       options
     );
-    res.status(httpStatus.CREATED).send(result);
+    res.status(httpStatus.OK).send(result);
   }
 );
 
@@ -132,7 +132,7 @@ const getTravelPackageBookings = catchAsync(
       filters,
       options
     );
-    res.status(httpStatus.CREATED).send(result);
+    res.status(httpStatus.OK).send(result);
   }
 );
 
