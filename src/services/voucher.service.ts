@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
+import { addDays } from "date-fns";
 import httpStatus from "http-status";
-import { addMonths } from "date-fns";
 import { customAlphabet } from "nanoid";
 
 import { HydratedUser } from "../models";
@@ -41,7 +41,7 @@ async function convertLoyaltyPointsToVoucher(
           amount: voucherAmount,
           currency: "AUD",
           pointsUsed: pointsToConvert,
-          expiresAt: addMonths(new Date(), 12),
+          expiresAt: addDays(new Date(), 90),
         },
       ],
       { session: mongoClientSession }
