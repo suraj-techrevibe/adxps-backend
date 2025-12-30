@@ -12,8 +12,8 @@ const convertLoyaltyPointsToVoucher = z.object({
       .int({
         message: "Points must be a whole number",
       })
-      .positive({
-        message: "Points must be greater than 0",
+      .gte(75, {
+        message: "Points must not be less than 75",
       })
       .refine((value) => value % 15 === 0, {
         message: "Points must be in multiples of 15",
