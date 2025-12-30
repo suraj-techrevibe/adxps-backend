@@ -8,10 +8,8 @@ import {
 } from "../lib/enums";
 import { ApiError } from "../utils/apiError";
 import * as userService from "./user.service";
-import { HydratedUser, loyaltyTransactionModel, userModel } from "../models";
 import { loyaltyPointConfig } from "../constants/loyaltyPointConfig";
-
-const LOYALTY_REDEMPTION_MINIMUM_THRESHOLD = 75;
+import { HydratedUser, loyaltyTransactionModel, userModel } from "../models";
 
 async function queryLoyaltyTransactions(
   filter: Record<string, any> = {},
@@ -19,6 +17,24 @@ async function queryLoyaltyTransactions(
 ) {
   const transactions = await loyaltyTransactionModel.paginate(filter, options);
   return transactions;
+}
+
+async function createLoyaltyTransactions(
+  userId: string,
+  transactionType: LoyaltyTransactionTypeEnum,
+  source: LoyaltyTransactionSourceEnum,
+  referenceId: string
+) {
+  return await loyaltyTransactionModel.create([
+    {
+      userId,
+      transactionType,
+      source,
+      referenceId,
+      points: loyaltyPointConfig[source],
+      expiresAt: addMonths(new Date(), 12),
+    },
+  ]);
 }
 
 async function earnLoyaltyPoints(
@@ -158,13 +174,6 @@ async function redeemLoyaltyPoints(
   pointsToRedeem: number,
   mongoClientSession: mongoose.mongo.ClientSession
 ) {
-  if (userDoc.loyaltyPoints.available < LOYALTY_REDEMPTION_MINIMUM_THRESHOLD) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "Minimum 75 points required to redeem"
-    );
-  }
-
   if (userDoc.loyaltyPoints.available < pointsToRedeem) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient points");
   }
@@ -200,6 +209,7 @@ async function redeemLoyaltyPoints(
 
 export {
   queryLoyaltyTransactions,
+  createLoyaltyTransactions,
   earnLoyaltyPoints,
   cancelLoyaltyPoints,
   redeemLoyaltyPoints,

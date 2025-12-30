@@ -1,5 +1,11 @@
 import httpStatus from "http-status";
 
+import {
+  LoyaltyTransactionSourceEnum,
+  LoyaltyTransactionTypeEnum,
+  OtpEnum,
+  TokenEnum,
+} from "../lib/enums";
 import * as otpService from "./otp.service";
 import { ApiError } from "../utils/apiError";
 import { config } from "../constants/config";
@@ -7,10 +13,17 @@ import * as userService from "./user.service";
 import { authValidation } from "../validations";
 import * as tokenService from "./token.service";
 import * as emailService from "./email.service";
-import { OtpEnum, TokenEnum } from "../lib/enums";
+import * as loyaltyService from "./loyalty.service";
 
 async function signupUser(payload: authValidation.SignupUserRequest["body"]) {
   const user = await userService.createUser(payload);
+
+  await loyaltyService.createLoyaltyTransactions(
+    user.id,
+    LoyaltyTransactionTypeEnum.EARN,
+    LoyaltyTransactionSourceEnum.SIGNUP,
+    user.id
+  );
 
   const optDoc = await otpService.generateVerifyAccountOtp(user.id);
   await emailService.sendAccountVerificationEmail(user.email, optDoc.code);
