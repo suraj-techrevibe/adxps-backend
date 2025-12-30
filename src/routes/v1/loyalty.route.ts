@@ -15,4 +15,12 @@ router
     loyaltyController.getLoyaltyTransactions
   );
 
+router
+  .route("/transactions/me")
+  .get(
+    authenticate(),
+    validate(loyaltyValidation.getMyLoyaltyTransactions),
+    loyaltyController.getMyLoyaltyTransactions
+  );
+
 export default router;
