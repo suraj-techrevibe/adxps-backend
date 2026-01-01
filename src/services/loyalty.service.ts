@@ -10,6 +10,7 @@ import { ApiError } from "../utils/apiError";
 import * as userService from "./user.service";
 import { loyaltyPointConfig } from "../constants/loyaltyPointConfig";
 import { HydratedUser, loyaltyTransactionModel, userModel } from "../models";
+import { logger } from "../utils/logger";
 
 async function queryLoyaltyTransactions(
   filter: Record<string, any> = {},
@@ -60,7 +61,8 @@ async function earnLoyaltyPoints(
   });
 
   if (alreadyCreated) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Transaction already created");
+    logger.error("Transaction already created");
+    return;
   }
 
   const earningPoints = loyaltyPointConfig[source];
@@ -118,10 +120,8 @@ async function cancelLoyaltyPoints(
   });
 
   if (!originalTransaction) {
-    throw new ApiError(
-      httpStatus.NOT_FOUND,
-      "No loyalty transaction found to cancel"
-    );
+    logger.error("No loyalty transaction found to cancel");
+    return;
   }
 
   const alreadyCanceled = await loyaltyTransactionModel.findOne({
@@ -132,7 +132,8 @@ async function cancelLoyaltyPoints(
   });
 
   if (alreadyCanceled) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Transaction already canceled");
+    logger.error("Transaction already canceled");
+    return;
   }
 
   const pointsToCancel = originalTransaction.points;

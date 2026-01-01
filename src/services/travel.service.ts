@@ -135,10 +135,17 @@ async function updateTravelFlightBookingWorkflowById(
     return updatedBookingDoc;
   } catch (error) {
     await mongoClientSession.abortTransaction();
-    throw new ApiError(
-      httpStatus.FORBIDDEN,
-      "Failed to update workflow detail"
-    );
+
+    const errorMessage =
+      error instanceof ApiError && error.message
+        ? error.message
+        : "Failed to update workflow detail";
+    const errorStatusCode =
+      error instanceof ApiError && error.statusCode
+        ? error.statusCode
+        : httpStatus.BAD_REQUEST;
+
+    throw new ApiError(errorStatusCode, errorMessage);
   } finally {
     mongoClientSession.endSession();
   }
@@ -265,10 +272,17 @@ async function updateTravelPackageBookingWorkflowById(
     return updatedBookingDoc;
   } catch (error) {
     await mongoClientSession.abortTransaction();
-    throw new ApiError(
-      httpStatus.FORBIDDEN,
-      "Failed to update workflow detail"
-    );
+
+    const errorMessage =
+      error instanceof ApiError && error.message
+        ? error.message
+        : "Failed to update workflow detail";
+    const errorStatusCode =
+      error instanceof ApiError && error.statusCode
+        ? error.statusCode
+        : httpStatus.BAD_REQUEST;
+
+    throw new ApiError(errorStatusCode, errorMessage);
   } finally {
     mongoClientSession.endSession();
   }

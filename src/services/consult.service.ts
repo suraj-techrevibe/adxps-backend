@@ -8,10 +8,10 @@ import {
 } from "../models";
 import { ApiError } from "../utils/apiError";
 import { consultValidation } from "../validations";
-import { resolveBookingWorkflowPayload } from "../helpers/resolveBookingWorkflowPayload";
 import * as loyaltyService from "./loyalty.service";
 import { LoyaltyTransactionSourceEnum } from "../lib/enums";
 import { resolveBookingPaymentPayload } from "../helpers/resolveBookingPaymentPayload";
+import { resolveBookingWorkflowPayload } from "../helpers/resolveBookingWorkflowPayload";
 
 async function getConsultAppointmentBookingRef(): Promise<string> {
   const MAX_ATTEMPTS = 10;
@@ -137,10 +137,17 @@ async function updateConsultAppointmentBookingWorkflowById(
     return updatedBookingDoc;
   } catch (error) {
     await mongoClientSession.abortTransaction();
-    throw new ApiError(
-      httpStatus.FORBIDDEN,
-      "Failed to update workflow detail"
-    );
+
+    const errorMessage =
+      error instanceof ApiError && error.message
+        ? error.message
+        : "Failed to update workflow detail";
+    const errorStatusCode =
+      error instanceof ApiError && error.statusCode
+        ? error.statusCode
+        : httpStatus.BAD_REQUEST;
+
+    throw new ApiError(errorStatusCode, errorMessage);
   } finally {
     mongoClientSession.endSession();
   }
@@ -244,10 +251,17 @@ async function updateConsultInstructorBookingWorkflowById(
     return updatedBookingDoc;
   } catch (error) {
     await mongoClientSession.abortTransaction();
-    throw new ApiError(
-      httpStatus.FORBIDDEN,
-      "Failed to update workflow detail"
-    );
+
+    const errorMessage =
+      error instanceof ApiError && error.message
+        ? error.message
+        : "Failed to update workflow detail";
+    const errorStatusCode =
+      error instanceof ApiError && error.statusCode
+        ? error.statusCode
+        : httpStatus.BAD_REQUEST;
+
+    throw new ApiError(errorStatusCode, errorMessage);
   } finally {
     mongoClientSession.endSession();
   }
