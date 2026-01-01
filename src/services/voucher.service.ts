@@ -64,8 +64,98 @@ async function queryVouchers(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
 ) {
-  const users = await voucherModel.paginate(filter, options);
-  return users;
+  const skip = (options.page - 1) * options.limit;
+
+  const pipeline: any[] = [
+    {
+      $lookup: {
+        from: "users",
+        let: { userId: "$userId" },
+        pipeline: [
+          { $match: { $expr: { $eq: ["$_id", "$$userId"] } } },
+          { $project: { _id: 1, email: 1, name: 1 } },
+        ],
+        as: "user",
+      },
+    },
+    { $unwind: "$user" },
+  ];
+
+  if (filter.user) {
+    pipeline.push({
+      $match: { "user.email": { $regex: filter.user, $options: "i" } },
+    });
+  }
+
+  if (filter.code) {
+    pipeline.push({
+      $match: { code: { $regex: filter.code, $options: "i" } },
+    });
+  }
+
+  if (filter.status) {
+    pipeline.push({
+      $match: { status: filter.status },
+    });
+  }
+
+  pipeline.push(
+    {
+      $addFields: {
+        id: "$_id",
+        user: {
+          id: "$user._id",
+          email: "$user.email",
+          name: "$user.name",
+        },
+      },
+    },
+    {
+      $project: {
+        userId: 0,
+        _id: 0,
+        __v: 0,
+        user: {
+          _id: 0,
+        },
+      },
+    },
+    {
+      $facet: {
+        data: [
+          { $sort: { createdAt: -1 } },
+          { $skip: skip },
+          { $limit: options.limit },
+        ],
+        totalDocs: [{ $count: "count" }],
+      },
+    },
+    {
+      $addFields: {
+        totalDocs: { $ifNull: [{ $arrayElemAt: ["$totalDocs.count", 0] }, 0] },
+        page: options.page,
+        limit: options.limit,
+        totalPages: {
+          $ceil: {
+            $divide: [
+              { $ifNull: [{ $arrayElemAt: ["$totalDocs.count", 0] }, 0] },
+              options.limit,
+            ],
+          },
+        },
+      },
+    }
+  );
+
+  const [result] = await voucherModel.aggregate(pipeline);
+
+  return {
+    results: result?.data ?? [],
+    page: options.page,
+    limit: options.limit,
+    totalResults: result?.totalDocs ?? 0,
+    totalPages: result?.totalPages ?? 0,
+  };
 }
 
 async function getVoucherById(id: string) {

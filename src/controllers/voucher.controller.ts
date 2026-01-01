@@ -20,8 +20,8 @@ const convertLoyaltyPointsToVoucher = catchAsync(
 
 const getVouchers = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const filter = filterObject(req.query, ["userId", "code", "status"]);
-    const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+    const filter = filterObject(req.query, ["code", "status"]);
+    const options = filterObject(req.query, ["limit", "page"]);
 
     const result = await voucherService.queryVouchers(filter, options);
     res.status(httpStatus.OK).send(result);
@@ -60,9 +60,9 @@ const changeVoucherStatusById = catchAsync(
 const getMyVouchers = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const filter = filterObject(req.query, ["status"]);
-    const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+    const options = filterObject(req.query, ["limit", "page"]);
 
-    filter.userId = (req.user as HydratedUser).id;
+    filter.user = (req.user as HydratedUser).email;
 
     const result = await voucherService.queryVouchers(filter, options);
     res.status(httpStatus.OK).send(result);

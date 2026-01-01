@@ -37,24 +37,7 @@ const getVouchers = z.object({
         message: "Page must be number",
       })
       .optional(),
-    sortBy: z.string().optional(),
-    userId: z
-      .string()
-      .refine(
-        (val) => {
-          return mongoose.isValidObjectId(val);
-        },
-        {
-          message: "UserId is invalid",
-        }
-      )
-      .optional(),
-    code: z
-      .string()
-      .length(16, {
-        message: "Code is invalid",
-      })
-      .optional(),
+    code: z.string().optional(),
     status: z
       .union([
         z.nativeEnum(VoucherStatusEnum, {
