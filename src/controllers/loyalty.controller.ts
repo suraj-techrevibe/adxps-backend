@@ -8,24 +8,25 @@ import { filterObject } from "../utils/filterObject";
 
 const getLoyaltyTransactions = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const filter = filterObject(req.query, ["userId"]);
-    const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+    const filter = filterObject(req.query, ["user"]);
+    const options = filterObject(req.query, ["limit", "page"]);
 
     const result = await loyaltyService.queryLoyaltyTransactions(
       filter,
       options
     );
+
     res.status(httpStatus.OK).send(result);
   }
 );
 
 const getMyLoyaltyTransactions = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+    const options = filterObject(req.query, ["limit", "page"]);
 
     const result = await loyaltyService.queryLoyaltyTransactions(
       {
-        userId: (req.user as HydratedUser).id,
+        user: (req.user as HydratedUser).email,
       },
       options
     );
