@@ -184,10 +184,8 @@ async function cancelLoyaltyPoints(
   const userDoc = await userService.getUserById(userId);
 
   if (!userDoc) {
-    throw new ApiError(
-      httpStatus.NOT_FOUND,
-      "No user associated with provided id"
-    );
+    logger.error("No user associated with provided id");
+    return;
   }
 
   const originalTransaction = await loyaltyTransactionModel.findOne({
@@ -202,15 +200,22 @@ async function cancelLoyaltyPoints(
     return;
   }
 
-  const alreadyCanceled = await loyaltyTransactionModel.findOne({
+  const alreadyDeduced = await loyaltyTransactionModel.findOne({
     userId,
     source,
     referenceId,
-    transactionType: LoyaltyTransactionTypeEnum.CANCEL,
+    transactionType: {
+      $in: [
+        LoyaltyTransactionTypeEnum.CANCEL,
+        LoyaltyTransactionTypeEnum.REFUND,
+      ],
+    },
   });
 
-  if (alreadyCanceled) {
-    logger.error("Transaction already canceled");
+  if (alreadyDeduced) {
+    logger.error(
+      `Loyalty points already deduced via ${alreadyDeduced.transactionType}`
+    );
     return;
   }
 
@@ -238,6 +243,84 @@ async function cancelLoyaltyPoints(
       $inc: {
         "loyaltyPoints.available": -pointsToCancel,
         "loyaltyPoints.total": -pointsToCancel,
+      },
+    },
+    {
+      session: mongoClientSession,
+    }
+  );
+}
+
+async function refundLoyaltyPoints(
+  userId: string,
+  source: LoyaltyTransactionSourceEnum,
+  referenceId: string,
+  mongoClientSession: mongoose.mongo.ClientSession
+) {
+  const userDoc = await userService.getUserById(userId);
+
+  if (!userDoc) {
+    throw new ApiError(
+      httpStatus.NOT_FOUND,
+      "No user associated with provided id"
+    );
+  }
+
+  const originalTransaction = await loyaltyTransactionModel.findOne({
+    userId,
+    transactionType: LoyaltyTransactionTypeEnum.EARN,
+    source,
+    referenceId,
+  });
+
+  if (!originalTransaction) {
+    logger.error("No loyalty transaction found to refund");
+    return;
+  }
+
+  const alreadyDeduced = await loyaltyTransactionModel.findOne({
+    userId,
+    source,
+    referenceId,
+    transactionType: {
+      $in: [
+        LoyaltyTransactionTypeEnum.CANCEL,
+        LoyaltyTransactionTypeEnum.REFUND,
+      ],
+    },
+  });
+
+  if (alreadyDeduced) {
+    logger.error(
+      `Loyalty points already deduced via ${alreadyDeduced.transactionType}`
+    );
+    return;
+  }
+
+  const pointsToRefund = originalTransaction.points;
+
+  await loyaltyTransactionModel.create(
+    [
+      {
+        userId,
+        transactionType: LoyaltyTransactionTypeEnum.REFUND,
+        source,
+        referenceId,
+        points: -pointsToRefund,
+        expiresAt: new Date(),
+      },
+    ],
+    {
+      session: mongoClientSession,
+    }
+  );
+
+  await userModel.findByIdAndUpdate(
+    userId,
+    {
+      $inc: {
+        "loyaltyPoints.available": -pointsToRefund,
+        "loyaltyPoints.total": -pointsToRefund,
       },
     },
     {
@@ -291,5 +374,6 @@ export {
   createLoyaltyTransactions,
   earnLoyaltyPoints,
   cancelLoyaltyPoints,
+  refundLoyaltyPoints,
   redeemLoyaltyPoints,
 };

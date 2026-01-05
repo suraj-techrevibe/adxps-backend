@@ -1,9 +1,13 @@
 import express from "express";
 
+import {
+  authenticate,
+  optionalAuthenticate,
+  validate,
+} from "../../middlewares";
 import { UserRightEnum } from "../../lib/enums";
 import { eventController } from "../../controllers";
 import { eventValidation } from "../../validations";
-import { authenticate, validate } from "../../middlewares";
 
 const router = express.Router();
 
@@ -37,6 +41,7 @@ router
 router
   .route("/public/:eventSlug/checkout")
   .post(
+    optionalAuthenticate(),
     validate(eventValidation.checkoutEventTickets),
     eventController.checkoutEventTickets
   );
@@ -118,7 +123,7 @@ router
   );
 
 router
-  .route("/:eventId/bookings")
+  .route("/:eventId/book")
   .post(
     authenticate(UserRightEnum.MANAGE_EVENT_BOOKINGS),
     validate(eventValidation.createEventBookingByAdmin),

@@ -17,7 +17,7 @@ const handleStripeWebhook = catchAsync(
       logger.error(`Stripe Webhook Error: ${error.message}`);
       throw new ApiError(
         httpStatus.BAD_REQUEST,
-        `Stripe Webhook Error: ${error.message}`
+        `Stripe Webhook Error: ${error?.message}`
       );
     }
 

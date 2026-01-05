@@ -6,7 +6,7 @@ import {
   EventBookingTicketStatusEnum,
   EventCategoryEnum,
   EventStatusEnum,
-  PaymentStatusEnum,
+  EventBookingPaymentStatusEnum,
 } from "../lib/enums";
 
 const createEvent = z.object({
@@ -138,18 +138,18 @@ const createEvent = z.object({
             .trim()
             .nonempty({
               message: "Timezone must not be empty",
-            })
-            .refine(
-              (val) => {
-                const validTimezones = new Set(
-                  Intl.supportedValuesOf("timeZone")
-                );
-                return validTimezones.has(val);
-              },
-              {
-                message: "Timezone is invalid",
-              }
-            ),
+            }),
+          // .refine(
+          //   (val) => {
+          //     const validTimezones = new Set(
+          //       Intl.supportedValuesOf("timeZone")
+          //     );
+          //     return validTimezones.has(val);
+          //   },
+          //   {
+          //     message: "Timezone is invalid",
+          //   }
+          // ),
           occurrences: z
             .array(
               z
@@ -700,18 +700,18 @@ const updateEventById = z.object({
               .trim()
               .nonempty({
                 message: "Timezone must not be empty",
-              })
-              .refine(
-                (val) => {
-                  const validTimezones = new Set(
-                    Intl.supportedValuesOf("timeZone")
-                  );
-                  return validTimezones.has(val);
-                },
-                {
-                  message: "Timezone is invalid",
-                }
-              ),
+              }),
+            // .refine(
+            //   (val) => {
+            //     const validTimezones = new Set(
+            //       Intl.supportedValuesOf("timeZone")
+            //     );
+            //     return validTimezones.has(val);
+            //   },
+            //   {
+            //     message: "Timezone is invalid",
+            //   }
+            // ),
             occurrences: z
               .array(
                 z
@@ -1347,7 +1347,7 @@ const changeEventBookingPaymentById = z.object({
       })
       .optional(),
     status: z
-      .nativeEnum(PaymentStatusEnum, {
+      .nativeEnum(EventBookingPaymentStatusEnum, {
         invalid_type_error: "Payment status is invalid",
       })
       .optional(),

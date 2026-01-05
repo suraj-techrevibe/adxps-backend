@@ -2,7 +2,10 @@ import mongoose, { HydratedDocument } from "mongoose";
 
 import { paginate, toJSON } from "../plugins";
 import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
-import { EventBookingTicketStatusEnum, PaymentStatusEnum } from "../lib/enums";
+import {
+  EventBookingTicketStatusEnum,
+  EventBookingPaymentStatusEnum,
+} from "../lib/enums";
 
 interface IEventBookingTicket {
   id: string;
@@ -25,12 +28,13 @@ interface IEventBooking {
   tickets: IEventBookingTicket[];
   payment: {
     method: string;
-    status: PaymentStatusEnum;
+    status: EventBookingPaymentStatusEnum;
   };
   sessionId: string | null;
   paymentIntentId: string | null;
   expiredAt: Date;
-  createdBy: mongoose.Types.ObjectId | null;
+  userId: mongoose.Types.ObjectId | null;
+  isAdminBooking: boolean;
 }
 
 interface IEventBookingModel
@@ -127,8 +131,8 @@ const eventBookingSchema = new mongoose.Schema<IEventBooking>(
         },
         status: {
           type: String,
-          enum: Object.values(PaymentStatusEnum),
-          default: PaymentStatusEnum.PENDING,
+          enum: Object.values(EventBookingPaymentStatusEnum),
+          default: EventBookingPaymentStatusEnum.PENDING,
         },
       },
       required: true,
@@ -146,10 +150,14 @@ const eventBookingSchema = new mongoose.Schema<IEventBooking>(
       type: Date,
       required: true,
     },
-    createdBy: {
+    userId: {
       type: mongoose.SchemaTypes.ObjectId,
       ref: "User",
       default: null,
+    },
+    isAdminBooking: {
+      type: Boolean,
+      default: false,
     },
   },
   {

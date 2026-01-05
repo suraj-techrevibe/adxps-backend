@@ -1,3 +1,3 @@
-import { generatePdfForEventBooking } from "./test/generatePdfForEventBooking";
+import { renameCreatedByFieldInEventBookings } from "./db/renameCreatedByFieldInEventBookings";
 
-generatePdfForEventBooking();
+renameCreatedByFieldInEventBookings();

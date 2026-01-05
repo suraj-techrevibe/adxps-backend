@@ -6,7 +6,7 @@ import { config } from "../constants/config";
 import { ApiError } from "../utils/apiError";
 import * as eventService from "./event.service";
 import * as emailService from "./email.service";
-import { PaymentActionEnum } from "../lib/enums";
+import { StripePaymentActionEnum } from "../lib/enums";
 
 const stripe = new Stripe(config.stripe.secretKey, {
   apiVersion: "2025-08-27.basil",
@@ -16,12 +16,14 @@ async function createCheckoutSession(
   lineItems: Array<Stripe.Checkout.SessionCreateParams.LineItem>,
   metadata: Stripe.Metadata,
   successUrl: string,
-  cancelUrl: string
+  cancelUrl: string,
+  customerEmail?: string
 ) {
   return await stripe.checkout.sessions.create({
     line_items: lineItems,
     metadata,
     mode: "payment",
+    customer_email: customerEmail,
     payment_method_types: ["card"],
     phone_number_collection: {
       enabled: true,
@@ -80,34 +82,16 @@ async function handlePaymentIntentSucceeded(
   const { action } = checkoutSession.metadata || {};
 
   switch (action) {
-    case PaymentActionEnum.BUY_EVENT_TICKET: {
-      const eventDoc = await eventService.getEventById(
-        checkoutSession.metadata?.eventId ?? ""
-      );
-
-      if (!eventDoc) {
-        logger.error(
-          "Event not found for the given eventId from checkoutSession's metatag"
-        );
-        throw new ApiError(
-          httpStatus.NOT_FOUND,
-          "Event not found for the given eventId from checkoutSession's metatag"
-        );
-      }
-
-      const eventBookingDoc = await eventService.createEventBooking(
+    case StripePaymentActionEnum.BUY_EVENT_TICKET: {
+      const { eventDoc, eventBookingDoc } = await eventService.buyEventTickets(
         paymentIntent,
-        checkoutSession,
-        eventDoc
+        checkoutSession
       );
 
-      await Promise.allSettled([
-        eventService.updateEventTicketSales(eventBookingDoc),
-        emailService.sendEventBookingConfirmationEmail(
-          eventDoc,
-          eventBookingDoc
-        ),
-      ]);
+      await emailService.sendEventBookingConfirmationEmail(
+        eventDoc,
+        eventBookingDoc
+      );
       break;
     }
 

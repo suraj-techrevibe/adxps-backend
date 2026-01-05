@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import mongoose from "mongoose";
 import { isBefore } from "date-fns";
 import httpStatus from "http-status";
 import { customAlphabet } from "nanoid";
@@ -17,11 +18,15 @@ import {
 import {
   EventBookingTicketStatusEnum,
   EventStatusEnum,
-  PaymentStatusEnum,
+  LoyaltyTransactionSourceEnum,
+  EventBookingPaymentStatusEnum,
 } from "../lib/enums";
 import { logger } from "../utils/logger";
 import { ApiError } from "../utils/apiError";
 import { eventValidation } from "../validations";
+import * as loyaltyService from "./loyalty.service";
+import { eventBookingPaymentStatusTransitions } from "../constants/eventBookingPaymentStatusTransitions";
+import { eventBookingTicketStatusTransitions } from "../constants/eventBookingTicketStatusTransitions";
 
 async function createEvent(
   payload: eventValidation.CreateEventRequest["body"]
@@ -118,7 +123,10 @@ async function featureEventById(
   });
 }
 
-async function updateEventTicketSales(eventBookingInfo: HydratedEventBooking) {
+async function updateEventTicketSales(
+  eventBookingInfo: HydratedEventBooking,
+  mongoClientSession: mongoose.mongo.ClientSession
+) {
   const eventTicketMap = new Map<string, number>();
 
   for (const ticket of eventBookingInfo.tickets) {
@@ -137,7 +145,9 @@ async function updateEventTicketSales(eventBookingInfo: HydratedEventBooking) {
     })
   );
 
-  const result = await eventModel.bulkWrite(bulkOperations);
+  const result = await eventModel.bulkWrite(bulkOperations, {
+    session: mongoClientSession,
+  });
   return result;
 }
 
@@ -165,145 +175,299 @@ async function getEventBookingRef(): Promise<string> {
   );
 }
 
-async function createEventBooking(
+async function buyEventTickets(
   paymentIntent: Stripe.PaymentIntent,
-  checkoutSession: Stripe.Checkout.Session,
-  eventDoc: HydratedEvent
+  checkoutSession: Stripe.Checkout.Session
 ) {
-  let totalBookingFee = 0;
-  const ticketPayloads: EventBookingCreatePayload["tickets"] = [];
+  const mongoClientSession = await mongoose.startSession();
+  mongoClientSession.startTransaction();
 
-  for (const item of checkoutSession.line_items?.data ?? []) {
-    const quantity = item.quantity;
-    const variant = item.description
-      ? item.description.split("-")[0].trim()
-      : "";
-    const unitAmount = item.price?.unit_amount;
+  try {
+    const eventDoc = await getEventById(
+      checkoutSession.metadata?.eventId ?? ""
+    );
 
-    if (!quantity) {
-      logger.error(`Ticket quantity of "${variant}" is missing from lineItems`);
+    if (!eventDoc) {
       throw new ApiError(
-        httpStatus.BAD_REQUEST,
-        "Ticket quantity is missing from lineItems"
+        httpStatus.NOT_FOUND,
+        "Event not found for the given eventId from checkoutSession's metatag"
       );
     }
 
-    if (!Number.isInteger(quantity) || quantity <= 0) {
-      logger.error(`Ticket quantity of "${variant}" is invalid from lineItems`);
-      throw new ApiError(
-        httpStatus.BAD_REQUEST,
-        "Ticket quantity is invalid from lineItems"
+    let totalBookingFee = 0;
+    const ticketPayloads: EventBookingCreatePayload["tickets"] = [];
+
+    for (const item of checkoutSession.line_items?.data ?? []) {
+      const quantity = item.quantity;
+      const variant = item.description
+        ? item.description.split("-")[0].trim()
+        : "";
+      const unitAmount = item.price?.unit_amount;
+
+      if (!quantity) {
+        throw new ApiError(
+          httpStatus.BAD_REQUEST,
+          "Ticket quantity is missing from lineItems"
+        );
+      }
+
+      if (!Number.isInteger(quantity) || quantity <= 0) {
+        throw new ApiError(
+          httpStatus.BAD_REQUEST,
+          "Ticket quantity is invalid from lineItems"
+        );
+      }
+
+      if (variant.length === 0) {
+        throw new ApiError(
+          httpStatus.BAD_REQUEST,
+          "Ticket variant is missing from lineItems"
+        );
+      }
+
+      if (!unitAmount) {
+        throw new ApiError(
+          httpStatus.BAD_REQUEST,
+          "Ticket unit amount is missing from lineItems"
+        );
+      }
+
+      if (variant.toLowerCase().includes("booking fee")) {
+        totalBookingFee = unitAmount;
+        continue;
+      }
+
+      const ticket = eventDoc.tickets.find((t) => t.variant === variant);
+
+      if (!ticket) {
+        throw new ApiError(httpStatus.NOT_FOUND, "Ticket variant not found");
+      }
+
+      if (ticket.sold + quantity > ticket.total) {
+        throw new Error("Not enough tickets available");
+      }
+
+      const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      const nanoid = customAlphabet(alphabet, 21);
+
+      for (let i = 0; i < quantity; i++) {
+        const uniqueId = "TKT_" + nanoid();
+        ticketPayloads.push({
+          id: uniqueId,
+          variant,
+          price: unitAmount / 100,
+          status: EventBookingTicketStatusEnum.VALID,
+        });
+      }
+    }
+
+    const refNum = await getEventBookingRef();
+
+    const payload: EventBookingCreatePayload = {
+      referenceNumber: refNum,
+      eventId: eventDoc.id,
+      customer: {
+        name: checkoutSession.customer_details?.name ?? "",
+        email: checkoutSession.customer_details?.email ?? "",
+        phone: checkoutSession.customer_details?.phone ?? "",
+      },
+      currency: paymentIntent.currency.toUpperCase(),
+      totalAmount: paymentIntent.amount / 100,
+      totalBookingFee: totalBookingFee / 100,
+      tickets: ticketPayloads,
+      payment: {
+        method: paymentIntent.payment_method_types[0].toUpperCase(),
+        status: EventBookingPaymentStatusEnum.PAID,
+      },
+      paymentIntentId: paymentIntent.id,
+      sessionId: checkoutSession.id,
+      expiredAt: new Date(
+        eventDoc.schedule.occurrences[
+          eventDoc.schedule.occurrences.length - 1
+        ]?.end
+      ).toISOString(),
+      userId: checkoutSession.metadata?.userId ?? null,
+      isAdminBooking: false,
+    };
+
+    const eventBookingDocs = await eventBookingModel.create([payload], {
+      session: mongoClientSession,
+    });
+    const eventBookingDoc = eventBookingDocs[0];
+    await updateEventTicketSales(eventBookingDoc, mongoClientSession);
+
+    if (eventBookingDoc.userId) {
+      await Promise.all(
+        eventBookingDoc.tickets.map((ticket) =>
+          loyaltyService.earnLoyaltyPoints(
+            eventBookingDoc.userId?.toString()!,
+            LoyaltyTransactionSourceEnum.EVENT_BOOKING,
+            ticket.id,
+            mongoClientSession
+          )
+        )
       );
     }
 
-    if (variant.length === 0) {
-      logger.error(`Ticket variant "${variant}" is missing from lineItems`);
-      throw new ApiError(
-        httpStatus.BAD_REQUEST,
-        "Ticket variant is missing from lineItems"
-      );
-    }
+    await mongoClientSession.commitTransaction();
 
-    if (!unitAmount) {
-      logger.error(
-        `Ticket unit amount of "${variant}" is missing from lineItems`
-      );
-      throw new ApiError(
-        httpStatus.BAD_REQUEST,
-        "Ticket unit amount is missing from lineItems"
-      );
-    }
+    return {
+      eventDoc,
+      eventBookingDoc: eventBookingDocs[0],
+    };
+  } catch (error) {
+    await mongoClientSession.abortTransaction();
 
-    if (variant.toLowerCase().includes("booking fee")) {
-      totalBookingFee = unitAmount;
-      continue;
-    }
+    const errorMessage =
+      error instanceof ApiError && error.message
+        ? error.message
+        : "Failed to book event tickets";
+    const errorStatusCode =
+      error instanceof ApiError && error.statusCode
+        ? error.statusCode
+        : httpStatus.BAD_REQUEST;
 
-    const ticket = eventDoc.tickets.find((t) => t.variant === variant);
-
-    if (!ticket) {
-      logger.error(`Ticket Variant "${variant}" not found`);
-      throw new ApiError(httpStatus.NOT_FOUND, "Ticket variant not found");
-    }
-
-    if (ticket.sold + quantity > ticket.total) {
-      logger.error(`Not enough tickets available for ${variant}`);
-      throw new Error("Not enough tickets available");
-    }
-
-    const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    const nanoid = customAlphabet(alphabet, 21);
-
-    for (let i = 0; i < quantity; i++) {
-      const uniqueId = "TKT_" + nanoid();
-      ticketPayloads.push({
-        id: uniqueId,
-        variant,
-        price: unitAmount / 100,
-        status: EventBookingTicketStatusEnum.VALID,
-      });
-    }
+    logger.error(errorMessage);
+    throw new ApiError(errorStatusCode, errorMessage);
+  } finally {
+    mongoClientSession.endSession();
   }
-
-  const refNum = await getEventBookingRef();
-
-  const payload: EventBookingCreatePayload = {
-    referenceNumber: refNum,
-    eventId: eventDoc.id,
-    customer: {
-      name: checkoutSession.customer_details?.name ?? "",
-      email: checkoutSession.customer_details?.email ?? "",
-      phone: checkoutSession.customer_details?.phone ?? "",
-    },
-    currency: paymentIntent.currency.toUpperCase(),
-    totalAmount: paymentIntent.amount / 100,
-    totalBookingFee: totalBookingFee / 100,
-    tickets: ticketPayloads,
-    payment: {
-      method: paymentIntent.payment_method_types[0].toUpperCase(),
-      status: PaymentStatusEnum.PAID,
-    },
-    paymentIntentId: paymentIntent.id,
-    sessionId: checkoutSession.id,
-    expiredAt: new Date(
-      eventDoc.schedule.occurrences[
-        eventDoc.schedule.occurrences.length - 1
-      ]?.end
-    ).toISOString(),
-  };
-
-  return await eventBookingModel.create(payload);
 }
 
 async function createEventBookingByAdmin(
-  eventDoc: HydratedEvent,
-  tickets: EventBookingCreatePayload["tickets"],
-  customer: EventBookingCreatePayload["customer"],
-  paymentMethod: string,
-  adminId: string
+  eventId: string,
+  adminId: string,
+  payload: eventValidation.CreateEventBookingByAdminRequest["body"]
 ) {
-  const refNum = await getEventBookingRef();
+  const mongoClientSession = await mongoose.startSession();
+  mongoClientSession.startTransaction();
 
-  const payload: EventBookingByAdminCreatePayload = {
-    referenceNumber: refNum,
-    eventId: eventDoc.id,
-    customer,
-    currency: eventDoc.currency ?? "",
-    totalAmount: tickets.reduce((sum, t) => sum + t.price, 0),
-    tickets,
-    payment: {
-      method: paymentMethod,
-      status: PaymentStatusEnum.PENDING,
-    },
-    expiredAt: new Date(
-      eventDoc.schedule.occurrences[
-        eventDoc.schedule.occurrences.length - 1
-      ]?.end
-    ).toISOString(),
-    createdBy: adminId,
-  };
+  try {
+    const eventDoc = await getEventById(eventId);
 
-  return await eventBookingModel.create(payload);
+    if (!eventDoc) {
+      throw new ApiError(
+        httpStatus.NOT_FOUND,
+        "No event found with the provided id"
+      );
+    }
+
+    if (eventDoc.status !== EventStatusEnum.PUBLISHED) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event is not published");
+    }
+
+    if (eventDoc.isFree) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event is free");
+    }
+
+    if (eventDoc.isExternalEvent) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event is external");
+    }
+
+    if (!eventDoc.currency) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event currency is not set");
+    }
+
+    if (eventDoc.tickets.length === 0) {
+      throw new ApiError(
+        httpStatus.FORBIDDEN,
+        "Event doesnot have any tickets"
+      );
+    }
+
+    if (eventDoc.schedule.occurrences.length === 0) {
+      throw new ApiError(
+        httpStatus.FORBIDDEN,
+        "Event doesnot have any schedule details"
+      );
+    }
+
+    if (
+      isBefore(
+        new Date(
+          eventDoc.schedule.occurrences[
+            eventDoc.schedule.occurrences.length - 1
+          ]?.end
+        ),
+        new Date()
+      )
+    ) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Event has already ended");
+    }
+
+    const ticketPayloads = [];
+
+    for (const item of payload.tickets) {
+      const ticket = eventDoc.tickets.find((t) => t.variant === item.variant);
+
+      if (!ticket) {
+        throw new ApiError(httpStatus.NOT_FOUND, "Ticket variant not found");
+      }
+
+      if (ticket.sold + item.quantity > ticket.total) {
+        throw new ApiError(
+          httpStatus.FORBIDDEN,
+          "Not enough tickets available"
+        );
+      }
+
+      for (let i = 0; i < item.quantity; i++) {
+        const uniqueId = "TKT_" + crypto.randomUUID().replace(/-/g, "").trim();
+        ticketPayloads.push({
+          id: uniqueId,
+          variant: item.variant,
+          price: ticket.price,
+          status: EventBookingTicketStatusEnum.VALID,
+        });
+      }
+    }
+
+    const refNum = await getEventBookingRef();
+
+    const parsedPayload: EventBookingByAdminCreatePayload = {
+      referenceNumber: refNum,
+      eventId: eventDoc.id,
+      customer: payload.customer,
+      currency: eventDoc.currency ?? "",
+      totalAmount: ticketPayloads.reduce((sum, t) => sum + t.price, 0),
+      tickets: ticketPayloads,
+      payment: {
+        method: payload.paymentMethod,
+        status: EventBookingPaymentStatusEnum.PENDING,
+      },
+      expiredAt: new Date(
+        eventDoc.schedule.occurrences[
+          eventDoc.schedule.occurrences.length - 1
+        ]?.end
+      ).toISOString(),
+      userId: adminId,
+      isAdminBooking: true,
+    };
+
+    const eventBookingDocs = await eventBookingModel.create([parsedPayload], {
+      session: mongoClientSession,
+    });
+    await updateEventTicketSales(eventBookingDocs[0], mongoClientSession);
+
+    await mongoClientSession.commitTransaction();
+    return eventBookingDocs[0];
+  } catch (error) {
+    await mongoClientSession.abortTransaction();
+
+    const errorMessage =
+      error instanceof ApiError && error.message
+        ? error.message
+        : "Failed to create event booking";
+    const errorStatusCode =
+      error instanceof ApiError && error.statusCode
+        ? error.statusCode
+        : httpStatus.BAD_REQUEST;
+
+    logger.error(errorMessage);
+    throw new ApiError(errorStatusCode, errorMessage);
+  } finally {
+    mongoClientSession.endSession();
+  }
 }
 
 async function reserveFreeEvent(
@@ -318,7 +482,7 @@ async function reserveFreeEvent(
     customer,
     payment: {
       method: "FREE",
-      status: PaymentStatusEnum.PAID,
+      status: EventBookingPaymentStatusEnum.PAID,
     },
     expiredAt: new Date(
       eventDoc.schedule.occurrences[
@@ -338,57 +502,200 @@ async function queryEventBookings(
 }
 
 async function getEventBookingById(id: string) {
-  return await eventBookingModel.findById(id).populate("createdBy");
+  return await eventBookingModel.findById(id).populate("userId");
+}
+
+async function getEventBookingByTicketId(ticketId: string) {
+  return await eventBookingModel
+    .findOne({ "tickets.id": ticketId })
+    .populate("userId");
 }
 
 async function changeEventBookingPaymentById(
   id: string,
   payload: eventValidation.ChangeEventBookingPaymentByIdRequest["body"]
 ) {
-  const updateFields: Record<string, any> = {};
+  const mongoClientSession = await mongoose.startSession();
+  mongoClientSession.startTransaction();
 
-  if (payload.status) {
-    updateFields["payment.status"] = payload.status;
-  }
-  if (payload.method) {
-    updateFields["payment.method"] = payload.method;
-  }
+  try {
+    const eventBookingDoc = await getEventBookingById(id);
 
-  if (Object.keys(updateFields).length === 0) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "No payment fields provided to update"
-    );
-  }
+    if (!eventBookingDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
+    }
 
-  return await eventBookingModel
-    .findByIdAndUpdate(
-      id,
-      {
-        $set: updateFields,
-      },
-      { new: true }
-    )
-    .populate("createdBy");
+    const resolvedPayload: Record<string, any> = {};
+
+    if (payload.method !== undefined) {
+      resolvedPayload["payment.method"] = payload.method;
+    }
+
+    if (payload.status) {
+      const allowedStatuses =
+        eventBookingPaymentStatusTransitions[eventBookingDoc.payment.status];
+
+      if (!allowedStatuses.includes(payload.status)) {
+        throw new Error(
+          `Invalid payment status transition: ${eventBookingDoc.payment.status} → ${payload.status}`
+        );
+      }
+
+      if (payload.status === EventBookingPaymentStatusEnum.FAILED) {
+        if (
+          eventBookingDoc.payment.status ===
+          EventBookingPaymentStatusEnum.PENDING
+        ) {
+          resolvedPayload["tickets.$[].status"] =
+            EventBookingTicketStatusEnum.CANCELLED;
+
+          if (eventBookingDoc.userId && !eventBookingDoc.isAdminBooking) {
+            await Promise.all(
+              eventBookingDoc.tickets.map((ticket) =>
+                loyaltyService.cancelLoyaltyPoints(
+                  eventBookingDoc.userId?.id.toString()!,
+                  LoyaltyTransactionSourceEnum.EVENT_BOOKING,
+                  ticket.id,
+                  mongoClientSession
+                )
+              )
+            );
+          }
+        }
+
+        if (
+          eventBookingDoc.payment.status === EventBookingPaymentStatusEnum.PAID
+        ) {
+          resolvedPayload["tickets.$[].status"] =
+            EventBookingTicketStatusEnum.REFUNDED;
+
+          if (eventBookingDoc.userId && !eventBookingDoc.isAdminBooking) {
+            await Promise.all(
+              eventBookingDoc.tickets.map((ticket) =>
+                loyaltyService.refundLoyaltyPoints(
+                  eventBookingDoc.userId?.id.toString()!,
+                  LoyaltyTransactionSourceEnum.EVENT_BOOKING,
+                  ticket.id,
+                  mongoClientSession
+                )
+              )
+            );
+          }
+        }
+      }
+
+      resolvedPayload["payment.status"] = payload.status;
+    }
+
+    const updatedEventBookingDoc = await eventBookingModel
+      .findByIdAndUpdate(
+        id,
+        {
+          $set: resolvedPayload,
+        },
+        { new: true, session: mongoClientSession }
+      )
+      .populate("userId");
+    await mongoClientSession.commitTransaction();
+
+    return updatedEventBookingDoc;
+  } catch (error) {
+    await mongoClientSession.abortTransaction();
+
+    const errorMessage =
+      error instanceof ApiError && error.message
+        ? error.message
+        : "Failed to change event ticket status";
+    const errorStatusCode =
+      error instanceof ApiError && error.statusCode
+        ? error.statusCode
+        : httpStatus.BAD_REQUEST;
+
+    logger.error(errorMessage);
+    throw new ApiError(errorStatusCode, errorMessage);
+  } finally {
+    mongoClientSession.endSession();
+  }
 }
 
 async function changeEventTicketStatusById(
-  id: string,
+  ticketId: string,
   payload: eventValidation.ChangeEventTicketStatusByIdRequest["body"]
 ) {
-  return await eventBookingModel
-    .findOneAndUpdate(
-      { "tickets.id": id },
-      { $set: { "tickets.$.status": payload.status } },
-      { new: true }
-    )
-    .populate("createdBy");
+  const mongoClientSession = await mongoose.startSession();
+  mongoClientSession.startTransaction();
+
+  try {
+    const eventBookingDoc = await getEventBookingByTicketId(ticketId);
+
+    if (!eventBookingDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
+    }
+
+    const ticketInfo = eventBookingDoc.tickets.find((t) => t.id === ticketId);
+
+    const allowedStatuses =
+      eventBookingTicketStatusTransitions[ticketInfo?.status!];
+
+    if (!allowedStatuses.includes(payload.status)) {
+      throw new Error(
+        `Invalid ticket status transition: ${ticketInfo?.status} → ${payload.status}`
+      );
+    }
+
+    if (eventBookingDoc.userId && !eventBookingDoc.isAdminBooking) {
+      if (payload.status === EventBookingTicketStatusEnum.CANCELLED) {
+        await loyaltyService.cancelLoyaltyPoints(
+          eventBookingDoc.userId.id.toString(),
+          LoyaltyTransactionSourceEnum.EVENT_BOOKING,
+          ticketId,
+          mongoClientSession
+        );
+      }
+
+      if (payload.status === EventBookingTicketStatusEnum.REFUNDED) {
+        await loyaltyService.refundLoyaltyPoints(
+          eventBookingDoc.userId.id.toString(),
+          LoyaltyTransactionSourceEnum.EVENT_BOOKING,
+          ticketId,
+          mongoClientSession
+        );
+      }
+    }
+
+    const updatedEventBookingDoc = await eventBookingModel
+      .findOneAndUpdate(
+        { "tickets.id": ticketId },
+        { $set: { "tickets.$.status": payload.status } },
+        { new: true, session: mongoClientSession }
+      )
+      .populate("userId");
+
+    await mongoClientSession.commitTransaction();
+    return updatedEventBookingDoc;
+  } catch (error) {
+    await mongoClientSession.abortTransaction();
+
+    const errorMessage =
+      error instanceof ApiError && error.message
+        ? error.message
+        : "Failed to change event ticket status";
+    const errorStatusCode =
+      error instanceof ApiError && error.statusCode
+        ? error.statusCode
+        : httpStatus.BAD_REQUEST;
+
+    logger.error(errorMessage);
+    throw new ApiError(errorStatusCode, errorMessage);
+  } finally {
+    mongoClientSession.endSession();
+  }
 }
 
 async function verifyEventTicketById(id: string) {
   const eventBookingDoc = await eventBookingModel
     .findOne({ "tickets.id": id })
-    .populate("createdBy");
+    .populate("userId");
 
   if (!eventBookingDoc) {
     throw new ApiError(httpStatus.NOT_FOUND, "No event ticket found");
@@ -416,41 +723,6 @@ async function verifyEventTicketById(id: string) {
   return eventBookingDoc;
 }
 
-// async function verifyEventTicketByToken(token: string) {
-//   const tokenPayload = await tokenService.decodeToken(
-//     token,
-//     config.jwt.secrets.eventTicket
-//   );
-
-//   const eventBookingDoc = await eventBookingModel
-//     .findOne({ "tickets.id": tokenPayload.sub })
-//     .populate("createdBy");
-
-//   if (!eventBookingDoc) {
-//     throw new ApiError(
-//       httpStatus.NOT_FOUND,
-//       "No associated event booking found"
-//     );
-//   }
-
-//   const ticket = eventBookingDoc.tickets.find((t) => t.id === tokenPayload.sub);
-
-//   if (!ticket) {
-//     throw new ApiError(httpStatus.NOT_FOUND, "No event ticket found");
-//   }
-
-//   if (ticket.status !== "VALID") {
-//     throw new ApiError(
-//       httpStatus.NOT_FOUND,
-//       "Event ticket already used or invalid"
-//     );
-//   }
-
-//   ticket.status = EventBookingTicketStatusEnum.CHECKED_IN;
-//   await eventBookingDoc.save();
-//   return eventBookingDoc;
-// }
-
 export {
   createEvent,
   queryEvents,
@@ -460,7 +732,7 @@ export {
   changeEventStatusById,
   featureEventById,
   updateEventTicketSales,
-  createEventBooking,
+  buyEventTickets,
   reserveFreeEvent,
   createEventBookingByAdmin,
   queryEventBookings,

@@ -1,5 +1,8 @@
 import { HydratedEventBooking } from "../../models";
-import { EventBookingTicketStatusEnum, PaymentStatusEnum } from "../enums";
+import {
+  EventBookingTicketStatusEnum,
+  EventBookingPaymentStatusEnum,
+} from "../enums";
 
 export type EventBookingCreatePayload = {
   referenceNumber: string;
@@ -20,12 +23,13 @@ export type EventBookingCreatePayload = {
   }>;
   payment: {
     method: string;
-    status: PaymentStatusEnum;
+    status: EventBookingPaymentStatusEnum;
   };
   sessionId: string;
   paymentIntentId: string;
   expiredAt: string;
-  createdBy?: string | null;
+  userId?: string | null;
+  isAdminBooking?: boolean;
 };
 
 export type EventBookingByAdminCreatePayload = {
@@ -47,12 +51,13 @@ export type EventBookingByAdminCreatePayload = {
   }>;
   payment: {
     method: string;
-    status: PaymentStatusEnum;
+    status: EventBookingPaymentStatusEnum;
   };
   sessionId?: string | null;
   paymentIntentId?: string | null;
   expiredAt: string;
-  createdBy: string;
+  userId: string;
+  isAdminBooking: boolean;
 };
 
 export type FreeEventBookingCreatePayload = {
@@ -65,7 +70,7 @@ export type FreeEventBookingCreatePayload = {
   };
   payment: {
     method: string;
-    status: PaymentStatusEnum;
+    status: EventBookingPaymentStatusEnum;
   };
   expiredAt: string;
 };

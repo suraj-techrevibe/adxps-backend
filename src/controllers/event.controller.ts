@@ -5,7 +5,7 @@ import httpStatus from "http-status";
 
 import {
   EventStatusEnum,
-  PaymentActionEnum,
+  StripePaymentActionEnum,
   EventBookingTicketStatusEnum,
 } from "../lib/enums";
 import { logger } from "../utils/logger";
@@ -321,16 +321,23 @@ const checkoutEventTickets = catchAsync(
       quantity: 1,
     });
 
+    const customer = req.user as HydratedUser | null;
+
     const metadata: Record<string, string> = {
       eventId: eventDoc.id.toString(),
-      action: PaymentActionEnum.BUY_EVENT_TICKET,
+      action: StripePaymentActionEnum.BUY_EVENT_TICKET,
     };
+
+    if (customer) {
+      metadata.userId = customer.id;
+    }
 
     const session = await stripeService.createCheckoutSession(
       lineItems,
       metadata,
       `${config.clientDomains.event}/checkout/success`,
-      `${config.clientDomains.event}/checkout/cancel`
+      `${config.clientDomains.event}/checkout/cancel`,
+      customer?.email ?? undefined
     );
 
     res.status(httpStatus.OK).send({ url: session.url });
@@ -391,92 +398,11 @@ const reserveFreeEvent = catchAsync(
 
 const createEventBookingByAdmin = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const eventDoc = await eventService.getEventById(req.params.eventId);
-
-    if (!eventDoc) {
-      throw new ApiError(
-        httpStatus.NOT_FOUND,
-        "No event found with the provided id"
-      );
-    }
-
-    if (eventDoc.status !== EventStatusEnum.PUBLISHED) {
-      throw new ApiError(httpStatus.FORBIDDEN, "Event is not published");
-    }
-
-    if (eventDoc.isFree) {
-      throw new ApiError(httpStatus.FORBIDDEN, "Event is free");
-    }
-
-    if (eventDoc.isExternalEvent) {
-      throw new ApiError(httpStatus.FORBIDDEN, "Event is external");
-    }
-
-    if (!eventDoc.currency) {
-      throw new ApiError(httpStatus.FORBIDDEN, "Event currency is not set");
-    }
-
-    if (eventDoc.tickets.length === 0) {
-      throw new ApiError(
-        httpStatus.FORBIDDEN,
-        "Event doesnot have any tickets"
-      );
-    }
-
-    if (eventDoc.schedule.occurrences.length === 0) {
-      throw new ApiError(
-        httpStatus.FORBIDDEN,
-        "Event doesnot have any schedule details"
-      );
-    }
-
-    if (
-      isBefore(
-        new Date(
-          eventDoc.schedule.occurrences[
-            eventDoc.schedule.occurrences.length - 1
-          ]?.end
-        ),
-        new Date()
-      )
-    ) {
-      throw new ApiError(httpStatus.FORBIDDEN, "Event has already ended");
-    }
-
-    const ticketPayloads = [];
-
-    for (const item of req.body.tickets) {
-      const ticket = eventDoc.tickets.find((t) => t.variant === item.variant);
-
-      if (!ticket) {
-        logger.error(`Ticket Variant "${item.variant}" not found`);
-        throw new ApiError(httpStatus.NOT_FOUND, "Ticket variant not found");
-      }
-
-      if (ticket.sold + item.quantity > ticket.total) {
-        logger.error(`Not enough tickets available for ${item.variant}`);
-        throw new Error("Not enough tickets available");
-      }
-
-      for (let i = 0; i < item.quantity; i++) {
-        const uniqueId = "TKT_" + crypto.randomUUID().replace(/-/g, "").trim();
-        ticketPayloads.push({
-          id: uniqueId,
-          variant: item.variant,
-          price: ticket.price,
-          status: EventBookingTicketStatusEnum.VALID,
-        });
-      }
-    }
-
     const eventBookingInfo = await eventService.createEventBookingByAdmin(
-      eventDoc,
-      ticketPayloads,
-      req.body.customer,
-      req.body.paymentMethod,
-      (req.user as HydratedUser)?.id
+      req.params.eventId,
+      (req.user as HydratedUser)?.id,
+      req.body
     );
-    await eventService.updateEventTicketSales(eventBookingInfo);
 
     res.status(httpStatus.CREATED).send(eventBookingInfo);
   }
@@ -494,7 +420,7 @@ const getEventBookings = catchAsync(
       };
     }
 
-    options.populate = "createdBy";
+    options.populate = "userId";
 
     const result = await eventService.queryEventBookings(filters, options);
     res.status(httpStatus.OK).send(result);
@@ -550,8 +476,6 @@ const verifyEventTicketById = catchAsync(
     const eventBookingDoc = await eventService.verifyEventTicketById(
       req.body.ticketId
     );
-    // const eventBookingDoc =
-    //   await eventService.verifyEventTicketByToken(req.body.ticketToken);
     res.status(httpStatus.OK).send(eventBookingDoc);
   }
 );
