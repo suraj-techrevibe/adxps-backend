@@ -37,3 +37,19 @@ then,
 ```bash
 npm run start:prod
 ```
+
+## Stripe
+
+### How to test event booking locally
+
+1. Download the Stripe CLI and log in with your Stripe account
+    ```bash
+    stripe login
+    ```
+
+2. Forward events to your destination
+    ```bash
+    stripe listen --forward-to localhost:8080/v1/stripe/webhook
+    ```
+
+3. Paste the generated secret key in .env as STRIPE_WEBHOOK_SECRET
