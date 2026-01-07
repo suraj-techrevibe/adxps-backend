@@ -19,7 +19,7 @@ import {
   travelValidation,
 } from "../validations";
 import { logger } from "../utils/logger";
-import * as pdfService from "./pdf.service";
+// import * as pdfService from "./pdf.service";
 import Handlebars from "../utils/handlebars";
 import { config } from "../constants/config";
 import { EmailTypeEnum } from "../lib/enums";
@@ -608,18 +608,24 @@ async function sendEventBookingConfirmationEmail(
       totalBookingFee: eventBookingDoc.totalBookingFee,
     });
 
-    const pdfBuffer = await pdfService.generateEventBookingPdf(
-      eventDoc,
-      eventBookingDoc
-    );
+    // const pdfBuffer = await pdfService.generateEventBookingPdf(
+    //   eventDoc,
+    //   eventBookingDoc
+    // );
 
-    await sendEmail(from, eventBookingDoc.customer.email, subject, html, [
-      {
-        filename: `EVTBK_${eventBookingDoc.referenceNumber}.pdf`,
-        content: pdfBuffer,
-        contentType: "application/pdf",
-      },
-    ]);
+    await sendEmail(
+      from,
+      eventBookingDoc.customer.email,
+      subject,
+      html
+      //   [
+      //   {
+      //     filename: `EVTBK_${eventBookingDoc.referenceNumber}.pdf`,
+      //     content: pdfBuffer,
+      //     contentType: "application/pdf",
+      //   },
+      // ]
+    );
   } catch (error: unknown) {
     logger.error(error);
   }
