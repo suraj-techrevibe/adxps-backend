@@ -1,3 +1,3 @@
-import { addIsLimitedFieldInEvents } from "./db/addIsLimitedFieldInEvents";
+// import { addIsLimitedFieldInEvents } from "./db/addIsLimitedFieldInEvents";
 
-addIsLimitedFieldInEvents();
+// addIsLimitedFieldInEvents();

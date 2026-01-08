@@ -311,7 +311,7 @@ async function buyEventTickets(
       await Promise.all(
         eventBookingDoc.tickets.map((ticket) =>
           loyaltyService.earnLoyaltyPoints(
-            eventBookingDoc.userId?.toString()!,
+            eventBookingDoc.userId?.toString() ?? "",
             LoyaltyTransactionSourceEnum.EVENT_BOOKING,
             ticket.id,
             mongoClientSession
@@ -620,7 +620,7 @@ async function changeEventBookingPaymentById(
             await Promise.all(
               eventBookingDoc.tickets.map((ticket) =>
                 loyaltyService.cancelLoyaltyPoints(
-                  eventBookingDoc.userId?.id.toString()!,
+                  eventBookingDoc.userId?.id.toString() ?? "",
                   LoyaltyTransactionSourceEnum.EVENT_BOOKING,
                   ticket.id,
                   mongoClientSession
@@ -640,7 +640,7 @@ async function changeEventBookingPaymentById(
             await Promise.all(
               eventBookingDoc.tickets.map((ticket) =>
                 loyaltyService.refundLoyaltyPoints(
-                  eventBookingDoc.userId?.id.toString()!,
+                  eventBookingDoc.userId?.id.toString() ?? "",
                   LoyaltyTransactionSourceEnum.EVENT_BOOKING,
                   ticket.id,
                   mongoClientSession
@@ -701,8 +701,12 @@ async function changeEventTicketStatusById(
 
     const ticketInfo = eventBookingDoc.tickets.find((t) => t.id === ticketId);
 
+    if (!ticketInfo) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No ticket found");
+    }
+
     const allowedStatuses =
-      eventBookingTicketStatusTransitions[ticketInfo?.status!];
+      eventBookingTicketStatusTransitions[ticketInfo.status];
 
     if (!allowedStatuses.includes(payload.status)) {
       throw new Error(
