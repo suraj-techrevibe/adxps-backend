@@ -484,7 +484,7 @@ async function createEventBookingByAdmin(
 async function reserveFreeEvent(
   eventDoc: HydratedEvent,
   payload: eventValidation.ReserveFreeEventRequest["body"],
-  userId: string
+  userId: string | null
 ) {
   const mongoClientSession = await mongoose.startSession();
   mongoClientSession.startTransaction();

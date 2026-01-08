@@ -385,7 +385,7 @@ const reserveFreeEvent = catchAsync(
     const eventBookingDoc = await eventService.reserveFreeEvent(
       eventDoc,
       req.body,
-      (req.user as HydratedUser).id
+      (req.user as HydratedUser | null)?.id ?? null
     );
     await Promise.allSettled([
       emailService.sendEventBookingConfirmationEmail(eventDoc, eventBookingDoc),

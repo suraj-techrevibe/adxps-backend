@@ -79,7 +79,7 @@ export type FreeEventBookingCreatePayload = {
     status: EventBookingPaymentStatusEnum;
   };
   expiredAt: string;
-  userId: string;
+  userId: string | null;
   isAdminBooking: boolean;
 };
 
