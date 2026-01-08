@@ -11,7 +11,7 @@ async function renameCreatedByFieldInEventBookings() {
 
     logger.info("Renaming createdBy field in event bookings...");
     const result = await eventBookingModel.updateMany(
-      { createdBy: { $exists: true } },
+      { createdBy: { $exists: true, $ne: null } },
       [
         { $set: { userId: "$createdBy", isAdminBooking: true } },
         { $unset: ["createdBy"] },
