@@ -68,11 +68,19 @@ export type FreeEventBookingCreatePayload = {
     email: string;
     phone: string;
   };
+  tickets: Array<{
+    id: string;
+    variant: string;
+    price: number;
+    status: EventBookingTicketStatusEnum;
+  }>;
   payment: {
     method: string;
     status: EventBookingPaymentStatusEnum;
   };
   expiredAt: string;
+  userId: string;
+  isAdminBooking: boolean;
 };
 
 export type EventBookingTicketWithQr =

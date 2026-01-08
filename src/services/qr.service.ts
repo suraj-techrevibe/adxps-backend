@@ -1,6 +1,8 @@
 import QRCode, { type QRCodeToDataURLOptions } from "qrcode";
 
-async function getQrUrl(content: string) {
+import * as cloudinaryService from "./cloudinary.service";
+
+async function getQrBase64(content: string) {
   const opts: QRCodeToDataURLOptions = {
     errorCorrectionLevel: "H",
     type: "image/png",
@@ -10,18 +12,15 @@ async function getQrUrl(content: string) {
       light: "#ffffff",
     },
   };
-  const qrDataUrl = await QRCode.toDataURL(content, opts);
-  return qrDataUrl;
+  const base64Image = await QRCode.toDataURL(content, opts);
+  return base64Image;
 }
 
-// async function getEventTicketQrUrl(ticketId: string, expiredAt: string | Date) {
-//   const token = tokenService.generateToken(
-//     ticketId,
-//     expiredAt,
-//     config.jwt.secrets.eventTicket
-//   );
+async function getQrUrlFromCloud(content: string) {
+  const base64Image = await getQrBase64(content);
 
-//   return await getQrUrl(token);
-// }
+  const url = await cloudinaryService.uploadBase64Image(base64Image, content);
+  return url.secure_url;
+}
 
-export { getQrUrl };
+export { getQrBase64, getQrUrlFromCloud };

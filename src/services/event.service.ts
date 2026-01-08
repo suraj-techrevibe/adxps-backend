@@ -31,18 +31,24 @@ import { eventBookingTicketStatusTransitions } from "../constants/eventBookingTi
 async function createEvent(
   payload: eventValidation.CreateEventRequest["body"]
 ) {
+  const resolvedPayload = { ...payload };
+
   if (payload.isFree) {
-    payload.currency = null;
-    payload.tickets = [];
-    payload.refundPolicy = null;
-    payload.isTransferable = null;
+    resolvedPayload.currency = null;
   }
 
   if (!payload.isExternalEvent) {
-    payload.redirectLink = null;
+    resolvedPayload.redirectLink = null;
   }
 
-  return await eventModel.create(payload);
+  resolvedPayload.tickets = payload.tickets.map((ticket) => ({
+    ...ticket,
+    price: payload.isFree ? 0 : ticket.price,
+    bookingFee: payload.isFree ? 0 : ticket.bookingFee,
+    total: ticket.isLimited ? 0 : ticket.total,
+  }));
+
+  return await eventModel.create(resolvedPayload);
 }
 
 async function queryEvents(
@@ -70,28 +76,30 @@ async function updateEventById(
     throw new ApiError(httpStatus.NOT_FOUND, "Event not found");
   }
 
-  if (payload.isFree) {
-    payload.currency = null;
-    payload.tickets = [];
-    payload.refundPolicy = null;
-    payload.isTransferable = null;
-  } else {
-    if (payload.tickets) {
-      payload.tickets = payload.tickets.map((ticket) => {
-        const existing = eventDoc.tickets.find(
-          (t) => t.variant === ticket.variant
-        );
+  const resolvedPayload = { ...payload };
 
-        return {
-          ...ticket,
-          sold: existing?.sold ?? 0,
-        };
-      });
-    }
+  if (payload.isFree) {
+    resolvedPayload.currency = null;
   }
 
   if (!payload.isExternalEvent) {
-    payload.redirectLink = null;
+    resolvedPayload.redirectLink = null;
+  }
+
+  if (payload.tickets) {
+    resolvedPayload.tickets = payload.tickets.map((ticket) => {
+      const existing = eventDoc.tickets.find(
+        (t) => t.variant === ticket.variant
+      );
+
+      return {
+        ...ticket,
+        price: payload.isFree ? 0 : ticket.price,
+        bookingFee: payload.isFree ? 0 : ticket.bookingFee,
+        total: ticket.isLimited ? 0 : ticket.total,
+        sold: existing?.sold ?? 0,
+      };
+    });
   }
 
   Object.assign(eventDoc, payload);
@@ -139,7 +147,10 @@ async function updateEventTicketSales(
   const bulkOperations = Array.from(eventTicketMap.entries()).map(
     ([variant, quantity]) => ({
       updateOne: {
-        filter: { _id: eventBookingInfo.eventId, "tickets.variant": variant },
+        filter: {
+          _id: eventBookingInfo.eventId,
+          "tickets.variant": variant,
+        },
         update: { $inc: { "tickets.$.sold": quantity } },
       },
     })
@@ -472,26 +483,82 @@ async function createEventBookingByAdmin(
 
 async function reserveFreeEvent(
   eventDoc: HydratedEvent,
-  customer: EventBookingCreatePayload["customer"]
+  payload: eventValidation.ReserveFreeEventRequest["body"],
+  userId: string
 ) {
-  const refNum = await getEventBookingRef();
+  const mongoClientSession = await mongoose.startSession();
+  mongoClientSession.startTransaction();
 
-  const payload: FreeEventBookingCreatePayload = {
-    referenceNumber: refNum,
-    eventId: eventDoc.id,
-    customer,
-    payment: {
-      method: "FREE",
-      status: EventBookingPaymentStatusEnum.PAID,
-    },
-    expiredAt: new Date(
-      eventDoc.schedule.occurrences[
-        eventDoc.schedule.occurrences.length - 1
-      ]?.end
-    ).toISOString(),
-  };
+  try {
+    const ticketPayloads = [];
 
-  return await eventBookingModel.create(payload);
+    const ticket = eventDoc.tickets.find(
+      (t) => t.variant === payload.ticketVariant
+    );
+
+    if (!ticket) {
+      throw new ApiError(httpStatus.NOT_FOUND, "Ticket variant not found");
+    }
+
+    if (ticket.isLimited && ticket.sold + 1 > ticket.total) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Not enough tickets available");
+    }
+
+    const uniqueId = "TKT_" + crypto.randomUUID().replace(/-/g, "").trim();
+    ticketPayloads.push({
+      id: uniqueId,
+      variant: payload.ticketVariant,
+      price: ticket.price,
+      status: EventBookingTicketStatusEnum.VALID,
+    });
+
+    const refNum = await getEventBookingRef();
+
+    const resolvedPayload: FreeEventBookingCreatePayload = {
+      referenceNumber: refNum,
+      eventId: eventDoc.id,
+      customer: payload.customer,
+      tickets: ticketPayloads,
+      payment: {
+        method: "NONE",
+        status: EventBookingPaymentStatusEnum.PAID,
+      },
+      expiredAt: new Date(
+        eventDoc.schedule.occurrences[
+          eventDoc.schedule.occurrences.length - 1
+        ]?.end
+      ).toISOString(),
+      userId,
+      isAdminBooking: false,
+    };
+
+    const eventBookingDocs = await eventBookingModel.create([resolvedPayload], {
+      session: mongoClientSession,
+    });
+
+    if (ticket.isLimited) {
+      await updateEventTicketSales(eventBookingDocs[0], mongoClientSession);
+    }
+
+    await mongoClientSession.commitTransaction();
+    return eventBookingDocs[0];
+  } catch (error) {
+    await mongoClientSession.abortTransaction();
+
+    const errorMessage =
+      error instanceof ApiError && error.message
+        ? error.message
+        : "Failed to reserve seat";
+    const errorStatusCode =
+      error instanceof ApiError && error.statusCode
+        ? error.statusCode
+        : httpStatus.BAD_REQUEST;
+
+    logger.error(errorMessage);
+    throw new ApiError(errorStatusCode, errorMessage);
+  } finally {
+    mongoClientSession.endSession();
+  }
 }
 
 async function queryEventBookings(

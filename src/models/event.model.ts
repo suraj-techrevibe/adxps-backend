@@ -33,8 +33,9 @@ interface IEventSchedule {
 interface IEventTicket {
   variant: string;
   price: number;
-  total: number;
   bookingFee: number;
+  isLimited: boolean;
+  total: number;
   sold: number;
 }
 
@@ -45,11 +46,6 @@ interface IEventGuest {
 interface IEventOrganizer {
   name: string;
   email: string;
-}
-
-interface IEventRefundPolicy {
-  deadline: Date;
-  description: string;
 }
 
 interface IEvent {
@@ -65,13 +61,13 @@ interface IEvent {
   tickets: IEventTicket[];
   guests: IEventGuest[];
   organizer: IEventOrganizer;
-  refundPolicy: IEventRefundPolicy | null;
+  policy: string | null;
   minimumAge: number | null;
   isTransferable: boolean | null;
   tags: string[];
   isExternalEvent: boolean;
   redirectLink: string | null;
-  hightlightText: string;
+  hightlightText: string | null;
   isFeatured: boolean;
   status: EventStatusEnum;
 }
@@ -93,13 +89,17 @@ const eventTicketSchema = new mongoose.Schema<IEventTicket>(
     },
     price: {
       type: Number,
-      required: true,
-    },
-    total: {
-      type: Number,
       default: 0,
     },
     bookingFee: {
+      type: Number,
+      default: 0,
+    },
+    isLimited: {
+      type: Boolean,
+      default: true,
+    },
+    total: {
       type: Number,
       default: 0,
     },
@@ -280,19 +280,9 @@ const eventSchema = new mongoose.Schema<IEvent>(
       required: true,
       _id: false,
     },
-    refundPolicy: {
-      type: {
-        deadline: {
-          type: Date,
-          required: true,
-        },
-        description: {
-          type: String,
-          required: true,
-        },
-      },
+    policy: {
+      type: String,
       default: null,
-      _id: false,
     },
     minimumAge: {
       type: Number,
@@ -300,7 +290,7 @@ const eventSchema = new mongoose.Schema<IEvent>(
     },
     isTransferable: {
       type: Boolean,
-      default: null,
+      required: true,
     },
     tags: {
       type: [
@@ -343,7 +333,6 @@ const eventSchema = new mongoose.Schema<IEvent>(
 
 eventSchema.plugin(toJSON);
 eventSchema.plugin(paginate);
-
 eventSchema.pre("save", async function (next) {
   if (this.isModified("title")) {
     const base = slugify(this.title, {

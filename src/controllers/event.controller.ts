@@ -3,19 +3,14 @@ import express from "express";
 import { isBefore } from "date-fns";
 import httpStatus from "http-status";
 
-import {
-  EventStatusEnum,
-  StripePaymentActionEnum,
-  EventBookingTicketStatusEnum,
-} from "../lib/enums";
-import { logger } from "../utils/logger";
 import { HydratedUser } from "../models";
 import { config } from "../constants/config";
 import { ApiError } from "../utils/apiError";
 import { eventValidation } from "../validations";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
-import { eventService, stripeService } from "../services";
+import { EventStatusEnum, StripePaymentActionEnum } from "../lib/enums";
+import { emailService, eventService, stripeService } from "../services";
 
 const createEvent = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -389,8 +384,12 @@ const reserveFreeEvent = catchAsync(
 
     const eventBookingDoc = await eventService.reserveFreeEvent(
       eventDoc,
-      req.body.customer
+      req.body,
+      (req.user as HydratedUser).id
     );
+    await Promise.allSettled([
+      emailService.sendEventBookingConfirmationEmail(eventDoc, eventBookingDoc),
+    ]);
 
     res.status(httpStatus.CREATED).send(eventBookingDoc);
   }

@@ -13,18 +13,15 @@ import {
   HydratedTravelFlightBooking,
   HydratedTravelPackageBooking,
 } from "../models";
-import {
-  consultValidation,
-  inquiryValidation,
-  travelValidation,
-} from "../validations";
 import { logger } from "../utils/logger";
-// import * as pdfService from "./pdf.service";
+import * as qrService from "./qr.service";
 import Handlebars from "../utils/handlebars";
 import { config } from "../constants/config";
 import { EmailTypeEnum } from "../lib/enums";
 import { transport } from "../utils/nodemailer";
+import { inquiryValidation } from "../validations";
 import { getTzAbbreviation } from "../helpers/getTzAbbreviation";
+import { getCurrencySymbol } from "../helpers/getCurrencySymbol";
 
 function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
   let source: string = "";
@@ -592,6 +589,22 @@ async function sendEventBookingConfirmationEmail(
       address: config.emails.event.to[0],
     };
     const subject = `✅ Event Booking Confirmed – Ref #${eventBookingDoc.referenceNumber}`;
+
+    const tickets = await Promise.all(
+      eventBookingDoc.tickets.map(async (ticket) => {
+        const qrUrl = await qrService.getQrUrlFromCloud(ticket.id);
+
+        return {
+          variant: ticket.variant,
+          price:
+            ticket.price === 0
+              ? "Free"
+              : `${eventBookingDoc.currency ? getCurrencySymbol(eventBookingDoc.currency) : ""}${ticket.price}`,
+          qrUrl,
+        };
+      })
+    );
+
     const html = getEmailTemplate(EmailTypeEnum.EVENT_BOOKING_CONFIRMATION, {
       referenceNumber: eventBookingDoc.referenceNumber,
       eventName: eventDoc.title,
@@ -601,31 +614,19 @@ async function sendEventBookingConfirmationEmail(
         "EEE, dd MMM yyyy, hh:mm aa"
       )} (${getTzAbbreviation(eventDoc.schedule.timezone)})`,
       eventVenue: eventDoc.venue.name,
-      currency: eventBookingDoc.currency,
-      tickets: eventBookingDoc.tickets,
+      tickets,
       paymentMethod: eventBookingDoc.payment.method,
-      totalAmount: eventBookingDoc.totalAmount,
-      totalBookingFee: eventBookingDoc.totalBookingFee,
+      totalAmount:
+        eventBookingDoc.totalAmount === 0
+          ? "0"
+          : `${eventBookingDoc.currency ? getCurrencySymbol(eventBookingDoc.currency) : ""}${eventBookingDoc.totalAmount}`,
+      totalBookingFee:
+        eventBookingDoc.totalBookingFee === 0
+          ? "0"
+          : `${eventBookingDoc.currency ? getCurrencySymbol(eventBookingDoc.currency) : ""}${eventBookingDoc.totalBookingFee}`,
     });
 
-    // const pdfBuffer = await pdfService.generateEventBookingPdf(
-    //   eventDoc,
-    //   eventBookingDoc
-    // );
-
-    await sendEmail(
-      from,
-      eventBookingDoc.customer.email,
-      subject,
-      html
-      //   [
-      //   {
-      //     filename: `EVTBK_${eventBookingDoc.referenceNumber}.pdf`,
-      //     content: pdfBuffer,
-      //     contentType: "application/pdf",
-      //   },
-      // ]
-    );
+    await sendEmail(from, eventBookingDoc.customer.email, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }

@@ -139,17 +139,6 @@ const createEvent = z.object({
             .nonempty({
               message: "Timezone must not be empty",
             }),
-          // .refine(
-          //   (val) => {
-          //     const validTimezones = new Set(
-          //       Intl.supportedValuesOf("timeZone")
-          //     );
-          //     return validTimezones.has(val);
-          //   },
-          //   {
-          //     message: "Timezone is invalid",
-          //   }
-          // ),
           occurrences: z
             .array(
               z
@@ -246,13 +235,6 @@ const createEvent = z.object({
               })
               .gte(0, {
                 message: "Ticket price must not be less than 0",
-              }),
-            total: z
-              .number({
-                invalid_type_error: "Ticket total must be number",
-              })
-              .gte(0, {
-                message: "Ticket total must not be less than 0",
               })
               .optional(),
             bookingFee: z
@@ -263,12 +245,27 @@ const createEvent = z.object({
                 message: "Ticket booking fee must not be less than 0",
               })
               .optional(),
+            isLimited: z.boolean({
+              required_error: "Is limited is required",
+              invalid_type_error: "Is limited must be boolean",
+            }),
+            total: z
+              .number({
+                invalid_type_error: "Ticket total must be number",
+              })
+              .gte(0, {
+                message: "Ticket total must not be less than 0",
+              })
+              .optional(),
           }),
           {
+            required_error: "Tickets are required",
             invalid_type_error: "Tickets must be array",
           }
         )
-        .optional(),
+        .min(1, {
+          message: "Tickets must have at least one item",
+        }),
       guests: z
         .array(
           z.object({
@@ -322,33 +319,16 @@ const createEvent = z.object({
           invalid_type_error: "Organizer info must be object",
         }
       ),
-      refundPolicy: z
-        .object({
-          deadline: z
-            .string({
-              required_error: "Refund dealine is required",
-              invalid_type_error: "Refund dealine must be string",
-            })
-            .trim()
-            .datetime({
-              message: "Refund dealine is invalid",
-            }),
-          description: z
-            .string({
-              required_error: "Refund policy description is required",
-              invalid_type_error: "Refund policy description must be string",
-            })
-            .trim()
-            .min(25, {
-              message:
-                "Refund policy description must be at least 25 characters long",
-            }),
+      policy: z
+        .string({
+          required_error: "Policy description is required",
+          invalid_type_error: "Policy description must be string",
         })
+        .trim()
         .nullable()
         .optional(),
       minimumAge: z
         .number({
-          required_error: "Minimum age is required",
           invalid_type_error: "Minimum age must be number",
         })
         .gte(0, {
@@ -356,12 +336,10 @@ const createEvent = z.object({
         })
         .nullable()
         .optional(),
-      isTransferable: z
-        .boolean({
-          invalid_type_error: "IsTransferable must be boolean",
-        })
-        .nullable()
-        .optional(),
+      isTransferable: z.boolean({
+        required_error: "Is Transferable is required",
+        invalid_type_error: "IsTransferable must be boolean",
+      }),
       tags: z
         .array(
           z
@@ -399,66 +377,61 @@ const createEvent = z.object({
         .optional(),
     })
     .superRefine((values, ctx) => {
+      const seen = new Map<string, number>();
+
+      values.tickets.forEach((ticket, index) => {
+        const key = ticket.variant.trim().toLowerCase();
+
+        if (seen.has(key)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Ticket variant must be unique",
+            path: ["tickets", index, "variant"],
+          });
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Duplicate of this ticket name exists",
+            path: ["tickets", seen.get(key)!, "variant"],
+          });
+        } else {
+          seen.set(key, index);
+        }
+
+        if (ticket.isLimited) {
+          if (!ticket.total) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "Ticket total is required.",
+              path: ["tickets", index, "total"],
+            });
+          }
+        }
+
+        if (!values.isFree) {
+          if (!ticket.price) {
+            ctx.addIssue({
+              code: "custom",
+              message: "Please enter ticket price.",
+              path: ["tickets", index, "price"],
+            });
+          }
+
+          if (!ticket.bookingFee) {
+            ctx.addIssue({
+              code: "custom",
+              message: "Please enter ticket booking fee.",
+              path: ["tickets", index, "bookingFee"],
+            });
+          }
+        }
+      });
+
       if (!values.isFree) {
         if (!values.currency) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: "Currency is required",
             path: ["currency"],
-          });
-        }
-
-        if (!values.tickets) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "Tickets are required",
-            path: ["tickets"],
-          });
-        } else if (values.tickets.length === 0) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "Tickets must contain at least one item",
-            path: ["tickets"],
-          });
-        } else {
-          const seen = new Map<string, number>();
-
-          values.tickets.forEach((ticket, index) => {
-            const key = ticket.variant.trim().toLowerCase();
-
-            if (seen.has(key)) {
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: "Ticket variant must be unique",
-                path: ["tickets", index, "variant"],
-              });
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: "Duplicate of this ticket name exists",
-                path: ["tickets", seen.get(key)!, "variant"],
-              });
-            } else {
-              seen.set(key, index);
-            }
-          });
-        }
-
-        if (!values.refundPolicy) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "Refund policy is required",
-            path: ["refundPolicy"],
-          });
-        }
-
-        if (
-          values.isTransferable === null ||
-          values.isTransferable === undefined
-        ) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "IsTransferable is required",
-            path: ["isTransferable"],
           });
         }
       }
@@ -471,24 +444,6 @@ const createEvent = z.object({
             path: ["redirectLink"],
           });
         }
-      } else {
-        values?.tickets?.forEach((ticket, index) => {
-          if (!ticket.total) {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: "Ticket total is required",
-              path: ["tickets", index, "total"],
-            });
-          }
-
-          if (!ticket.bookingFee) {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: "Ticket booking fee is required",
-              path: ["tickets", index, "bookingFee"],
-            });
-          }
-        });
       }
     }),
 });
@@ -701,17 +656,6 @@ const updateEventById = z.object({
               .nonempty({
                 message: "Timezone must not be empty",
               }),
-            // .refine(
-            //   (val) => {
-            //     const validTimezones = new Set(
-            //       Intl.supportedValuesOf("timeZone")
-            //     );
-            //     return validTimezones.has(val);
-            //   },
-            //   {
-            //     message: "Timezone is invalid",
-            //   }
-            // ),
             occurrences: z
               .array(
                 z
@@ -809,13 +753,6 @@ const updateEventById = z.object({
               })
               .gte(0, {
                 message: "Ticket price must not be less than 0",
-              }),
-            total: z
-              .number({
-                invalid_type_error: "Ticket total must be number",
-              })
-              .gte(0, {
-                message: "Ticket total must not be less than 0",
               })
               .optional(),
             bookingFee: z
@@ -826,11 +763,26 @@ const updateEventById = z.object({
                 message: "Ticket booking fee must not be less than 0",
               })
               .optional(),
+            isLimited: z.boolean({
+              required_error: "Is limited is required",
+              invalid_type_error: "Is limited must be boolean",
+            }),
+            total: z
+              .number({
+                invalid_type_error: "Ticket total must be number",
+              })
+              .gte(0, {
+                message: "Ticket total must not be less than 0",
+              })
+              .optional(),
           }),
           {
             invalid_type_error: "Tickets must be array",
           }
         )
+        .min(1, {
+          message: "Tickets must have at least one item",
+        })
         .optional(),
       guests: z
         .array(
@@ -885,28 +837,12 @@ const updateEventById = z.object({
           }
         )
         .optional(),
-      refundPolicy: z
-        .object({
-          deadline: z
-            .string({
-              required_error: "Refund dealine is required",
-              invalid_type_error: "Refund dealine must be string",
-            })
-            .trim()
-            .datetime({
-              message: "Refund dealine is invalid",
-            }),
-          description: z
-            .string({
-              required_error: "Refund policy description is required",
-              invalid_type_error: "Refund policy description must be string",
-            })
-            .trim()
-            .min(25, {
-              message:
-                "Refund policy description must be at least 25 characters long",
-            }),
+      policy: z
+        .string({
+          required_error: "Policy description is required",
+          invalid_type_error: "Policy description must be string",
         })
+        .trim()
         .nullable()
         .optional(),
       minimumAge: z
@@ -922,7 +858,6 @@ const updateEventById = z.object({
         .boolean({
           invalid_type_error: "IsTransferable must be boolean",
         })
-        .nullable()
         .optional(),
       tags: z
         .array(
@@ -961,45 +896,61 @@ const updateEventById = z.object({
         .optional(),
     })
     .superRefine((values, ctx) => {
+      const seen = new Map<string, number>();
+
+      values?.tickets?.forEach((ticket, index) => {
+        const key = ticket.variant.trim().toLowerCase();
+
+        if (seen.has(key)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Ticket variant must be unique",
+            path: ["tickets", index, "variant"],
+          });
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Duplicate of this ticket name exists",
+            path: ["tickets", seen.get(key)!, "variant"],
+          });
+        } else {
+          seen.set(key, index);
+        }
+
+        if (ticket.isLimited) {
+          if (!ticket.total) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "Ticket total is required.",
+              path: ["tickets", index, "total"],
+            });
+          }
+        }
+
+        if (!values.isFree) {
+          if (!ticket.price) {
+            ctx.addIssue({
+              code: "custom",
+              message: "Please enter ticket price.",
+              path: ["tickets", index, "price"],
+            });
+          }
+
+          if (!ticket.bookingFee) {
+            ctx.addIssue({
+              code: "custom",
+              message: "Please enter ticket booking fee.",
+              path: ["tickets", index, "bookingFee"],
+            });
+          }
+        }
+      });
+
       if (values.isFree === false) {
         if (!values.currency) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: "Currency is required",
             path: ["currency"],
-          });
-        }
-
-        if (!values.tickets) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "Tickets are required",
-            path: ["tickets"],
-          });
-        } else if (values.tickets.length === 0) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "Tickets must contain at least one item",
-            path: ["tickets"],
-          });
-        }
-
-        if (!values.refundPolicy) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "Refund policy is required",
-            path: ["refundPolicy"],
-          });
-        }
-
-        if (
-          values.isTransferable === null ||
-          values.isTransferable === undefined
-        ) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "IsTransferable is required",
-            path: ["isTransferable"],
           });
         }
       }
@@ -1012,26 +963,6 @@ const updateEventById = z.object({
             path: ["redirectLink"],
           });
         }
-      } else {
-        values?.tickets?.forEach((ticket, index) => {
-          const key = ticket.variant.trim().toLowerCase();
-
-          if (!ticket.total) {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: "Ticket total is required",
-              path: ["tickets", index, "total"],
-            });
-          }
-
-          if (!ticket.bookingFee) {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: "Ticket booking fee is required",
-              path: ["tickets", index, "bookingFee"],
-            });
-          }
-        });
       }
     }),
 });
@@ -1164,6 +1095,14 @@ const reserveFreeEvent = z.object({
     eventSlug: z.string(),
   }),
   body: z.object({
+    ticketVariant: z
+      .string({
+        required_error: "Ticket variant is required",
+        invalid_type_error: "Ticket variant must be string",
+      })
+      .nonempty({
+        message: "Ticket variant must not be empty",
+      }),
     customer: z.object({
       name: z
         .string({

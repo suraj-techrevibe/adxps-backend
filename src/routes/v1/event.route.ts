@@ -49,6 +49,7 @@ router
 router
   .route("/public/:eventSlug/free-reserve")
   .post(
+    optionalAuthenticate(),
     validate(eventValidation.reserveFreeEvent),
     eventController.reserveFreeEvent
   );

@@ -1,3 +1,3 @@
-import { renameCreatedByFieldInEventBookings } from "./db/renameCreatedByFieldInEventBookings";
+import { addIsLimitedFieldInEvents } from "./db/addIsLimitedFieldInEvents";
 
-renameCreatedByFieldInEventBookings();
+addIsLimitedFieldInEvents();
