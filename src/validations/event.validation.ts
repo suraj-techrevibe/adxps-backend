@@ -898,52 +898,54 @@ const updateEventById = z.object({
     .superRefine((values, ctx) => {
       const seen = new Map<string, number>();
 
-      values?.tickets?.forEach((ticket, index) => {
-        const key = ticket.variant.trim().toLowerCase();
+      if (values.tickets) {
+        values.tickets.forEach((ticket, index) => {
+          const key = ticket.variant.trim().toLowerCase();
 
-        if (seen.has(key)) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "Ticket variant must be unique",
-            path: ["tickets", index, "variant"],
-          });
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "Duplicate of this ticket name exists",
-            path: ["tickets", seen.get(key)!, "variant"],
-          });
-        } else {
-          seen.set(key, index);
-        }
-
-        if (ticket.isLimited) {
-          if (!ticket.total) {
+          if (seen.has(key)) {
             ctx.addIssue({
               code: z.ZodIssueCode.custom,
-              message: "Ticket total is required.",
-              path: ["tickets", index, "total"],
+              message: "Ticket variant must be unique",
+              path: ["tickets", index, "variant"],
             });
-          }
-        }
-
-        if (!values.isFree) {
-          if (!ticket.price) {
             ctx.addIssue({
-              code: "custom",
-              message: "Please enter ticket price.",
-              path: ["tickets", index, "price"],
+              code: z.ZodIssueCode.custom,
+              message: "Duplicate of this ticket name exists",
+              path: ["tickets", seen.get(key)!, "variant"],
             });
+          } else {
+            seen.set(key, index);
           }
 
-          if (!ticket.bookingFee) {
-            ctx.addIssue({
-              code: "custom",
-              message: "Please enter ticket booking fee.",
-              path: ["tickets", index, "bookingFee"],
-            });
+          if (ticket.isLimited) {
+            if (!ticket.total) {
+              ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: "Ticket total is required",
+                path: ["tickets", index, "total"],
+              });
+            }
           }
-        }
-      });
+
+          if (!values.isFree) {
+            if (!ticket.price) {
+              ctx.addIssue({
+                code: "custom",
+                message: "Ticket price is required",
+                path: ["tickets", index, "price"],
+              });
+            }
+
+            if (!ticket.bookingFee) {
+              ctx.addIssue({
+                code: "custom",
+                message: "Ticket booking fee is required",
+                path: ["tickets", index, "bookingFee"],
+              });
+            }
+          }
+        });
+      }
 
       if (values.isFree === false) {
         if (!values.currency) {

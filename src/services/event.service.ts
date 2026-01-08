@@ -2,7 +2,7 @@ import Stripe from "stripe";
 import mongoose from "mongoose";
 import { isBefore } from "date-fns";
 import httpStatus from "http-status";
-import { customAlphabet } from "nanoid";
+import { customAlphabet, nanoid } from "nanoid";
 
 import {
   eventBookingModel,
@@ -27,11 +27,12 @@ import { eventValidation } from "../validations";
 import * as loyaltyService from "./loyalty.service";
 import { eventBookingPaymentStatusTransitions } from "../constants/eventBookingPaymentStatusTransitions";
 import { eventBookingTicketStatusTransitions } from "../constants/eventBookingTicketStatusTransitions";
+import slugify from "slugify";
 
 async function createEvent(
   payload: eventValidation.CreateEventRequest["body"]
 ) {
-  const resolvedPayload = { ...payload };
+  const resolvedPayload: Record<string, any> = { ...payload };
 
   if (payload.isFree) {
     resolvedPayload.currency = null;
@@ -47,6 +48,14 @@ async function createEvent(
     bookingFee: payload.isFree ? 0 : ticket.bookingFee,
     total: ticket.isLimited ? 0 : ticket.total,
   }));
+
+  const base = slugify(resolvedPayload.title, {
+    lower: true,
+    strict: true,
+    trim: true,
+  });
+  const randomString = nanoid(10);
+  resolvedPayload.slug = `${base}-${randomString}`;
 
   return await eventModel.create(resolvedPayload);
 }
@@ -76,7 +85,7 @@ async function updateEventById(
     throw new ApiError(httpStatus.NOT_FOUND, "Event not found");
   }
 
-  const resolvedPayload = { ...payload };
+  const resolvedPayload: Record<string, any> = { ...payload };
 
   if (payload.isFree) {
     resolvedPayload.currency = null;
@@ -93,18 +102,34 @@ async function updateEventById(
       );
 
       return {
-        ...ticket,
+        variant: ticket.variant,
         price: payload.isFree ? 0 : ticket.price,
         bookingFee: payload.isFree ? 0 : ticket.bookingFee,
-        total: ticket.isLimited ? 0 : ticket.total,
-        sold: existing?.sold ?? 0,
+        isLimited: ticket.isLimited,
+        total: ticket.isLimited ? ticket.total : 0,
+        sold: existing ? existing.sold : 0,
       };
     });
   }
 
-  Object.assign(eventDoc, payload);
-  await eventDoc.save();
-  return eventDoc;
+  if (payload.title && payload.title !== eventDoc.title) {
+    const base = slugify(payload.title, {
+      lower: true,
+      strict: true,
+      trim: true,
+    });
+    const randomString = nanoid(10);
+    resolvedPayload.slug = `${base}-${randomString}`;
+  }
+
+  const updatedEventDoc = await eventModel.findByIdAndUpdate(
+    id,
+    resolvedPayload,
+    {
+      new: true,
+    }
+  );
+  return updatedEventDoc;
 }
 
 async function changeEventStatusById(

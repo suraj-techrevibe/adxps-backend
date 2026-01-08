@@ -1,4 +1,3 @@
-import slugify from "slugify";
 import { nanoid } from "nanoid";
 import mongoose, { HydratedDocument } from "mongoose";
 
@@ -333,19 +332,6 @@ const eventSchema = new mongoose.Schema<IEvent>(
 
 eventSchema.plugin(toJSON);
 eventSchema.plugin(paginate);
-eventSchema.pre("save", async function (next) {
-  if (this.isModified("title")) {
-    const base = slugify(this.title, {
-      lower: true,
-      strict: true,
-      trim: true,
-    });
-
-    const randomString = nanoid(10);
-    this.slug = `${base}-${randomString}`;
-  }
-  next();
-});
 
 const eventModel = mongoose.model<IEvent, IEventModel>("Event", eventSchema);
 
