@@ -152,49 +152,6 @@
               class="detail-table"
             >
               <tr>
-                <td><strong>Tickets Details</strong></td>
-              </tr>
-            </table>
-
-            {{#each tickets}}
-            <table
-              cellpadding="0"
-              cellspacing="4"
-              border="0"
-              style="
-                width: 100%;
-                border-collapse: collapse;
-                border-top: 1px solid #eee;
-              "
-              class="detail-table"
-            >
-              <tr>
-                <td valign="top"><strong>Id:</strong></td>
-                <td valign="top" style="text-align: right">{{id}}</td>
-              </tr>
-              <tr>
-                <td valign="top"><strong>Type:</strong></td>
-                <td valign="top" style="text-align: right">{{variant}}</td>
-              </tr>
-              <tr>
-                <td valign="top"><strong>Price:</strong></td>
-                <td valign="top" style="text-align: right">
-                  {{currencySymbol ../currency}}{{price}}
-                </td>
-              </tr>
-            </table>
-            {{/each}}
-          </div>
-
-          <div style="margin-top: 24px">
-            <table
-              cellpadding="0"
-              cellspacing="0"
-              border="0"
-              style="width: 100%; border-collapse: collapse"
-              class="detail-table"
-            >
-              <tr>
                 <td><strong>Payment Details</strong></td>
               </tr>
             </table>
@@ -218,17 +175,81 @@
               </tr>
               <tr>
                 <td valign="top"><strong>Total amount:</strong></td>
-                <td valign="top" style="text-align: right">
-                  {{currencySymbol currency}}{{totalAmount}}
-                </td>
+                <td valign="top" style="text-align: right">{{totalAmount}}</td>
               </tr>
               <tr>
                 <td valign="top"><strong>Total booking fee:</strong></td>
                 <td valign="top" style="text-align: right">
-                  {{currencySymbol currency}}{{totalBookingFee}}
+                  {{totalBookingFee}}
                 </td>
               </tr>
             </table>
+          </div>
+
+          <div style="margin-top: 24px">
+            <table
+              cellpadding="0"
+              cellspacing="0"
+              border="0"
+              style="width: 100%; border-collapse: collapse"
+              class="detail-table"
+            >
+              <tr>
+                <td><strong>Tickets</strong></td>
+              </tr>
+            </table>
+
+            {{#each tickets}}
+            <div
+              style="
+                background-color: #fdebce;
+                border-radius: 16px;
+                padding: 16px;
+                position: relative;
+                margin-bottom: 8px;
+              "
+            >
+              <table
+                cellpadding="0"
+                cellspacing="4"
+                border="0"
+                style="width: 100%; border-collapse: collapse"
+                class="detail-table"
+              >
+                <tr>
+                  <td valign="top"><strong>Type:</strong></td>
+                  <td valign="top" style="text-align: right">{{variant}}</td>
+                </tr>
+                <tr>
+                  <td valign="top"><strong>Price:</strong></td>
+                  <td valign="top" style="text-align: right">{{price}}</td>
+                </tr>
+              </table>
+
+              <table
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="border-top: 1px solid #000000; width: 100%"
+              >
+                <tbody>
+                  <tr>
+                    <td
+                      align="center"
+                      valign="center"
+                      style="padding: 16px 0px"
+                    >
+                      <img
+                        src="{{qrUrl}}"
+                        alt="qr-code"
+                        style="width: 100px; height: 100px; aspect-ratio: 1 / 1"
+                      />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            {{/each}}
           </div>
 
           <p
@@ -240,11 +261,11 @@
               text-align: center;
             "
           >
-            Please find your event tickets attached to this email in PDF format.
-            Kindly save or print the tickets and present them when you arrive at
-            the event. Our team will verify your booking using the tickets along
-            with a valid form of identification. We look forward to seeing you
-            there!
+            Your event ticket is included in this email with a unique QR code
+            for entry. Please save this email or keep it accessible on your
+            device and present the QR code upon arrival at the event. Our team
+            will verify your booking by scanning the QR code along with a valid
+            form of identification. We look forward to seeing you there!
           </p>
         </div>
       </div>
