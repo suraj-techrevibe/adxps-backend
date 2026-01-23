@@ -68,6 +68,7 @@ async function verifyAccount(
   await Promise.all([
     userService.updateUserById(user.id, { isEmailVerified: true }),
     otpService.deleteOtpsByUserId(OtpEnum.VERIFY_ACCOUNT, user.id),
+    emailService.sendAccountVerifiedEmail(user.email),
   ]);
 }
 
