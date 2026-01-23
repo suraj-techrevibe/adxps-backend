@@ -1,6 +1,10 @@
 ## ADXPS BACKEND
 Restful API Node Server for ADXPS using Express & Typescript
 
+## Prerequisites
+- Node.js >= 20
+- pnpm >= 10.4.1
+
 ## Getting Started
 
 ### 1. Clone the repository
@@ -13,29 +17,29 @@ cd adxps-backend
 ### 2. Install dependencies
 
 ```bash
-npm install
+pnpm install
 ```
 
- ### 3. Environment Configuration
+### 3. Environment Configuration
 Create a .env file in the root directory, copy the content of .env.example and add your environment variables.
 
 ### 4. Running Server
 
 #### 1. Development Mode
 ```bash
-npm run start:dev
+pnpm start:dev
 ```
 
 #### 2. Production Mode
 
 First build the app using the following command
 ```bash
-npm run build
+pnpm run build
 ```
 
 then,
 ```bash
-npm run start:prod
+pnpm run start:prod
 ```
 
 ## Stripe
