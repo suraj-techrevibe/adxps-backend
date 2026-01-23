@@ -1,7 +1,3 @@
-// import { renameCreatedByFieldInEventBookings } from "./db/renameCreatedByFieldInEventBookings";
-// import { addIsLimitedFieldInEvents } from "./db/addIsLimitedFieldInEvents";
-// import { renameRefundPolicyInEvents } from "./db/renameRefundPolicyInEvents";
+import { exportEventBookingsToCSV } from "./utils/exportEventBookingsToCSV";
 
-// renameCreatedByFieldInEventBookings();
-// addIsLimitedFieldInEvents();
-// renameRefundPolicyInEvents();
+exportEventBookingsToCSV("695c9bd429d3f6388ffbd044");
