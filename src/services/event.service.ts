@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import slugify from "slugify";
 import mongoose from "mongoose";
 import { isBefore } from "date-fns";
 import httpStatus from "http-status";
@@ -27,7 +28,6 @@ import { eventValidation } from "../validations";
 import * as loyaltyService from "./loyalty.service";
 import { eventBookingPaymentStatusTransitions } from "../constants/eventBookingPaymentStatusTransitions";
 import { eventBookingTicketStatusTransitions } from "../constants/eventBookingTicketStatusTransitions";
-import slugify from "slugify";
 
 async function createEvent(
   payload: eventValidation.CreateEventRequest["body"]
@@ -279,7 +279,7 @@ async function buyEventTickets(
         throw new ApiError(httpStatus.NOT_FOUND, "Ticket variant not found");
       }
 
-      if (ticket.sold + quantity > ticket.total) {
+      if (ticket.isLimited && ticket.sold + quantity > ticket.total) {
         throw new Error("Not enough tickets available");
       }
 
@@ -440,7 +440,7 @@ async function createEventBookingByAdmin(
         throw new ApiError(httpStatus.NOT_FOUND, "Ticket variant not found");
       }
 
-      if (ticket.sold + item.quantity > ticket.total) {
+      if (ticket.isLimited && ticket.sold + item.quantity > ticket.total) {
         throw new ApiError(
           httpStatus.FORBIDDEN,
           "Not enough tickets available"
