@@ -409,19 +409,35 @@ const createEventBookingByAdmin = catchAsync(
 
 const getEventBookings = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const filters = filterObject(req.query, ["referenceNumber", "eventId"]);
+    const filters = filterObject(req.query, ["keywords", "eventId"]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
-    if (filters.referenceNumber) {
-      filters.referenceNumber = {
-        $regex: `^${filters.referenceNumber}`,
-        $options: "i",
-      };
+    const andQueries: any[] = [];
+
+    if (filters.keywords) {
+      andQueries.push({
+        $or: [
+          { referenceNumber: { $regex: filters.keywords, $options: "i" } },
+          { "customer.name": { $regex: filters.keywords, $options: "i" } },
+          { "customer.email": { $regex: filters.keywords, $options: "i" } },
+          { "customer.phone": { $regex: filters.keywords, $options: "i" } },
+        ],
+      });
     }
+
+    if (filters.eventId) {
+      andQueries.push({ eventId: filters.eventId });
+    }
+
+    const filterQueries =
+      andQueries.length > 1 ? { $and: andQueries } : andQueries[0];
 
     options.populate = "userId";
 
-    const result = await eventService.queryEventBookings(filters, options);
+    const result = await eventService.queryEventBookings(
+      filterQueries,
+      options
+    );
     res.status(httpStatus.OK).send(result);
   }
 );

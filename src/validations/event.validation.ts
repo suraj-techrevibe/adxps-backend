@@ -1234,7 +1234,7 @@ const getEventBookings = z.object({
       })
       .optional(),
     sortBy: z.string().optional(),
-    referenceNumber: z.string().optional(),
+    keywords: z.string().optional(),
     eventId: z
       .string()
       .refine(
