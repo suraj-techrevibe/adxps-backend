@@ -803,11 +803,16 @@ async function verifyEventTicketById(id: string) {
     throw new ApiError(httpStatus.NOT_FOUND, "No event ticket found");
   }
 
-  if (ticket.status !== "VALID") {
-    throw new ApiError(
-      httpStatus.NOT_FOUND,
-      "Event ticket already used or invalid"
-    );
+  if (ticket.status === EventBookingTicketStatusEnum.CHECKED_IN) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Event ticket already used");
+  }
+
+  if (ticket.status === EventBookingTicketStatusEnum.CANCELLED) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Event ticket was cancelled");
+  }
+
+  if (ticket.status === EventBookingTicketStatusEnum.REFUNDED) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Event ticket was refunded");
   }
 
   if (isBefore(eventBookingDoc.expiredAt, new Date())) {
