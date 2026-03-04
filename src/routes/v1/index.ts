@@ -14,6 +14,7 @@ import testimonialRoute from "./testimonial.route";
 import careerRoute from "./career.route";
 import loyaltyRoute from "./loyalty.route";
 import voucherRoute from "./voucher.route";
+import analyticsRoute from "./analytics.route";
 
 const router = express.Router();
 
@@ -73,6 +74,10 @@ const routes = [
   {
     path: "/vouchers",
     route: voucherRoute,
+  },
+  {
+    path: "/analytics",
+    route: analyticsRoute,
   },
 ];
 
