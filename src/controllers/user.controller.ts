@@ -24,7 +24,7 @@ const getMyProfile = catchAsync(
 
 const getUserById = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const user = await userService.getUserById(req.params.userId);
+    const user = await userService.getUserById(req.params.userId as string);
 
     if (!user) {
       throw new ApiError(httpStatus.NOT_FOUND, "No user found");
@@ -36,7 +36,7 @@ const getUserById = catchAsync(
 
 const updateUserRoleById = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const user = await userService.updateUserById(req.params.userId, req.body);
+    const user = await userService.updateUserById(req.params.userId as string, req.body);
 
     if (!user) {
       throw new ApiError(httpStatus.NOT_FOUND, "No user found");

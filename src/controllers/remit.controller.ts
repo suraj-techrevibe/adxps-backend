@@ -44,7 +44,7 @@ const getRemitCurrencies = catchAsync(
 const getRemitCurrency = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const currencyInfo = await remitService.getRemitCurrencyById(
-      req.params.currencyId
+      req.params.currencyId as string
     );
 
     if (!currencyInfo) {
@@ -67,7 +67,7 @@ const getPublicRemitCurrencies = catchAsync(
 const getPublicRemitCurrency = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const currencyInfo = await remitService.getRemitCurrencyById(
-      req.params.currencyId
+      req.params.currencyId as string
     );
 
     if (!currencyInfo) {
@@ -88,7 +88,7 @@ const getPublicRemitCurrency = catchAsync(
 const updateRemitCurrency = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const currencyInfo = await remitService.updateRemitCurrencyById(
-      req.params.currencyId,
+      req.params.currencyId as string,
       req.body
     );
     res.status(httpStatus.OK).send(currencyInfo);
@@ -98,7 +98,7 @@ const updateRemitCurrency = catchAsync(
 const deleteRemitCurrency = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const currencyInfo = await remitService.deleteRemitCurrencyById(
-      req.params.currencyId
+      req.params.currencyId as string
     );
     res.status(httpStatus.OK).send(currencyInfo);
   }

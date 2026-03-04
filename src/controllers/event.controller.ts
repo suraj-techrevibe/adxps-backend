@@ -71,7 +71,7 @@ const getEvents = catchAsync(
 
 const getEventById = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const eventDoc = await eventService.getEventById(req.params.eventId);
+    const eventDoc = await eventService.getEventById(req.params.eventId as string);
 
     if (!eventDoc) {
       throw new ApiError(httpStatus.NOT_FOUND, "No event found");
@@ -84,7 +84,7 @@ const getEventById = catchAsync(
 const updateEventById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const eventDoc = await eventService.updateEventById(
-      req.params.eventId,
+      req.params.eventId as string,
       req.body
     );
     res.status(httpStatus.OK).send(eventDoc);
@@ -94,7 +94,7 @@ const updateEventById = catchAsync(
 const changeEventStatusById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const eventDoc = await eventService.changeEventStatusById(
-      req.params.eventId,
+      req.params.eventId as string,
       req.body
     );
 
@@ -109,7 +109,7 @@ const changeEventStatusById = catchAsync(
 const featureEventById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const eventDoc = await eventService.featureEventById(
-      req.params.eventId,
+      req.params.eventId as string,
       req.body
     );
 
@@ -190,7 +190,7 @@ const getPublicEvents = catchAsync(
 
 const getPublicEventBySlug = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const eventDoc = await eventService.getEventBySlug(req.params.eventSlug);
+    const eventDoc = await eventService.getEventBySlug(req.params.eventSlug as string);
 
     if (!eventDoc) {
       throw new ApiError(
@@ -211,7 +211,7 @@ const checkoutEventTickets = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const tickets: eventValidation.CheckoutEventTicketsRequest["body"]["tickets"] =
       req.body.tickets;
-    const eventDoc = await eventService.getEventBySlug(req.params.eventSlug);
+    const eventDoc = await eventService.getEventBySlug(req.params.eventSlug as string);
 
     if (!eventDoc) {
       throw new ApiError(
@@ -341,7 +341,7 @@ const checkoutEventTickets = catchAsync(
 
 const reserveFreeEvent = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const eventDoc = await eventService.getEventBySlug(req.params.eventSlug);
+    const eventDoc = await eventService.getEventBySlug(req.params.eventSlug as string);
 
     if (!eventDoc) {
       throw new ApiError(
@@ -398,7 +398,7 @@ const reserveFreeEvent = catchAsync(
 const createEventBookingByAdmin = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const eventBookingInfo = await eventService.createEventBookingByAdmin(
-      req.params.eventId,
+      req.params.eventId as string as string,
       (req.user as HydratedUser)?.id,
       req.body
     );
@@ -445,7 +445,7 @@ const getEventBookings = catchAsync(
 const getEventBookingById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const eventBookingDoc = await eventService.getEventBookingById(
-      req.params.eventBookingId
+      req.params.eventBookingId as string
     );
 
     if (!eventBookingDoc) {
@@ -459,7 +459,7 @@ const getEventBookingById = catchAsync(
 const changeEventBookingPaymentById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const eventBookingDoc = await eventService.changeEventBookingPaymentById(
-      req.params.eventBookingId,
+      req.params.eventBookingId as string,
       req.body
     );
 
@@ -474,7 +474,7 @@ const changeEventBookingPaymentById = catchAsync(
 const changeEventTicketStatusById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const eventBookingDoc = await eventService.changeEventTicketStatusById(
-      req.params.eventTicketId,
+      req.params.eventTicketId as string,
       req.body
     );
 

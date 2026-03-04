@@ -61,7 +61,7 @@ const getConsultAppointmentBookingById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const consultAppointmentBookingDoc =
       await consultService.getConsultAppointmentBookingById(
-        req.params.appointmentBookingId
+        req.params.appointmentBookingId as string
       );
 
     if (!consultAppointmentBookingDoc) {
@@ -76,7 +76,7 @@ const updateConsultAppointmentBookingWorkflowById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const consultAppointmentBookingDoc =
       await consultService.updateConsultAppointmentBookingWorkflowById(
-        req.params.appointmentBookingId,
+        req.params.appointmentBookingId as string,
         req.body
       );
 
@@ -88,7 +88,7 @@ const updateConsultAppointmentBookingPaymentById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const consultAppointmentBookingDoc =
       await consultService.updateConsultAppointmentBookingPaymentById(
-        req.params.appointmentBookingId,
+        req.params.appointmentBookingId as string,
         req.body
       );
 
@@ -145,7 +145,7 @@ const getConsultInstructorBookingById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const consultInstructorBookingDoc =
       await consultService.getConsultInstructorBookingById(
-        req.params.instructorBookingId
+        req.params.instructorBookingId as string
       );
 
     if (!consultInstructorBookingDoc) {
@@ -160,7 +160,7 @@ const updateConsultInstructorBookingWorkflowById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const consultInstructorBookingDoc =
       await consultService.updateConsultInstructorBookingWorkflowById(
-        req.params.instructorBookingId,
+        req.params.instructorBookingId as string,
         req.body
       );
 
@@ -172,7 +172,7 @@ const updateConsultInstructorBookingPaymentById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const consultInstructorBookingDoc =
       await consultService.updateConsultInstructorBookingPaymentById(
-        req.params.instructorBookingId,
+        req.params.instructorBookingId as string,
         req.body
       );
 

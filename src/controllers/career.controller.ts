@@ -47,7 +47,7 @@ const getCareers = catchAsync(
 
 const getCareerById = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const careerDoc = await careerService.getCareerById(req.params.careerId);
+    const careerDoc = await careerService.getCareerById(req.params.careerId as string);
 
     if (!careerDoc) {
       throw new ApiError(httpStatus.NOT_FOUND, "No career found");
@@ -60,7 +60,7 @@ const getCareerById = catchAsync(
 const updateCareerById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const careerDoc = await careerService.updateCareerById(
-      req.params.careerId,
+      req.params.careerId as string,
       req.body
     );
     res.status(httpStatus.OK).send(careerDoc);
@@ -70,7 +70,7 @@ const updateCareerById = catchAsync(
 const changeCareerStatusById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const careerDoc = await careerService.changeCareerStatusById(
-      req.params.careerId,
+      req.params.careerId as string,
       req.body
     );
 
@@ -108,7 +108,7 @@ const getPublicCareers = catchAsync(
 const getPublicCareerBySlug = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const careerDoc = await careerService.getCareerBySlug(
-      req.params.careerSlug
+      req.params.careerSlug as string
     );
 
     if (!careerDoc) {

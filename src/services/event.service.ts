@@ -463,7 +463,7 @@ async function createEventBookingByAdmin(
     const parsedPayload: EventBookingByAdminCreatePayload = {
       referenceNumber: refNum,
       eventId: eventDoc.id,
-      customer: payload.customer,
+      customer: payload.customer as any,
       currency: eventDoc.currency ?? "",
       totalAmount: ticketPayloads.reduce((sum, t) => sum + t.price, 0),
       tickets: ticketPayloads,
@@ -542,7 +542,7 @@ async function reserveFreeEvent(
     const resolvedPayload: FreeEventBookingCreatePayload = {
       referenceNumber: refNum,
       eventId: eventDoc.id,
-      customer: payload.customer,
+      customer: payload.customer as any,
       tickets: ticketPayloads,
       payment: {
         method: "NONE",

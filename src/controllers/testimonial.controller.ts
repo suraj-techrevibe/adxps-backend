@@ -20,7 +20,7 @@ const getTestimonials = catchAsync(
 const getTestimonial = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const testimonialDoc = await testimonialService.getTestimonialById(
-      req.params.testimonialId
+      req.params.testimonialId as string
     );
 
     if (!testimonialDoc) {
@@ -50,7 +50,7 @@ const getPublicTestimonials = catchAsync(
 const getPublicTestimonial = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const testimonialDoc = await testimonialService.getTestimonialById(
-      req.params.testimonialId
+      req.params.testimonialId as string
     );
 
     if (!testimonialDoc) {
@@ -75,7 +75,7 @@ const createTestimonial = catchAsync(
 const updateTestimonial = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const testimonialDoc = await testimonialService.updateTestimonialById(
-      req.params.testimonialId,
+      req.params.testimonialId as string,
       req.body
     );
 
@@ -90,7 +90,7 @@ const updateTestimonial = catchAsync(
 const changeTestimonialStatus = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const testimonialDoc = await testimonialService.changeTestimonialStatusById(
-      req.params.testimonialId,
+      req.params.testimonialId as string,
       req.body
     );
 

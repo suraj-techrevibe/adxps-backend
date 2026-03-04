@@ -31,7 +31,7 @@ const getVouchers = catchAsync(
 const getVoucherById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const voucherDoc = await voucherService.getVoucherById(
-      req.params.voucherId
+      req.params.voucherId as string
     );
 
     if (!voucherDoc) {
@@ -45,7 +45,7 @@ const getVoucherById = catchAsync(
 const changeVoucherStatusById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const voucherDoc = await voucherService.changeVoucherStatusById(
-      req.params.voucherId,
+      req.params.voucherId as string,
       req.body.status
     );
 

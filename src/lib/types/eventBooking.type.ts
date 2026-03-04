@@ -36,9 +36,9 @@ export type EventBookingByAdminCreatePayload = {
   referenceNumber: string;
   eventId: string;
   customer: {
-    name: string;
-    email: string;
-    phone: string;
+    name?: string;
+    email?: string;
+    phone?: string;
   };
   currency: string;
   totalAmount: number;
@@ -64,9 +64,9 @@ export type FreeEventBookingCreatePayload = {
   referenceNumber: string;
   eventId: string;
   customer: {
-    name: string;
-    email: string;
-    phone: string;
+    name?: string;
+    email?: string;
+    phone?: string;
   };
   tickets: Array<{
     id: string;

@@ -58,7 +58,7 @@ const getTravelFlightBookingById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const travelFlightBookingDoc =
       await travelService.getTravelFlightBookingById(
-        req.params.flightBookingId
+        req.params.flightBookingId as string
       );
 
     if (!travelFlightBookingDoc) {
@@ -73,7 +73,7 @@ const updateTravelFlightBookingWorkflowById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const travelFlightBookingDoc =
       await travelService.updateTravelFlightBookingWorkflowById(
-        req.params.flightBookingId,
+        req.params.flightBookingId as string,
         req.body
       );
 
@@ -85,7 +85,7 @@ const updateTravelFlightBookingPaymentById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const travelFlightBookingDoc =
       await travelService.updateTravelFlightBookingPaymentById(
-        req.params.flightBookingId,
+        req.params.flightBookingId as string,
         req.body
       );
 
@@ -140,7 +140,7 @@ const getTravelPackageBookingById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const travelPackageBookingDoc =
       await travelService.getTravelPackageBookingById(
-        req.params.packageBookingId
+        req.params.packageBookingId as string
       );
 
     if (!travelPackageBookingDoc) {
@@ -155,7 +155,7 @@ const updateTravelPackageBookingWorkflowById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const travelPackageBookingDoc =
       await travelService.updateTravelPackageBookingWorkflowById(
-        req.params.packageBookingId,
+        req.params.packageBookingId as string,
         req.body
       );
 
@@ -167,7 +167,7 @@ const updateTravelPackageBookingPaymentById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const travelPackageBookingDoc =
       await travelService.updateTravelPackageBookingPaymentById(
-        req.params.packageBookingId,
+        req.params.packageBookingId as string,
         req.body
       );
 
@@ -201,7 +201,7 @@ const getTravelFlightDeals = catchAsync(
 const getTravelFlightDeal = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const travelFlightDeal = await travelService.getTravelFlightDealById(
-      req.params.flightDealId
+      req.params.flightDealId as string
     );
 
     if (!travelFlightDeal) {
@@ -227,7 +227,7 @@ const getPublicTravelFlightDeals = catchAsync(
 const getPublicTravelFlightDeal = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const travelFlightDeal = await travelService.getTravelFlightDealById(
-      req.params.flightDealId
+      req.params.flightDealId as string
     );
 
     if (!travelFlightDeal) {
@@ -245,7 +245,7 @@ const getPublicTravelFlightDeal = catchAsync(
 const updateTravelFlightDeal = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const travelFlightDeal = await travelService.updateTravelFlightDealById(
-      req.params.flightDealId,
+      req.params.flightDealId as string,
       req.body
     );
 
@@ -261,7 +261,7 @@ const changeTravelFlightDealStatus = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const travelFlightDeal =
       await travelService.changeTravelFlightDealStatusById(
-        req.params.flightDealId,
+        req.params.flightDealId as string,
         req.body
       );
 
