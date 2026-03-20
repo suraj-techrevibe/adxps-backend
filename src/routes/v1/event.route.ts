@@ -131,4 +131,26 @@ router
     eventController.createEventBookingByAdmin
   );
 
+// Event User Management
+router
+  .route("/:eventId/management-users")
+  .get(
+    authenticate(UserRightEnum.VIEW_EVENT_USERS),
+    validate(eventValidation.getEventManagementUsers),
+    eventController.getEventManagementUsers
+  )
+  .post(
+    authenticate(UserRightEnum.ASSIGN_EVENT_USERS),
+    validate(eventValidation.assignUserToEvent),
+    eventController.assignUserToEvent
+  );
+
+router
+  .route("/:eventId/management-users/:userId")
+  .delete(
+    authenticate(UserRightEnum.ASSIGN_EVENT_USERS),
+    validate(eventValidation.removeUserFromEvent),
+    eventController.removeUserFromEvent
+  );
+
 export default router;

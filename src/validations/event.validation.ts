@@ -1324,6 +1324,79 @@ const verifyEventTicketById = z.object({
 
 type VerifyEventTicketByIdRequest = z.infer<typeof verifyEventTicketById>;
 
+// Event User Management
+const getEventManagementUsers = z.object({
+  params: z.object({
+    eventId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "EventId is invalid",
+      }
+    ),
+  }),
+});
+
+type GetEventManagementUsersRequest = z.infer<typeof getEventManagementUsers>;
+
+const assignUserToEvent = z.object({
+  params: z.object({
+    eventId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "EventId is invalid",
+      }
+    ),
+  }),
+  body: z.object({
+    userId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "UserId is invalid",
+      }
+    ),
+    role: z
+      .string({
+        required_error: "Role is required",
+        invalid_type_error: "Role must be string",
+      })
+      .trim()
+      .nonempty({
+        message: "Role must not be empty",
+      }),
+  }),
+});
+
+type AssignUserToEventRequest = z.infer<typeof assignUserToEvent>;
+
+const removeUserFromEvent = z.object({
+  params: z.object({
+    eventId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "EventId is invalid",
+      }
+    ),
+    userId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "UserId is invalid",
+      }
+    ),
+  }),
+});
+
+type RemoveUserFromEventRequest = z.infer<typeof removeUserFromEvent>;
+
 export {
   createEvent,
   type CreateEventRequest,
@@ -1357,4 +1430,10 @@ export {
   type ChangeEventTicketStatusByIdRequest,
   verifyEventTicketById,
   type VerifyEventTicketByIdRequest,
+  getEventManagementUsers,
+  type GetEventManagementUsersRequest,
+  assignUserToEvent,
+  type AssignUserToEventRequest,
+  removeUserFromEvent,
+  type RemoveUserFromEventRequest,
 };

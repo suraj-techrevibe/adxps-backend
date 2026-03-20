@@ -69,6 +69,11 @@ interface IEvent {
   hightlightText: string | null;
   isFeatured: boolean;
   status: EventStatusEnum;
+  managementUsers: Array<{
+    userId: mongoose.Types.ObjectId;
+    role: string;
+    assignedAt: Date;
+  }>;
 }
 
 interface IEventModel extends mongoose.Model<IEvent & ITimestamps> {
@@ -322,6 +327,27 @@ const eventSchema = new mongoose.Schema<IEvent>(
       type: String,
       enum: Object.values(EventStatusEnum),
       default: EventStatusEnum.DRAFT,
+    },
+    managementUsers: {
+      type: [
+        {
+          userId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true,
+          },
+          role: {
+            type: String,
+            enum: ["organizer", "planner", "coordinator", "manager"],
+            required: true,
+          },
+          assignedAt: {
+            type: Date,
+            default: Date.now,
+          },
+        },
+      ],
+      default: [],
     },
   },
   {

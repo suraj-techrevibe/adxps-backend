@@ -495,6 +495,35 @@ const verifyEventTicketById = catchAsync(
   }
 );
 
+const getEventManagementUsers = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const eventDoc = await eventService.getEventManagementUsers(req.params.eventId as string);
+    res.status(httpStatus.OK).send(eventDoc);
+  }
+);
+
+const assignUserToEvent = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const { userId, role } = req.body;
+    const eventDoc = await eventService.assignUserToEvent(
+      req.params.eventId as string,
+      userId,
+      role
+    );
+    res.status(httpStatus.OK).send(eventDoc.managementUsers.find(m => m.userId.toString() === userId));
+  }
+);
+
+const removeUserFromEvent = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const eventDoc = await eventService.removeUserFromEvent(
+      req.params.eventId as string,
+      req.params.userId as string
+    );
+    res.status(httpStatus.OK).send();
+  }
+);
+
 export {
   createEvent,
   getEvents,
@@ -512,4 +541,7 @@ export {
   changeEventBookingPaymentById,
   changeEventTicketStatusById,
   verifyEventTicketById,
+  getEventManagementUsers,
+  assignUserToEvent,
+  removeUserFromEvent,
 };

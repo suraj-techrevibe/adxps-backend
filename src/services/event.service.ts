@@ -824,6 +824,54 @@ async function verifyEventTicketById(id: string) {
   return eventBookingDoc;
 }
 
+async function assignUserToEvent(eventId: string, userId: string, role: string) {
+  const eventDoc = await getEventById(eventId);
+
+  if (!eventDoc) throw new ApiError(httpStatus.NOT_FOUND, "Event not found");
+
+  // Check if user is already assigned to this event
+  const existingAssignment = eventDoc.managementUsers.find(
+    (m) => m.userId.toString() === userId && m.role === role
+  );
+
+  if (existingAssignment) throw new ApiError(httpStatus.CONFLICT, "User already assigned to this role");
+
+  // Remove any existing assignment for this user in this event
+  eventDoc.managementUsers = eventDoc.managementUsers.filter(
+    (m) => m.userId.toString() !== userId
+  );
+
+  eventDoc.managementUsers.push({
+    userId: new mongoose.Types.ObjectId(userId),
+    role,
+    assignedAt: new Date(),
+  });
+
+  return await eventDoc.save();
+}
+
+async function removeUserFromEvent(eventId: string, userId: string) {
+  const eventDoc = await getEventById(eventId);
+  if (!eventDoc) throw new ApiError(httpStatus.NOT_FOUND, "Event not found");
+
+  const initialLength = eventDoc.managementUsers.length;
+  eventDoc.managementUsers = eventDoc.managementUsers.filter(
+    (m) => m.userId.toString() !== userId
+  );
+
+  if (eventDoc.managementUsers.length === initialLength) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found in event management");
+  }
+
+  return await eventDoc.save();
+}
+
+async function getEventManagementUsers(eventId: string) {
+  const eventDoc = await eventModel.findById(eventId).populate("managementUsers.userId", "name email");
+  if (!eventDoc) throw new ApiError(httpStatus.NOT_FOUND, "Event not found");
+  return eventDoc.managementUsers;
+}
+
 export {
   createEvent,
   queryEvents,
@@ -841,4 +889,7 @@ export {
   changeEventBookingPaymentById,
   changeEventTicketStatusById,
   verifyEventTicketById,
+  assignUserToEvent,
+  removeUserFromEvent,
+  getEventManagementUsers,
 };

@@ -25,6 +25,8 @@ const allRoles: Record<UserRoleEnum, string[]> = {
     UserRightEnum.MANAGE_EVENTS,
     UserRightEnum.GET_EVENT_BOOKINGS,
     UserRightEnum.MANAGE_EVENT_BOOKINGS,
+    UserRightEnum.ASSIGN_EVENT_USERS,
+    UserRightEnum.VIEW_EVENT_USERS,
 
     UserRightEnum.GET_CURRENCIES,
     UserRightEnum.MANAGE_CURRENCIES,
@@ -65,7 +67,9 @@ const allRoles: Record<UserRoleEnum, string[]> = {
     UserRightEnum.MANAGE_EVENTS,
     UserRightEnum.GET_EVENT_BOOKINGS,
     UserRightEnum.MANAGE_EVENT_BOOKINGS,
-
+    UserRightEnum.ASSIGN_EVENT_USERS,
+    UserRightEnum.VIEW_EVENT_USERS,
+    
     UserRightEnum.GET_CURRENCIES,
     UserRightEnum.MANAGE_CURRENCIES,
 
