@@ -8,7 +8,7 @@ import { filterObject } from "../utils/filterObject";
 
 const getUsers = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const filter = filterObject(req.query, ["role"]);
+    const filter = filterObject(req.query, ["role", "search"]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
     const result = await userService.queryUsers(filter, options);

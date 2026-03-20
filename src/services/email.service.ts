@@ -205,6 +205,16 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
         "utf-8"
       );
       break;
+
+    case EmailTypeEnum.AGENT_ACCOUNT_CREATION_EMAIL:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/agentAccountCreation.template.html"
+        ),
+        "utf-8"
+      );
+      break;
   }
 
   const template = Handlebars.compile(source);
@@ -716,6 +726,38 @@ async function sendConsultInquiryEmail(
   }
 }
 
+async function sendAgentAccountCreationEmail(
+  agentInfo: {
+    name: string;
+    email: string;
+    moduleId: string;
+    password: string;
+  }
+) {
+  try {
+    const from = {
+      name: "AD Express Services",
+      address: config.emails.auth.from,
+    };
+    const to = agentInfo.email;
+    const subject = "Welcome to ADXPS Agent Portal - Your Account is Ready";
+    
+    const loginUrl = `${config.clientDomains.admin}/login`;
+    
+    const html = getEmailTemplate(EmailTypeEnum.AGENT_ACCOUNT_CREATION_EMAIL, {
+      name: agentInfo.name,
+      email: agentInfo.email,
+      module: agentInfo.moduleId,
+      password: agentInfo.password,
+      loginUrl: loginUrl,
+    });
+
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
 export {
   sendTaxFilingReportEmail,
   sendTaxFilingConfirmationEmail,
@@ -737,4 +779,5 @@ export {
   sendMortgageBrokerInquiryEmail,
   sendTravelInquiryEmail,
   sendConsultInquiryEmail,
+  sendAgentAccountCreationEmail,
 };

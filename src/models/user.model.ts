@@ -6,12 +6,22 @@ import { paginate, toJSON } from "../plugins";
 import { LoyaltyTransactionSourceEnum } from "../lib/enums";
 import { loyaltyPointConfig } from "../constants/loyaltyPointConfig";
 import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
+import { UserRoleEnum } from "../lib/enums/userRole.enum";
+import { AgentStatusEnum } from "../lib/enums/agentStatus.enum";
 
 interface IUserLoyaltyPoints {
   available: number;
   expired: number;
   total: number;
 }
+
+export enum ModuleEnum {
+  EVENTS = "EVENTS",
+  TRAVEL = "TRAVEL",
+  CONSULT = "CONSULT",
+  TAXATION = "TAXATION",
+}
+
 interface IUser {
   name: string;
   email: string;
@@ -22,6 +32,12 @@ interface IUser {
   isEmailVerified: boolean;
   isPhoneVerified: boolean;
   loyaltyPoints: IUserLoyaltyPoints;
+  managedBy?: mongoose.Types.ObjectId | null;
+  agentId?: mongoose.Types.ObjectId | null;
+  moduleId?: string | null;
+  agentStatus?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 interface IUserMethods {
@@ -111,6 +127,27 @@ const userSchema = new mongoose.Schema<IUser>(
     loyaltyPoints: {
       type: userLoyaltyPointsSchema,
       default: () => ({}),
+    },
+    // Hierarchy fields for RBAC system
+    managedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    agentId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    moduleId: {
+      type: String,
+      enum: Object.values(ModuleEnum),
+      default: null,
+    },
+    agentStatus: {
+      type: String,
+      enum: Object.values(AgentStatusEnum),
+      default: AgentStatusEnum.ACTIVE,
     },
   },
   {
