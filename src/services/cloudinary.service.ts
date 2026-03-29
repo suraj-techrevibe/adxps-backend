@@ -47,4 +47,16 @@ async function uploadBase64Image(
   });
 }
 
-export { uploadFile, uploadBase64Image };
+async function deleteFile(publicId: string): Promise<any> {
+  return new Promise((resolve, reject) => {
+    cloudinary.uploader.destroy(publicId, (error, result) => {
+      if (result) {
+        resolve(result);
+      } else {
+        reject(error);
+      }
+    });
+  });
+}
+
+export { uploadFile, uploadBase64Image, deleteFile };

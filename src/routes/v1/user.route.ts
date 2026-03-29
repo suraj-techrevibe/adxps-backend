@@ -3,7 +3,7 @@ import express from "express";
 import { UserRightEnum } from "../../lib/enums";
 import { userController } from "../../controllers";
 import { userValidation } from "../../validations";
-import { authenticate, validate } from "../../middlewares";
+import { authenticate, validate, upload } from "../../middlewares";
 
 const router = express.Router();
 
@@ -16,6 +16,14 @@ router
   );
 
 router.route("/me").get(authenticate(), userController.getMyProfile);
+
+router
+  .route("/me")
+  .patch(
+    authenticate(),
+    validate(userValidation.updateMyProfile),
+    userController.updateMyProfile
+  );
 
 router
   .route("/:userId")
@@ -31,6 +39,44 @@ router
     authenticate(UserRightEnum.MANAGE_USERS),
     validate(userValidation.updateUserRoleById),
     userController.updateUserRoleById
+  );
+
+// Avatar management routes
+router
+  .route("/me/avatar")
+  .post(
+    authenticate(),
+    upload.single("avatar"),
+    userController.uploadAvatar
+  )
+  .delete(
+    authenticate(),
+    userController.deleteAvatar
+  );
+
+// Address management routes
+router
+  .route("/me/addresses")
+  .post(
+    authenticate(),
+    validate(userValidation.addAddress),
+    userController.addAddress
+  );
+
+router
+  .route("/me/addresses/:addressId")
+  .put(
+    authenticate(),
+    validate(userValidation.updateAddress),
+    userController.updateAddress
+  )
+  .delete(
+    authenticate(),
+    userController.deleteAddress
+  )
+  .patch(
+    authenticate(),
+    userController.setDefaultAddress
   );
 
 export default router;

@@ -3,6 +3,7 @@ import express from "express";
 import { validate } from "../../middlewares";
 import { authController } from "../../controllers";
 import { authValidation } from "../../validations";
+import { authenticate } from "../../middlewares/auth.middleware";
 
 const router = express.Router();
 
@@ -43,6 +44,13 @@ router.post(
 );
 
 router.post(
+  "/change-password",
+  authenticate(),
+  validate(authValidation.changePassword),
+  authController.changePassword
+);
+
+router.post(
   "/refresh-token",
   // validate(authValidation.refreshToken),
   authController.refreshToken
@@ -52,6 +60,12 @@ router.post(
   "/logout",
   // validate(authValidation.logoutUser),
   authController.logoutUser
+);
+
+router.delete(
+  "/delete-account",
+  authenticate(),
+  authController.deleteAccount
 );
 
 export default router;

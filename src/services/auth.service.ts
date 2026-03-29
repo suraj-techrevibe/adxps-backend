@@ -123,6 +123,50 @@ async function resetPassword(
   ]);
 }
 
+async function changePassword(
+  payload: authValidation.ChangePasswordRequest["body"],
+  userId: string
+) {
+  const user = await userService.getUserById(userId);
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No user found");
+  }
+
+  if (!(await user.isPasswordMatch(payload.currentPassword))) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Current password is incorrect");
+  }
+
+  if (await user.isPasswordMatch(payload.newPassword)) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "New password must be different from current password");
+  }
+
+  await userService.updateUserById(user.id, {
+    password: payload.newPassword,
+  });
+
+  await emailService.sendPasswordChangeNotification(user.email);
+
+  await tokenService.deleteTokensByUserId(TokenEnum.REFRESH, user.id);
+}
+
+async function deleteAccount(userId: string) {
+  const user = await userService.getUserById(userId);
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No user found");
+  }
+
+  await emailService.sendAccountVerifiedEmail(user.email); // Reusing template for now
+
+  // Soft delete user and invalidate all tokens
+  await Promise.all([
+    userService.deleteUserById(userId),
+    tokenService.deleteTokensByUserId(TokenEnum.REFRESH, userId),
+    tokenService.deleteTokensByUserId(TokenEnum.ACCESS, userId),
+  ]);
+}
+
 async function refreshToken(token: string) {
   const refreshTokenDoc = await tokenService.verifyToken(
     TokenEnum.REFRESH,
@@ -169,6 +213,7 @@ export {
   loginUser,
   forgotPassword,
   resetPassword,
+  changePassword,
   refreshToken,
   logoutUser,
 };

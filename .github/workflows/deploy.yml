@@ -1,0 +1,52 @@
+name: Deploy to Hostinger VPS
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install sshpass
+        run: sudo apt-get update && sudo apt-get install -y sshpass
+
+      - name: Deploy via SSH
+        run: |
+          sshpass -p "${{ secrets.SSH_PASSWORD }}" \
+          ssh -o StrictHostKeyChecking=no \
+          -p ${{ secrets.SSH_PORT }} \
+          ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} << 'EOF'
+
+            echo "🚀 Starting deployment..."
+
+            cd /root/adxps-backend
+
+            echo "📥 Pulling latest code..."
+            git pull origin main
+
+            echo "📦 Installing dependencies..."
+            npm install
+
+            echo "🏗️ Building project..."
+            npm run build
+
+            echo "🔄 Restarting PM2..."
+
+            if pm2 describe adxps-backend > /dev/null
+            then
+              pm2 restart adxps-backend
+            else
+              pm2 start npm --name "adxps-backend" -- run start:prod
+            fi
+
+            pm2 save
+
+            echo "✅ Deployment completed"
+
+          EOF

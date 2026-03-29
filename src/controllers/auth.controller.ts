@@ -3,7 +3,7 @@ import httpStatus from "http-status";
 
 import { catchAsync } from "../utils/catchAsync";
 import { cookieOptions } from "../constants/cookieOptions";
-import { authService, emailService, tokenService } from "../services";
+import { authService, emailService, tokenService, userService } from "../services";
 import { ApiError } from "../utils/apiError";
 
 const signupUser = catchAsync(
@@ -59,6 +59,16 @@ const resetPassword = catchAsync(async (req, res) => {
   });
 });
 
+const changePassword = catchAsync(async (req, res) => {
+  if (!req.user) {
+    throw new ApiError(httpStatus.UNAUTHORIZED, "User not authenticated");
+  }
+  await authService.changePassword(req.body, (req.user as any)._id.toString());
+  res.status(httpStatus.OK).send({
+    message: "Password changed successfully",
+  });
+});
+
 const refreshToken = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const token: string | undefined = req.cookies.refresh_token;
@@ -94,6 +104,19 @@ const logoutUser = catchAsync(
   }
 );
 
+const deleteAccount = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    if (!req.user) {
+      throw new ApiError(httpStatus.UNAUTHORIZED, "User not authenticated");
+    }
+
+    await userService.deleteUserById((req.user as any)._id.toString());
+    res.status(httpStatus.OK).send({
+      message: "Account deleted successfully",
+    });
+  }
+);
+
 export {
   signupUser,
   sendAccountVerificationCode,
@@ -101,6 +124,8 @@ export {
   loginUser,
   forgotPassword,
   resetPassword,
+  changePassword,
   refreshToken,
   logoutUser,
+  deleteAccount,
 };

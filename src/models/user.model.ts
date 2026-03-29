@@ -22,6 +22,19 @@ export enum ModuleEnum {
   TAXATION = "TAXATION",
 }
 
+interface IUserAddress {
+  id: string;
+  label: 'home' | 'work' | 'other';
+  name: string;
+  phone: string;
+  line1: string;
+  line2: string;
+  city: string;
+  state: string;
+  zip: string;
+  isDefault: boolean;
+}
+
 interface IUser {
   name: string;
   email: string;
@@ -31,11 +44,14 @@ interface IUser {
   avatar: string;
   isEmailVerified: boolean;
   isPhoneVerified: boolean;
+  addresses: IUserAddress[];
   loyaltyPoints: IUserLoyaltyPoints;
   managedBy?: mongoose.Types.ObjectId | null;
   agentId?: mongoose.Types.ObjectId | null;
   moduleId?: string | null;
   agentStatus?: string;
+  isDeleted?: boolean;
+  deletedAt?: Date;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -128,6 +144,61 @@ const userSchema = new mongoose.Schema<IUser>(
       type: userLoyaltyPointsSchema,
       default: () => ({}),
     },
+    addresses: {
+      type: [
+        {
+          id: {
+            type: String,
+            required: true,
+          },
+          label: {
+            type: String,
+            enum: ['home', 'work', 'other'],
+            required: true,
+          },
+          name: {
+            type: String,
+            required: true,
+            trim: true,
+          },
+          phone: {
+            type: String,
+            required: true,
+            trim: true,
+          },
+          line1: {
+            type: String,
+            required: true,
+            trim: true,
+          },
+          line2: {
+            type: String,
+            trim: true,
+            default: "",
+          },
+          city: {
+            type: String,
+            required: true,
+            trim: true,
+          },
+          state: {
+            type: String,
+            required: true,
+            trim: true,
+          },
+          zip: {
+            type: String,
+            required: true,
+            trim: true,
+          },
+          isDefault: {
+            type: Boolean,
+            default: false,
+          },
+        }
+      ],
+      default: [],
+    },
     // Hierarchy fields for RBAC system
     managedBy: {
       type: mongoose.Schema.Types.ObjectId,
@@ -148,6 +219,15 @@ const userSchema = new mongoose.Schema<IUser>(
       type: String,
       enum: Object.values(AgentStatusEnum),
       default: AgentStatusEnum.ACTIVE,
+    },
+    // Soft delete fields
+    isDeleted: {
+      type: Boolean,
+      default: false,
+    },
+    deletedAt: {
+      type: Date,
+      default: null,
     },
   },
   {

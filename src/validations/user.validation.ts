@@ -4,7 +4,6 @@ import mongoose from "mongoose";
 import { UserRoleEnum } from "../lib/enums/userRole.enum";
 import { AgentStatusEnum } from "../lib/enums/agentStatus.enum";
 import { ModuleEnum } from "../models";
-import status from "http-status";
 
 const getUsers = z.object({
   query: z.object({
@@ -144,6 +143,69 @@ const assignUserToAgent = z.object({
 
 type AssignUserToAgentRequest = z.infer<typeof assignUserToAgent>;
 
+const addAddress = z.object({
+  body: z.object({
+    label: z.enum(['home', 'work', 'other'], {
+      message: "Label must be 'home', 'work', or 'other'"
+    }),
+    name: z.string().min(2, "Name must be at least 2 characters"),
+    phone: z.string().min(10, "Phone number must be at least 10 digits"),
+    line1: z.string().min(2, "Address line 1 must be at least 2 characters"),
+    line2: z.string().optional(),
+    city: z.string().min(2, "City must be at least 2 characters"),
+    state: z.string().min(2, "State must be at least 2 characters"),
+    zip: z.string().min(3, "ZIP code must be at least 3 characters"),
+    isDefault: z.boolean().optional().default(false),
+  }),
+});
+
+type AddAddressRequest = z.infer<typeof addAddress>;
+
+const updateAddress = z.object({
+  params: z.object({
+    addressId: z.string().min(1, "Address ID is required"),
+  }),
+  body: z.object({
+    label: z.enum(['home', 'work', 'other'], {
+      message: "Label must be 'home', 'work', or 'other'"
+    }).optional(),
+    name: z.string().min(2, "Name must be at least 2 characters").optional(),
+    phone: z.string().min(10, "Phone number must be at least 10 digits").optional(),
+    line1: z.string().min(2, "Address line 1 must be at least 2 characters").optional(),
+    line2: z.string().optional(),
+    city: z.string().min(2, "City must be at least 2 characters").optional(),
+    state: z.string().min(2, "State must be at least 2 characters").optional(),
+    zip: z.string().min(3, "ZIP code must be at least 3 characters").optional(),
+    isDefault: z.boolean().optional(),
+  }),
+});
+
+type UpdateAddressRequest = z.infer<typeof updateAddress>;
+
+const updateMyProfile = z.object({
+  body: z.object({
+    name: z.string().min(2, "Name must be at least 2 characters").optional(),
+    email: z.string().email("Invalid email format").optional(),
+    phone: z.string().min(10, "Phone number must be at least 10 digits").optional(),
+    addresses: z.array(z.object({
+      id: z.string().optional(),
+      label: z.enum(['home', 'work', 'other'], {
+        message: "Label must be 'home', 'work', or 'other'"
+      }),
+      name: z.string().min(2, "Name must be at least 2 characters"),
+      phone: z.string().min(10, "Phone number must be at least 10 digits"),
+      line1: z.string().min(2, "Address line 1 must be at least 2 characters"),
+      line2: z.string().optional(),
+      city: z.string().min(2, "City must be at least 2 characters"),
+      state: z.string().min(2, "State must be at least 2 characters"),
+      zip: z.string().min(3, "ZIP code must be at least 3 characters"),
+      isDefault: z.boolean().optional().default(false),
+    })).optional(),
+  }),
+});
+
+type UpdateMyProfileRequest = z.infer<typeof updateMyProfile>;
+
 export {
   getUsers,
   type GetUsersRequest,
@@ -157,4 +219,10 @@ export {
   type UpdateAgentStatusRequest,
   assignUserToAgent,
   type AssignUserToAgentRequest,
+  addAddress,
+  type AddAddressRequest,
+  updateAddress,
+  type UpdateAddressRequest,
+  updateMyProfile,
+  type UpdateMyProfileRequest,
 };

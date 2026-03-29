@@ -5,6 +5,7 @@ import { userService } from "../services";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
+import { HydratedUser } from "../models";
 
 const getUsers = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -19,6 +20,17 @@ const getUsers = catchAsync(
 const getMyProfile = catchAsync(
   (req: express.Request, res: express.Response) => {
     res.status(httpStatus.OK).send(req.user);
+  }
+);
+
+const updateMyProfile = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    if (!req.user) {
+      throw new ApiError(httpStatus.UNAUTHORIZED, "User not authenticated");
+    }
+
+    const user = await userService.updateUserById((req.user as HydratedUser)._id.toString(), req.body);
+    res.status(httpStatus.OK).send({ message: "Profile updated successfully", user });
   }
 );
 
@@ -46,4 +58,88 @@ const updateUserRoleById = catchAsync(
   }
 );
 
-export { getUsers, getMyProfile, getUserById, updateUserRoleById };
+// Avatar management controllers
+const uploadAvatar = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    if (!req.file) {
+      throw new ApiError(httpStatus.BAD_REQUEST, "No file uploaded");
+    }
+
+    if (!req.user) {
+      throw new ApiError(httpStatus.UNAUTHORIZED, "User not authenticated");
+    }
+
+    const user = await userService.uploadAvatar((req.user as HydratedUser)._id.toString(), req.file);
+    res.status(httpStatus.OK).send({ message: "Avatar uploaded successfully", user });
+  }
+);
+
+const deleteAvatar = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    if (!req.user) {
+      throw new ApiError(httpStatus.UNAUTHORIZED, "User not authenticated");
+    }
+
+    const user = await userService.deleteAvatar((req.user as HydratedUser)._id.toString());
+    res.status(httpStatus.OK).send({ message: "Avatar deleted successfully", user });
+  }
+);
+
+// Address management controllers
+const addAddress = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    if (!req.user) {
+      throw new ApiError(httpStatus.UNAUTHORIZED, "User not authenticated");
+    }
+
+    const user = await userService.addAddress((req.user as HydratedUser)._id.toString(), req.body);
+    res.status(httpStatus.OK).send({ message: "Address added successfully", user });
+  }
+);
+
+const updateAddress = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    if (!req.user) {
+      throw new ApiError(httpStatus.UNAUTHORIZED, "User not authenticated");
+    }
+
+    const user = await userService.updateAddress((req.user as HydratedUser)._id.toString(), req.params.addressId as string, req.body);
+    res.status(httpStatus.OK).send({ message: "Address updated successfully", user });
+  }
+);
+
+const deleteAddress = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    if (!req.user) {
+      throw new ApiError(httpStatus.UNAUTHORIZED, "User not authenticated");
+    }
+
+    const user = await userService.deleteAddress((req.user as HydratedUser)._id.toString(), req.params.addressId as string);
+    res.status(httpStatus.OK).send({ message: "Address deleted successfully", user });
+  }
+);
+
+const setDefaultAddress = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    if (!req.user) {
+      throw new ApiError(httpStatus.UNAUTHORIZED, "User not authenticated");
+    }
+
+    const user = await userService.setDefaultAddress((req.user as HydratedUser)._id.toString(), req.params.addressId as string);
+    res.status(httpStatus.OK).send({ message: "Default address updated successfully", user });
+  }
+);
+
+export {
+  getUsers,
+  getMyProfile,
+  updateMyProfile,
+  getUserById,
+  updateUserRoleById,
+  uploadAvatar,
+  deleteAvatar,
+  addAddress,
+  updateAddress,
+  deleteAddress,
+  setDefaultAddress
+};

@@ -215,6 +215,16 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
         "utf-8"
       );
       break;
+
+    case EmailTypeEnum.PASSWORD_CHANGE_NOTIFICATION_EMAIL:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/passwordChangeNotification.template.html"
+        ),
+        "utf-8"
+      );
+      break;
   }
 
   const template = Handlebars.compile(source);
@@ -758,6 +768,20 @@ async function sendAgentAccountCreationEmail(
   }
 }
 
+async function sendPasswordChangeNotification(to: string) {
+  try {
+    const from = {
+      name: "AD Express Services",
+      address: config.emails.auth.from,
+    };
+    const subject = "Password Changed Successfully";
+    const html = getEmailTemplate(EmailTypeEnum.PASSWORD_CHANGE_NOTIFICATION_EMAIL);
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
 export {
   sendTaxFilingReportEmail,
   sendTaxFilingConfirmationEmail,
@@ -780,4 +804,5 @@ export {
   sendTravelInquiryEmail,
   sendConsultInquiryEmail,
   sendAgentAccountCreationEmail,
+  sendPasswordChangeNotification,
 };

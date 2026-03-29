@@ -153,6 +153,19 @@ const resetPassword = z.object({
 
 type ResetPasswordRequest = z.infer<typeof resetPassword>;
 
+const changePassword = z.object({
+  body: z.object({
+    currentPassword: z
+      .string({
+        required_error: "Current password is required",
+        invalid_type_error: "Current password must be string",
+      }),
+    newPassword: passwordSchema,
+  }),
+});
+
+type ChangePasswordRequest = z.infer<typeof changePassword>;
+
 // const refreshToken = z.object({
 //   body: z.object({
 //     refreshToken: z.string({
@@ -186,6 +199,8 @@ export {
   type ForgotPasswordRequest,
   resetPassword,
   type ResetPasswordRequest,
+  changePassword,
+  type ChangePasswordRequest,
   // refreshToken,
   // type RefreshTokenRequest,
   // logoutUser,
