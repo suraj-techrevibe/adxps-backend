@@ -38,11 +38,11 @@ jobs:
 
             echo "🔄 Restarting PM2..."
 
-            if pm2 describe adxps-backend > /dev/null
+            if pm2 describe adxps-api > /dev/null
             then
-              pm2 restart adxps-backend
+              pm2 restart adxps-api
             else
-              pm2 start npm --name "adxps-backend" -- run start:prod
+              pm2 start npm --name "adxps-api" -- run start:prod
             fi
 
             pm2 save
