@@ -53,6 +53,7 @@ interface IEvent {
   description: string;
   categories: EventCategoryEnum[];
   cover: string;
+  images: string[];
   venue: IEventVenue;
   schedule: IEventSchedule;
   isFree: boolean;
@@ -186,6 +187,10 @@ const eventSchema = new mongoose.Schema<IEvent>(
     cover: {
       type: String,
       required: true,
+    },
+    images: {
+      type: [String],
+      default: [],
     },
     venue: {
       type: {
