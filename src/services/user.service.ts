@@ -53,6 +53,17 @@ async function queryUsers(
     delete filter.search;
   }
 
+  if (filter.emailVerified !== undefined) {
+    filter.isEmailVerified = filter.emailVerified;
+    delete filter.emailVerified;
+  }
+
+  if (filter.role) {
+    if (Array.isArray(filter.role)) {
+      filter.role = { $in: filter.role };
+    }
+  }
+
   filter.isDeleted = { $ne: true };
 
   const users = await userModel.paginate(filter, options);

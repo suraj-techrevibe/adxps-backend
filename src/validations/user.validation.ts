@@ -17,6 +17,7 @@ const getUsers = z.object({
         message: "Page must be number",
       })
       .optional(),
+    search: z.string().optional(),
     role: z
       .union([
         z.nativeEnum(UserRoleEnum, {
@@ -27,6 +28,12 @@ const getUsers = z.object({
             message: "Role is invalid",
           })
         ),
+      ])
+      .optional(),
+    emailVerified: z
+      .union([
+        z.literal("true").transform(() => true),
+        z.literal("false").transform(() => false),
       ])
       .optional(),
     sortBy: z.string().optional(),
