@@ -52,6 +52,15 @@ const createEvent = z.object({
         .url({
           message: "Cover must be url",
         }),
+      images: z
+        .array(
+          z
+            .string({ invalid_type_error: "Image must be string" })
+            .trim()
+            .url({ message: "Image must be url" }),
+          { invalid_type_error: "Images must be array" }
+        )
+        .optional(),
       venue: z.object(
         {
           name: z
@@ -567,6 +576,15 @@ const updateEventById = z.object({
           message: "Cover must be url",
         })
         .optional(),
+      images: z
+        .array(
+          z
+            .string({ invalid_type_error: "Image must be string" })
+            .trim()
+            .url({ message: "Image must be url" }),
+          { invalid_type_error: "Images must be array" }
+        )
+        .optional(),
       venue: z
         .object(
           {
@@ -1004,6 +1022,17 @@ const getPublicEvents = z.object({
       })
       .transform((val) => val === "true")
       .optional(),
+    status: z.enum(["upcoming", "past"]).optional(),
+    month: z
+      .string()
+      .optional()
+      .transform((val) => {
+        if (val === "") {
+          const now = new Date();
+          return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+        }
+        return val;
+      }),
   }),
 });
 

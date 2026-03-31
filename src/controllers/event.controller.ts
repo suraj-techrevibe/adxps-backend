@@ -129,6 +129,8 @@ const getPublicEvents = catchAsync(
       "category",
       "date",
       "isFeatured",
+      "status",
+      "month",
     ]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
@@ -175,6 +177,35 @@ const getPublicEvents = catchAsync(
         },
       });
     }
+
+    if (filters.status === "upcoming") {
+      andQueries.push({
+        "schedule.occurrences.0.start": { $gte: new Date() },
+      });
+    }
+
+    if (filters.status === "past") {
+      andQueries.push({
+        "schedule.occurrences.0.start": { $lt: new Date() },
+      });
+    }
+
+    if (filters.month) {
+      const [year, month] = String(filters.month).split("-").map(Number);
+
+      const startDate = new Date(year, month - 1, 1);
+      const endDate = new Date(year, month, 0, 23, 59, 59, 999);
+
+      andQueries.push({
+        "schedule.occurrences": {
+          $elemMatch: {
+            start: { $lte: endDate },
+            end: { $gte: startDate },
+          },
+        },
+      });
+    }
+
 
     if (typeof filters.isFeatured === "boolean") {
       andQueries.push({ isFeatured: filters.isFeatured });

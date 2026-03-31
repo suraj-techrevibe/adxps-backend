@@ -28,4 +28,6 @@ const upload = multer({
   fileFilter,
 });
 
-export { upload };
+const uploadImages = upload.array("files", 4);
+
+export { upload, uploadImages };

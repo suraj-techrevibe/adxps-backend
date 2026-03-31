@@ -11,4 +11,12 @@ const uploadSingleAsset = catchAsync(
   }
 );
 
-export { uploadSingleAsset };
+const uploadMultipleAssets = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const files = req.files as Express.Multer.File[] | undefined;
+    const assets = await assetService.uploadMultipleAssets(files);
+    res.status(httpStatus.CREATED).send(assets);
+  }
+);
+
+export { uploadSingleAsset, uploadMultipleAssets };
