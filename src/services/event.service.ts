@@ -7,6 +7,7 @@ import { customAlphabet, nanoid } from "nanoid";
 
 import {
   eventBookingModel,
+  eventGalleryImageModel,
   eventModel,
   HydratedEvent,
   HydratedEventBooking,
@@ -151,7 +152,17 @@ async function featureEventById(
   id: string,
   payload: eventValidation.FeatureEventByIdRequest["body"]
 ) {
-  return await eventModel.findByIdAndUpdate(id, payload, {
+  const updatePayload: Record<string, boolean> = {};
+
+  if (payload.isFeatured !== undefined) {
+    updatePayload.isFeatured = payload.isFeatured;
+  }
+
+  if (payload.isEOM !== undefined) {
+    updatePayload.isEOM = payload.isEOM;
+  }
+
+  return await eventModel.findByIdAndUpdate(id, updatePayload, {
     new: true,
   });
 }
@@ -872,6 +883,168 @@ async function getEventManagementUsers(eventId: string) {
   return eventDoc.managementUsers;
 }
 
+// Event Gallery Image CRUD
+
+/**
+ * Inserts an image into the gallery at the requested rank position.
+ * If rank is omitted the image is appended at the end.
+ * Any existing images whose rank is >= the target rank are shifted up by 1,
+ * so the final order always stays contiguous and 1-based.
+ */
+async function addEventGalleryImage(
+  payload: eventValidation.AddEventGalleryImageRequest["body"]
+) {
+  const existingCount = await eventGalleryImageModel.countDocuments({});
+
+  let targetRank: number;
+
+  if (payload.rank !== undefined) {
+    // Clamp to valid insertion range [1, existingCount+1]
+    targetRank = Math.max(1, Math.min(payload.rank, existingCount + 1));
+    // Push every image at targetRank and beyond one slot down
+    await eventGalleryImageModel.updateMany(
+      { rank: { $gte: targetRank } },
+      { $inc: { rank: 1 } }
+    );
+  } else {
+    targetRank = existingCount + 1;
+  }
+
+  return await eventGalleryImageModel.create({
+    url: payload.url,
+    rank: targetRank,
+    isActive: payload.isActive ?? true,
+  });
+}
+
+async function queryEventGalleryImages(
+  filter: Record<string, any> = {},
+  options: Record<string, any> = {}
+) {
+  return await eventGalleryImageModel.paginate(filter, options);
+}
+
+async function getPublicEventGalleryImages() {
+  return await eventGalleryImageModel
+    .find({ isActive: true })
+    .select("-eventId -caption")
+    .sort({ rank: 1, createdAt: 1 });
+}
+
+/**
+ * Updates non-positional fields (url, caption, isActive) only.
+ * Use reorderEventGalleryImageById to change an image's rank.
+ */
+async function updateEventGalleryImageById(
+  imageId: string,
+  payload: eventValidation.UpdateEventGalleryImageByIdRequest["body"]
+) {
+  const imageDoc = await eventGalleryImageModel.findById(imageId);
+
+  if (!imageDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Gallery image not found");
+  }
+
+  const setFields: Record<string, any> = {};
+  if (payload.url !== undefined) setFields.url = payload.url;
+  if (payload.isActive !== undefined) setFields.isActive = payload.isActive;
+
+  await eventGalleryImageModel.findByIdAndUpdate(
+    imageId,
+    { $set: setFields, $unset: { eventId: "", caption: "" } },
+    { new: true }
+  );
+
+  // Re-rank after visibility change
+  if (payload.isActive === false) {
+    // Compact active images to contiguous ranks 1..n
+    const activeImages = await eventGalleryImageModel
+      .find({ isActive: true })
+      .sort({ rank: 1 });
+    for (let i = 0; i < activeImages.length; i++) {
+      if (activeImages[i].rank !== i + 1) {
+        await eventGalleryImageModel.findByIdAndUpdate(activeImages[i]._id, {
+          rank: i + 1,
+        });
+      }
+    }
+  } else if (payload.isActive === true) {
+    // Append the newly visible image at the end of active images
+    const activeCount = await eventGalleryImageModel.countDocuments({
+      isActive: true,
+    });
+    await eventGalleryImageModel.findByIdAndUpdate(imageId, {
+      rank: activeCount,
+    });
+  }
+
+  return await eventGalleryImageModel.findById(imageId);
+}
+
+/**
+ * Moves an image to newRank, shifting the images between the old and new
+ * positions in the appropriate direction to keep ranks contiguous.
+ *
+ * Moving up   (newRank < currentRank): images in [newRank, currentRank-1] shift +1
+ * Moving down (newRank > currentRank): images in [currentRank+1, newRank]  shift -1
+ */
+async function reorderEventGalleryImageById(imageId: string, newRank: number) {
+  const imageDoc = await eventGalleryImageModel.findById(imageId);
+
+  if (!imageDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Gallery image not found");
+  }
+
+  const currentRank = imageDoc.rank;
+  const totalImages = await eventGalleryImageModel.countDocuments({});
+  const clampedRank = Math.max(1, Math.min(newRank, totalImages));
+
+  if (clampedRank === currentRank) {
+    return imageDoc;
+  }
+
+  if (clampedRank < currentRank) {
+    // Moving up: shift the images between [clampedRank, currentRank-1] down by 1
+    await eventGalleryImageModel.updateMany(
+      { rank: { $gte: clampedRank, $lt: currentRank } },
+      { $inc: { rank: 1 } }
+    );
+  } else {
+    // Moving down: shift the images between [currentRank+1, clampedRank] up by 1
+    await eventGalleryImageModel.updateMany(
+      { rank: { $gt: currentRank, $lte: clampedRank } },
+      { $inc: { rank: -1 } }
+    );
+  }
+
+  return await eventGalleryImageModel.findByIdAndUpdate(
+    imageId,
+    { rank: clampedRank },
+    { new: true }
+  );
+}
+
+/**
+ * Deletes an image and closes the rank gap so remaining images stay
+ * in a contiguous 1-based sequence.
+ */
+async function deleteEventGalleryImageById(imageId: string) {
+  const imageDoc = await eventGalleryImageModel.findById(imageId);
+
+  if (!imageDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Gallery image not found");
+  }
+
+  const deletedRank = imageDoc.rank;
+  await eventGalleryImageModel.findByIdAndDelete(imageId);
+
+  // Shift all images ranked after the deleted one down by 1 to close the gap
+  await eventGalleryImageModel.updateMany(
+    { rank: { $gt: deletedRank } },
+    { $inc: { rank: -1 } }
+  );
+}
+
 export {
   createEvent,
   queryEvents,
@@ -892,4 +1065,10 @@ export {
   assignUserToEvent,
   removeUserFromEvent,
   getEventManagementUsers,
+  addEventGalleryImage,
+  queryEventGalleryImages,
+  getPublicEventGalleryImages,
+  updateEventGalleryImageById,
+  reorderEventGalleryImageById,
+  deleteEventGalleryImageById,
 };

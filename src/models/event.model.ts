@@ -69,6 +69,7 @@ interface IEvent {
   redirectLink: string | null;
   hightlightText: string | null;
   isFeatured: boolean;
+  isEOM: boolean;
   status: EventStatusEnum;
   managementUsers: Array<{
     userId: mongoose.Types.ObjectId;
@@ -325,6 +326,10 @@ const eventSchema = new mongoose.Schema<IEvent>(
       default: null,
     },
     isFeatured: {
+      type: Boolean,
+      default: false,
+    },
+    isEOM: {
       type: Boolean,
       default: false,
     },
