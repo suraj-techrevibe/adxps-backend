@@ -1547,6 +1547,74 @@ const deleteEventGalleryImageById = z.object({
 
 type DeleteEventGalleryImageByIdRequest = z.infer<typeof deleteEventGalleryImageById>;
 
+const CreateContactMessageSchema = z.object({
+  body: z.object({
+    firstName: z
+      .string({
+        required_error: "First name is required",
+        invalid_type_error: "First name must be string",
+      })
+      .trim()
+      .nonempty({
+        message: "First name must not be empty",
+      }),
+    lastName: z
+      .string({
+        required_error: "Last name is required",
+        invalid_type_error: "Last name must be string",
+      })
+      .trim()
+      .nonempty({
+        message: "Last name must not be empty",
+      }),
+    email: z
+      .string({
+        required_error: "Email is required",
+        invalid_type_error: "Email must be string",
+      })
+      .trim()
+      .email({
+        message: "Email is invalid",
+      }),
+    phone: z
+      .string({
+        required_error: "Phone number is required",
+        invalid_type_error: "Phone number must be string",
+      })
+      .trim()
+      .nonempty({
+        message: "Phone number must not be empty",
+      }),
+    message: z
+      .string({
+        required_error: "Message is required",
+        invalid_type_error: "Message must be string",
+      })
+      .trim()
+      .min(10, {
+        message: "Message must be at least 10 characters long",
+      }),
+    helpType: z
+      .string({
+        invalid_type_error: "Help type must be string",
+      })
+      .trim().optional(),
+  }),
+});
+
+type CreateContactMessageRequest = z.infer<typeof CreateContactMessageSchema>;
+
+const getContactMessages = z.object({
+  query: z.object({
+    limit: z.coerce.number({ message: "Limit must be number" }).optional(),
+    page: z.coerce.number({ message: "Page must be number" }).optional(),
+    sortBy: z.string().optional(),
+    keywords: z.string().optional(),
+  }),
+});
+
+type GetContactMessagesRequest = z.infer<typeof getContactMessages>;
+
 export {
   createEvent,
   type CreateEventRequest,
@@ -1598,4 +1666,8 @@ export {
   type ReorderEventGalleryImageByIdRequest,
   deleteEventGalleryImageById,
   type DeleteEventGalleryImageByIdRequest,
+  CreateContactMessageSchema,
+  type CreateContactMessageRequest,
+  getContactMessages,
+  type GetContactMessagesRequest,
 };

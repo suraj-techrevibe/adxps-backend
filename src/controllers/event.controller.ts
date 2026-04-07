@@ -634,6 +634,46 @@ const deleteEventGalleryImageById = catchAsync(
   }
 );
 
+const createContactMessage = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const contactMessage = await eventService.createContactMessage(req.body);
+
+    await Promise.allSettled([
+      emailService.sendEventContactMessageConfirmationEmail(contactMessage),
+      emailService.sendEventContactMessageAdminNotificationEmail(contactMessage),
+    ]);
+
+    res.status(httpStatus.CREATED).send(contactMessage);
+  }
+);
+
+const getContactMessages = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const filters = filterObject(req.query, ["keywords"]);
+    const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+
+    const andQueries: any[] = [];
+
+    if (filters.keywords) {
+      andQueries.push({
+        $or: [
+          { firstName: { $regex: filters.keywords, $options: "i" } },
+          { lastName: { $regex: filters.keywords, $options: "i" } },
+          { email: { $regex: filters.keywords, $options: "i" } },
+          { phone: { $regex: filters.keywords, $options: "i" } },
+          { referenceNumber: { $regex: filters.keywords, $options: "i" } },
+        ],
+      });
+    }
+
+    const filterQueries =
+      andQueries.length > 0 ? (andQueries.length > 1 ? { $and: andQueries } : andQueries[0]) : {};
+
+    const result = await eventService.getContactMessages(filterQueries, options);
+    res.status(httpStatus.OK).send(result);
+  }
+);
+
 export {
   createEvent,
   getEvents,
@@ -660,4 +700,6 @@ export {
   updateEventGalleryImageById,
   reorderEventGalleryImageById,
   deleteEventGalleryImageById,
+  createContactMessage,
+  getContactMessages,
 };
