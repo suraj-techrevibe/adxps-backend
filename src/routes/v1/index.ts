@@ -13,6 +13,7 @@ import eventRoute from "./event.route";
 import testimonialRoute from "./testimonial.route";
 import careerRoute from "./career.route";
 import loyaltyRoute from "./loyalty.route";
+import referralRoute from "./referral.route";
 import voucherRoute from "./voucher.route";
 import analyticsRoute from "./analytics.route";
 import agentRoute from "./agent.route";
@@ -71,6 +72,10 @@ const routes = [
   {
     path: "/loyalty",
     route: loyaltyRoute,
+  },
+  {
+    path: "/referrals",
+    route: referralRoute,
   },
   {
     path: "/vouchers",

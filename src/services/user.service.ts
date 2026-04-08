@@ -1,4 +1,7 @@
+import mongoose from "mongoose";
 import httpStatus from "http-status";
+import { customAlphabet } from "nanoid";
+import slugify from "slugify";
 
 import { userModel } from "../models";
 import { ApiError } from "../utils/apiError";
@@ -7,8 +10,41 @@ import { UpdateUserPayload } from "../lib/types";
 import { UserRoleEnum } from "../lib/enums/userRole.enum";
 import { AgentStatusEnum } from "../lib/enums/agentStatus.enum";
 import { uploadFile, deleteFile } from "./cloudinary.service";
+import { cloudinary } from "../utils/cloudinary";
 
-async function createUser(payload: authValidation.SignupUserRequest["body"]) {
+const referralCodeSuffixGenerator = customAlphabet(
+  "ABCDEFGHJKLMNPQRSTUVWXYZ23456789",
+  4
+);
+
+function buildReferralCodePrefix(name: string) {
+  const normalizedName = slugify(name, {
+    lower: false,
+    strict: true,
+    trim: true,
+  })
+    .replace(/[^A-Z0-9]/g, "")
+    .toUpperCase();
+
+  return normalizedName.slice(0, 6) || "USER";
+}
+
+async function generateUniqueReferralCode(name: string) {
+  const prefix = buildReferralCodePrefix(name);
+  let referralCode = `${prefix}-${referralCodeSuffixGenerator()}`;
+
+  while (await userModel.exists({ referralCode })) {
+    referralCode = `${prefix}-${referralCodeSuffixGenerator()}`;
+  }
+
+  return referralCode;
+}
+
+async function createUser(
+  payload: authValidation.SignupUserRequest["body"] & {
+    referredBy?: mongoose.Types.ObjectId | string | null;
+  }
+) {
   if (await userModel.isEmailTaken(payload.email)) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Email already taken");
   }
@@ -17,26 +53,63 @@ async function createUser(payload: authValidation.SignupUserRequest["body"]) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Phone already taken");
   }
 
-  return await userModel.create(payload);
+  return await userModel.create({
+    email: payload.email,
+    phone: payload.phone,
+    name: payload.name,
+    password: payload.password,
+    referralCode: await generateUniqueReferralCode(payload.name),
+    referredBy: payload.referredBy ?? null,
+  });
 }
 
 async function getUserByEmail(email: string) {
   return await userModel.findOne({ email });
 }
 
+async function getUserByReferralCode(referralCode: string) {
+  return await userModel.findOne({
+    referralCode: referralCode.trim().toUpperCase(),
+    isDeleted: { $ne: true },
+  });
+}
+
 async function getUserById(id: string) {
   return await userModel.findById(id);
 }
 
-async function updateUserById(id: string, payload: UpdateUserPayload) {
+async function updateUserById(
+  id: string,
+  payload: UpdateUserPayload,
+  mongoClientSession?: mongoose.mongo.ClientSession
+) {
   const user = await getUserById(id);
   if (!user) {
     throw new ApiError(httpStatus.NOT_FOUND, "User not found");
   }
 
   Object.assign(user, payload);
-  await user.save();
+  if (mongoClientSession) {
+    await user.save({ session: mongoClientSession });
+  } else {
+    await user.save();
+  }
   return user;
+}
+
+async function ensureUserReferralCode(userId: string) {
+  const user = await getUserById(userId);
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+  }
+
+  if (user.referralCode) {
+    return user.referralCode;
+  }
+
+  user.referralCode = await generateUniqueReferralCode(user.name);
+  await user.save();
+  return user.referralCode;
 }
 
 async function queryUsers(
@@ -110,12 +183,15 @@ async function createAgent(
     throw new ApiError(httpStatus.BAD_REQUEST, "Phone already taken");
   }
 
+  const { referralCode: _ignoredReferralCode, ...agentPayload } = payload;
+
   const agentData = {
-    ...payload,
+    ...agentPayload,
     role: agentRole,
     managedBy: adminId,
     moduleId: moduleId,
     agentStatus: AgentStatusEnum.ACTIVE,
+    referralCode: await generateUniqueReferralCode(payload.name),
   };
 
   return await userModel.create(agentData);
@@ -265,7 +341,6 @@ async function uploadAvatar(userId: string, file: Express.Multer.File) {
       if (publicId) {
         try {
           await new Promise((resolve, reject) => {
-            const cloudinary = require('../utils/cloudinary').cloudinary;
             cloudinary.uploader.destroy(publicId, (error: any, result: any) => {
               if (error) reject(error);
               else resolve(result);
@@ -331,7 +406,6 @@ async function deleteAvatar(userId: string) {
     const publicId = user.avatar.split('/').pop()?.split('.')[0];
     if (publicId) {
       await new Promise((resolve, reject) => {
-        const cloudinary = require('../utils/cloudinary').cloudinary;
         cloudinary.uploader.destroy(publicId, (error: any, result: any) => {
           if (error) reject(error);
           else resolve(result);
@@ -481,8 +555,10 @@ async function deleteUserById(userId: string) {
 export {
   createUser,
   getUserByEmail,
+  getUserByReferralCode,
   getUserById,
   updateUserById,
+  ensureUserReferralCode,
   queryUsers,
   createAgent,
   getAgentsByAdmin,

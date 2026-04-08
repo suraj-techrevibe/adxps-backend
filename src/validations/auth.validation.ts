@@ -52,6 +52,13 @@ const signupUser = z.object({
       .min(2, {
         message: "Name must be at least 2 characters",
       }),
+    referralCode: z
+      .string({
+        invalid_type_error: "Referral code must be string",
+      })
+      .trim()
+      .transform((value) => value.toUpperCase())
+      .optional(),
     password: passwordSchema,
   }),
 });
@@ -93,6 +100,13 @@ const verifyAccount = z.object({
       .length(6, {
         message: "OTP code must be 6 characters long",
       }),
+    referralCode: z
+      .string({
+        invalid_type_error: "Referral code must be string",
+      })
+      .trim()
+      .transform((value) => value.toUpperCase())
+      .optional(),
   }),
 });
 
