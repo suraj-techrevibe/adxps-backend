@@ -168,6 +168,16 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
       );
       break;
 
+    case EmailTypeEnum.EVENT_CONTACT_MESSAGE_CONFIRMATION:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/eventContactMessageConfirmation.template.html"
+        ),
+        "utf-8"
+      );
+      break;
+
     case EmailTypeEnum.ACCOUNT_VERIFICATION_EMAIL:
       source = readFileSync(
         path.join(__dirname, "../templates/accountVerification.template.html"),
@@ -782,6 +792,59 @@ async function sendPasswordChangeNotification(to: string) {
   }
 }
 
+async function sendEventContactMessageConfirmationEmail(contactMessage: any) {
+  try {
+    const from = {
+      name: "ADXPS Events",
+      address: config.emails.event.from,
+    };
+    const to = contactMessage.email;
+    const subject = `Thank you for your event inquiry - Reference #${contactMessage.referenceNumber}`;
+
+    const html = getEmailTemplate(
+      EmailTypeEnum.EVENT_CONTACT_MESSAGE_CONFIRMATION,
+      {
+        firstName: contactMessage.firstName,
+        email: contactMessage.email,
+        phone: contactMessage.phone,
+        helpType: contactMessage.helpType || 'Event Inquiry',
+        referenceNumber: contactMessage.referenceNumber,
+      }
+    );
+
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error('Failed to send event contact message confirmation email', error);
+  }
+}
+
+async function sendEventContactMessageAdminNotificationEmail(contactMessage: any) {
+  try {
+    const from = {
+      name: "ADXPS Support",
+      address: config.emails.inquiry.from,
+    };
+    const to = config.emails.inquiry.to;
+    const subject = `Event Contact - ${contactMessage.firstName} ${contactMessage.lastName}`;
+
+    const html = getEmailTemplate(
+      EmailTypeEnum.GENERAL_INQUIRY_EMAIL,
+      {
+        firstName: contactMessage.firstName,
+        lastName: contactMessage.lastName,
+        email: contactMessage.email,
+        phone: contactMessage.phone,
+        purpose: contactMessage.helpType || 'Event Inquiry',
+        notes: contactMessage.message,
+      }
+    );
+
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error('Failed to send event contact message admin notification email', error);
+  }
+}
+
 export {
   sendTaxFilingReportEmail,
   sendTaxFilingConfirmationEmail,
@@ -799,6 +862,8 @@ export {
   sendAccountVerifiedEmail,
   sendResetPasswordEmail,
   sendEventBookingConfirmationEmail,
+  sendEventContactMessageConfirmationEmail,
+  sendEventContactMessageAdminNotificationEmail,
   sendGeneralInquiryEmail,
   sendMortgageBrokerInquiryEmail,
   sendTravelInquiryEmail,

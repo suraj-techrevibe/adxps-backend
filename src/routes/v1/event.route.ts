@@ -195,4 +195,16 @@ router
     eventController.removeUserFromEvent
   );
 
+router
+  .route("/contact-messages")
+  .post(
+    validate(eventValidation.CreateContactMessageSchema),
+    eventController.createContactMessage
+  )
+  .get(
+    authenticate(UserRightEnum.GET_EVENT_BOOKINGS),
+    validate(eventValidation.getContactMessages),
+    eventController.getContactMessages
+  );
+
 export default router;

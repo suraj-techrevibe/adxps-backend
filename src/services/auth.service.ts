@@ -2,7 +2,6 @@ import httpStatus from "http-status";
 
 import {
   LoyaltyTransactionSourceEnum,
-  LoyaltyTransactionTypeEnum,
   OtpEnum,
   TokenEnum,
 } from "../lib/enums";
@@ -16,11 +15,27 @@ import * as emailService from "./email.service";
 import * as loyaltyService from "./loyalty.service";
 
 async function signupUser(payload: authValidation.SignupUserRequest["body"]) {
-  const user = await userService.createUser(payload);
+  const { referralCode, ...signupPayload } = payload;
 
-  await loyaltyService.createLoyaltyTransactions(
+  let referredBy: string | null = null;
+
+  if (referralCode) {
+    const referrer = await userService.getUserByReferralCode(referralCode);
+
+    if (!referrer) {
+      throw new ApiError(httpStatus.BAD_REQUEST, "Invalid referral code");
+    }
+
+    referredBy = referrer.id;
+  }
+
+  const user = await userService.createUser({
+    ...signupPayload,
+    referredBy,
+  });
+
+  await loyaltyService.earnLoyaltyPoints(
     user.id,
-    LoyaltyTransactionTypeEnum.EARN,
     LoyaltyTransactionSourceEnum.SIGNUP,
     user.id
   );
@@ -65,8 +80,36 @@ async function verifyAccount(
 
   await otpService.verifyOtp(OtpEnum.VERIFY_ACCOUNT, payload.code, user.id);
 
+  await userService.updateUserById(user.id, { isEmailVerified: true });
+
+  // Resolve referrer: use stored referredBy, or fall back to referralCode passed at verification
+  let referrerId: string | null = user.referredBy
+    ? user.referredBy.toString()
+    : null;
+
+  if (!referrerId && payload.referralCode) {
+    const referrer = await userService.getUserByReferralCode(
+      payload.referralCode
+    );
+    if (referrer && referrer.id !== user.id) {
+      referrerId = referrer.id;
+      await userService.updateUserById(user.id, { referredBy: referrerId });
+    }
+  }
+
+  if (referrerId) {
+    const referrer = await userService.getUserById(referrerId);
+
+    if (referrer && !referrer.isDeleted) {
+      await loyaltyService.earnLoyaltyPoints(
+        referrer.id,
+        LoyaltyTransactionSourceEnum.REFERAL,
+        user.id
+      );
+    }
+  }
+
   await Promise.all([
-    userService.updateUserById(user.id, { isEmailVerified: true }),
     otpService.deleteOtpsByUserId(OtpEnum.VERIFY_ACCOUNT, user.id),
     emailService.sendAccountVerifiedEmail(user.email),
   ]);

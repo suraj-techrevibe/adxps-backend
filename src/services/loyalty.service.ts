@@ -16,7 +16,9 @@ async function queryLoyaltyTransactions(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
 ) {
-  const skip = (options.page - 1) * options.limit;
+  const page = options.page ?? 1;
+  const limit = options.limit ?? 10;
+  const skip = (page - 1) * limit;
 
   const pipeline: any[] = [
     {
@@ -65,7 +67,7 @@ async function queryLoyaltyTransactions(
         data: [
           { $sort: { createdAt: -1 } },
           { $skip: skip },
-          { $limit: options.limit },
+          { $limit: limit },
         ],
         totalDocs: [{ $count: "count" }],
       },
@@ -73,13 +75,13 @@ async function queryLoyaltyTransactions(
     {
       $addFields: {
         totalDocs: { $ifNull: [{ $arrayElemAt: ["$totalDocs.count", 0] }, 0] },
-        page: options.page,
-        limit: options.limit,
+        page: page,
+        limit: limit,
         totalPages: {
           $ceil: {
             $divide: [
               { $ifNull: [{ $arrayElemAt: ["$totalDocs.count", 0] }, 0] },
-              options.limit,
+              limit,
             ],
           },
         },
@@ -91,8 +93,8 @@ async function queryLoyaltyTransactions(
 
   return {
     results: result?.data ?? [],
-    page: options.page,
-    limit: options.limit,
+    page,
+    limit,
     totalResults: result?.totalDocs ?? 0,
     totalPages: result?.totalPages ?? 0,
   };
@@ -120,7 +122,7 @@ async function earnLoyaltyPoints(
   userId: string,
   source: LoyaltyTransactionSourceEnum,
   referenceId: string,
-  mongoClientSession: mongoose.mongo.ClientSession
+  mongoClientSession?: mongoose.mongo.ClientSession
 ) {
   const userDoc = await userService.getUserById(userId);
 
@@ -145,6 +147,9 @@ async function earnLoyaltyPoints(
 
   const earningPoints = loyaltyPointConfig[source];
 
+  const createOptions = mongoClientSession ? { session: mongoClientSession } : undefined;
+  const updateOptions = mongoClientSession ? { session: mongoClientSession } : undefined;
+
   await loyaltyTransactionModel.create(
     [
       {
@@ -156,9 +161,7 @@ async function earnLoyaltyPoints(
         expiresAt: addMonths(new Date(), 12),
       },
     ],
-    {
-      session: mongoClientSession,
-    }
+    createOptions
   );
 
   await userModel.findByIdAndUpdate(
@@ -169,9 +172,7 @@ async function earnLoyaltyPoints(
         "loyaltyPoints.total": earningPoints,
       },
     },
-    {
-      session: mongoClientSession,
-    }
+    updateOptions
   );
 }
 

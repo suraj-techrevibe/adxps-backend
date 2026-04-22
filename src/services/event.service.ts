@@ -27,8 +27,10 @@ import { logger } from "../utils/logger";
 import { ApiError } from "../utils/apiError";
 import { eventValidation } from "../validations";
 import * as loyaltyService from "./loyalty.service";
+import * as emailService from "./email.service";
 import { eventBookingPaymentStatusTransitions } from "../constants/eventBookingPaymentStatusTransitions";
 import { eventBookingTicketStatusTransitions } from "../constants/eventBookingTicketStatusTransitions";
+import { eventContactMessageModel } from "../models/eventContactMessage.model";
 
 async function createEvent(
   payload: eventValidation.CreateEventRequest["body"]
@@ -1045,6 +1047,30 @@ async function deleteEventGalleryImageById(imageId: string) {
   );
 }
 
+async function createContactMessage(
+  payload: eventValidation.CreateContactMessageRequest["body"]
+) {
+
+  const resolvedPayload: Record<string, any> = { ...payload };
+  resolvedPayload.firstName = payload.firstName.trim();
+  resolvedPayload.lastName = payload.lastName.trim();
+  resolvedPayload.email = payload.email.trim().toLowerCase();
+  resolvedPayload.message = payload.message.trim();
+  resolvedPayload.helpType = payload.helpType?.trim() || null;
+  resolvedPayload.referenceNumber = `ECM-${nanoid(10)}`;
+
+  const contactMessage = await eventContactMessageModel.create(resolvedPayload);
+
+  return contactMessage;
+}
+
+async function getContactMessages(
+  filter: Record<string, any> = {},
+  options: Record<string, any> = {}
+) {
+  return await eventContactMessageModel.paginate(filter, options);
+}
+
 export {
   createEvent,
   queryEvents,
@@ -1071,4 +1097,6 @@ export {
   updateEventGalleryImageById,
   reorderEventGalleryImageById,
   deleteEventGalleryImageById,
+  createContactMessage,
+  getContactMessages
 };

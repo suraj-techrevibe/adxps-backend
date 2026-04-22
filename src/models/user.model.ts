@@ -3,8 +3,6 @@ import mongoose, { type HydratedDocument } from "mongoose";
 
 import { roles } from "../constants/roles";
 import { paginate, toJSON } from "../plugins";
-import { LoyaltyTransactionSourceEnum } from "../lib/enums";
-import { loyaltyPointConfig } from "../constants/loyaltyPointConfig";
 import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 import { UserRoleEnum } from "../lib/enums/userRole.enum";
 import { AgentStatusEnum } from "../lib/enums/agentStatus.enum";
@@ -46,6 +44,8 @@ interface IUser {
   isPhoneVerified: boolean;
   addresses: IUserAddress[];
   loyaltyPoints: IUserLoyaltyPoints;
+  referralCode?: string;
+  referredBy?: mongoose.Types.ObjectId | null;
   managedBy?: mongoose.Types.ObjectId | null;
   agentId?: mongoose.Types.ObjectId | null;
   moduleId?: string | null;
@@ -82,7 +82,7 @@ const userLoyaltyPointsSchema = new mongoose.Schema<IUserLoyaltyPoints>(
   {
     available: {
       type: Number,
-      default: loyaltyPointConfig[LoyaltyTransactionSourceEnum.SIGNUP],
+      default: 0,
     },
     expired: {
       type: Number,
@@ -90,7 +90,7 @@ const userLoyaltyPointsSchema = new mongoose.Schema<IUserLoyaltyPoints>(
     },
     total: {
       type: Number,
-      default: loyaltyPointConfig[LoyaltyTransactionSourceEnum.SIGNUP],
+      default: 0,
     },
   },
   {
@@ -143,6 +143,16 @@ const userSchema = new mongoose.Schema<IUser>(
     loyaltyPoints: {
       type: userLoyaltyPointsSchema,
       default: () => ({}),
+    },
+    referralCode: {
+      type: String,
+      trim: true,
+      uppercase: true,
+    },
+    referredBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
     },
     addresses: {
       type: [
@@ -233,6 +243,16 @@ const userSchema = new mongoose.Schema<IUser>(
   {
     timestamps: true,
     collection: "users",
+  }
+);
+
+userSchema.index(
+  { referralCode: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      referralCode: { $type: "string" },
+    },
   }
 );
 

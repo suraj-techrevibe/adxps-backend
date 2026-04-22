@@ -3,4 +3,5 @@ export type UpdateUserPayload = {
   password?: string;
   role?: string;
   isEmailVerified?: boolean;
+  referredBy?: string | null;
 };
