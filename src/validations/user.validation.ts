@@ -1,7 +1,6 @@
 import { z } from "zod";
 import mongoose from "mongoose";
 
-import { UserRoleEnum } from "../lib/enums/userRole.enum";
 import { AgentStatusEnum } from "../lib/enums/agentStatus.enum";
 import { ModuleEnum } from "../models";
 
@@ -20,14 +19,8 @@ const getUsers = z.object({
     search: z.string().optional(),
     role: z
       .union([
-        z.nativeEnum(UserRoleEnum, {
-          message: "Role is invalid",
-        }),
-        z.array(
-          z.nativeEnum(UserRoleEnum, {
-            message: "Role is invalid",
-          })
-        ),
+        z.string().min(1, "Role is invalid"),
+        z.array(z.string().min(1, "Role is invalid")),
       ])
       .optional(),
     emailVerified: z
@@ -69,9 +62,7 @@ const updateUserRoleById = z.object({
     ),
   }),
   body: z.object({
-    role: z.nativeEnum(UserRoleEnum, {
-      message: "Role is invalid",
-    }),
+    role: z.string().min(1, "Role is required"),
   }),
 });
 

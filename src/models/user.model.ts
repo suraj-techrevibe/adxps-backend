@@ -54,6 +54,7 @@ interface IUser {
   deletedAt?: Date;
   createdAt?: Date;
   updatedAt?: Date;
+  authorizedModules?: string[];
 }
 
 interface IUserMethods {
@@ -125,7 +126,6 @@ const userSchema = new mongoose.Schema<IUser>(
     },
     role: {
       type: String,
-      enum: roles,
       default: "USER",
     },
     avatar: {

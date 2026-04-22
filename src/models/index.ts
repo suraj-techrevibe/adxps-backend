@@ -15,3 +15,5 @@ export * from "./eventBooking.model";
 export * from "./testimonial.model";
 export * from "./career.model";
 export * from "./loyaltyTransaction.model";
+export * from "./voucher.model";
+export * from "./role.model";

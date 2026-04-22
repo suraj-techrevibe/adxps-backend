@@ -2,7 +2,7 @@ import express from "express";
 import passport from "passport";
 import httpStatus from "http-status";
 
-import { HydratedUser } from "../models";
+import { HydratedUser, roleModel } from "../models";
 import { ApiError } from "../utils/apiError";
 import { roleRights } from "../constants/roles";
 
@@ -13,7 +13,7 @@ const verifyCallback =
     reject: (reason: any) => void,
     requiredRights: string[]
   ) =>
-  (
+  async (
     err: any,
     user: HydratedUser | null,
     info: object | string | Array<string | undefined>
@@ -38,7 +38,15 @@ const verifyCallback =
     }
 
     if (requiredRights.length) {
-      const userRights = roleRights.get(user.role) ?? [];
+      let userRights: string[] = [];
+      const dbRole = await roleModel.findOne({ name: user.role, isDeleted: { $ne: true } });
+      
+      if (dbRole) {
+        userRights = dbRole.permissions;
+      } else {
+        userRights = roleRights.get(user.role) ?? [];
+      }
+
       const hasRequiredRights = requiredRights.every((requiredRight) =>
         userRights.includes(requiredRight)
       );

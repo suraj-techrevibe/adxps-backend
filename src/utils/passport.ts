@@ -2,7 +2,7 @@ import express from "express";
 import { Strategy as JwtStrategy, type VerifiedCallback } from "passport-jwt";
 
 import { TokenEnum } from "../lib/enums";
-import { userService } from "../services";
+import { userService, roleService } from "../services";
 import { config } from "../constants/config";
 
 function extractCookie(req: express.Request) {
@@ -28,7 +28,12 @@ async function jwtVerify(payload: any, done: VerifiedCallback) {
       return done(null, false);
     }
 
-    done(null, user);
+    // Fetch authorized modules for the user's role
+    const dbRole = await roleService.getRoleByName(user.role);
+    const userWithModules = user.toJSON();
+    (userWithModules as any).authorizedModules = dbRole ? dbRole.modules : [];
+
+    done(null, userWithModules);
   } catch (error) {
     done(error, false);
   }

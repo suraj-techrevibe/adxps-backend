@@ -1,0 +1,54 @@
+import express from "express";
+import httpStatus from "http-status";
+import { ModuleEnum } from "../models";
+import { roleService } from "../services";
+import { catchAsync } from "../utils/catchAsync";
+import { filterObject } from "../utils/filterObject";
+import { UserRightEnum } from "../lib/enums/userRight.enum";
+
+const createRole = catchAsync(async (req: express.Request, res: express.Response) => {
+  const role = await roleService.createRole(req.body);
+  res.status(httpStatus.CREATED).send(role);
+});
+
+const getRoles = catchAsync(async (req: express.Request, res: express.Response) => {
+  const filter = filterObject(req.query, ["name"]);
+  const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+  const result = await roleService.queryRoles(filter, options);
+  res.send(result);
+});
+
+const getRole = catchAsync(async (req: express.Request, res: express.Response) => {
+  const role = await roleService.getRoleById(req.params.roleId as string);
+  if (!role) {
+    res.status(httpStatus.NOT_FOUND).send({ message: "Role not found" });
+    return;
+  }
+  res.send(role);
+});
+
+const updateRole = catchAsync(async (req: express.Request, res: express.Response) => {
+  const role = await roleService.updateRoleById(req.params.roleId as string, req.body);
+  res.send(role);
+});
+
+const deleteRole = catchAsync(async (req: express.Request, res: express.Response) => {
+  await roleService.deleteRoleById(req.params.roleId as string);
+  res.status(httpStatus.NO_CONTENT).send();
+});
+
+const getMetadata = catchAsync(async (req: express.Request, res: express.Response) => {
+  res.send({
+    permissions: Object.values(UserRightEnum),
+    modules: Object.values(ModuleEnum),
+  });
+});
+
+export {
+  createRole,
+  getRoles,
+  getRole,
+  updateRole,
+  deleteRole,
+  getMetadata,
+};

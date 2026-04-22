@@ -16,6 +16,7 @@ import loyaltyRoute from "./loyalty.route";
 import voucherRoute from "./voucher.route";
 import analyticsRoute from "./analytics.route";
 import agentRoute from "./agent.route";
+import roleRoute from "./role.route";
 
 const router = express.Router();
 
@@ -83,6 +84,10 @@ const routes = [
   {
     path: "/agents",
     route: agentRoute,
+  },
+  {
+    path: "/roles",
+    route: roleRoute,
   }
 ];
 

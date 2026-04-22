@@ -18,3 +18,4 @@ export * as testimonialService from "./testimonial.service";
 export * as careerService from "./career.service";
 export * as loyaltyService from "./loyalty.service";
 export * as voucherService from "./voucher.service";
+export * as roleService from "./role.service";
