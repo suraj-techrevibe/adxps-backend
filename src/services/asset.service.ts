@@ -25,4 +25,36 @@ async function uploadSingleAsset(file: Express.Multer.File | undefined) {
   return asset;
 }
 
-export { uploadSingleAsset };
+async function uploadMultipleAssets(files: Express.Multer.File[] | undefined) {
+  if (!files || files.length === 0) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "No files provided"
+    );
+  }
+
+  if (files.length > 4) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Maximum 4 files allowed"
+    );
+  }
+
+  const assets = await Promise.all(
+    files.map(async (file) => {
+      const uploadedFile = await cloudinaryService.uploadFile(file);
+      return assetModel.create({
+        publicId: uploadedFile.public_id,
+        bytes: uploadedFile.bytes,
+        format: uploadedFile.format,
+        resourceType: uploadedFile.resource_type,
+        url: uploadedFile.secure_url,
+        originalFilename: file.originalname,
+      });
+    })
+  );
+
+  return assets;
+}
+
+export { uploadSingleAsset, uploadMultipleAssets };

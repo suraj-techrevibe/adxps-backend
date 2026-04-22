@@ -128,7 +128,12 @@ const getPublicEvents = catchAsync(
       "location",
       "category",
       "date",
+      "dateFrom",
+      "dateTo",
+      "states",
       "isFeatured",
+      "status",
+      "month",
     ]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
@@ -159,7 +164,33 @@ const getPublicEvents = catchAsync(
       });
     }
 
-    if (filters.date) {
+    // states: comma-separated AU state abbreviations (e.g. "NSW,VIC")
+    if (filters.states) {
+      const stateList = (filters.states as string)
+        .split(",")
+        .map((s: string) => s.trim())
+        .filter(Boolean);
+      if (stateList.length > 0) {
+        andQueries.push({
+          $or: stateList.map((s: string) => ({
+            "venue.state": { $regex: `^${s}$`, $options: "i" },
+          })),
+        });
+      }
+    }
+
+    // dateFrom / dateTo: yyyy-MM-dd range on first occurrence start
+    if (filters.dateFrom || filters.dateTo) {
+      const rangeQuery: Record<string, Date> = {};
+      if (filters.dateFrom) {
+        rangeQuery.$gte = new Date(`${filters.dateFrom}T00:00:00.000Z`);
+      }
+      if (filters.dateTo) {
+        rangeQuery.$lte = new Date(`${filters.dateTo}T23:59:59.999Z`);
+      }
+      andQueries.push({ "schedule.occurrences.0.start": rangeQuery });
+    } else if (filters.date) {
+      // legacy exact-date fallback
       andQueries.push({
         $expr: {
           $eq: [
@@ -176,6 +207,24 @@ const getPublicEvents = catchAsync(
       });
     }
 
+    if (filters.status === "upcoming") {
+      andQueries.push({
+        "schedule.occurrences.0.start": { $gte: new Date() },
+      });
+    }
+
+    if (filters.status === "past") {
+      andQueries.push({
+        "schedule.occurrences.0.start": { $lt: new Date() },
+      });
+    }
+
+    if (filters.month) {
+      andQueries.push({ isEOM: true });
+      // Featured first, then soonest date — override any client-supplied sortBy
+      options.sortBy = "isFeatured:desc,schedule.occurrences.0.start:asc";
+    }
+
     if (typeof filters.isFeatured === "boolean") {
       andQueries.push({ isFeatured: filters.isFeatured });
     }
@@ -184,6 +233,7 @@ const getPublicEvents = catchAsync(
       andQueries.length > 1 ? { $and: andQueries } : andQueries[0];
 
     const result = await eventService.queryEvents(filterQueries, options);
+
     res.status(httpStatus.OK).send(result);
   }
 );
@@ -524,6 +574,65 @@ const removeUserFromEvent = catchAsync(
   }
 );
 
+// Event Gallery Image CRUD
+
+const addEventGalleryImage = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const imageDoc = await eventService.addEventGalleryImage(req.body);
+    res.status(httpStatus.CREATED).send(imageDoc);
+  }
+);
+
+const getEventGalleryImages = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const filters = filterObject(req.query, ["isActive"]);
+    const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+    if (!options.sortBy) {
+      options.sortBy = "rank:asc";
+    }
+    const galleryFilter: Record<string, any> = {};
+    if (typeof filters.isActive === "boolean") {
+      galleryFilter.isActive = filters.isActive;
+    }
+    const result = await eventService.queryEventGalleryImages(galleryFilter, options);
+    res.status(httpStatus.OK).send(result);
+  }
+);
+
+const getPublicEventGalleryImages = catchAsync(
+  async (_req: express.Request, res: express.Response) => {
+    const images = await eventService.getPublicEventGalleryImages();
+    res.status(httpStatus.OK).send(images);
+  }
+);
+
+const updateEventGalleryImageById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const imageDoc = await eventService.updateEventGalleryImageById(
+      req.params.imageId as string,
+      req.body
+    );
+    res.status(httpStatus.OK).send(imageDoc);
+  }
+);
+
+const reorderEventGalleryImageById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const imageDoc = await eventService.reorderEventGalleryImageById(
+      req.params.imageId as string,
+      req.body.rank
+    );
+    res.status(httpStatus.OK).send(imageDoc);
+  }
+);
+
+const deleteEventGalleryImageById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await eventService.deleteEventGalleryImageById(req.params.imageId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
 export {
   createEvent,
   getEvents,
@@ -544,4 +653,10 @@ export {
   getEventManagementUsers,
   assignUserToEvent,
   removeUserFromEvent,
+  addEventGalleryImage,
+  getEventGalleryImages,
+  getPublicEventGalleryImages,
+  updateEventGalleryImageById,
+  reorderEventGalleryImageById,
+  deleteEventGalleryImageById,
 };

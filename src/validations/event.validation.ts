@@ -52,6 +52,15 @@ const createEvent = z.object({
         .url({
           message: "Cover must be url",
         }),
+      images: z
+        .array(
+          z
+            .string({ invalid_type_error: "Image must be string" })
+            .trim()
+            .url({ message: "Image must be url" }),
+          { invalid_type_error: "Images must be array" }
+        )
+        .optional(),
       venue: z.object(
         {
           name: z
@@ -567,6 +576,15 @@ const updateEventById = z.object({
           message: "Cover must be url",
         })
         .optional(),
+      images: z
+        .array(
+          z
+            .string({ invalid_type_error: "Image must be string" })
+            .trim()
+            .url({ message: "Image must be url" }),
+          { invalid_type_error: "Images must be array" }
+        )
+        .optional(),
       venue: z
         .object(
           {
@@ -1004,6 +1022,38 @@ const getPublicEvents = z.object({
       })
       .transform((val) => val === "true")
       .optional(),
+    status: z.enum(["upcoming", "past"]).optional(),
+    month: z
+      .string()
+      .optional()
+      .transform((val) => {
+        if (val === "") {
+          const now = new Date();
+          return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+        }
+        return val;
+      }),
+    states: z.string().optional(),
+    dateFrom: z
+      .string()
+      .optional()
+      .refine(
+        (val) => {
+          if (!val) return true;
+          return !isNaN(new Date(val).getTime());
+        },
+        { message: "dateFrom is invalid" }
+      ),
+    dateTo: z
+      .string()
+      .optional()
+      .refine(
+        (val) => {
+          if (!val) return true;
+          return !isNaN(new Date(val).getTime());
+        },
+        { message: "dateTo is invalid" }
+      ),
   }),
 });
 
@@ -1048,11 +1098,19 @@ const featureEventById = z.object({
       }
     ),
   }),
-  body: z.object({
-    isFeatured: z.boolean({
-      invalid_type_error: "IsFeatured must be boolean",
-    }),
-  }),
+  body: z
+    .object({
+      isFeatured: z
+        .boolean({
+          invalid_type_error: "IsFeatured must be boolean",
+        })
+        .optional(),
+      isEOM: z
+        .boolean({
+          invalid_type_error: "IsEOM must be boolean",
+        })
+        .optional(),
+    })
 });
 
 type FeatureEventByIdRequest = z.infer<typeof featureEventById>;
@@ -1397,6 +1455,98 @@ const removeUserFromEvent = z.object({
 
 type RemoveUserFromEventRequest = z.infer<typeof removeUserFromEvent>;
 
+// Event Gallery Image
+const addEventGalleryImage = z.object({
+  body: z.object({
+    url: z
+      .string({ required_error: "Image URL is required", invalid_type_error: "Image URL must be string" })
+      .trim()
+      .url({ message: "Image URL must be a valid URL" }),
+    rank: z
+      .number({ invalid_type_error: "Rank must be number" })
+      .int({ message: "Rank must be an integer" })
+      .gte(1, { message: "Rank must be 1 or greater" })
+      .optional(),
+    isActive: z
+      .boolean({ invalid_type_error: "IsActive must be boolean" })
+      .optional(),
+  }),
+});
+
+type AddEventGalleryImageRequest = z.infer<typeof addEventGalleryImage>;
+
+const getEventGalleryImages = z.object({
+  query: z.object({
+    limit: z.coerce.number({ message: "Limit must be number" }).optional(),
+    page: z.coerce.number({ message: "Page must be number" }).optional(),
+    sortBy: z.string().optional(),
+    isActive: z
+      .enum(["true", "false"], { invalid_type_error: "IsActive must be true or false" })
+      .transform((val) => val === "true")
+      .optional(),
+  }),
+});
+
+type GetEventGalleryImagesRequest = z.infer<typeof getEventGalleryImages>;
+
+const getPublicEventGalleryImages = z.object({});
+
+type GetPublicEventGalleryImagesRequest = z.infer<typeof getPublicEventGalleryImages>;
+
+const updateEventGalleryImageById = z.object({
+  params: z.object({
+    imageId: z.string().refine((val) => isValidObjectId(val), {
+      message: "ImageId is invalid",
+    }),
+  }),
+  body: z
+    .object({
+      url: z
+        .string({ invalid_type_error: "Image URL must be string" })
+        .trim()
+        .url({ message: "Image URL must be a valid URL" })
+        .optional(),
+      isActive: z
+        .boolean({ invalid_type_error: "IsActive must be boolean" })
+        .optional(),
+    })
+    .refine(
+      (data) => data.url !== undefined || data.isActive !== undefined,
+      { message: "At least one field must be provided for update" }
+    ),
+});
+
+type UpdateEventGalleryImageByIdRequest = z.infer<typeof updateEventGalleryImageById>;
+
+const reorderEventGalleryImageById = z.object({
+  params: z.object({
+    imageId: z.string().refine((val) => isValidObjectId(val), {
+      message: "ImageId is invalid",
+    }),
+  }),
+  body: z.object({
+    rank: z
+      .number({
+        required_error: "Rank is required",
+        invalid_type_error: "Rank must be number",
+      })
+      .int({ message: "Rank must be an integer" })
+      .gte(1, { message: "Rank must be 1 or greater" }),
+  }),
+});
+
+type ReorderEventGalleryImageByIdRequest = z.infer<typeof reorderEventGalleryImageById>;
+
+const deleteEventGalleryImageById = z.object({
+  params: z.object({
+    imageId: z.string().refine((val) => isValidObjectId(val), {
+      message: "ImageId is invalid",
+    }),
+  }),
+});
+
+type DeleteEventGalleryImageByIdRequest = z.infer<typeof deleteEventGalleryImageById>;
+
 export {
   createEvent,
   type CreateEventRequest,
@@ -1436,4 +1586,16 @@ export {
   type AssignUserToEventRequest,
   removeUserFromEvent,
   type RemoveUserFromEventRequest,
+  addEventGalleryImage,
+  type AddEventGalleryImageRequest,
+  getEventGalleryImages,
+  type GetEventGalleryImagesRequest,
+  getPublicEventGalleryImages,
+  type GetPublicEventGalleryImagesRequest,
+  updateEventGalleryImageById,
+  type UpdateEventGalleryImageByIdRequest,
+  reorderEventGalleryImageById,
+  type ReorderEventGalleryImageByIdRequest,
+  deleteEventGalleryImageById,
+  type DeleteEventGalleryImageByIdRequest,
 };

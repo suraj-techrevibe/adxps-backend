@@ -32,6 +32,13 @@ router
   );
 
 router
+  .route("/public/gallery")
+  .get(
+    validate(eventValidation.getPublicEventGalleryImages),
+    eventController.getPublicEventGalleryImages
+  );
+
+router
   .route("/public/:eventSlug")
   .get(
     validate(eventValidation.getPublicEventBySlug),
@@ -52,6 +59,41 @@ router
     optionalAuthenticate(),
     validate(eventValidation.reserveFreeEvent),
     eventController.reserveFreeEvent
+  );
+
+// Event Gallery Image CRUD
+router
+  .route("/gallery")
+  .get(
+    authenticate(UserRightEnum.GET_EVENTS),
+    validate(eventValidation.getEventGalleryImages),
+    eventController.getEventGalleryImages
+  )
+  .post(
+    authenticate(UserRightEnum.MANAGE_EVENTS),
+    validate(eventValidation.addEventGalleryImage),
+    eventController.addEventGalleryImage
+  );
+
+router
+  .route("/gallery/:imageId")
+  .patch(
+    authenticate(UserRightEnum.MANAGE_EVENTS),
+    validate(eventValidation.updateEventGalleryImageById),
+    eventController.updateEventGalleryImageById
+  )
+  .delete(
+    authenticate(UserRightEnum.MANAGE_EVENTS),
+    validate(eventValidation.deleteEventGalleryImageById),
+    eventController.deleteEventGalleryImageById
+  );
+
+router
+  .route("/gallery/:imageId/reorder")
+  .patch(
+    authenticate(UserRightEnum.MANAGE_EVENTS),
+    validate(eventValidation.reorderEventGalleryImageById),
+    eventController.reorderEventGalleryImageById
   );
 
 router

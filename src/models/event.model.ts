@@ -53,6 +53,7 @@ interface IEvent {
   description: string;
   categories: EventCategoryEnum[];
   cover: string;
+  images: string[];
   venue: IEventVenue;
   schedule: IEventSchedule;
   isFree: boolean;
@@ -68,6 +69,7 @@ interface IEvent {
   redirectLink: string | null;
   hightlightText: string | null;
   isFeatured: boolean;
+  isEOM: boolean;
   status: EventStatusEnum;
   managementUsers: Array<{
     userId: mongoose.Types.ObjectId;
@@ -186,6 +188,10 @@ const eventSchema = new mongoose.Schema<IEvent>(
     cover: {
       type: String,
       required: true,
+    },
+    images: {
+      type: [String],
+      default: [],
     },
     venue: {
       type: {
@@ -320,6 +326,10 @@ const eventSchema = new mongoose.Schema<IEvent>(
       default: null,
     },
     isFeatured: {
+      type: Boolean,
+      default: false,
+    },
+    isEOM: {
       type: Boolean,
       default: false,
     },
