@@ -23,6 +23,39 @@ const getMyProfile = catchAsync(
   }
 );
 
+const getMyManagedUsers = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    if (!req.user) throw new ApiError(httpStatus.UNAUTHORIZED, "User not authenticated");
+
+    const { page = 1, limit = 10, search } = req.query;
+    const userId = (req.user as HydratedUser).id;
+
+    const query: any = {
+      $or: [{ agentId: userId }, { referredBy: userId }],
+      isDeleted: { $ne: true }
+    };
+
+    if (search) {
+      query.$or = query.$or.map((q: any) => ({
+        ...q,
+        $or: [
+          { name: { $regex: search, $options: "i" } },
+          { email: { $regex: search, $options: "i" } },
+        ]
+      }));
+    }
+
+    const options = {
+      page: parseInt(page as string),
+      limit: parseInt(limit as string),
+      sortBy: "createdAt:desc",
+    };
+
+    const result = await userService.queryUsers(query, options);
+    res.status(httpStatus.OK).send(result);
+  }
+);
+
 const updateMyProfile = catchAsync(
   async (req: express.Request, res: express.Response) => {
     if (!req.user) {
@@ -133,6 +166,7 @@ const setDefaultAddress = catchAsync(
 export {
   getUsers,
   getMyProfile,
+  getMyManagedUsers,
   updateMyProfile,
   getUserById,
   updateUserRoleById,

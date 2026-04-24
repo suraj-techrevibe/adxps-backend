@@ -17,6 +17,8 @@ router
 
 router.route("/me").get(authenticate(), userController.getMyProfile);
 
+router.route("/me/managed-users").get(authenticate(), userController.getMyManagedUsers);
+
 router
   .route("/me")
   .patch(
