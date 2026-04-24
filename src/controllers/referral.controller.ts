@@ -8,15 +8,9 @@ import { HydratedUser } from "../models";
 
 const getMyReferralOverview = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    if (!req.user) {
-      throw new ApiError(httpStatus.UNAUTHORIZED, "User not authenticated");
-    }
-
-    const result = await referralService.getMyReferralOverview(
-      (req.user as HydratedUser)._id.toString()
-    );
-
-    res.status(httpStatus.OK).send(result);
+    if (!req.user) throw new ApiError(httpStatus.UNAUTHORIZED, "User not authenticated");
+    const result = await referralService.getMyReferralOverview((req.user as HydratedUser).id);
+    return res.status(httpStatus.OK).json(result);
   }
 );
 
