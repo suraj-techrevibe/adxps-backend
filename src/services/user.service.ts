@@ -88,6 +88,17 @@ async function updateUserById(
     throw new ApiError(httpStatus.NOT_FOUND, "User not found");
   }
 
+  // Auto-assign moduleId based on role if role is changed and moduleId is not explicitly provided
+  if (payload.role && payload.moduleId === undefined) {
+    if (payload.role.startsWith("EVENT_")) payload.moduleId = "EVENTS";
+    else if (payload.role.startsWith("TRAVEL_")) payload.moduleId = "TRAVEL";
+    else if (payload.role.startsWith("CONSULT_")) payload.moduleId = "CONSULT";
+    else if (payload.role.startsWith("TAXATION_")) payload.moduleId = "TAXATION";
+    else if ([UserRoleEnum.ADMIN, UserRoleEnum.SUPER_ADMIN, UserRoleEnum.USER].includes(payload.role as UserRoleEnum)) {
+      payload.moduleId = null;
+    }
+  }
+
   Object.assign(user, payload);
   if (mongoClientSession) {
     await user.save({ session: mongoClientSession });
