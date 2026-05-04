@@ -62,7 +62,7 @@ const updateMyProfile = catchAsync(
       throw new ApiError(httpStatus.UNAUTHORIZED, "User not authenticated");
     }
 
-    const user = await userService.updateUserById((req.user as HydratedUser)._id.toString(), req.body);
+    const user = await userService.updateUserById((req.user as HydratedUser)?.id?.toString(), req.body);
     res.status(httpStatus.OK).send({ message: "Profile updated successfully", user });
   }
 );
