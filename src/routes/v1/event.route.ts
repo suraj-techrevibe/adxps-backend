@@ -175,6 +175,14 @@ router
 
 // Event User Management
 router
+  .route("/:eventId/invite-guest")
+  .post(
+    authenticate(UserRightEnum.MANAGE_EVENT_BOOKINGS),
+    validate(eventValidation.inviteGuest),
+    eventController.inviteGuestToEvent
+  );
+
+router
   .route("/:eventId/management-users")
   .get(
     authenticate(UserRightEnum.VIEW_EVENT_USERS),

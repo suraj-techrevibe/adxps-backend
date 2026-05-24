@@ -599,6 +599,86 @@ async function reserveFreeEvent(
   }
 }
 
+async function inviteGuestToEvent(
+  eventId: string,
+  adminId: string,
+  payload: { email: string; name?: string; phone?: string }
+) {
+  const eventDoc = await getEventById(eventId);
+
+  if (!eventDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No event found with the provided id");
+  }
+
+  if (eventDoc.status !== EventStatusEnum.PUBLISHED) {
+    throw new ApiError(httpStatus.FORBIDDEN, "Event is not published");
+  }
+
+  if (eventDoc.isExternalEvent) {
+    throw new ApiError(httpStatus.FORBIDDEN, "Event is external");
+  }
+
+  if (eventDoc.schedule.occurrences.length === 0) {
+    throw new ApiError(
+      httpStatus.FORBIDDEN,
+      "Event does not have any schedule details"
+    );
+  }
+
+  if (
+    isBefore(
+      new Date(
+        eventDoc.schedule.occurrences[
+          eventDoc.schedule.occurrences.length - 1
+        ]?.end
+      ),
+      new Date()
+    )
+  ) {
+    throw new ApiError(httpStatus.FORBIDDEN, "Event has already ended");
+  }
+
+  const uniqueId = "TKT_" + crypto.randomUUID().replace(/-/g, "").trim();
+  const refNum = await getEventBookingRef();
+
+  const ticketPayload = {
+    id: uniqueId,
+    variant: "Guest",
+    price: 0,
+    status: EventBookingTicketStatusEnum.VALID,
+  };
+
+  const parsedPayload = {
+    referenceNumber: refNum,
+    eventId: eventDoc.id,
+    customer: {
+      name: payload.name || "Guest",
+      email: payload.email,
+      phone: payload.phone || "",
+    },
+    tickets: [ticketPayload],
+    payment: {
+      method: "FREE",
+      status: EventBookingPaymentStatusEnum.PAID,
+    },
+    expiredAt: new Date(
+      eventDoc.schedule.occurrences[
+        eventDoc.schedule.occurrences.length - 1
+      ]?.end
+    ).toISOString(),
+    userId: adminId,
+    isAdminBooking: true,
+  };
+
+  const eventBookingDoc = await eventBookingModel.create(parsedPayload);
+
+  await Promise.allSettled([
+    emailService.sendEventGuestInvitationEmail(eventDoc, eventBookingDoc),
+  ]);
+
+  return eventBookingDoc;
+}
+
 async function queryEventBookings(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
@@ -1083,6 +1163,7 @@ export {
   buyEventTickets,
   reserveFreeEvent,
   createEventBookingByAdmin,
+  inviteGuestToEvent,
   queryEventBookings,
   getEventBookingById,
   changeEventBookingPaymentById,

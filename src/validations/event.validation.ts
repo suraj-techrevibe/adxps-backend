@@ -1279,6 +1279,44 @@ type CreateEventBookingByAdminRequest = z.infer<
   typeof createEventBookingByAdmin
 >;
 
+const inviteGuest = z.object({
+  params: z.object({
+    eventId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Event Id is invalid",
+      }
+    ),
+  }),
+  body: z.object({
+    email: z
+      .string({
+        required_error: "Guest email is required",
+        invalid_type_error: "Guest email must be string",
+      })
+      .trim()
+      .email({
+        message: "Guest email is invalid",
+      }),
+    name: z
+      .string({
+        invalid_type_error: "Guest name must be string",
+      })
+      .trim()
+      .optional(),
+    phone: z
+      .string({
+        invalid_type_error: "Guest phone must be string",
+      })
+      .trim()
+      .optional(),
+  }),
+});
+
+type InviteGuestRequest = z.infer<typeof inviteGuest>;
+
 const getEventBookings = z.object({
   query: z.object({
     limit: z.coerce
@@ -1639,6 +1677,8 @@ export {
   getEventBookings,
   createEventBookingByAdmin,
   type CreateEventBookingByAdminRequest,
+  inviteGuest,
+  type InviteGuestRequest,
   type GetEventBookingsRequest,
   getEventBookingById,
   type GetEventBookingByIdRequest,
