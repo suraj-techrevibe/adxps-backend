@@ -460,7 +460,7 @@ const createEventBookingByAdmin = catchAsync(
 
 const getEventBookings = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const filters = filterObject(req.query, ["keywords", "eventId"]);
+    const filters = filterObject(req.query, ["keywords", "eventId", "ticketVariant"]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
     const andQueries: any[] = [];
@@ -478,6 +478,15 @@ const getEventBookings = catchAsync(
 
     if (filters.eventId) {
       andQueries.push({ eventId: filters.eventId });
+    }
+
+    if (filters.ticketVariant) {
+      const variants = Array.isArray(filters.ticketVariant)
+        ? filters.ticketVariant
+        : [filters.ticketVariant];
+      console.log("variants", variants);
+        
+      andQueries.push({ "tickets.variant": { $in: variants } });
     }
 
     const filterQueries =
