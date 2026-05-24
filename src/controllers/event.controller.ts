@@ -484,8 +484,6 @@ const getEventBookings = catchAsync(
       const variants = Array.isArray(filters.ticketVariant)
         ? filters.ticketVariant
         : [filters.ticketVariant];
-      console.log("variants", variants);
-        
       andQueries.push({ "tickets.variant": { $in: variants } });
     }
 
