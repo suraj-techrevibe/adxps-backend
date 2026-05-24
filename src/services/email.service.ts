@@ -160,9 +160,19 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
 
     case EmailTypeEnum.EVENT_BOOKING_CONFIRMATION:
       source = readFileSync(
+          path.join(
+            __dirname,
+            "../templates/eventBookingConfirmation.template.html"
+          ),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.EVENT_GUEST_INVITATION:
+      source = readFileSync(
         path.join(
           __dirname,
-          "../templates/eventBookingConfirmation.template.html"
+          "../templates/eventGuestInvitation.template.html"
         ),
         "utf-8"
       );
@@ -683,6 +693,47 @@ async function sendEventBookingConfirmationEmail(
   }
 }
 
+async function sendEventGuestInvitationEmail(
+  eventDoc: HydratedEvent,
+  eventBookingDoc: HydratedEventBooking
+) {
+  try {
+    const from = {
+      name: "ADXPS Events",
+      address: config.emails.event.to[0],
+    };
+    const subject = `🎉 You're Invited to ${eventDoc.title}`;
+
+    const tickets = await Promise.all(
+      eventBookingDoc.tickets.map(async (ticket) => {
+        const qrUrl = await qrService.getQrUrlFromCloud(ticket.id);
+
+        return {
+          variant: ticket.variant,
+          price: "Free",
+          qrUrl,
+        };
+      })
+    );
+
+    const html = getEmailTemplate(EmailTypeEnum.EVENT_GUEST_INVITATION, {
+      referenceNumber: eventBookingDoc.referenceNumber,
+      eventName: eventDoc.title,
+      eventStartDate: `${formatInTimeZone(
+        eventDoc.schedule.occurrences[0]?.start,
+        eventDoc.schedule.timezone,
+        "EEE, dd MMM yyyy, hh:mm aa"
+      )} (${getTzAbbreviation(eventDoc.schedule.timezone)})`,
+      eventVenue: eventDoc.venue.name,
+      tickets,
+    });
+
+    await sendEmail(from, eventBookingDoc.customer.email, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
 async function sendMortgageBrokerInquiryEmail(
   inquiryInfo: inquiryValidation.DispatchMortgageBrokerInquiry["body"]
 ) {
@@ -862,6 +913,7 @@ export {
   sendAccountVerifiedEmail,
   sendResetPasswordEmail,
   sendEventBookingConfirmationEmail,
+  sendEventGuestInvitationEmail,
   sendEventContactMessageConfirmationEmail,
   sendEventContactMessageAdminNotificationEmail,
   sendGeneralInquiryEmail,

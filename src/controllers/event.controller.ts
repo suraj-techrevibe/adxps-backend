@@ -458,6 +458,18 @@ const createEventBookingByAdmin = catchAsync(
   }
 );
 
+const inviteGuestToEvent = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const eventBookingInfo = await eventService.inviteGuestToEvent(
+      req.params.eventId as string,
+      (req.user as HydratedUser)?.id,
+      req.body
+    );
+
+    res.status(httpStatus.CREATED).send(eventBookingInfo);
+  }
+);
+
 const getEventBookings = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const filters = filterObject(req.query, ["keywords", "eventId", "ticketVariant"]);
@@ -693,6 +705,7 @@ export {
   checkoutEventTickets,
   reserveFreeEvent,
   createEventBookingByAdmin,
+  inviteGuestToEvent,
   getEventBookings,
   getEventBookingById,
   changeEventBookingPaymentById,
