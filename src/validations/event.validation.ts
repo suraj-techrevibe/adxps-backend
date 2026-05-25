@@ -296,6 +296,12 @@ const createEvent = z.object({
               .nonempty({
                 message: "Guest title must not be empty",
               }),
+            phone: z
+              .string({
+                invalid_type_error: "Guest phone must be string",
+              })
+              .trim()
+              .optional(),
           }),
           {
             invalid_type_error: "Guests must be array",
@@ -823,6 +829,12 @@ const updateEventById = z.object({
               .nonempty({
                 message: "Guest title must not be empty",
               }),
+            phone: z
+              .string({
+                invalid_type_error: "Guest phone must be string",
+              })
+              .trim()
+              .optional(),
           }),
           {
             invalid_type_error: "Guests must be array",

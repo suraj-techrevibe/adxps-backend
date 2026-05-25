@@ -41,6 +41,7 @@ interface IEventTicket {
 interface IEventGuest {
   name: string;
   title: string;
+  phone: string;
 }
 interface IEventOrganizer {
   name: string;
@@ -151,6 +152,11 @@ const eventGuestSchema = new mongoose.Schema<IEventGuest>(
       type: String,
       trim: true,
       required: true,
+    },
+    phone: {
+      type: String,
+      trim: true,
+      default: "",
     },
   },
   {

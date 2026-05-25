@@ -672,6 +672,13 @@ async function inviteGuestToEvent(
 
   const eventBookingDoc = await eventBookingModel.create(parsedPayload);
 
+  eventDoc.guests.push({
+    name: payload.name || "Guest",
+    title: payload.email,
+    phone: payload.phone || "",
+  });
+  await eventDoc.save();
+
   await Promise.allSettled([
     emailService.sendEventGuestInvitationEmail(eventDoc, eventBookingDoc),
   ]);
