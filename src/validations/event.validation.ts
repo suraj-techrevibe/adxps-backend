@@ -287,14 +287,14 @@ const createEvent = z.object({
               .nonempty({
                 message: "Guest name must not be empty",
               }),
-            title: z
+            role: z
               .string({
-                required_error: "Guest title is required",
-                invalid_type_error: "Guest title must be string",
+                required_error: "Guest role is required",
+                invalid_type_error: "Guest role must be string",
               })
               .trim()
               .nonempty({
-                message: "Guest title must not be empty",
+                message: "Guest role must not be empty",
               }),
             phone: z
               .string({
@@ -820,14 +820,14 @@ const updateEventById = z.object({
               .nonempty({
                 message: "Guest name must not be empty",
               }),
-            title: z
+            role: z
               .string({
-                required_error: "Guest title is required",
-                invalid_type_error: "Guest title must be string",
+                required_error: "Guest role is required",
+                invalid_type_error: "Guest role must be string",
               })
               .trim()
               .nonempty({
-                message: "Guest title must not be empty",
+                message: "Guest role must not be empty",
               }),
             phone: z
               .string({

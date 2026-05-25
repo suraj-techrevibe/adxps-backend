@@ -674,7 +674,7 @@ async function inviteGuestToEvent(
 
   eventDoc.guests.push({
     name: payload.name || "Guest",
-    title: payload.email,
+    role: payload.email,
     phone: payload.phone || "",
   });
   await eventDoc.save();
