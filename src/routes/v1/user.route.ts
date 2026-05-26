@@ -43,6 +43,13 @@ router
     userController.updateUserRoleById
   );
 
+router
+  .route("/:userId")
+  .delete(
+    authenticate(UserRightEnum.MANAGE_USERS),
+    userController.deleteUser
+  );
+
 // Avatar management routes
 router
   .route("/me/avatar")
