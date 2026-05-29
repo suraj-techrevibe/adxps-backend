@@ -18,6 +18,7 @@ import voucherRoute from "./voucher.route";
 import analyticsRoute from "./analytics.route";
 import agentRoute from "./agent.route";
 import roleRoute from "./role.route";
+import organizerRequestRoute from "./organizerRequest.route";
 
 const router = express.Router();
 
@@ -93,7 +94,11 @@ const routes = [
   {
     path: "/roles",
     route: roleRoute,
-  }
+  },
+  {
+    path: "/organizer-requests",
+    route: organizerRequestRoute,
+  },
 ];
 
 routes.forEach((route) => {

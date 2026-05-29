@@ -158,6 +158,27 @@ router
   );
 
 router
+  .route("/:eventId/submit-review")
+  .patch(
+    authenticate(UserRightEnum.MANAGE_EVENTS),
+    eventController.submitEventForReview
+  );
+
+router
+  .route("/:eventId/approve")
+  .patch(
+    authenticate(UserRightEnum.MANAGE_EVENTS),
+    eventController.approveEvent
+  );
+
+router
+  .route("/:eventId/reject")
+  .patch(
+    authenticate(UserRightEnum.MANAGE_EVENTS),
+    eventController.rejectEvent
+  );
+
+router
   .route("/:eventId/feature")
   .patch(
     authenticate(UserRightEnum.MANAGE_EVENTS),

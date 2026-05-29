@@ -181,6 +181,12 @@ const allRoles: Record<UserRoleEnum, string[]> = {
     UserRightEnum.MANAGE_TAXATION_USERS,
     UserRightEnum.VIEW_TAXATION_USERS,
   ],
+
+  [UserRoleEnum.ORGANISER]: [
+    UserRightEnum.GET_EVENTS,
+    UserRightEnum.MANAGE_EVENTS,
+    UserRightEnum.GET_EVENT_BOOKINGS,
+  ],
 };
 
 const roles = Object.keys(UserRoleEnum);

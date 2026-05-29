@@ -152,6 +152,18 @@ const deleteAddress = catchAsync(
   }
 );
 
+const deleteUser = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const requestingUser = req.user as HydratedUser | undefined;
+    if (requestingUser?.id?.toString() === req.params.userId) {
+      throw new ApiError(httpStatus.BAD_REQUEST, "You cannot delete your own account");
+    }
+
+    await userService.deleteUserById(req.params.userId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
 const setDefaultAddress = catchAsync(
   async (req: express.Request, res: express.Response) => {
     if (!req.user) {
@@ -170,6 +182,7 @@ export {
   updateMyProfile,
   getUserById,
   updateUserRoleById,
+  deleteUser,
   uploadAvatar,
   deleteAvatar,
   addAddress,

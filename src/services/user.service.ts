@@ -63,6 +63,23 @@ async function createUser(
   });
 }
 
+async function createOrganiserUser(payload: {
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+}) {
+  return await userModel.create({
+    name: payload.name,
+    email: payload.email,
+    phone: payload.phone,
+    password: payload.password,
+    role: UserRoleEnum.ORGANISER,
+    isEmailVerified: true,
+    referralCode: await generateUniqueReferralCode(payload.name),
+  });
+}
+
 async function getUserByEmail(email: string) {
   return await userModel.findOne({ email });
 }
@@ -565,6 +582,7 @@ async function deleteUserById(userId: string) {
 
 export {
   createUser,
+  createOrganiserUser,
   getUserByEmail,
   getUserByReferralCode,
   getUserById,

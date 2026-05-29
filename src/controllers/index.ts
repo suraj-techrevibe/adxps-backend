@@ -16,3 +16,4 @@ export * as referralController from "./referral.controller";
 export * as voucherController from "./voucher.controller";
 export * as analyticsController from "./analytics.controller";
 export * as agentController from "./agent.controller";
+export * as organizerRequestController from "./organizerRequest.controller";
