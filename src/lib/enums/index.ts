@@ -24,3 +24,4 @@ export * from "./bookingPaymentStatus.enum";
 export * from "./loyaltyTransactionType.enum";
 export * from "./loyaltyTransactionSource.enum";
 export * from "./voucherStatus.enum";
+export * from "./organizerRequestStatus.enum";

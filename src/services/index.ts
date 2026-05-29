@@ -20,3 +20,4 @@ export * as loyaltyService from "./loyalty.service";
 export * as referralService from "./referral.service";
 export * as voucherService from "./voucher.service";
 export * as roleService from "./role.service";
+export * as organizerRequestService from "./organizerRequest.service";

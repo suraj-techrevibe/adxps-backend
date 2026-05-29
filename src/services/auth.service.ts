@@ -156,10 +156,10 @@ async function resetPassword(
 
   await otpService.verifyOtp(OtpEnum.RESET_PASSWORD, payload.code, user.id);
 
-  // TODO: check whether the new password is same as old password or not.
   await Promise.all([
     userService.updateUserById(user.id, {
       password: payload.password,
+      ...(!user.isEmailVerified ? { isEmailVerified: true } : {}),
     }),
     otpService.deleteOtpsByUserId(OtpEnum.RESET_PASSWORD, user.id),
     tokenService.deleteTokensByUserId(TokenEnum.REFRESH, user.id),

@@ -18,3 +18,4 @@ export * from "./career.model";
 export * from "./loyaltyTransaction.model";
 export * from "./voucher.model";
 export * from "./role.model";
+export * from "./organizerRequest.model";

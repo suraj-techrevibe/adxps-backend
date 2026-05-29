@@ -77,6 +77,7 @@ interface IEvent {
     role: string;
     assignedAt: Date;
   }>;
+  createdBy?: mongoose.Types.ObjectId;
 }
 
 interface IEventModel extends mongoose.Model<IEvent & ITimestamps> {
@@ -364,6 +365,11 @@ const eventSchema = new mongoose.Schema<IEvent>(
         },
       ],
       default: [],
+    },
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
     },
   },
   {

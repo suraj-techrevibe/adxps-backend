@@ -9,11 +9,16 @@ import { ApiError } from "../utils/apiError";
 import { eventValidation } from "../validations";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
-import { EventStatusEnum, StripePaymentActionEnum } from "../lib/enums";
+import { EventStatusEnum, StripePaymentActionEnum, UserRoleEnum } from "../lib/enums";
+import { eventModel } from "../models/event.model";
 import { emailService, eventService, stripeService } from "../services";
 
 const createEvent = catchAsync(
   async (req: express.Request, res: express.Response) => {
+    const user = req.user as HydratedUser | undefined;
+    if (user?.role === UserRoleEnum.ORGANISER) {
+      req.body.createdBy = user.id;
+    }
     const eventBookingInfo = await eventService.createEvent(req.body);
     res.status(httpStatus.CREATED).send(eventBookingInfo);
   }
@@ -59,6 +64,11 @@ const getEvents = catchAsync(
 
     if (typeof filters.isFeatured === "boolean") {
       andQueries.push({ isFeatured: filters.isFeatured });
+    }
+
+    const user = req.user as HydratedUser | undefined;
+    if (user?.role === UserRoleEnum.ORGANISER) {
+      andQueries.push({ createdBy: user.id });
     }
 
     const filterQueries =
@@ -117,6 +127,31 @@ const featureEventById = catchAsync(
       throw new ApiError(httpStatus.NOT_FOUND, "No event found");
     }
 
+    res.status(httpStatus.OK).send(eventDoc);
+  }
+);
+
+const submitEventForReview = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const user = req.user as HydratedUser | undefined;
+    const eventDoc = await eventService.submitEventForReview(
+      req.params.eventId as string,
+      user?.id
+    );
+    res.status(httpStatus.OK).send(eventDoc);
+  }
+);
+
+const approveEvent = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const eventDoc = await eventService.approveEvent(req.params.eventId as string);
+    res.status(httpStatus.OK).send(eventDoc);
+  }
+);
+
+const rejectEvent = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const eventDoc = await eventService.rejectEvent(req.params.eventId as string);
     res.status(httpStatus.OK).send(eventDoc);
   }
 );
@@ -499,6 +534,14 @@ const getEventBookings = catchAsync(
       andQueries.push({ "tickets.variant": { $in: variants } });
     }
 
+    const bookingUser = req.user as HydratedUser | undefined;
+    if (bookingUser?.role === UserRoleEnum.ORGANISER) {
+      const organiserEventIds = await eventModel
+        .find({ createdBy: bookingUser.id })
+        .distinct("_id");
+      andQueries.push({ eventId: { $in: organiserEventIds.map((id) => id.toString()) } });
+    }
+
     const filterQueries =
       andQueries.length > 1 ? { $and: andQueries } : andQueries[0];
 
@@ -722,4 +765,7 @@ export {
   deleteEventGalleryImageById,
   createContactMessage,
   getContactMessages,
+  submitEventForReview,
+  approveEvent,
+  rejectEvent,
 };

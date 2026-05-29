@@ -150,6 +150,54 @@ async function changeEventStatusById(
   });
 }
 
+async function submitEventForReview(id: string, requesterId?: string) {
+  const event = await eventModel.findById(id);
+  if (!event) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Event not found");
+  }
+  if (requesterId && String(event.createdBy) !== String(requesterId)) {
+    throw new ApiError(httpStatus.FORBIDDEN, "You do not own this event");
+  }
+  if (event.status !== EventStatusEnum.DRAFT) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Only DRAFT events can be submitted for review");
+  }
+  return await eventModel.findByIdAndUpdate(
+    id,
+    { status: EventStatusEnum.PENDING_REVIEW },
+    { new: true }
+  );
+}
+
+async function approveEvent(id: string) {
+  const event = await eventModel.findById(id);
+  if (!event) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Event not found");
+  }
+  if (event.status !== EventStatusEnum.PENDING_REVIEW) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Only PENDING_REVIEW events can be approved");
+  }
+  return await eventModel.findByIdAndUpdate(
+    id,
+    { status: EventStatusEnum.PUBLISHED },
+    { new: true }
+  );
+}
+
+async function rejectEvent(id: string) {
+  const event = await eventModel.findById(id);
+  if (!event) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Event not found");
+  }
+  if (event.status !== EventStatusEnum.PENDING_REVIEW) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Only PENDING_REVIEW events can be rejected");
+  }
+  return await eventModel.findByIdAndUpdate(
+    id,
+    { status: EventStatusEnum.DRAFT },
+    { new: true }
+  );
+}
+
 async function featureEventById(
   id: string,
   payload: eventValidation.FeatureEventByIdRequest["body"]
@@ -1165,6 +1213,9 @@ export {
   getEventById,
   updateEventById,
   changeEventStatusById,
+  submitEventForReview,
+  approveEvent,
+  rejectEvent,
   featureEventById,
   updateEventTicketSales,
   buyEventTickets,

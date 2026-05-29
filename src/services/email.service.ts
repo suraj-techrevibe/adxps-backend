@@ -236,6 +236,16 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
       );
       break;
 
+    case EmailTypeEnum.ORGANISER_ACCOUNT_CREATION_EMAIL:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/organizerAccountCreation.template.html"
+        ),
+        "utf-8"
+      );
+      break;
+
     case EmailTypeEnum.PASSWORD_CHANGE_NOTIFICATION_EMAIL:
       source = readFileSync(
         path.join(
@@ -812,9 +822,9 @@ async function sendAgentAccountCreationEmail(
     };
     const to = agentInfo.email;
     const subject = "Welcome to ADXPS Agent Portal - Your Account is Ready";
-    
+
     const loginUrl = `${config.clientDomains.admin}/login`;
-    
+
     const html = getEmailTemplate(EmailTypeEnum.AGENT_ACCOUNT_CREATION_EMAIL, {
       name: agentInfo.name,
       email: agentInfo.email,
@@ -824,6 +834,27 @@ async function sendAgentAccountCreationEmail(
     });
 
     await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
+async function sendOrganizerAccountCreationEmail(info: {
+  name: string;
+  email: string;
+  setPasswordUrl: string;
+}) {
+  try {
+    const from = {
+      name: "AD Express Services",
+      address: config.emails.auth.from,
+    };
+    const html = getEmailTemplate(EmailTypeEnum.ORGANISER_ACCOUNT_CREATION_EMAIL, {
+      name: info.name,
+      email: info.email,
+      setPasswordUrl: info.setPasswordUrl,
+    });
+    await sendEmail(from, info.email, "Your ADXPS Organiser Account is Ready - Set Your Password", html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -921,5 +952,6 @@ export {
   sendTravelInquiryEmail,
   sendConsultInquiryEmail,
   sendAgentAccountCreationEmail,
+  sendOrganizerAccountCreationEmail,
   sendPasswordChangeNotification,
 };
