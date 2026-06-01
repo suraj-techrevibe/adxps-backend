@@ -39,15 +39,26 @@ export const submitRequest = catchAsync(async (req: Request, res: Response) => {
 });
 
 export const getRequests = catchAsync(async (req: Request, res: Response) => {
-  const { page = 1, limit = 10, status } = req.query;
+  const { page = 1, limit = 10, status, search } = req.query;
 
   const result = await organizerRequestService.getRequests({
     page: parseInt(page as string),
     limit: parseInt(limit as string),
     status: status as OrganizerRequestStatusEnum | undefined,
+    search: search as string | undefined,
   });
 
   res.status(httpStatus.OK).json(result);
+});
+
+export const getRequest = catchAsync(async (req: Request, res: Response) => {
+  const { requestId } = req.params;
+  const request = await organizerRequestService.getRequestById(requestId as string);
+  if (!request) {
+    res.status(httpStatus.NOT_FOUND).json({ success: false, message: "Organiser request not found" });
+    return;
+  }
+  res.status(httpStatus.OK).json({ success: true, data: request });
 });
 
 export const approveRequest = catchAsync(async (req: Request, res: Response) => {
@@ -65,7 +76,8 @@ export const approveRequest = catchAsync(async (req: Request, res: Response) => 
 
 export const rejectRequest = catchAsync(async (req: Request, res: Response) => {
   const { requestId } = req.params;
-  const request = await organizerRequestService.rejectRequest(requestId as string);
+  const { rejectionReason } = req.body;
+  const request = await organizerRequestService.rejectRequest(requestId as string, rejectionReason as string);
 
   res.status(httpStatus.OK).json({
     success: true,

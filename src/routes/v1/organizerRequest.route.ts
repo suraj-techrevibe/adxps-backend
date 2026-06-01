@@ -15,6 +15,13 @@ router.get(
   organizerRequestController.getRequests
 );
 
+// Admin — get single request by ID
+router.get(
+  "/:requestId",
+  authenticate(UserRightEnum.VIEW_AGENTS),
+  organizerRequestController.getRequest
+);
+
 // Admin — approve a request (sets user role to EVENT_AGENT)
 router.patch(
   "/:requestId/approve",
