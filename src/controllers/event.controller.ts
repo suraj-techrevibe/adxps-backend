@@ -257,8 +257,6 @@ const getPublicEvents = catchAsync(
 
     if (filters.month) {
       andQueries.push({ isEOM: true });
-      // Featured first, then soonest date — override any client-supplied sortBy
-      options.sortBy = "isFeatured:desc,schedule.occurrences.0.start:asc";
     }
 
     if (typeof filters.isFeatured === "boolean") {
@@ -268,7 +266,12 @@ const getPublicEvents = catchAsync(
     const filterQueries =
       andQueries.length > 1 ? { $and: andQueries } : andQueries[0];
 
-    const result = await eventService.queryEvents(filterQueries, options);
+    let result;
+    if (filters.month) {
+      result = await eventService.queryEOMEvents(filterQueries, options);
+    } else {
+      result = await eventService.queryEvents(filterQueries, options);
+    }
 
     res.status(httpStatus.OK).send(result);
   }
