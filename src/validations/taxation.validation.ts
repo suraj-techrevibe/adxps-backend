@@ -488,6 +488,9 @@ const getTaxExpertBookings = z.object({
       .optional(),
     sortBy: z.string().optional(),
     referenceNumber: z.string().optional(),
+    search: z.string().optional(),
+    workflow_status: z.union([z.string(), z.array(z.string())]).optional(),
+    payment_status: z.union([z.string(), z.array(z.string())]).optional(),
   }),
 });
 

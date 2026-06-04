@@ -92,7 +92,12 @@ const createTaxExpertBooking = catchAsync(
 
 const getTaxExpertBookings = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const filters = filterObject(req.query, ["referenceNumber"]);
+    const filters = filterObject(req.query, [
+      "referenceNumber",
+      "search",
+      "workflow_status",
+      "payment_status",
+    ]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
     if (filters.referenceNumber) {
@@ -100,6 +105,34 @@ const getTaxExpertBookings = catchAsync(
         $regex: `^${filters.referenceNumber}`,
         $options: "i",
       };
+    }
+
+    if (filters.search) {
+      const searchRegex = new RegExp(filters.search, "i");
+      filters.$or = [
+        { referenceNumber: searchRegex },
+        { email: searchRegex },
+        { firstName: searchRegex },
+        { lastName: searchRegex },
+        { phone: searchRegex },
+      ];
+      delete filters.search;
+    }
+
+    if (filters.workflow_status) {
+      const statuses = Array.isArray(filters.workflow_status)
+        ? filters.workflow_status
+        : [filters.workflow_status];
+      filters["workflow.status"] = { $in: statuses };
+      delete filters.workflow_status;
+    }
+
+    if (filters.payment_status) {
+      const statuses = Array.isArray(filters.payment_status)
+        ? filters.payment_status
+        : [filters.payment_status];
+      filters["payment.status"] = { $in: statuses };
+      delete filters.payment_status;
     }
 
     const result = await taxationService.queryTaxExpertBookings(
