@@ -31,16 +31,34 @@ interface GetOrganizerRequestsOptions {
   page?: number;
   limit?: number;
   status?: OrganizerRequestStatusEnum;
+  search?: string;
 }
 
 async function createRequest(data: CreateOrganizerRequestData) {
-  return await organizerRequestModel.create(data);
+  const request = await organizerRequestModel.create(data);
+
+  const fullName = `${data.firstName} ${data.lastName}`;
+  await emailService.sendOrganizerRequestSubmissionEmail({
+    name: fullName,
+    email: data.email,
+  });
+
+  return request;
 }
 
 async function getRequests(options: GetOrganizerRequestsOptions) {
-  const { page = 1, limit = 10, status } = options;
+  const { page = 1, limit = 10, status, search } = options;
   const filter: any = {};
   if (status) filter.status = status;
+  if (search) {
+    const regex = new RegExp(search, "i");
+    filter.$or = [
+      { firstName: regex },
+      { lastName: regex },
+      { email: regex },
+      { organizationName: regex },
+    ];
+  }
   return await organizerRequestModel.paginate(filter, {
     page,
     limit,
@@ -100,7 +118,7 @@ async function approveRequest(id: string) {
   return { request, userUpdated: false, userCreated: true };
 }
 
-async function rejectRequest(id: string) {
+async function rejectRequest(id: string, rejectionReason: string) {
   const request = await getRequestById(id);
   if (!request) throw new ApiError(httpStatus.NOT_FOUND, "Organiser request not found");
   if (request.status !== OrganizerRequestStatusEnum.PENDING) {
@@ -108,7 +126,16 @@ async function rejectRequest(id: string) {
   }
 
   request.status = OrganizerRequestStatusEnum.REJECTED;
+  request.rejectionReason = rejectionReason;
   await request.save();
+
+  const fullName = `${request.firstName} ${request.lastName}`;
+  await emailService.sendOrganizerRequestRejectionEmail({
+    name: fullName,
+    email: request.email,
+    rejectionReason,
+  });
+
   return request;
 }
 

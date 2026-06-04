@@ -15,6 +15,7 @@ interface IOrganizerRequest {
   eventsPerYear: string;
   website?: string | null;
   additionalInfo?: string | null;
+  rejectionReason?: string | null;
   status: OrganizerRequestStatusEnum;
 }
 
@@ -38,6 +39,7 @@ const organizerRequestSchema = new mongoose.Schema<IOrganizerRequest>(
     eventsPerYear: { type: String, required: true, trim: true },
     website: { type: String, default: null, trim: true },
     additionalInfo: { type: String, default: null, trim: true },
+    rejectionReason: { type: String, default: null, trim: true },
     status: {
       type: String,
       enum: Object.values(OrganizerRequestStatusEnum),

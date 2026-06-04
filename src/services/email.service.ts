@@ -246,6 +246,26 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
       );
       break;
 
+    case EmailTypeEnum.ORGANISER_REQUEST_SUBMISSION_EMAIL:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/organizerRequestSubmission.template.html"
+        ),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.ORGANISER_REQUEST_REJECTION_EMAIL:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/organizerRequestRejection.template.html"
+        ),
+        "utf-8"
+      );
+      break;
+
     case EmailTypeEnum.PASSWORD_CHANGE_NOTIFICATION_EMAIL:
       source = readFileSync(
         path.join(
@@ -860,6 +880,44 @@ async function sendOrganizerAccountCreationEmail(info: {
   }
 }
 
+async function sendOrganizerRequestSubmissionEmail(info: {
+  name: string;
+  email: string;
+}) {
+  try {
+    const from = {
+      name: "AD Events",
+      address: config.emails.event.to[0],
+    };
+    const html = getEmailTemplate(EmailTypeEnum.ORGANISER_REQUEST_SUBMISSION_EMAIL, {
+      name: info.name,
+    });
+    await sendEmail(from, info.email, "Your ADXPS Organiser Application Has Been Received", html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
+async function sendOrganizerRequestRejectionEmail(info: {
+  name: string;
+  email: string;
+  rejectionReason: string;
+}) {
+  try {
+    const from = {
+      name: "AD Events",
+      address: config.emails.event.to[0],
+    };
+    const html = getEmailTemplate(EmailTypeEnum.ORGANISER_REQUEST_REJECTION_EMAIL, {
+      name: info.name,
+      rejectionReason: info.rejectionReason,
+    });
+    await sendEmail(from, info.email, "Update on Your ADXPS Organiser Application", html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
 async function sendPasswordChangeNotification(to: string) {
   try {
     const from = {
@@ -953,5 +1011,7 @@ export {
   sendConsultInquiryEmail,
   sendAgentAccountCreationEmail,
   sendOrganizerAccountCreationEmail,
+  sendOrganizerRequestSubmissionEmail,
+  sendOrganizerRequestRejectionEmail,
   sendPasswordChangeNotification,
 };

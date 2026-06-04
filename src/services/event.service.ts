@@ -70,6 +70,89 @@ async function queryEvents(
   return await eventModel.paginate(filter, options);
 }
 
+async function queryEOMEvents(
+  filter: Record<string, any> = {},
+  options: Record<string, any> = {}
+) {
+  const { page = 1, limit = 10 } = options;
+  const skip = (page - 1) * limit;
+  const now = new Date();
+
+  const pipeline: any[] = [
+    { $match: filter },
+    {
+      $addFields: {
+        totalSold: { $sum: "$tickets.sold" },
+        totalTickets: { $sum: "$tickets.total" },
+        daysUntilEvent: {
+          $ceil: {
+            $divide: [
+              { $subtract: [{ $arrayElemAt: ["$schedule.occurrences.start", 0] }, now] },
+              86400000,
+            ],
+          },
+        },
+        daysSinceCreated: {
+          $ceil: {
+            $divide: [
+              { $subtract: [now, "$createdAt"] },
+              86400000,
+            ],
+          },
+        },
+      },
+    },
+    {
+      $addFields: {
+        ticketSoldRatio: {
+          $cond: [
+            { $gt: ["$totalTickets", 0] },
+            { $divide: ["$totalSold", "$totalTickets"] },
+            0,
+          ],
+        },
+        recency: {
+          $divide: [
+            1,
+            { $add: [1, { $multiply: [{ $ifNull: ["$daysSinceCreated", 30] }, 0.1] }] },
+          ],
+        },
+      },
+    },
+    {
+      $addFields: {
+        score: {
+          $add: [
+            { $cond: ["$isFeatured", 0.3, 0] },
+            { $multiply: ["$ticketSoldRatio", 0.4] },
+            { $cond: ["$isFree", 0.15, 0] },
+            { $multiply: ["$recency", 0.15] },
+          ],
+        },
+      },
+    },
+    { $sort: { score: -1 } },
+    {
+      $facet: {
+        metadata: [{ $count: "total" }],
+        results: [{ $skip: skip }, { $limit: limit }],
+      },
+    },
+  ];
+
+  const aggregationResult = await eventModel.aggregate(pipeline);
+  const totalResults = aggregationResult[0]?.metadata?.[0]?.total ?? 0;
+  const results = aggregationResult[0]?.results ?? [];
+
+  return {
+    results,
+    page,
+    limit,
+    totalPages: Math.ceil(totalResults / limit),
+    totalResults,
+  };
+}
+
 async function getEventBySlug(slug: string) {
   return await eventModel.findOne({ slug });
 }
@@ -1209,6 +1292,7 @@ async function getContactMessages(
 export {
   createEvent,
   queryEvents,
+  queryEOMEvents,
   getEventBySlug,
   getEventById,
   updateEventById,
