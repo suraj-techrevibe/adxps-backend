@@ -510,7 +510,7 @@ const inviteGuestToEvent = catchAsync(
 
 const getEventBookings = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const filters = filterObject(req.query, ["keywords", "eventId", "ticketVariant"]);
+    const filters = filterObject(req.query, ["keywords", "eventId", "ticketVariant", "fiscalYear"]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
     const andQueries: any[] = [];
@@ -535,6 +535,20 @@ const getEventBookings = catchAsync(
         ? filters.ticketVariant
         : [filters.ticketVariant];
       andQueries.push({ "tickets.variant": { $in: variants } });
+    }
+
+    if (filters.fiscalYear) {
+      const [startYearStr, endYearStr] = (filters.fiscalYear as string).split("/");
+      const startYear = parseInt(startYearStr, 10);
+      const endYear = parseInt(endYearStr, 10);
+      if (!isNaN(startYear) && !isNaN(endYear)) {
+        andQueries.push({
+          createdAt: {
+            $gte: new Date(`${startYear}-07-16T00:00:00.000Z`),
+            $lte: new Date(`${endYear}-07-15T23:59:59.999Z`),
+          },
+        });
+      }
     }
 
     const bookingUser = req.user as HydratedUser | undefined;

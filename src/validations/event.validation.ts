@@ -1355,6 +1355,7 @@ const getEventBookings = z.object({
       )
       .optional(),
     ticketVariant: z.union([z.string(), z.array(z.string())]).optional(),
+    fiscalYear: z.string().optional(),
   }),
 });
 
