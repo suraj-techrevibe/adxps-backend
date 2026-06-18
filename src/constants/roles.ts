@@ -41,6 +41,11 @@ const allRoles: Record<UserRoleEnum, string[]> = {
 
     UserRightEnum.GET_VOUCHERS,
     UserRightEnum.MANAGE_VOUCHERS,
+
+    UserRightEnum.GET_LOAN_INQUIRIES,
+    UserRightEnum.MANAGE_LOAN_INQUIRIES,
+    UserRightEnum.GET_CONTACT_SUBMISSIONS,
+    UserRightEnum.MANAGE_CONTACT_SUBMISSIONS,
   ],
 
   [UserRoleEnum.SUPER_ADMIN]: [
@@ -95,7 +100,12 @@ const allRoles: Record<UserRoleEnum, string[]> = {
     UserRightEnum.MANAGE_AGENTS,
     UserRightEnum.VIEW_AGENTS,
     UserRightEnum.DELETE_AGENTS,
-    UserRightEnum.VIEW_HIERARCHY_ANALYTICS
+    UserRightEnum.VIEW_HIERARCHY_ANALYTICS,
+
+    UserRightEnum.GET_LOAN_INQUIRIES,
+    UserRightEnum.MANAGE_LOAN_INQUIRIES,
+    UserRightEnum.GET_CONTACT_SUBMISSIONS,
+    UserRightEnum.MANAGE_CONTACT_SUBMISSIONS,
   ],
 
   // Module Admin Roles
@@ -155,6 +165,10 @@ const allRoles: Record<UserRoleEnum, string[]> = {
     UserRightEnum.CREATE_TAXATION_AGENTS,
     UserRightEnum.MANAGE_TAXATION_AGENTS,
     UserRightEnum.VIEW_TAXATION_AGENTS,
+    UserRightEnum.GET_LOAN_INQUIRIES,
+    UserRightEnum.MANAGE_LOAN_INQUIRIES,
+    UserRightEnum.GET_CONTACT_SUBMISSIONS,
+    UserRightEnum.MANAGE_CONTACT_SUBMISSIONS,
   ],
 
   // Agent Roles

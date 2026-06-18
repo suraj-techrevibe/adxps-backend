@@ -21,9 +21,5 @@ export const logger: winston.Logger = winston.createLogger({
     )
   ),
   level: config.env === "development" ? "debug" : "info",
-  transports: [
-    new winston.transports.Console({
-      stderrLevels: ["error"],
-    }),
-  ],
+  transports: [new winston.transports.Console()],
 });

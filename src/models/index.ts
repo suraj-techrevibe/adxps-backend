@@ -20,3 +20,4 @@ export * from "./voucher.model";
 export * from "./role.model";
 export * from "./organizerRequest.model";
 export * from "./loanInquiry.model";
+export * from "./contactSubmission.model";

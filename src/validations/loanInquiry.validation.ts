@@ -43,8 +43,8 @@ const getLoanInquiries = z.object({
     sortBy: z.string().optional(),
     search: z.string().optional(),
     name: z.string().optional(),
-    source: z.string().optional(),
-    loanType: z.string().optional(),
+    source: z.union([z.string(), z.array(z.string())]).optional(),
+    loanType: z.union([z.string(), z.array(z.string())]).optional(),
     workflow_status: z.union([z.string(), z.array(z.string())]).optional(),
   }),
 });

@@ -19,6 +19,7 @@ import analyticsRoute from "./analytics.route";
 import agentRoute from "./agent.route";
 import roleRoute from "./role.route";
 import organizerRequestRoute from "./organizerRequest.route";
+import contactSubmissionRoute from "./contactSubmission.route";
 
 const router = express.Router();
 
@@ -98,6 +99,10 @@ const routes = [
   {
     path: "/organizer-requests",
     route: organizerRequestRoute,
+  },
+  {
+    path: "/contact-submissions",
+    route: contactSubmissionRoute,
   },
 ];
 

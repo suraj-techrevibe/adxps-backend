@@ -22,3 +22,4 @@ export * as voucherService from "./voucher.service";
 export * as roleService from "./role.service";
 export * as organizerRequestService from "./organizerRequest.service";
 export * as loanInquiryService from "./loanInquiry.service";
+export * as contactSubmissionService from "./contactSubmission.service";

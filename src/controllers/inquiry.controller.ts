@@ -2,11 +2,23 @@ import express from "express";
 import httpStatus from "http-status";
 
 import { catchAsync } from "../utils/catchAsync";
-import { emailService, googleSheetService, telegramService } from "../services";
+import {
+  emailService,
+  googleSheetService,
+  telegramService,
+  contactSubmissionService,
+} from "../services";
+import { ContactModuleEnum } from "../models/contactSubmission.model";
 
 const dispatchGeneralInquiry = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    await emailService.sendGeneralInquiryEmail(req.body);
+    await Promise.allSettled([
+      emailService.sendGeneralInquiryEmail(req.body),
+      contactSubmissionService.createContactSubmission(
+        { ...req.body, module: ContactModuleEnum.CORE },
+        null
+      ),
+    ]);
     res.status(httpStatus.CREATED).send({
       message: "Your inquiry has been sent successfully.",
     });
