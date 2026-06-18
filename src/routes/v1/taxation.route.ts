@@ -8,6 +8,7 @@ import {
 import { UserRightEnum } from "../../lib/enums";
 import { taxationController } from "../../controllers";
 import { taxationValidation } from "../../validations";
+import loanInquiryRoute from "./loanInquiry.route";
 
 const router = express.Router();
 
@@ -84,5 +85,7 @@ router
     validate(taxationValidation.updateTaxExpertBookingPaymentById),
     taxationController.updateTaxExpertBookingPaymentById
   );
+
+router.use("/loan-inquiries", loanInquiryRoute);
 
 export default router;
