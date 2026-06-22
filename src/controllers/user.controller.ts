@@ -9,8 +9,21 @@ import { HydratedUser } from "../models";
 
 const getUsers = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const filter = filterObject(req.query, ["role", "search"]);
+    const filter = filterObject(req.query, ["role", "search", "fiscalYear"]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+
+    if (filter.fiscalYear) {
+      const [startYearStr, endYearStr] = (filter.fiscalYear as string).split("/");
+      const startYear = parseInt(startYearStr, 10);
+      const endYear = parseInt(endYearStr, 10);
+      if (!isNaN(startYear) && !isNaN(endYear)) {
+        filter.createdAt = {
+          $gte: new Date(`${startYear}-07-16T00:00:00.000Z`),
+          $lte: new Date(`${endYear}-07-15T23:59:59.999Z`),
+        };
+      }
+      delete filter.fiscalYear;
+    }
 
     const result = await userService.queryUsers(filter, options);
     res.status(httpStatus.OK).send(result);

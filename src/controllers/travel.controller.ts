@@ -36,7 +36,7 @@ const createTravelFlightBooking = catchAsync(
 
 const getTravelFlightBookings = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const filters = filterObject(req.query, ["referenceNumber"]);
+    const filters = filterObject(req.query, ["referenceNumber", "fiscalYear"]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
     if (filters.referenceNumber) {
@@ -44,6 +44,19 @@ const getTravelFlightBookings = catchAsync(
         $regex: `^${filters.referenceNumber}`,
         $options: "i",
       };
+    }
+
+    if (filters.fiscalYear) {
+      const [startYearStr, endYearStr] = (filters.fiscalYear as string).split("/");
+      const startYear = parseInt(startYearStr, 10);
+      const endYear = parseInt(endYearStr, 10);
+      if (!isNaN(startYear) && !isNaN(endYear)) {
+        filters.createdAt = {
+          $gte: new Date(`${startYear}-07-16T00:00:00.000Z`),
+          $lte: new Date(`${endYear}-07-15T23:59:59.999Z`),
+        };
+      }
+      delete filters.fiscalYear;
     }
 
     const result = await travelService.queryTravelFlightBookings(
@@ -118,7 +131,7 @@ const createTravelPackageBooking = catchAsync(
 
 const getTravelPackageBookings = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const filters = filterObject(req.query, ["referenceNumber"]);
+    const filters = filterObject(req.query, ["referenceNumber", "fiscalYear"]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
     if (filters.referenceNumber) {
@@ -126,6 +139,19 @@ const getTravelPackageBookings = catchAsync(
         $regex: `^${filters.referenceNumber}`,
         $options: "i",
       };
+    }
+
+    if (filters.fiscalYear) {
+      const [startYearStr, endYearStr] = (filters.fiscalYear as string).split("/");
+      const startYear = parseInt(startYearStr, 10);
+      const endYear = parseInt(endYearStr, 10);
+      if (!isNaN(startYear) && !isNaN(endYear)) {
+        filters.createdAt = {
+          $gte: new Date(`${startYear}-07-16T00:00:00.000Z`),
+          $lte: new Date(`${endYear}-07-15T23:59:59.999Z`),
+        };
+      }
+      delete filters.fiscalYear;
     }
 
     const result = await travelService.queryTravelPackageBookings(
@@ -190,8 +216,22 @@ const getTravelFlightDeals = catchAsync(
       "travelType",
       "ticketCategory",
       "status",
+      "fiscalYear",
     ]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+
+    if (filter.fiscalYear) {
+      const [startYearStr, endYearStr] = (filter.fiscalYear as string).split("/");
+      const startYear = parseInt(startYearStr, 10);
+      const endYear = parseInt(endYearStr, 10);
+      if (!isNaN(startYear) && !isNaN(endYear)) {
+        filter.createdAt = {
+          $gte: new Date(`${startYear}-07-16T00:00:00.000Z`),
+          $lte: new Date(`${endYear}-07-15T23:59:59.999Z`),
+        };
+      }
+      delete filter.fiscalYear;
+    }
 
     const result = await travelService.queryTravelFlightDeals(filter, options);
     res.status(httpStatus.OK).send(result);

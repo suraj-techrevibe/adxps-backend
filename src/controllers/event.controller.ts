@@ -31,6 +31,7 @@ const getEvents = catchAsync(
       "categories",
       "isFeatured",
       "status",
+      "fiscalYear",
     ]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
@@ -64,6 +65,20 @@ const getEvents = catchAsync(
 
     if (typeof filters.isFeatured === "boolean") {
       andQueries.push({ isFeatured: filters.isFeatured });
+    }
+
+    if (filters.fiscalYear) {
+      const [startYearStr, endYearStr] = (filters.fiscalYear as string).split("/");
+      const startYear = parseInt(startYearStr, 10);
+      const endYear = parseInt(endYearStr, 10);
+      if (!isNaN(startYear) && !isNaN(endYear)) {
+        andQueries.push({
+          createdAt: {
+            $gte: new Date(`${startYear}-07-16T00:00:00.000Z`),
+            $lte: new Date(`${endYear}-07-15T23:59:59.999Z`),
+          },
+        });
+      }
     }
 
     const user = req.user as HydratedUser | undefined;
