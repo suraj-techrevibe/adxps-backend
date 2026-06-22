@@ -46,6 +46,7 @@ const getLoanInquiries = z.object({
     source: z.union([z.string(), z.array(z.string())]).optional(),
     loanType: z.union([z.string(), z.array(z.string())]).optional(),
     workflow_status: z.union([z.string(), z.array(z.string())]).optional(),
+    fiscalYear: z.string().optional(),
   }),
 });
 

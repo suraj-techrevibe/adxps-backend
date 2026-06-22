@@ -509,6 +509,7 @@ const getEvents = z.object({
         ),
       ])
       .optional(),
+    fiscalYear: z.string().optional(),
   }),
 });
 

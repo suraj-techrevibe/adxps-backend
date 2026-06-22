@@ -29,6 +29,7 @@ const getTestimonials = z.object({
       ])
       .optional(),
     siteScopes: z.union([z.string(), z.array(z.string())]).optional(),
+    fiscalYear: z.string().optional(),
   }),
 });
 

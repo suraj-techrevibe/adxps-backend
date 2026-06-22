@@ -30,6 +30,7 @@ const getUsers = z.object({
       ])
       .optional(),
     sortBy: z.string().optional(),
+    fiscalYear: z.string().optional(),
   }),
 });
 

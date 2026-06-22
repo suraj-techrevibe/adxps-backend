@@ -13,6 +13,7 @@ const getLoyaltyTransactions = z.object({
       })
       .optional(),
     user: z.string().optional(),
+    fiscalYear: z.string().optional(),
   }),
 });
 

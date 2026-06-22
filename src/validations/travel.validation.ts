@@ -132,6 +132,7 @@ const getTravelFlightBookings = z.object({
       .optional(),
     sortBy: z.string().optional(),
     referenceNumber: z.string().optional(),
+    fiscalYear: z.string().optional(),
   }),
 });
 
@@ -359,6 +360,7 @@ const getTravelPackageBookings = z.object({
       .optional(),
     sortBy: z.string().optional(),
     referenceNumber: z.string().optional(),
+    fiscalYear: z.string().optional(),
   }),
 });
 
@@ -516,6 +518,7 @@ const getTravelFlightDeals = z.object({
       ])
       .optional(),
     sortBy: z.string().optional(),
+    fiscalYear: z.string().optional(),
   }),
 });
 

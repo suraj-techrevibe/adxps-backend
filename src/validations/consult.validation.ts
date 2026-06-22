@@ -99,6 +99,7 @@ const getConsultAppointmentBookings = z.object({
       .optional(),
     sortBy: z.string().optional(),
     referenceNumber: z.string().optional(),
+    fiscalYear: z.string().optional(),
   }),
 });
 
@@ -332,6 +333,7 @@ const getConsultInstructorBookings = z.object({
       .optional(),
     sortBy: z.string().optional(),
     referenceNumber: z.string().optional(),
+    fiscalYear: z.string().optional(),
   }),
 });
 

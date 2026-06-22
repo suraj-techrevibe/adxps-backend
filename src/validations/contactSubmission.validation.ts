@@ -43,6 +43,7 @@ const getContactSubmissions = z.object({
     search: z.string().optional(),
     module: z.union([z.string(), z.array(z.string())]).optional(),
     workflow_status: z.union([z.string(), z.array(z.string())]).optional(),
+    fiscalYear: z.string().optional(),
   }),
 });
 

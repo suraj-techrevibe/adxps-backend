@@ -56,6 +56,7 @@ const queryRoles = z.object({
     limit: z.coerce.number().optional(),
     page: z.coerce.number().optional(),
     sortBy: z.string().optional(),
+    fiscalYear: z.string().optional(),
   }),
 });
 
