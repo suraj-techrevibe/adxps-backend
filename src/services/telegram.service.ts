@@ -17,6 +17,15 @@ type MessagePayload = {
 async function sendMessage(
   payload: MessagePayload
 ): Promise<TelegramMessageResponse> {
+  const tokenAvailable = !!config.telegram.botToken;
+  const url = `https://api.telegram.org/bot${tokenAvailable ? config.telegram.botToken.substring(0, 8) + "..." : "(empty)"}/sendMessage`;
+
+  logger.debug(`Telegram sendMessage called | chat_id: ${payload.chat_id} | token available: ${tokenAvailable} | text length: ${payload.text.length}`);
+
+  if (!config.telegram.botToken) {
+    throw new Error("TELEGRAM_BOT_TOKEN is not configured");
+  }
+
   const res = await fetch(
     `https://api.telegram.org/bot${config.telegram.botToken}/sendMessage`,
     {
@@ -29,10 +38,19 @@ async function sendMessage(
   );
 
   if (!res.ok) {
-    throw new Error("Failed to send message");
+    let bodyText = "";
+    try {
+      bodyText = await res.text();
+    } catch {
+      bodyText = "(could not read body)";
+    }
+    logger.error(`Telegram API error | status: ${res.status} ${res.statusText} | body: ${bodyText}`);
+    throw new Error(`Telegram API responded with ${res.status}: ${bodyText}`);
   }
 
-  return (await res.json()) as TelegramMessageResponse;
+  const result = (await res.json()) as TelegramMessageResponse;
+  logger.debug("Telegram message sent successfully", { message_id: result.result?.message_id });
+  return result;
 }
 
 async function sendTravelFlightBookingMessage(
