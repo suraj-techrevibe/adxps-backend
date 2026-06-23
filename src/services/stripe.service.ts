@@ -5,6 +5,7 @@ import { logger } from "../utils/logger";
 import { config } from "../constants/config";
 import { ApiError } from "../utils/apiError";
 import * as eventService from "./event.service";
+import * as donationService from "./donation.service";
 import * as emailService from "./email.service";
 import { StripePaymentActionEnum } from "../lib/enums";
 
@@ -64,6 +65,12 @@ async function retrieveCheckoutSessions(paymentIntentId: string) {
   });
 }
 
+async function retrieveCheckoutSessionById(sessionId: string) {
+  return await stripe.checkout.sessions.retrieve(sessionId, {
+    expand: ["line_items"],
+  });
+}
+
 async function retrieveProductById(productId: string) {
   return await stripe.products.retrieve(productId);
 }
@@ -95,6 +102,14 @@ async function handlePaymentIntentSucceeded(
       break;
     }
 
+    case StripePaymentActionEnum.DONATE_EVENT: {
+      await donationService.handleDonationSuccess(
+        paymentIntent,
+        checkoutSession
+      );
+      break;
+    }
+
     default:
       logger.error("Unhandled payment action:", action);
   }
@@ -104,6 +119,7 @@ export {
   createCheckoutSession,
   constructWebhookEvent,
   retrieveCheckoutSessions,
+  retrieveCheckoutSessionById,
   retrievePaymentIntent,
   retrieveProductById,
   listLineItems,

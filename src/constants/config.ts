@@ -34,6 +34,7 @@ export const envVarsSchema = z.object({
   CLIENT_DOMAIN_TRAVEL: z.string(),
   CLIENT_DOMAIN_CONSULT: z.string(),
   CLIENT_DOMAIN_EVENT: z.string(),
+  SERVER_DOMAIN: z.string().optional(),
   AUTH_EMAIL_FROM: z.string(),
   TAXATION_EMAIL_FROM: z.string(),
   TAXATION_EMAIL_TO: z.string(),
@@ -124,6 +125,8 @@ export const config = {
     consult: envVars.CLIENT_DOMAIN_CONSULT,
     event: envVars.CLIENT_DOMAIN_EVENT,
   },
+  serverDomain:
+    envVars.SERVER_DOMAIN || `http://localhost:${envVars.PORT}`,
   emails: {
     auth: {
       from: envVars.AUTH_EMAIL_FROM,

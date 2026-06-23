@@ -6,8 +6,8 @@ import {
   validate,
 } from "../../middlewares";
 import { UserRightEnum } from "../../lib/enums";
-import { eventController } from "../../controllers";
-import { eventValidation } from "../../validations";
+import { eventController, donationController } from "../../controllers";
+import { eventValidation, donationValidation } from "../../validations";
 
 const router = express.Router();
 
@@ -59,6 +59,14 @@ router
     optionalAuthenticate(),
     validate(eventValidation.reserveFreeEvent),
     eventController.reserveFreeEvent
+  );
+
+router
+  .route("/public/:eventSlug/donate")
+  .post(
+    optionalAuthenticate(),
+    validate(donationValidation.createDonationCheckout),
+    donationController.createDonationCheckout
   );
 
 // Event Gallery Image CRUD

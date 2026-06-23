@@ -32,6 +32,34 @@ import { eventBookingPaymentStatusTransitions } from "../constants/eventBookingP
 import { eventBookingTicketStatusTransitions } from "../constants/eventBookingTicketStatusTransitions";
 import { eventContactMessageModel } from "../models/eventContactMessage.model";
 
+async function generateUniqueSlug(title: string): Promise<string> {
+  const base = slugify(title, {
+    lower: true,
+    strict: true,
+    trim: true,
+  });
+
+  const escapedBase = base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  const existing = await eventModel
+    .find({ slug: { $regex: `^${escapedBase}(?:-\\d+)?$` } })
+    .select("slug")
+    .lean();
+
+  if (existing.length === 0) return base;
+
+  let maxCounter = 0;
+  for (const doc of existing) {
+    const match = doc.slug.match(new RegExp(`^${escapedBase}-(\\d+)$`));
+    if (match) {
+      const num = parseInt(match[1]!, 10);
+      if (!isNaN(num) && num > maxCounter) maxCounter = num;
+    }
+  }
+
+  return `${base}-${maxCounter + 1}`;
+}
+
 async function createEvent(
   payload: eventValidation.CreateEventRequest["body"]
 ) {
@@ -52,13 +80,7 @@ async function createEvent(
     total: ticket.isLimited ? 0 : ticket.total,
   }));
 
-  const base = slugify(resolvedPayload.title, {
-    lower: true,
-    strict: true,
-    trim: true,
-  });
-  const randomString = nanoid(10);
-  resolvedPayload.slug = `${base}-${randomString}`;
+  resolvedPayload.slug = await generateUniqueSlug(resolvedPayload.title);
 
   return await eventModel.create(resolvedPayload);
 }
@@ -199,13 +221,7 @@ async function updateEventById(
   }
 
   if (payload.title && payload.title !== eventDoc.title) {
-    const base = slugify(payload.title, {
-      lower: true,
-      strict: true,
-      trim: true,
-    });
-    const randomString = nanoid(10);
-    resolvedPayload.slug = `${base}-${randomString}`;
+    resolvedPayload.slug = await generateUniqueSlug(payload.title);
   }
 
   const updatedEventDoc = await eventModel.findByIdAndUpdate(
