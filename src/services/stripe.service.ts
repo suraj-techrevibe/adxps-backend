@@ -6,7 +6,8 @@ import { config } from "../constants/config";
 import { ApiError } from "../utils/apiError";
 import * as eventService from "./event.service";
 import * as emailService from "./email.service";
-import { StripePaymentActionEnum } from "../lib/enums";
+import { taxFilingModel } from "../models";
+import { StripePaymentActionEnum, BookingPaymentStatusEnum } from "../lib/enums";
 
 const stripe = new Stripe(config.stripe.secretKey, {
   apiVersion: "2025-08-27.basil",
@@ -73,16 +74,21 @@ async function handlePaymentIntentSucceeded(
 ) {
   const checkoutSessions = await retrieveCheckoutSessions(paymentIntent.id);
 
-  if (checkoutSessions.data.length === 0) {
-    logger.error("Checkout Session not found for the given paymentIntentId");
-    throw new ApiError(httpStatus.NOT_FOUND, "Session not found");
-  }
+  const checkoutSession = checkoutSessions.data[0] ?? null;
+  const sessionMetadata = checkoutSession?.metadata ?? {};
 
-  const checkoutSession = checkoutSessions.data[0];
-  const { action } = checkoutSession.metadata || {};
+  const { action } =
+    checkoutSessions.data.length > 0
+      ? sessionMetadata
+      : paymentIntent.metadata;
 
   switch (action) {
     case StripePaymentActionEnum.BUY_EVENT_TICKET: {
+      if (!checkoutSession) {
+        logger.error("No checkout session for BUY_EVENT_TICKET");
+        throw new ApiError(httpStatus.NOT_FOUND, "Session not found");
+      }
+
       const { eventDoc, eventBookingDoc } = await eventService.buyEventTickets(
         paymentIntent,
         checkoutSession
@@ -95,9 +101,90 @@ async function handlePaymentIntentSucceeded(
       break;
     }
 
+    case StripePaymentActionEnum.PAY_TAX_FILING_FEE: {
+      const filingId =
+        sessionMetadata.filingId || paymentIntent.metadata?.filingId;
+      if (!filingId) {
+        logger.error("No filingId in checkout session metadata");
+        break;
+      }
+
+      const filing = await taxFilingModel.findById(filingId);
+      if (!filing) {
+        logger.error(`Tax filing not found: ${filingId}`);
+        break;
+      }
+
+      if (filing.payment.status === BookingPaymentStatusEnum.PAID) {
+        logger.info(`Tax filing ${filingId} already paid`);
+        break;
+      }
+
+      filing.payment.status = BookingPaymentStatusEnum.PAID;
+      filing.payment.amount =
+        paymentIntent.amount_received / 100;
+      filing.payment.currency = paymentIntent.currency?.toUpperCase();
+      filing.payment.paidAt = new Date();
+      await filing.save();
+
+      await emailService.sendTaxFilingConfirmationEmail(filing);
+      break;
+    }
+
     default:
       logger.error("Unhandled payment action:", action);
   }
+}
+
+async function handleCheckoutSessionExpired(
+  checkoutSession: Stripe.Checkout.Session
+) {
+  const { action, filingId } = checkoutSession.metadata || {};
+
+  if (action !== StripePaymentActionEnum.PAY_TAX_FILING_FEE || !filingId) {
+    return;
+  }
+
+  const filing = await taxFilingModel.findById(filingId);
+  if (!filing) {
+    logger.error(`Tax filing not found for expired session: ${filingId}`);
+    return;
+  }
+
+  if (filing.payment.status === BookingPaymentStatusEnum.PAID) {
+    return;
+  }
+
+  filing.payment.status = BookingPaymentStatusEnum.FAILED;
+  await filing.save();
+}
+
+async function handlePaymentFailed(paymentIntent: Stripe.PaymentIntent) {
+  const checkoutSessions = await retrieveCheckoutSessions(paymentIntent.id);
+
+  if (checkoutSessions.data.length === 0) {
+    return;
+  }
+
+  const checkoutSession = checkoutSessions.data[0];
+  const { action, filingId } = checkoutSession.metadata || {};
+
+  if (action !== StripePaymentActionEnum.PAY_TAX_FILING_FEE || !filingId) {
+    return;
+  }
+
+  const filing = await taxFilingModel.findById(filingId);
+  if (!filing) {
+    logger.error(`Tax filing not found for failed payment: ${filingId}`);
+    return;
+  }
+
+  if (filing.payment.status === BookingPaymentStatusEnum.PAID) {
+    return;
+  }
+
+  filing.payment.status = BookingPaymentStatusEnum.FAILED;
+  await filing.save();
 }
 
 export {
@@ -108,4 +195,6 @@ export {
   retrieveProductById,
   listLineItems,
   handlePaymentIntentSucceeded,
+  handleCheckoutSessionExpired,
+  handlePaymentFailed,
 };

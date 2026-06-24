@@ -21,9 +21,24 @@ const handleStripeWebhook = catchAsync(
       );
     }
 
-    if (event.type === "payment_intent.succeeded") {
-      const paymentIntent = event.data.object;
-      await stripeService.handlePaymentIntentSucceeded(paymentIntent);
+    switch (event.type) {
+      case "payment_intent.succeeded": {
+        const paymentIntent = event.data.object;
+        await stripeService.handlePaymentIntentSucceeded(paymentIntent);
+        break;
+      }
+
+      case "checkout.session.expired": {
+        const checkoutSession = event.data.object;
+        await stripeService.handleCheckoutSessionExpired(checkoutSession);
+        break;
+      }
+
+      case "payment_intent.payment_failed": {
+        const paymentIntent = event.data.object;
+        await stripeService.handlePaymentFailed(paymentIntent);
+        break;
+      }
     }
 
     res.end();
