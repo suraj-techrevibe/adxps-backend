@@ -208,6 +208,20 @@ const updateTaxExpertBookingPaymentById = catchAsync(
   }
 );
 
+const createTaxFilingCheckout = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const { successUrl, cancelUrl } = req.body;
+
+    const result = await taxationService.createTaxFilingCheckout(
+      String(req.params.filingId),
+      successUrl,
+      cancelUrl
+    );
+
+    res.status(httpStatus.OK).send(result);
+  }
+);
+
 export {
   createTaxFiling,
   getTaxFilings,
@@ -219,4 +233,5 @@ export {
   getTaxExpertBookingById,
   updateTaxExpertBookingWorkflowById,
   updateTaxExpertBookingPaymentById,
+  createTaxFilingCheckout,
 };

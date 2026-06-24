@@ -251,13 +251,6 @@ const createTaxFiling = z.object({
         .url({
           message: "Identification Doc must be url",
         }),
-      paymentDoc: z
-        .string({
-          message: "Payment Doc is required",
-        })
-        .url({
-          message: "Payment Doc must be url",
-        }),
       notes: z
         .string({
           message: "Notes must be string",
@@ -475,6 +468,29 @@ const createTaxExpertBooking = z.object({
 
 type CreateTaxExpertBookingRequest = z.infer<typeof createTaxExpertBooking>;
 
+const createTaxFilingCheckout = z.object({
+  params: z.object({
+    filingId: z.string().refine(
+      (val) => {
+        return isValidObjectId(val);
+      },
+      {
+        message: "Filing id is invalid",
+      }
+    ),
+  }),
+  body: z.object({
+    successUrl: z.string({
+      message: "Success url is required",
+    }),
+    cancelUrl: z.string({
+      message: "Cancel url is required",
+    }),
+  }),
+});
+
+type CreateTaxFilingCheckoutRequest = z.infer<typeof createTaxFilingCheckout>;
+
 const getTaxExpertBookings = z.object({
   query: z.object({
     limit: z.coerce
@@ -623,6 +639,8 @@ export {
   type UpdateTaxFilingPaymentByIdRequest,
   createTaxExpertBooking,
   type CreateTaxExpertBookingRequest,
+  createTaxFilingCheckout,
+  type CreateTaxFilingCheckoutRequest,
   getTaxExpertBookings,
   type GetTaxExpertBookingsRequest,
   getTaxExpertBookingById,
