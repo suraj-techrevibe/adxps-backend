@@ -672,14 +672,17 @@ async function sendResetPasswordEmail(to: string, code: string) {
 
 async function sendEventBookingConfirmationEmail(
   eventDoc: HydratedEvent,
-  eventBookingDoc: HydratedEventBooking
+  eventBookingDoc: HydratedEventBooking,
+  donationMessage?: string
 ) {
   try {
     const from = {
       name: "AD Events",
       address: config.emails.event.to[0],
     };
-    const subject = `✅ Event Booking Confirmed – Ref #${eventBookingDoc.referenceNumber}`;
+    const subject = donationMessage
+      ? `✅ Event Booking Confirmed – Ref #${eventBookingDoc.referenceNumber}`
+      : `✅ Event Booking Confirmed – Ref #${eventBookingDoc.referenceNumber}`;
 
     const tickets = await Promise.all(
       eventBookingDoc.tickets.map(async (ticket) => {
@@ -715,6 +718,7 @@ async function sendEventBookingConfirmationEmail(
         eventBookingDoc.totalBookingFee === 0
           ? "0"
           : `${eventBookingDoc.currency ? getCurrencySymbol(eventBookingDoc.currency) : ""}${eventBookingDoc.totalBookingFee}`,
+      donationMessage,
     });
 
     await sendEmail(from, eventBookingDoc.customer.email, subject, html);

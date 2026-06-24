@@ -53,6 +53,12 @@ const createDonationCheckout = z.object({
       })
       .trim()
       .optional(),
+    ticketVariant: z
+      .string({
+        invalid_type_error: "Ticket variant must be string",
+      })
+      .trim()
+      .optional(),
   }),
 });
 

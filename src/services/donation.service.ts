@@ -13,7 +13,8 @@ async function createDonationCheckoutSession(
   amount: number,
   currency: string,
   donor?: { name?: string; email?: string; phone?: string },
-  message?: string
+  message?: string,
+  ticketVariant?: string
 ) {
   let eventId: string | null = null;
 
@@ -33,6 +34,7 @@ async function createDonationCheckoutSession(
     eventSlug,
     eventId,
     message: message ?? null,
+    ticketVariant: ticketVariant ?? null,
     paymentStatus: "PENDING",
     expiredAt: addMinutes(new Date(), 5),
   });
@@ -42,10 +44,10 @@ async function createDonationCheckoutSession(
       price_data: {
         currency: currency.toLowerCase(),
         product_data: {
-          name: "Donation",
+          name: ticketVariant ? `${ticketVariant} Ticket` : "Donation",
           description: eventDoc
-            ? `Donation for "${eventDoc.title}"`
-            : "Event donation",
+            ? `Registration for "${eventDoc.title}"`
+            : "Event registration",
         },
         unit_amount: Math.floor(amount * 100),
       },
@@ -53,8 +55,12 @@ async function createDonationCheckoutSession(
     },
   ];
 
+  const isTicketRegistration = !!ticketVariant;
+
   const metadata: Record<string, string> = {
-    action: StripePaymentActionEnum.DONATE_EVENT,
+    action: isTicketRegistration
+      ? StripePaymentActionEnum.REGISTER_EVENT_TICKET
+      : StripePaymentActionEnum.DONATE_EVENT,
     eventSlug,
     amount: amount.toString(),
     currency,
@@ -62,6 +68,7 @@ async function createDonationCheckoutSession(
   };
 
   if (eventId) metadata.eventId = eventId;
+  if (ticketVariant) metadata.ticketVariant = ticketVariant;
 
   const session = await stripeService.createCheckoutSession(
     lineItems,
@@ -108,6 +115,10 @@ async function handleDonationSuccess(
       donation.donor.email = paymentIntent.receipt_email;
     }
 
+    if (!donation.ticketVariant && metadata.ticketVariant) {
+      donation.ticketVariant = metadata.ticketVariant;
+    }
+
     await donation.save();
     return donation;
   }
@@ -129,6 +140,7 @@ async function handleDonationSuccess(
     sessionId,
     paymentIntentId: paymentIntent.id,
     paymentStatus: "SUCCESS",
+    ticketVariant: metadata.ticketVariant || null,
     expiredAt: new Date(),
   });
 

@@ -9,7 +9,7 @@ import { donationService, eventService, stripeService } from "../services";
 
 const createDonationCheckout = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const { amount, currency, donor, message } = req.body;
+    const { amount, currency, donor, message, ticketVariant } = req.body;
     const eventSlug = req.params.eventSlug as string;
 
     const eventDoc = await eventService.getEventBySlug(eventSlug);
@@ -31,7 +31,8 @@ const createDonationCheckout = catchAsync(
       amount,
       resolvedCurrency,
       donor,
-      message
+      message,
+      ticketVariant
     );
 
     res.status(httpStatus.OK).send(result);

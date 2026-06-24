@@ -1281,6 +1281,88 @@ async function deleteEventGalleryImageById(imageId: string) {
   );
 }
 
+async function createBookingFromDonation(
+  donation: {
+    eventSlug: string;
+    amount: number;
+    currency: string;
+    ticketVariant: string;
+    donor: { name?: string; email?: string; phone?: string };
+  }
+) {
+  const eventDoc = await getEventBySlug(donation.eventSlug);
+
+  if (!eventDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Event not found for donation");
+  }
+
+  const ticket = eventDoc.tickets.find((t) => t.variant === donation.ticketVariant);
+  if (!ticket) {
+    throw new ApiError(httpStatus.NOT_FOUND, `Ticket variant "${donation.ticketVariant}" not found`);
+  }
+
+  if (ticket.isLimited && ticket.sold + 1 > ticket.total) {
+    throw new ApiError(httpStatus.FORBIDDEN, "Not enough tickets available");
+  }
+
+  const mongoClientSession = await mongoose.startSession();
+  mongoClientSession.startTransaction();
+
+  try {
+    const uniqueId = "TKT_" + crypto.randomUUID().replace(/-/g, "").trim();
+    const refNum = await getEventBookingRef();
+
+    const ticketPayload = {
+      id: uniqueId,
+      variant: donation.ticketVariant,
+      price: donation.amount,
+      status: EventBookingTicketStatusEnum.VALID,
+    };
+
+    const eventBookingPayload = {
+      referenceNumber: refNum,
+      eventId: eventDoc.id,
+      customer: {
+        name: donation.donor.name || "",
+        email: donation.donor.email || "",
+        phone: donation.donor.phone || "",
+      },
+      currency: donation.currency.toUpperCase(),
+      totalAmount: donation.amount,
+      totalBookingFee: 0,
+      tickets: [ticketPayload],
+      payment: {
+        method: "CARD",
+        status: EventBookingPaymentStatusEnum.PAID,
+      },
+      expiredAt: new Date(
+        eventDoc.schedule.occurrences[
+          eventDoc.schedule.occurrences.length - 1
+        ]?.end
+      ).toISOString(),
+      userId: null,
+      isAdminBooking: false,
+    };
+
+    const eventBookingDocs = await eventBookingModel.create([eventBookingPayload], {
+      session: mongoClientSession,
+    });
+    const eventBookingDoc = eventBookingDocs[0];
+
+    if (ticket.isLimited) {
+      await updateEventTicketSales(eventBookingDoc, mongoClientSession);
+    }
+
+    await mongoClientSession.commitTransaction();
+    return { eventDoc, eventBookingDoc };
+  } catch (error) {
+    await mongoClientSession.abortTransaction();
+    throw error;
+  } finally {
+    mongoClientSession.endSession();
+  }
+}
+
 async function createContactMessage(
   payload: eventValidation.CreateContactMessageRequest["body"]
 ) {
@@ -1336,6 +1418,7 @@ export {
   updateEventGalleryImageById,
   reorderEventGalleryImageById,
   deleteEventGalleryImageById,
+  createBookingFromDonation,
   createContactMessage,
   getContactMessages
 };

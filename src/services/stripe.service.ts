@@ -102,6 +102,34 @@ async function handlePaymentIntentSucceeded(
       break;
     }
 
+    case StripePaymentActionEnum.REGISTER_EVENT_TICKET: {
+      const donation = await donationService.handleDonationSuccess(
+        paymentIntent,
+        checkoutSession
+      );
+
+      if (donation?.eventSlug && donation?.ticketVariant) {
+        const { eventDoc, eventBookingDoc } = await eventService.createBookingFromDonation({
+          eventSlug: donation.eventSlug,
+          amount: donation.amount,
+          currency: donation.currency,
+          ticketVariant: donation.ticketVariant,
+          donor: {
+            name: donation.donor.name,
+            email: donation.donor.email,
+            phone: donation.donor.phone,
+          },
+        });
+
+        await emailService.sendEventBookingConfirmationEmail(
+          eventDoc,
+          eventBookingDoc,
+          "Thank you for your valuable donation!"
+        );
+      }
+      break;
+    }
+
     case StripePaymentActionEnum.DONATE_EVENT: {
       await donationService.handleDonationSuccess(
         paymentIntent,

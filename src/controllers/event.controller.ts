@@ -458,7 +458,8 @@ const reserveFreeEvent = catchAsync(
       throw new ApiError(httpStatus.FORBIDDEN, "Event is not published");
     }
 
-    if (!eventDoc.isFree) {
+    const ticket = eventDoc.tickets.find((t) => t.variant === req.body.ticketVariant);
+    if (!eventDoc.isFree && (!ticket || ticket.price !== 0)) {
       throw new ApiError(httpStatus.FORBIDDEN, "Event is not free");
     }
 

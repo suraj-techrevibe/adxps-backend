@@ -17,6 +17,7 @@ interface IDonation {
   paymentIntentId: string | null;
   paymentStatus: string;
   message: string | null;
+  ticketVariant: string | null;
   expiredAt: Date;
 }
 
@@ -87,6 +88,11 @@ const donationSchema = new mongoose.Schema<IDonation>(
       default: "PENDING",
     },
     message: {
+      type: String,
+      default: null,
+      trim: true,
+    },
+    ticketVariant: {
       type: String,
       default: null,
       trim: true,
