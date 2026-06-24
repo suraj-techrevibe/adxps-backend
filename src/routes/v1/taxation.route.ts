@@ -34,6 +34,14 @@ router
   );
 
 router
+  .route("/filings/:filingId/checkout")
+  .post(
+    optionalAuthenticate(),
+    validate(taxationValidation.createTaxFilingCheckout),
+    taxationController.createTaxFilingCheckout
+  );
+
+router
   .route("/filings/:filingId/workflow")
   .patch(
     authenticate(UserRightEnum.MANAGE_TAX_FILINGS),

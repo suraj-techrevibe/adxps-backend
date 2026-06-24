@@ -64,7 +64,6 @@ interface ITaxFiling {
     bankName: string;
   };
   identificationDoc: string;
-  paymentDoc: string;
   notes: string | null;
   hasAgreed: boolean;
   workflow: IBookingWorkflow;
@@ -324,10 +323,6 @@ const taxFilingSchema = new mongoose.Schema<ITaxFiling>(
       _id: false,
     },
     identificationDoc: {
-      type: String,
-      required: true,
-    },
-    paymentDoc: {
       type: String,
       required: true,
     },
