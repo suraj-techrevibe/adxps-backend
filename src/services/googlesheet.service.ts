@@ -119,7 +119,6 @@ async function updateTaxFilingSheet(taxFilingInfo: HydratedTaxFiling) {
         taxFilingInfo.bank.accountNumber,
         taxFilingInfo.bank.accountHolderName,
         taxFilingInfo.identificationDoc,
-        taxFilingInfo.paymentDoc,
         taxFilingInfo.notes ?? "",
         taxFilingInfo.createdAt,
       ],

@@ -5,10 +5,13 @@ import { customAlphabet } from "nanoid";
 import {
   BookingPaymentStatusEnum,
   LoyaltyTransactionSourceEnum,
+  StripePaymentActionEnum,
+  VisaStatusEnum,
 } from "../lib/enums";
 import { ApiError } from "../utils/apiError";
 import { taxationValidation } from "../validations";
 import * as loyaltyService from "./loyalty.service";
+import * as stripeService from "./stripe.service";
 import { taxFilingModel, taxExpertBookingModel } from "../models";
 import { bookingPaymentStatusTransitions } from "../constants/bookingPaymentStatusTransitions";
 import { resolveBookingWorkflowPayload } from "../helpers/resolveBookingWorkflowPayload";
@@ -288,6 +291,64 @@ async function updateTaxExpertBookingPaymentById(
   );
 }
 
+const FEE_VISA_55: VisaStatusEnum[] = [
+  VisaStatusEnum.StudentAndTrainingVisa,
+  VisaStatusEnum.TemporaryGraduateVisa,
+];
+
+function getTaxFilingFee(visaStatus: VisaStatusEnum): number {
+  return FEE_VISA_55.includes(visaStatus) ? 55 : 70;
+}
+
+async function createTaxFilingCheckout(
+  filingId: string,
+  successUrl: string,
+  cancelUrl: string
+) {
+  const filing = await taxFilingModel.findById(filingId);
+  if (!filing) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Tax filing not found");
+  }
+
+  if (filing.payment.status === BookingPaymentStatusEnum.PAID) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Tax filing fee already paid"
+    );
+  }
+
+  const fee = getTaxFilingFee(filing.visaStatus as VisaStatusEnum);
+  const amountInCents = fee * 100;
+
+  const session = await stripeService.createCheckoutSession(
+    [
+      {
+        price_data: {
+          currency: "aud",
+          product_data: {
+            name: "Tax Filing Fee",
+            description: `Visa Status: ${filing.visaStatus}`,
+          },
+          unit_amount: amountInCents,
+        },
+        quantity: 1,
+      },
+    ],
+    {
+      action: StripePaymentActionEnum.PAY_TAX_FILING_FEE,
+      filingId: filing._id.toString(),
+    },
+    successUrl,
+    cancelUrl,
+    filing.email
+  );
+
+  filing.payment.status = BookingPaymentStatusEnum.PENDING;
+  await filing.save();
+
+  return { url: session.url, sessionId: session.id };
+}
+
 export {
   createTaxFiling,
   queryTaxFilings,
@@ -299,4 +360,5 @@ export {
   getTaxExpertBookingById,
   updateTaxExpertBookingWorkflowById,
   updateTaxExpertBookingPaymentById,
+  createTaxFilingCheckout,
 };
