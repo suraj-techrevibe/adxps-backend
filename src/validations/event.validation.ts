@@ -390,6 +390,18 @@ const createEvent = z.object({
         })
         .nullable()
         .optional(),
+      allowDonation: z
+        .boolean({
+          invalid_type_error: "Allow donation must be boolean",
+        })
+        .optional(),
+      donationAmounts: z
+        .array(
+          z.number({
+            invalid_type_error: "Donation amount must be number",
+          })
+        )
+        .optional(),
     })
     .superRefine((values, ctx) => {
       const seen = new Map<string, number>();
@@ -924,6 +936,18 @@ const updateEventById = z.object({
           invalid_type_error: "Hightlight text must be string",
         })
         .nullable()
+        .optional(),
+      allowDonation: z
+        .boolean({
+          invalid_type_error: "Allow donation must be boolean",
+        })
+        .optional(),
+      donationAmounts: z
+        .array(
+          z.number({
+            invalid_type_error: "Donation amount must be number",
+          })
+        )
         .optional(),
     })
     .superRefine((values, ctx) => {

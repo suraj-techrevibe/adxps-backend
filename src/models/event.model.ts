@@ -78,6 +78,8 @@ interface IEvent {
     assignedAt: Date;
   }>;
   createdBy?: mongoose.Types.ObjectId;
+  allowDonation: boolean;
+  donationAmounts: number[];
 }
 
 interface IEventModel extends mongoose.Model<IEvent & ITimestamps> {
@@ -339,6 +341,14 @@ const eventSchema = new mongoose.Schema<IEvent>(
     isEOM: {
       type: Boolean,
       default: false,
+    },
+    allowDonation: {
+      type: Boolean,
+      default: false,
+    },
+    donationAmounts: {
+      type: [Number],
+      default: [],
     },
     status: {
       type: String,
