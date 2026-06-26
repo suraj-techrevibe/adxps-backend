@@ -1,12 +1,17 @@
 import { addMinutes } from "date-fns";
+import httpStatus from "http-status";
+import mongoose from "mongoose";
 import Stripe from "stripe";
 
 import { donationModel } from "../models/donation.model";
-import { eventModel } from "../models";
+import { eventBookingModel, eventModel } from "../models";
 import * as stripeService from "./stripe.service";
 import { config } from "../constants/config";
-import { StripePaymentActionEnum } from "../lib/enums";
+import { StripePaymentActionEnum, EventBookingPaymentStatusEnum, EventBookingTicketStatusEnum } from "../lib/enums";
 import { logger } from "../utils/logger";
+import * as emailService from "./email.service";
+import * as eventService from "./event.service";
+import { ApiError } from "../utils/apiError";
 
 async function createDonationCheckoutSession(
   eventSlug: string,
@@ -83,6 +88,97 @@ async function createDonationCheckoutSession(
   await donation.save();
 
   return { url: session.url };
+}
+
+async function createFreeDonationBooking(
+  eventSlug: string,
+  donor: { name: string; email: string; phone: string },
+  ticketVariant: string,
+) {
+  const eventDoc = await eventModel.findOne({ slug: eventSlug });
+  if (!eventDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No event found with the provided slug");
+  }
+
+  const ticket = eventDoc.tickets.find((t) => t.variant === ticketVariant);
+  if (!ticket) {
+    throw new ApiError(httpStatus.NOT_FOUND, `Ticket variant "${ticketVariant}" not found`);
+  }
+
+  if (ticket.isLimited && ticket.sold + 1 > ticket.total) {
+    throw new ApiError(httpStatus.FORBIDDEN, "Not enough tickets available");
+  }
+
+  const mongoClientSession = await mongoose.startSession();
+  mongoClientSession.startTransaction();
+
+  try {
+    await donationModel.create([{
+      amount: 0,
+      currency: eventDoc.currency || "AUD",
+      donor: {
+        name: donor.name ?? null,
+        email: donor.email ?? null,
+        phone: donor.phone ?? null,
+      },
+      eventSlug,
+      eventId: eventDoc.id,
+      paymentStatus: "SUCCESS",
+      expiredAt: new Date(),
+    }], { session: mongoClientSession });
+
+    const uniqueId = "TKT_" + crypto.randomUUID().replace(/-/g, "").trim();
+    const refNum = await eventService.getEventBookingRef();
+
+    const eventBookingPayload = {
+      referenceNumber: refNum,
+      eventId: eventDoc.id,
+      customer: {
+        name: donor.name,
+        email: donor.email,
+        phone: donor.phone,
+      },
+      currency: eventDoc.currency || "AUD",
+      totalAmount: 0,
+      totalBookingFee: 0,
+      tickets: [{
+        id: uniqueId,
+        variant: ticketVariant,
+        price: 0,
+        status: EventBookingTicketStatusEnum.VALID,
+      }],
+      payment: {
+        method: "NONE",
+        status: EventBookingPaymentStatusEnum.PAID,
+      },
+      expiredAt: new Date(
+        eventDoc.schedule.occurrences[
+          eventDoc.schedule.occurrences.length - 1
+        ]?.end
+      ).toISOString(),
+      userId: null,
+      isAdminBooking: false,
+    };
+
+    const eventBookingDocs = await eventBookingModel.create([eventBookingPayload], {
+      session: mongoClientSession,
+    });
+
+    if (ticket.isLimited) {
+      await eventService.updateEventTicketSales(eventBookingDocs[0], mongoClientSession);
+    }
+
+    await mongoClientSession.commitTransaction();
+
+    await emailService.sendEventBookingConfirmationEmail(eventDoc, eventBookingDocs[0]);
+
+    return { eventDoc, eventBookingDoc: eventBookingDocs[0] };
+  } catch (error) {
+    await mongoClientSession.abortTransaction();
+    throw error;
+  } finally {
+    mongoClientSession.endSession();
+  }
 }
 
 async function handleDonationSuccess(
@@ -213,6 +309,7 @@ async function getDonationById(id: string) {
 
 export {
   createDonationCheckoutSession,
+  createFreeDonationBooking,
   handleDonationSuccess,
   markDonationAsFailedBySession,
   markExpiredDonationsAsFailed,

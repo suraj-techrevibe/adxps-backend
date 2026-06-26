@@ -1399,6 +1399,7 @@ export {
   approveEvent,
   rejectEvent,
   featureEventById,
+  getEventBookingRef,
   updateEventTicketSales,
   buyEventTickets,
   reserveFreeEvent,

@@ -10,8 +10,8 @@ const createDonationCheckout = z.object({
         required_error: "Amount is required",
         invalid_type_error: "Amount must be a number",
       })
-      .positive({
-        message: "Amount must be greater than 0",
+      .min(0, {
+        message: "Amount must be 0 or greater",
       }),
     currency: z
       .string({

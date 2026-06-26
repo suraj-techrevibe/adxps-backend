@@ -21,6 +21,31 @@ const createDonationCheckout = catchAsync(
       );
     }
 
+    if (amount === 0) {
+      if (!donor?.name || !donor?.email || !donor?.phone) {
+        throw new ApiError(
+          httpStatus.BAD_REQUEST,
+          "Donor name, email, and phone are required for free registration"
+        );
+      }
+
+      if (!ticketVariant) {
+        throw new ApiError(
+          httpStatus.BAD_REQUEST,
+          "Ticket variant is required for free registration"
+        );
+      }
+
+      await donationService.createFreeDonationBooking(
+        eventSlug,
+        donor,
+        ticketVariant
+      );
+
+      res.status(httpStatus.CREATED).send({ success: true });
+      return;
+    }
+
     let resolvedCurrency = currency || eventDoc.currency || "AUD";
     if (resolvedCurrency.toUpperCase() === "NPR") {
       resolvedCurrency = "AUD";
