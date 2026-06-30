@@ -80,6 +80,7 @@ interface IEvent {
   createdBy?: mongoose.Types.ObjectId;
   allowCustomPrice: boolean;
   customPriceAmounts: number[];
+  customPriceNote?: string;
 }
 
 interface IEventModel extends mongoose.Model<IEvent & ITimestamps> {
@@ -349,6 +350,10 @@ const eventSchema = new mongoose.Schema<IEvent>(
     customPriceAmounts: {
       type: [Number],
       default: [],
+    },
+    customPriceNote: {
+      type: String,
+      default: "",
     },
     status: {
       type: String,
