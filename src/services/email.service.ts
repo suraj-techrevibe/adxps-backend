@@ -291,7 +291,9 @@ async function sendEmail(
   attachments?: Mail.Attachment[]
 ) {
   const options: Mail.Options = { from, html, subject, to, attachments };
+  logger.info(`To: ${to} | Subject: ${subject}`, "Sending email");
   await transport.sendMail(options);
+  logger.info(`To: ${to} | Subject: ${subject}`, "Email sent successfully");
 }
 
 async function sendTaxFilingReportEmail(taxFilingInfo: HydratedTaxFiling) {
@@ -672,17 +674,14 @@ async function sendResetPasswordEmail(to: string, code: string) {
 
 async function sendEventBookingConfirmationEmail(
   eventDoc: HydratedEvent,
-  eventBookingDoc: HydratedEventBooking,
-  donationMessage?: string
+  eventBookingDoc: HydratedEventBooking
 ) {
   try {
     const from = {
       name: "AD Events",
       address: config.emails.event.to[0],
     };
-    const subject = donationMessage
-      ? `✅ Event Booking Confirmed – Ref #${eventBookingDoc.referenceNumber}`
-      : `✅ Event Booking Confirmed – Ref #${eventBookingDoc.referenceNumber}`;
+    const subject = `✅ Event Booking Confirmed – Ref #${eventBookingDoc.referenceNumber}`;
 
     const tickets = await Promise.all(
       eventBookingDoc.tickets.map(async (ticket) => {
@@ -718,7 +717,7 @@ async function sendEventBookingConfirmationEmail(
         eventBookingDoc.totalBookingFee === 0
           ? "0"
           : `${eventBookingDoc.currency ? getCurrencySymbol(eventBookingDoc.currency) : ""}${eventBookingDoc.totalBookingFee}`,
-      donationMessage,
+      customMessage: undefined,
     });
 
     await sendEmail(from, eventBookingDoc.customer.email, subject, html);

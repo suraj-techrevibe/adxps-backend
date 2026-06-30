@@ -19,7 +19,6 @@ import { config } from "./constants/config";
 import { ApiError } from "./utils/apiError";
 import { jwtStrategy } from "./utils/passport";
 import stripeRoute from "./routes/v1/stripe.route";
-import { startDonationCleanup } from "./services/donation.service";
 
 const app = express();
 
@@ -79,7 +78,7 @@ const limitedPaths = [
   "/v1/events/public/",
   "/v1/events/public/:eventSlug",
   "/v1/events/public/:eventSlug/checkout",
-  "/v1/events/public/:eventSlug/donate",
+  "/v1/events/public/:eventSlug/custom-checkout",
 ];
 
 limitedPaths.forEach((path) => {
@@ -87,8 +86,6 @@ limitedPaths.forEach((path) => {
 });
 
 app.use("/v1", routes);
-
-startDonationCleanup();
 
 app.use((_req, _res, next) => {
   next(new ApiError(httpStatus.NOT_FOUND, "Not Found!"));

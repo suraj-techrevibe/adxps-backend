@@ -19,4 +19,4 @@ export * as agentController from "./agent.controller";
 export * as organizerRequestController from "./organizerRequest.controller";
 export * as loanInquiryController from "./loanInquiry.controller";
 export * as contactSubmissionController from "./contactSubmission.controller";
-export * as donationController from "./donation.controller";
+

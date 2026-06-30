@@ -769,6 +769,72 @@ const getContactMessages = catchAsync(
   }
 );
 
+const createCustomPriceCheckout = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const { amount, currency, donor, ticketVariant } = req.body;
+    const eventSlug = req.params.eventSlug as string;
+
+    const eventDoc = await eventService.getEventBySlug(eventSlug);
+
+    if (!eventDoc) {
+      throw new ApiError(
+        httpStatus.NOT_FOUND,
+        "No event found with the provided slug"
+      );
+    }
+
+    let resolvedCurrency = currency || eventDoc.currency || "AUD";
+    if (resolvedCurrency.toUpperCase() === "NPR") {
+      resolvedCurrency = "AUD";
+    }
+
+    const result = await eventService.createCustomPriceCheckoutSession(
+      eventSlug,
+      amount,
+      resolvedCurrency,
+      ticketVariant,
+      donor
+    );
+
+    res.status(httpStatus.OK).send(result);
+  }
+);
+
+const customPriceCallbackSuccess = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const sessionId = req.query.session_id as string;
+
+    if (!sessionId) {
+      return res.redirect(`${config.clientDomains.event}/custom-checkout/cancel`);
+    }
+
+    try {
+      const checkoutSession = await stripeService.retrieveCheckoutSessionById(sessionId);
+
+      if (!checkoutSession) {
+        return res.redirect(`${config.clientDomains.event}/custom-checkout/cancel`);
+      }
+
+      if (checkoutSession.payment_status === "paid") {
+        const paymentIntentId = checkoutSession.payment_intent as string;
+        const paymentIntent = await stripeService.retrievePaymentIntent(paymentIntentId);
+        const { eventDoc, eventBookingDoc } = await eventService.createCustomPriceBooking(paymentIntent, checkoutSession);
+        await emailService.sendEventBookingConfirmationEmail(eventDoc, eventBookingDoc);
+      }
+
+      return res.redirect(`${config.clientDomains.event}/custom-checkout/success`);
+    } catch {
+      return res.redirect(`${config.clientDomains.event}/custom-checkout/success`);
+    }
+  }
+);
+
+const customPriceCallbackCancel = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    return res.redirect(`${config.clientDomains.event}/custom-checkout/cancel`);
+  }
+);
+
 export {
   createEvent,
   getEvents,
@@ -801,4 +867,7 @@ export {
   submitEventForReview,
   approveEvent,
   rejectEvent,
+  createCustomPriceCheckout,
+  customPriceCallbackSuccess,
+  customPriceCallbackCancel,
 };

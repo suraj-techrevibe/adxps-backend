@@ -6,8 +6,8 @@ import {
   validate,
 } from "../../middlewares";
 import { UserRightEnum } from "../../lib/enums";
-import { eventController, donationController } from "../../controllers";
-import { eventValidation, donationValidation } from "../../validations";
+import { eventController } from "../../controllers";
+import { eventValidation } from "../../validations";
 
 const router = express.Router();
 
@@ -62,11 +62,19 @@ router
   );
 
 router
-  .route("/public/:eventSlug/donate")
+  .route("/public/callback/success")
+  .get(eventController.customPriceCallbackSuccess);
+
+router
+  .route("/public/callback/cancel")
+  .get(eventController.customPriceCallbackCancel);
+
+router
+  .route("/public/:eventSlug/custom-checkout")
   .post(
     optionalAuthenticate(),
-    validate(donationValidation.createDonationCheckout),
-    donationController.createDonationCheckout
+    validate(eventValidation.createCustomPriceCheckout),
+    eventController.createCustomPriceCheckout
   );
 
 // Event Gallery Image CRUD

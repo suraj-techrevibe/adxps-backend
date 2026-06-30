@@ -22,12 +22,15 @@ import {
   EventStatusEnum,
   LoyaltyTransactionSourceEnum,
   EventBookingPaymentStatusEnum,
+  StripePaymentActionEnum,
 } from "../lib/enums";
 import { logger } from "../utils/logger";
 import { ApiError } from "../utils/apiError";
 import { eventValidation } from "../validations";
 import * as loyaltyService from "./loyalty.service";
 import * as emailService from "./email.service";
+import * as stripeService from "./stripe.service";
+import { config } from "../constants/config";
 import { eventBookingPaymentStatusTransitions } from "../constants/eventBookingPaymentStatusTransitions";
 import { eventBookingTicketStatusTransitions } from "../constants/eventBookingTicketStatusTransitions";
 import { eventContactMessageModel } from "../models/eventContactMessage.model";
@@ -1281,29 +1284,94 @@ async function deleteEventGalleryImageById(imageId: string) {
   );
 }
 
-async function createBookingFromDonation(
-  donation: {
-    eventSlug: string;
-    amount: number;
-    currency: string;
-    ticketVariant: string;
-    donor: { name?: string; email?: string; phone?: string };
-  }
+async function createCustomPriceCheckoutSession(
+  eventSlug: string,
+  amount: number,
+  currency: string,
+  ticketVariant: string,
+  donor?: { name?: string; email?: string; phone?: string }
 ) {
-  const eventDoc = await getEventBySlug(donation.eventSlug);
+  const eventDoc = await getEventBySlug(eventSlug);
 
   if (!eventDoc) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Event not found for donation");
+    throw new ApiError(httpStatus.NOT_FOUND, "No event found with the provided slug");
   }
 
-  const ticket = eventDoc.tickets.find((t) => t.variant === donation.ticketVariant);
+  const ticket = eventDoc.tickets.find((t) => t.variant === ticketVariant);
   if (!ticket) {
-    throw new ApiError(httpStatus.NOT_FOUND, `Ticket variant "${donation.ticketVariant}" not found`);
+    throw new ApiError(httpStatus.NOT_FOUND, `Ticket variant "${ticketVariant}" not found`);
+  }
+
+  const lineItems: Array<Stripe.Checkout.SessionCreateParams.LineItem> = [
+    {
+      price_data: {
+        currency: currency.toLowerCase(),
+        product_data: {
+          name: `${ticketVariant} Ticket`,
+          description: `Custom price booking for "${eventDoc.title}"`,
+        },
+        unit_amount: Math.floor(amount * 100),
+      },
+      quantity: 1,
+    },
+  ];
+
+  const metadata: Record<string, string> = {
+    action: StripePaymentActionEnum.CUSTOM_PRICE_TICKET,
+    eventSlug,
+    eventId: eventDoc.id,
+    amount: amount.toString(),
+    currency,
+    ticketVariant,
+  };
+
+  if (donor?.email) metadata.donorEmail = donor.email;
+  if (donor?.name) metadata.donorName = donor.name;
+  if (donor?.phone) metadata.donorPhone = donor.phone;
+
+  const session = await stripeService.createCheckoutSession(
+    lineItems,
+    metadata,
+    `${config.serverDomain}/v1/events/public/callback/success?session_id={CHECKOUT_SESSION_ID}`,
+    `${config.serverDomain}/v1/events/public/callback/cancel?session_id={CHECKOUT_SESSION_ID}`,
+    donor?.email ?? undefined
+  );
+
+  return { url: session.url };
+}
+
+async function createCustomPriceBooking(
+  paymentIntent: Stripe.PaymentIntent,
+  checkoutSession: Stripe.Checkout.Session
+) {
+  const existingBooking = await eventBookingModel.findOne({ sessionId: checkoutSession.id });
+  if (existingBooking) {
+    const eventDoc = await getEventById(existingBooking.eventId.toString());
+    return { eventDoc: eventDoc!, eventBookingDoc: existingBooking };
+  }
+
+  const metadata = checkoutSession.metadata || {};
+  const eventSlug = metadata.eventSlug;
+  const amount = parseFloat(metadata.amount || "0");
+  const currency = metadata.currency || "AUD";
+  const ticketVariant = metadata.ticketVariant;
+
+  const eventDoc = await getEventBySlug(eventSlug);
+
+  if (!eventDoc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Event not found");
+  }
+
+  const ticket = eventDoc.tickets.find((t) => t.variant === ticketVariant);
+  if (!ticket) {
+    throw new ApiError(httpStatus.NOT_FOUND, `Ticket variant "${ticketVariant}" not found`);
   }
 
   if (ticket.isLimited && ticket.sold + 1 > ticket.total) {
     throw new ApiError(httpStatus.FORBIDDEN, "Not enough tickets available");
   }
+
+  const customerDetails = checkoutSession.customer_details;
 
   const mongoClientSession = await mongoose.startSession();
   mongoClientSession.startTransaction();
@@ -1314,8 +1382,8 @@ async function createBookingFromDonation(
 
     const ticketPayload = {
       id: uniqueId,
-      variant: donation.ticketVariant,
-      price: donation.amount,
+      variant: ticketVariant,
+      price: amount,
       status: EventBookingTicketStatusEnum.VALID,
     };
 
@@ -1323,18 +1391,20 @@ async function createBookingFromDonation(
       referenceNumber: refNum,
       eventId: eventDoc.id,
       customer: {
-        name: donation.donor.name || "",
-        email: donation.donor.email || "",
-        phone: donation.donor.phone || "",
+        name: customerDetails?.name || metadata.donorName || "",
+        email: customerDetails?.email || metadata.donorEmail || "",
+        phone: customerDetails?.phone || metadata.donorPhone || "",
       },
-      currency: donation.currency.toUpperCase(),
-      totalAmount: donation.amount,
+      currency: currency.toUpperCase(),
+      totalAmount: amount,
       totalBookingFee: 0,
       tickets: [ticketPayload],
       payment: {
         method: "CARD",
         status: EventBookingPaymentStatusEnum.PAID,
       },
+      sessionId: checkoutSession.id,
+      paymentIntentId: paymentIntent.id,
       expiredAt: new Date(
         eventDoc.schedule.occurrences[
           eventDoc.schedule.occurrences.length - 1
@@ -1419,7 +1489,8 @@ export {
   updateEventGalleryImageById,
   reorderEventGalleryImageById,
   deleteEventGalleryImageById,
-  createBookingFromDonation,
+  createCustomPriceCheckoutSession,
+  createCustomPriceBooking,
   createContactMessage,
   getContactMessages
 };

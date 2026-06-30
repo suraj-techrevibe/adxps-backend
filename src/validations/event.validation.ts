@@ -390,15 +390,15 @@ const createEvent = z.object({
         })
         .nullable()
         .optional(),
-      allowDonation: z
+      allowCustomPrice: z
         .boolean({
-          invalid_type_error: "Allow donation must be boolean",
+          invalid_type_error: "Allow custom price must be boolean",
         })
         .optional(),
-      donationAmounts: z
+      customPriceAmounts: z
         .array(
           z.number({
-            invalid_type_error: "Donation amount must be number",
+            invalid_type_error: "Custom price amount must be number",
           })
         )
         .optional(),
@@ -937,15 +937,15 @@ const updateEventById = z.object({
         })
         .nullable()
         .optional(),
-      allowDonation: z
+      allowCustomPrice: z
         .boolean({
-          invalid_type_error: "Allow donation must be boolean",
+          invalid_type_error: "Allow custom price must be boolean",
         })
         .optional(),
-      donationAmounts: z
+      customPriceAmounts: z
         .array(
           z.number({
-            invalid_type_error: "Donation amount must be number",
+            invalid_type_error: "Custom price amount must be number",
           })
         )
         .optional(),
@@ -1692,6 +1692,64 @@ const getContactMessages = z.object({
 
 type GetContactMessagesRequest = z.infer<typeof getContactMessages>;
 
+const createCustomPriceCheckout = z.object({
+  params: z.object({
+    eventSlug: z.string(),
+  }),
+  body: z.object({
+    amount: z
+      .number({
+        required_error: "Amount is required",
+        invalid_type_error: "Amount must be a number",
+      })
+      .min(0, {
+        message: "Amount must be 0 or greater",
+      }),
+    currency: z
+      .string({
+        required_error: "Currency is required",
+        invalid_type_error: "Currency must be string",
+      })
+      .trim()
+      .length(3, {
+        message: "Currency must be of 3 characters long",
+      }),
+    donor: z
+      .object({
+        name: z
+          .string({
+            invalid_type_error: "Donor name must be string",
+          })
+          .trim()
+          .optional(),
+        email: z
+          .string({
+            invalid_type_error: "Donor email must be string",
+          })
+          .trim()
+          .email({
+            message: "Donor email is invalid",
+          })
+          .optional(),
+        phone: z
+          .string({
+            invalid_type_error: "Donor phone must be string",
+          })
+          .trim()
+          .optional(),
+      })
+      .optional(),
+    ticketVariant: z
+      .string({
+        required_error: "Ticket variant is required",
+        invalid_type_error: "Ticket variant must be string",
+      })
+      .trim(),
+  }),
+});
+
+type CreateCustomPriceCheckoutRequest = z.infer<typeof createCustomPriceCheckout>;
+
 export {
   createEvent,
   type CreateEventRequest,
@@ -1749,4 +1807,6 @@ export {
   type CreateContactMessageRequest,
   getContactMessages,
   type GetContactMessagesRequest,
+  createCustomPriceCheckout,
+  type CreateCustomPriceCheckoutRequest,
 };

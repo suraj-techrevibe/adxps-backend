@@ -5,7 +5,6 @@ import { logger } from "../utils/logger";
 import { config } from "../constants/config";
 import { ApiError } from "../utils/apiError";
 import * as eventService from "./event.service";
-import * as donationService from "./donation.service";
 import * as emailService from "./email.service";
 import { taxFilingModel } from "../models";
 import { StripePaymentActionEnum, BookingPaymentStatusEnum } from "../lib/enums";
@@ -108,38 +107,15 @@ async function handlePaymentIntentSucceeded(
       break;
     }
 
-    case StripePaymentActionEnum.REGISTER_EVENT_TICKET: {
-      const donation = await donationService.handleDonationSuccess(
+    case StripePaymentActionEnum.CUSTOM_PRICE_TICKET: {
+      const { eventDoc, eventBookingDoc } = await eventService.createCustomPriceBooking(
         paymentIntent,
         checkoutSession
       );
 
-      if (donation?.eventSlug && donation?.ticketVariant) {
-        const { eventDoc, eventBookingDoc } = await eventService.createBookingFromDonation({
-          eventSlug: donation.eventSlug,
-          amount: donation.amount,
-          currency: donation.currency,
-          ticketVariant: donation.ticketVariant,
-          donor: {
-            name: donation.donor.name,
-            email: donation.donor.email,
-            phone: donation.donor.phone,
-          },
-        });
-
-        await emailService.sendEventBookingConfirmationEmail(
-          eventDoc,
-          eventBookingDoc,
-          "Thank you for your valuable donation!"
-        );
-      }
-      break;
-    }
-
-    case StripePaymentActionEnum.DONATE_EVENT: {
-      await donationService.handleDonationSuccess(
-        paymentIntent,
-        checkoutSession
+      await emailService.sendEventBookingConfirmationEmail(
+        eventDoc,
+        eventBookingDoc
       );
       break;
     }
