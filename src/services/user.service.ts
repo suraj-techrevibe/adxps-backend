@@ -49,10 +49,6 @@ async function createUser(
     throw new ApiError(httpStatus.BAD_REQUEST, "Email already taken");
   }
 
-  if (await userModel.isPhoneTaken(payload.phone)) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Phone already taken");
-  }
-
   return await userModel.create({
     email: payload.email,
     phone: payload.phone,
