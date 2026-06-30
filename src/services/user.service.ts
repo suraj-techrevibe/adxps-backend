@@ -568,9 +568,10 @@ async function deleteUserById(userId: string) {
       await deleteFile(publicId);
     }
   }
-
+  const deletedAt = new Date();
+  user.email = `${user.email}__deleted_${deletedAt.getTime()}`;
   user.isDeleted = true;
-  user.deletedAt = new Date();
+  user.deletedAt = deletedAt;
   await user.save();
 
   return user;
