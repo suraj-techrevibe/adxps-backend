@@ -302,6 +302,12 @@ const createEvent = z.object({
               })
               .trim()
               .optional(),
+            avatar: z
+              .string({
+                invalid_type_error: "Guest avatar must be string",
+              })
+              .trim()
+              .optional(),
           }),
           {
             invalid_type_error: "Guests must be array",
@@ -328,6 +334,12 @@ const createEvent = z.object({
             .email({
               message: "Organizer email is invalid",
             }),
+          avatar: z
+            .string({
+              invalid_type_error: "Organizer avatar must be string",
+            })
+            .trim()
+            .optional(),
         },
         {
           required_error: "Organizer info is required",
@@ -853,6 +865,12 @@ const updateEventById = z.object({
               })
               .trim()
               .optional(),
+            avatar: z
+              .string({
+                invalid_type_error: "Guest avatar must be string",
+              })
+              .trim()
+              .optional(),
           }),
           {
             invalid_type_error: "Guests must be array",
@@ -879,6 +897,12 @@ const updateEventById = z.object({
               .email({
                 message: "Organizer email is invalid",
               }),
+            avatar: z
+              .string({
+                invalid_type_error: "Organizer avatar must be string",
+              })
+              .trim()
+              .optional(),
           },
           {
             invalid_type_error: "Organizer info must be object",

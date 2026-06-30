@@ -19,4 +19,12 @@ const uploadMultipleAssets = catchAsync(
   }
 );
 
-export { uploadSingleAsset, uploadMultipleAssets };
+const deleteAsset = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const { url } = req.body;
+    const result = await assetService.deleteAsset(url);
+    res.status(httpStatus.OK).send(result);
+  }
+);
+
+export { uploadSingleAsset, uploadMultipleAssets, deleteAsset };

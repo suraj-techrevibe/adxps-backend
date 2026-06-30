@@ -12,4 +12,5 @@ export * as loyaltyValidation from "./loyalty.validation";
 export * as voucherValidation from "./voucher.validation";
 export * as loanInquiryValidation from "./loanInquiry.validation";
 export * as contactSubmissionValidation from "./contactSubmission.validation";
+export * as assetValidation from "./asset.validation";
 

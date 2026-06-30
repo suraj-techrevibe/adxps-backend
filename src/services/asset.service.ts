@@ -1,6 +1,6 @@
 import httpStatus from "http-status";
 
-import { assetModel } from "../models";
+import { assetModel, eventModel } from "../models";
 import { ApiError } from "../utils/apiError";
 import * as cloudinaryService from "./cloudinary.service";
 
@@ -23,6 +23,25 @@ async function uploadSingleAsset(file: Express.Multer.File | undefined) {
     originalFilename: file.originalname,
   });
   return asset;
+}
+
+async function deleteAsset(url: string) {
+  const asset = await assetModel.findOne({ url });
+  if (!asset) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Asset not found");
+  }
+  await cloudinaryService.deleteFile(asset.publicId);
+  await assetModel.deleteOne({ _id: asset._id });
+  await eventModel.updateMany(
+    { "organizer.avatar": url },
+    { $set: { "organizer.avatar": "" } }
+  );
+  await eventModel.updateMany(
+    { "guests.avatar": url },
+    { $set: { "guests.$[elem].avatar": "" } },
+    { arrayFilters: [{ "elem.avatar": url }] }
+  );
+  return { message: "Asset deleted" };
 }
 
 async function uploadMultipleAssets(files: Express.Multer.File[] | undefined) {
@@ -57,4 +76,4 @@ async function uploadMultipleAssets(files: Express.Multer.File[] | undefined) {
   return assets;
 }
 
-export { uploadSingleAsset, uploadMultipleAssets };
+export { uploadSingleAsset, uploadMultipleAssets, deleteAsset };

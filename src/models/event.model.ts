@@ -42,10 +42,12 @@ interface IEventGuest {
   name: string;
   role: string;
   phone: string;
+  avatar?: string;
 }
 interface IEventOrganizer {
   name: string;
   email: string;
+  avatar?: string;
 }
 
 interface IEvent {
@@ -160,6 +162,10 @@ const eventGuestSchema = new mongoose.Schema<IEventGuest>(
     phone: {
       type: String,
       trim: true,
+      default: "",
+    },
+    avatar: {
+      type: String,
       default: "",
     },
   },
@@ -295,6 +301,10 @@ const eventSchema = new mongoose.Schema<IEvent>(
           type: String,
           required: true,
           trim: true,
+        },
+        avatar: {
+          type: String,
+          default: "",
         },
       },
       required: true,
