@@ -33,6 +33,12 @@ interface IUserAddress {
   isDefault: boolean;
 }
 
+interface IEmergencyContact {
+  name: string;
+  phone: string;
+  relation: string;
+}
+
 interface IUser {
   name: string;
   email: string;
@@ -55,6 +61,12 @@ interface IUser {
   createdAt?: Date;
   updatedAt?: Date;
   authorizedModules?: string[];
+  language?: string;
+  occupation?: string;
+  servicesInterested?: string[];
+  emergencyContact?: IEmergencyContact;
+  communicationPreference?: string[];
+  additionalInfo?: string;
 }
 
 interface IUserMethods {
@@ -238,6 +250,34 @@ const userSchema = new mongoose.Schema<IUser>(
     deletedAt: {
       type: Date,
       default: null,
+    },
+    language: {
+      type: String,
+      default: "English",
+    },
+    occupation: {
+      type: String,
+      default: "",
+    },
+    servicesInterested: {
+      type: [String],
+      default: [],
+    },
+    emergencyContact: {
+      type: {
+        name: { type: String, default: "" },
+        phone: { type: String, default: "" },
+        relation: { type: String, default: "" },
+      },
+      default: null,
+    },
+    communicationPreference: {
+      type: [String],
+      default: ["Email"],
+    },
+    additionalInfo: {
+      type: String,
+      default: "",
     },
   },
   {
