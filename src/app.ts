@@ -13,6 +13,7 @@ import {
   errorConverter,
   xssSanitize,
   mongoSanitize,
+  appIdentification,
 } from "./middlewares";
 import routes from "./routes/v1";
 import { config } from "./constants/config";
@@ -30,6 +31,8 @@ if (config.env !== "test") {
 }
 
 app.use(helmet());
+
+app.use(appIdentification);
 
 app.use("/v1/stripe", stripeRoute);
 

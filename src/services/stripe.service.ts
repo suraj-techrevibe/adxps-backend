@@ -9,17 +9,45 @@ import * as emailService from "./email.service";
 import { taxFilingModel } from "../models";
 import { StripePaymentActionEnum, BookingPaymentStatusEnum } from "../lib/enums";
 
-const stripe = new Stripe(config.stripe.secretKey, {
-  apiVersion: "2025-08-27.basil",
-});
+class StripeManager {
+  private clients: Map<string, Stripe> = new Map();
+  private webhookSecrets: Map<string, string> = new Map();
+
+  getClient(appName: string): Stripe {
+    const existing = this.clients.get(appName);
+    if (existing) return existing;
+
+    const appConfig = config.stripePerApp[appName];
+    const secretKey = appConfig?.secretKey || config.stripe.secretKey;
+    const client = new Stripe(secretKey, {
+      apiVersion: "2025-08-27.basil",
+    });
+    this.clients.set(appName, client);
+    return client;
+  }
+
+  getWebhookSecret(appName: string): string {
+    const existing = this.webhookSecrets.get(appName);
+    if (existing) return existing;
+
+    const appConfig = config.stripePerApp[appName];
+    const secret = appConfig?.webhookSecret || config.stripe.webhookSecret;
+    this.webhookSecrets.set(appName, secret);
+    return secret;
+  }
+}
+
+const stripeManager = new StripeManager();
 
 async function createCheckoutSession(
+  appName: string,
   lineItems: Array<Stripe.Checkout.SessionCreateParams.LineItem>,
   metadata: Stripe.Metadata,
   successUrl: string,
   cancelUrl: string,
   customerEmail?: string
 ) {
+  const stripe = stripeManager.getClient(appName);
   return await stripe.checkout.sessions.create({
     line_items: lineItems,
     metadata,
@@ -35,50 +63,60 @@ async function createCheckoutSession(
 }
 
 async function constructWebhookEvent(
+  appName: string,
   payload: Buffer,
   sig: string | string[] | undefined
 ) {
+  const stripe = stripeManager.getClient(appName);
+  const secret = stripeManager.getWebhookSecret(appName);
   return stripe.webhooks.constructEvent(
     payload,
     sig as string,
-    config.stripe.webhookSecret
+    secret
   );
 }
 
-async function listLineItems(sessionId: string) {
+async function listLineItems(appName: string, sessionId: string) {
+  const stripe = stripeManager.getClient(appName);
   return stripe.checkout.sessions.listLineItems(sessionId);
 }
 
 async function retrievePaymentIntent(
+  appName: string,
   paymentIntent: string | Stripe.PaymentIntent
 ) {
+  const stripe = stripeManager.getClient(appName);
   const paymentIntentId =
     typeof paymentIntent === "string" ? paymentIntent : paymentIntent.id;
 
   return await stripe.paymentIntents.retrieve(paymentIntentId);
 }
 
-async function retrieveCheckoutSessions(paymentIntentId: string) {
+async function retrieveCheckoutSessions(appName: string, paymentIntentId: string) {
+  const stripe = stripeManager.getClient(appName);
   return await stripe.checkout.sessions.list({
     payment_intent: paymentIntentId,
     expand: ["data.line_items"],
   });
 }
 
-async function retrieveCheckoutSessionById(sessionId: string) {
+async function retrieveCheckoutSessionById(appName: string, sessionId: string) {
+  const stripe = stripeManager.getClient(appName);
   return await stripe.checkout.sessions.retrieve(sessionId, {
     expand: ["line_items"],
   });
 }
 
-async function retrieveProductById(productId: string) {
+async function retrieveProductById(appName: string, productId: string) {
+  const stripe = stripeManager.getClient(appName);
   return await stripe.products.retrieve(productId);
 }
 
 async function handlePaymentIntentSucceeded(
+  appName: string,
   paymentIntent: Stripe.PaymentIntent
 ) {
-  const checkoutSessions = await retrieveCheckoutSessions(paymentIntent.id);
+  const checkoutSessions = await retrieveCheckoutSessions(appName, paymentIntent.id);
 
   const checkoutSession = checkoutSessions.data[0] ?? null;
   const sessionMetadata = checkoutSession?.metadata ?? {};
@@ -156,6 +194,7 @@ async function handlePaymentIntentSucceeded(
 }
 
 async function handleCheckoutSessionExpired(
+  appName: string,
   checkoutSession: Stripe.Checkout.Session
 ) {
   const { action, filingId } = checkoutSession.metadata || {};
@@ -178,8 +217,11 @@ async function handleCheckoutSessionExpired(
   await filing.save();
 }
 
-async function handlePaymentFailed(paymentIntent: Stripe.PaymentIntent) {
-  const checkoutSessions = await retrieveCheckoutSessions(paymentIntent.id);
+async function handlePaymentFailed(
+  appName: string,
+  paymentIntent: Stripe.PaymentIntent
+) {
+  const checkoutSessions = await retrieveCheckoutSessions(appName, paymentIntent.id);
 
   if (checkoutSessions.data.length === 0) {
     return;

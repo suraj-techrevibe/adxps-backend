@@ -5,7 +5,7 @@ import { stripeController } from "../../controllers";
 const router = express.Router();
 
 router
-  .route("/webhook")
+  .route("/webhook/:appName")
   .post(
     express.raw({ type: "application/json" }),
     stripeController.handleStripeWebhook

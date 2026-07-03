@@ -432,6 +432,7 @@ const checkoutEventTickets = catchAsync(
     }
 
     const session = await stripeService.createCheckoutSession(
+      "event",
       lineItems,
       metadata,
       `${config.clientDomains.event}/checkout/success`,
@@ -789,6 +790,7 @@ const createCustomPriceCheckout = catchAsync(
     }
 
     const result = await eventService.createCustomPriceCheckoutSession(
+      "event",
       eventSlug,
       amount,
       resolvedCurrency,
@@ -809,7 +811,7 @@ const customPriceCallbackSuccess = catchAsync(
     }
 
     try {
-      const checkoutSession = await stripeService.retrieveCheckoutSessionById(sessionId);
+      const checkoutSession = await stripeService.retrieveCheckoutSessionById("event", sessionId);
 
       if (!checkoutSession) {
         return res.redirect(`${config.clientDomains.event}/custom-checkout/cancel`);
@@ -817,7 +819,7 @@ const customPriceCallbackSuccess = catchAsync(
 
       if (checkoutSession.payment_status === "paid") {
         const paymentIntentId = checkoutSession.payment_intent as string;
-        const paymentIntent = await stripeService.retrievePaymentIntent(paymentIntentId);
+        const paymentIntent = await stripeService.retrievePaymentIntent("event", paymentIntentId);
         const { eventDoc, eventBookingDoc } = await eventService.createCustomPriceBooking(paymentIntent, checkoutSession);
         await emailService.sendEventBookingConfirmationEmail(eventDoc, eventBookingDoc);
       }
