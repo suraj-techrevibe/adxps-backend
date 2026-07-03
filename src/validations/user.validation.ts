@@ -200,6 +200,16 @@ const updateMyProfile = z.object({
       zip: z.string().min(3, "ZIP code must be at least 3 characters"),
       isDefault: z.boolean().optional().default(false),
     })).optional(),
+    language: z.string().optional(),
+    occupation: z.string().optional(),
+    servicesInterested: z.array(z.string()).optional(),
+    emergencyContact: z.object({
+      name: z.string().optional(),
+      phone: z.string().optional(),
+      relation: z.string().optional(),
+    }).optional(),
+    communicationPreference: z.array(z.string()).optional(),
+    additionalInfo: z.string().optional(),
   }),
 });
 
