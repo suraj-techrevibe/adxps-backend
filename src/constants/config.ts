@@ -26,6 +26,14 @@ export const envVarsSchema = z.object({
   SMTP_PASSWORD: z.string(),
   STRIPE_SECRET_KEY: z.string(),
   STRIPE_WEBHOOK_SECRET: z.string(),
+  STRIPE_SECRET_KEY_EVENT: z.string().optional(),
+  STRIPE_WEBHOOK_SECRET_EVENT: z.string().optional(),
+  STRIPE_SECRET_KEY_TAXATION: z.string().optional(),
+  STRIPE_WEBHOOK_SECRET_TAXATION: z.string().optional(),
+  STRIPE_SECRET_KEY_TRAVEL: z.string().optional(),
+  STRIPE_WEBHOOK_SECRET_TRAVEL: z.string().optional(),
+  STRIPE_SECRET_KEY_CONSULT: z.string().optional(),
+  STRIPE_WEBHOOK_SECRET_CONSULT: z.string().optional(),
   CLIENT_DOMAIN_CORE: z.string(),
   CLIENT_DOMAIN_AUTH: z.string(),
   CLIENT_DOMAIN_ACCOUNT: z.string(),
@@ -115,6 +123,24 @@ export const config = {
     secretKey: envVars.STRIPE_SECRET_KEY,
     webhookSecret: envVars.STRIPE_WEBHOOK_SECRET,
   },
+  stripePerApp: {
+    event: {
+      secretKey: envVars.STRIPE_SECRET_KEY_EVENT || envVars.STRIPE_SECRET_KEY,
+      webhookSecret: envVars.STRIPE_WEBHOOK_SECRET_EVENT || envVars.STRIPE_WEBHOOK_SECRET,
+    },
+    taxation: {
+      secretKey: envVars.STRIPE_SECRET_KEY_TAXATION || envVars.STRIPE_SECRET_KEY,
+      webhookSecret: envVars.STRIPE_WEBHOOK_SECRET_TAXATION || envVars.STRIPE_WEBHOOK_SECRET,
+    },
+    travel: {
+      secretKey: envVars.STRIPE_SECRET_KEY_TRAVEL || envVars.STRIPE_SECRET_KEY,
+      webhookSecret: envVars.STRIPE_WEBHOOK_SECRET_TRAVEL || envVars.STRIPE_WEBHOOK_SECRET,
+    },
+    consult: {
+      secretKey: envVars.STRIPE_SECRET_KEY_CONSULT || envVars.STRIPE_SECRET_KEY,
+      webhookSecret: envVars.STRIPE_WEBHOOK_SECRET_CONSULT || envVars.STRIPE_WEBHOOK_SECRET,
+    },
+  } as Record<string, { secretKey: string; webhookSecret: string }>,
   clientDomains: {
     core: envVars.CLIENT_DOMAIN_CORE,
     auth: envVars.CLIENT_DOMAIN_AUTH,

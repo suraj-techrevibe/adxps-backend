@@ -212,7 +212,10 @@ const createTaxFilingCheckout = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const { successUrl, cancelUrl } = req.body;
 
+    const appName = (req as any).appName || "default";
+
     const result = await taxationService.createTaxFilingCheckout(
+      appName,
       String(req.params.filingId),
       successUrl,
       cancelUrl

@@ -1285,6 +1285,7 @@ async function deleteEventGalleryImageById(imageId: string) {
 }
 
 async function createCustomPriceCheckoutSession(
+  appName: string,
   eventSlug: string,
   amount: number,
   currency: string,
@@ -1330,6 +1331,7 @@ async function createCustomPriceCheckoutSession(
   if (donor?.phone) metadata.donorPhone = donor.phone;
 
   const session = await stripeService.createCheckoutSession(
+    appName,
     lineItems,
     metadata,
     `${config.serverDomain}/v1/events/public/callback/success?session_id={CHECKOUT_SESSION_ID}`,

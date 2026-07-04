@@ -8,11 +8,12 @@ import { catchAsync } from "../utils/catchAsync";
 
 const handleStripeWebhook = catchAsync(
   async (req: express.Request, res: express.Response) => {
+    const appName = req.params.appName as string;
     const sig = req.headers["stripe-signature"];
     let event;
 
     try {
-      event = await stripeService.constructWebhookEvent(req.body, sig);
+      event = await stripeService.constructWebhookEvent(appName, req.body, sig);
     } catch (error: any) {
       logger.error(`Stripe Webhook Error: ${error.message}`);
       throw new ApiError(
@@ -24,19 +25,19 @@ const handleStripeWebhook = catchAsync(
     switch (event.type) {
       case "payment_intent.succeeded": {
         const paymentIntent = event.data.object;
-        await stripeService.handlePaymentIntentSucceeded(paymentIntent);
+        await stripeService.handlePaymentIntentSucceeded(appName, paymentIntent);
         break;
       }
 
       case "checkout.session.expired": {
         const checkoutSession = event.data.object;
-        await stripeService.handleCheckoutSessionExpired(checkoutSession);
+        await stripeService.handleCheckoutSessionExpired(appName, checkoutSession);
         break;
       }
 
       case "payment_intent.payment_failed": {
         const paymentIntent = event.data.object;
-        await stripeService.handlePaymentFailed(paymentIntent);
+        await stripeService.handlePaymentFailed(appName, paymentIntent);
         break;
       }
     }

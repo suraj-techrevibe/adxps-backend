@@ -301,6 +301,7 @@ function getTaxFilingFee(visaStatus: VisaStatusEnum): number {
 }
 
 async function createTaxFilingCheckout(
+  appName: string,
   filingId: string,
   successUrl: string,
   cancelUrl: string
@@ -321,6 +322,7 @@ async function createTaxFilingCheckout(
   const amountInCents = fee * 100;
 
   const session = await stripeService.createCheckoutSession(
+    appName,
     [
       {
         price_data: {
