@@ -6,6 +6,7 @@ import { config } from "../constants/config";
 import { ApiError } from "../utils/apiError";
 import * as eventService from "./event.service";
 import * as emailService from "./email.service";
+import * as googleSheetService from "./googlesheet.service";
 import { taxFilingModel } from "../models";
 import { StripePaymentActionEnum, BookingPaymentStatusEnum } from "../lib/enums";
 
@@ -184,6 +185,7 @@ async function handlePaymentIntentSucceeded(
       filing.payment.paidAt = new Date();
       await filing.save();
 
+      await googleSheetService.updateTaxFilingSheet(filing);
       await emailService.sendTaxFilingConfirmationEmail(filing);
       break;
     }
