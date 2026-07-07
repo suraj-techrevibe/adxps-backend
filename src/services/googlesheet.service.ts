@@ -121,6 +121,7 @@ async function updateTaxFilingSheet(taxFilingInfo: HydratedTaxFiling) {
         taxFilingInfo.identificationDoc,
         taxFilingInfo.notes ?? "",
         taxFilingInfo.createdAt,
+        taxFilingInfo.payment.status,
       ],
     ];
 
