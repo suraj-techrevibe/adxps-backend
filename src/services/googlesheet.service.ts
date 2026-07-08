@@ -137,6 +137,7 @@ async function updateTaxFilingSheet(taxFilingInfo: HydratedTaxFiling) {
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -184,6 +185,7 @@ async function updateTaxExpertBookingSheet(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -268,6 +270,7 @@ async function updateSimpleTravelFlightBookingSheet(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -336,6 +339,7 @@ async function updateMultiTravelFlightBookingSheet(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -415,6 +419,7 @@ async function updateTravelPackageBookingSheet(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -465,6 +470,7 @@ async function updateConsultAppointmentBookingSheet(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -521,6 +527,7 @@ async function updateConsultInstructorBookingSheet(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -563,6 +570,7 @@ async function updateConsultInquirySheet(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -605,6 +613,7 @@ async function updateMortgageBrokerInquirySheet(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 

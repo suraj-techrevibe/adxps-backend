@@ -20,7 +20,7 @@ const createTravelFlightBooking = catchAsync(
         req.body,
         (req.user as HydratedUser | null)?.id ?? null
       );
-    await Promise.allSettled([
+    await Promise.all([
       emailService.sendTravelFlightBookingReportEmail(travelFlightBookingInfo),
       emailService.sendTravelFlightBookingConfirmationEmail(
         travelFlightBookingInfo
@@ -113,7 +113,7 @@ const createTravelPackageBooking = catchAsync(
         req.body,
         (req.user as HydratedUser | null)?.id ?? null
       );
-    await Promise.allSettled([
+    await Promise.all([
       emailService.sendTravelPackageBookingReportEmail(
         travelPackageBookingInfo
       ),

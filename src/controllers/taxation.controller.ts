@@ -13,7 +13,7 @@ const createTaxFiling = catchAsync(
       req.body,
       (req.user as HydratedUser | null)?.id ?? null
     );
-    await Promise.allSettled([
+    await Promise.all([
       emailService.sendTaxFilingReportEmail(taxFilingInfo),
       emailService.sendTaxFilingConfirmationEmail(taxFilingInfo),
       googleSheetService.updateTaxFilingSheet(taxFilingInfo),
@@ -94,7 +94,7 @@ const createTaxExpertBooking = catchAsync(
       req.body,
       (req.user as HydratedUser | null)?.id ?? null
     );
-    await Promise.allSettled([
+    await Promise.all([
       emailService.sendTaxExpertBookingReportEmail(taxExpertBookingInfo),
       emailService.sendTaxExpertBookingConfirmationEmail(taxExpertBookingInfo),
       googleSheetService.updateTaxExpertBookingSheet(taxExpertBookingInfo),

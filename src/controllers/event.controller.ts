@@ -493,7 +493,7 @@ const reserveFreeEvent = catchAsync(
       req.body,
       (req.user as HydratedUser | null)?.id ?? null
     );
-    await Promise.allSettled([
+    await Promise.all([
       emailService.sendEventBookingConfirmationEmail(eventDoc, eventBookingDoc),
     ]);
 
@@ -734,7 +734,7 @@ const createContactMessage = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const contactMessage = await eventService.createContactMessage(req.body);
 
-    await Promise.allSettled([
+    await Promise.all([
       emailService.sendEventContactMessageConfirmationEmail(contactMessage),
       emailService.sendEventContactMessageAdminNotificationEmail(contactMessage),
     ]);

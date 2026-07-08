@@ -12,7 +12,7 @@ import { ContactModuleEnum } from "../models/contactSubmission.model";
 
 const dispatchGeneralInquiry = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    await Promise.allSettled([
+    await Promise.all([
       emailService.sendGeneralInquiryEmail(req.body),
       contactSubmissionService.createContactSubmission(
         { ...req.body, module: ContactModuleEnum.CORE },
@@ -27,7 +27,7 @@ const dispatchGeneralInquiry = catchAsync(
 
 const dispatchMortgageBrokerInquiry = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    await Promise.allSettled([
+    await Promise.all([
       emailService.sendMortgageBrokerInquiryEmail(req.body),
       googleSheetService.updateMortgageBrokerInquirySheet(req.body),
     ]);
@@ -39,7 +39,7 @@ const dispatchMortgageBrokerInquiry = catchAsync(
 
 const dispatchTravelInquiry = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    await Promise.allSettled([
+    await Promise.all([
       emailService.sendTravelInquiryEmail(req.body),
       telegramService.sendTravelInquiryMessage(req.body),
     ]);
@@ -51,7 +51,7 @@ const dispatchTravelInquiry = catchAsync(
 
 const dispatchConsultInquiry = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    await Promise.allSettled([
+    await Promise.all([
       emailService.sendConsultInquiryEmail(req.body),
       googleSheetService.updateConsultInquirySheet(req.body),
       telegramService.sendConsultInquiryMessage(req.body),

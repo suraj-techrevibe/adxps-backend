@@ -19,7 +19,7 @@ const createConsultAppointmentBooking = catchAsync(
         req.body,
         (req.user as HydratedUser | null)?.id ?? null
       );
-    await Promise.allSettled([
+    await Promise.all([
       emailService.sendConsultAppointmentBookingReportEmail(
         consultAppointmentBookingInfo
       ),
@@ -116,7 +116,7 @@ const createConsultInstructorBooking = catchAsync(
         req.body,
         (req.user as HydratedUser | null)?.id ?? null
       );
-    await Promise.allSettled([
+    await Promise.all([
       emailService.sendConsultInstructorBookingReportEmail(
         consultInstructorBookingInfo
       ),

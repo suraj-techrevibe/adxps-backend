@@ -829,7 +829,7 @@ async function inviteGuestToEvent(
   });
   await eventDoc.save();
 
-  await Promise.allSettled([
+  await Promise.all([
     emailService.sendEventGuestInvitationEmail(eventDoc, eventBookingDoc),
   ]);
 
