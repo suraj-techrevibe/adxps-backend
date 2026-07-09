@@ -52,8 +52,8 @@ const getTravelFlightBookings = catchAsync(
       const endYear = parseInt(endYearStr, 10);
       if (!isNaN(startYear) && !isNaN(endYear)) {
         filters.createdAt = {
-          $gte: new Date(`${startYear}-07-16T00:00:00.000Z`),
-          $lte: new Date(`${endYear}-07-15T23:59:59.999Z`),
+          $gte: new Date(`${startYear}-07-01T00:00:00.000Z`),
+          $lte: new Date(`${endYear}-06-30T23:59:59.999Z`),
         };
       }
       delete filters.fiscalYear;
@@ -147,8 +147,8 @@ const getTravelPackageBookings = catchAsync(
       const endYear = parseInt(endYearStr, 10);
       if (!isNaN(startYear) && !isNaN(endYear)) {
         filters.createdAt = {
-          $gte: new Date(`${startYear}-07-16T00:00:00.000Z`),
-          $lte: new Date(`${endYear}-07-15T23:59:59.999Z`),
+          $gte: new Date(`${startYear}-07-01T00:00:00.000Z`),
+          $lte: new Date(`${endYear}-06-30T23:59:59.999Z`),
         };
       }
       delete filters.fiscalYear;
@@ -226,8 +226,8 @@ const getTravelFlightDeals = catchAsync(
       const endYear = parseInt(endYearStr, 10);
       if (!isNaN(startYear) && !isNaN(endYear)) {
         filter.createdAt = {
-          $gte: new Date(`${startYear}-07-16T00:00:00.000Z`),
-          $lte: new Date(`${endYear}-07-15T23:59:59.999Z`),
+          $gte: new Date(`${startYear}-07-01T00:00:00.000Z`),
+          $lte: new Date(`${endYear}-06-30T23:59:59.999Z`),
         };
       }
       delete filter.fiscalYear;
