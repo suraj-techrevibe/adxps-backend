@@ -628,8 +628,8 @@ async function updateLoanInquirySheet(
   }
 ) {
   try {
-    const range = `'${config.googleSheets.taxation.pages.mortgageBroker}'!A:G`;
     const spreadsheetId = config.googleSheets.taxation.id;
+    const sheetName = config.googleSheets.taxation.pages.mortgageBroker;
 
     const values = [[
       inquiryInfo.name.split(" ")[0] ?? inquiryInfo.name,
@@ -644,7 +644,7 @@ async function updateLoanInquirySheet(
     const googleSheetsInstance = getGoogleSheetSInstance();
     return await googleSheetsInstance.spreadsheets.values.append({
       spreadsheetId,
-      range,
+      range: sheetName,
       valueInputOption: "USER_ENTERED",
       requestBody: {
         values,
