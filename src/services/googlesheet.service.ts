@@ -617,6 +617,45 @@ async function updateMortgageBrokerInquirySheet(
   }
 }
 
+async function updateLoanInquirySheet(
+  inquiryInfo: {
+    name: string;
+    email: string;
+    phone: string;
+    loanType?: string | null;
+    loanAmount?: number | null;
+    source: string;
+  }
+) {
+  try {
+    const range = `${config.googleSheets.taxation.pages.mortgageBroker}!A:G`;
+    const spreadsheetId = config.googleSheets.taxation.id;
+
+    const values = [[
+      inquiryInfo.name.split(" ")[0] ?? inquiryInfo.name,
+      inquiryInfo.name.split(" ").slice(1).join(" ") || "",
+      inquiryInfo.phone,
+      inquiryInfo.email,
+      inquiryInfo.loanType ?? "N/A",
+      `Source: ${inquiryInfo.source}${inquiryInfo.loanAmount ? `, Amount: $${inquiryInfo.loanAmount.toLocaleString()}` : ""}`,
+      new Date().toISOString(),
+    ]];
+
+    const googleSheetsInstance = getGoogleSheetSInstance();
+    return await googleSheetsInstance.spreadsheets.values.append({
+      spreadsheetId,
+      range,
+      valueInputOption: "USER_ENTERED",
+      requestBody: {
+        values,
+      },
+    });
+  } catch (error) {
+    logger.error(error);
+    throw error;
+  }
+}
+
 export {
   updateTaxFilingSheet,
   updateTaxExpertBookingSheet,
@@ -626,4 +665,5 @@ export {
   updateConsultInstructorBookingSheet,
   updateConsultInquirySheet,
   updateMortgageBrokerInquirySheet,
+  updateLoanInquirySheet,
 };
