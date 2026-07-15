@@ -628,7 +628,7 @@ async function updateLoanInquirySheet(
   }
 ) {
   try {
-    const range = `${config.googleSheets.taxation.pages.mortgageBroker}!A:G`;
+    const range = `${config.googleSheets.taxation.pages.loanInquiry}!A:G`;
     const spreadsheetId = config.googleSheets.taxation.id;
 
     const values = [[
