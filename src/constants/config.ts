@@ -187,7 +187,6 @@ export const config = {
         taxFiling: envVars.TAXATION_GOOGLESHEET_TAX_FILING_PAGE,
         expertBooking: envVars.TAXATION_GOOGLESHEET_EXPERT_BOOKING_PAGE,
         mortgageBroker: envVars.TAXATION_GOOGLESHEET_MORTGAGE_BROKER_PAGE,
-        loanInquiry: envVars.TAXATION_GOOGLESHEET_LOAN_INQUIRY_PAGE || envVars.TAXATION_GOOGLESHEET_MORTGAGE_BROKER_PAGE,
       },
     },
     travel: {
