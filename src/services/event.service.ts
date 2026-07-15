@@ -1303,6 +1303,10 @@ async function createCustomPriceCheckoutSession(
     throw new ApiError(httpStatus.NOT_FOUND, `Ticket variant "${ticketVariant}" not found`);
   }
 
+  if (ticket.isLimited && ticket.sold >= ticket.total) {
+    throw new ApiError(httpStatus.BAD_REQUEST, `${ticketVariant} tickets are sold out`);
+  }
+
   const lineItems: Array<Stripe.Checkout.SessionCreateParams.LineItem> = [
     {
       price_data: {
