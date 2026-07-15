@@ -82,6 +82,9 @@ const limitedPaths = [
   "/v1/events/public/:eventSlug",
   "/v1/events/public/:eventSlug/checkout",
   "/v1/events/public/:eventSlug/custom-checkout",
+  "/v1/kirtan-saanjh/volunteers",
+  "/v1/kirtan-saanjh/partners",
+  "/v1/kirtan-saanjh/donations/checkout",
 ];
 
 limitedPaths.forEach((path) => {

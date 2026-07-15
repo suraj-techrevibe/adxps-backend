@@ -12,6 +12,9 @@ import {
   HydratedTaxFiling,
   HydratedTravelFlightBooking,
   HydratedTravelPackageBooking,
+  HydratedKirtanSaanjhVolunteer,
+  HydratedKirtanSaanjhPartner,
+  HydratedKirtanSaanjhDonation,
 } from "../models";
 import { logger } from "../utils/logger";
 import * as qrService from "./qr.service";
@@ -271,6 +274,56 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
         path.join(
           __dirname,
           "../templates/passwordChangeNotification.template.html"
+        ),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.KIRTAN_SAA_NJH_VOLUNTEER_CONFIRMATION:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/kirtanSaanjhVolunteerConfirmation.template.html"
+        ),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.KIRTAN_SAA_NJH_VOLUNTEER_REPORT:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/kirtanSaanjhVolunteerReport.template.html"
+        ),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.KIRTAN_SAA_NJH_PARTNER_CONFIRMATION:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/kirtanSaanjhPartnerConfirmation.template.html"
+        ),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.KIRTAN_SAA_NJH_PARTNER_REPORT:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/kirtanSaanjhPartnerReport.template.html"
+        ),
+        "utf-8"
+      );
+      break;
+
+    case EmailTypeEnum.KIRTAN_SAA_NJH_DONATION_RECEIPT:
+      source = readFileSync(
+        path.join(
+          __dirname,
+          "../templates/kirtanSaanjhDonationReceipt.template.html"
         ),
         "utf-8"
       );
@@ -988,6 +1041,142 @@ async function sendEventContactMessageAdminNotificationEmail(contactMessage: any
   }
 }
 
+async function sendKirtanSaanjhVolunteerConfirmationEmail(
+  volunteer: HydratedKirtanSaanjhVolunteer
+) {
+  try {
+    const from = {
+      name: "Kirtan Saanjh",
+      address: config.emails.kirtan.from,
+    };
+    const subject = "Thank You for Volunteering at Kirtan Saanjh!";
+    const html = getEmailTemplate(
+      EmailTypeEnum.KIRTAN_SAA_NJH_VOLUNTEER_CONFIRMATION,
+      {
+        firstName: volunteer.firstName,
+        contactNumber: volunteer.contactNumber,
+        email: volunteer.email,
+        helpArea: volunteer.helpArea,
+      }
+    );
+    await sendEmail(from, volunteer.email, subject, html);
+  } catch (error: unknown) {
+    logger.error("Failed to send volunteer confirmation email", error);
+  }
+}
+
+async function sendKirtanSaanjhVolunteerReportEmail(
+  volunteer: HydratedKirtanSaanjhVolunteer
+) {
+  try {
+    const from = {
+      name: "Kirtan Saanjh",
+      address: config.emails.kirtan.from,
+    };
+    const to = config.emails.kirtan.to;
+    const subject = "New Volunteer Registration - Kirtan Saanjh";
+    const html = getEmailTemplate(
+      EmailTypeEnum.KIRTAN_SAA_NJH_VOLUNTEER_REPORT,
+      {
+        firstName: volunteer.firstName,
+        contactNumber: volunteer.contactNumber,
+        email: volunteer.email,
+        helpArea: volunteer.helpArea,
+        notes: volunteer.notes,
+      }
+    );
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error("Failed to send volunteer report email", error);
+  }
+}
+
+async function sendKirtanSaanjhPartnerConfirmationEmail(
+  partner: HydratedKirtanSaanjhPartner
+) {
+  try {
+    const from = {
+      name: "Kirtan Saanjh",
+      address: config.emails.kirtan.from,
+    };
+    const subject = "Partnership Application Received - Kirtan Saanjh";
+    const html = getEmailTemplate(
+      EmailTypeEnum.KIRTAN_SAA_NJH_PARTNER_CONFIRMATION,
+      {
+        firstName: partner.firstName,
+        organisationName: partner.organisationName,
+        email: partner.email,
+        partnerType: partner.partnerType,
+        website: partner.website,
+      }
+    );
+    await sendEmail(from, partner.email, subject, html);
+  } catch (error: unknown) {
+    logger.error("Failed to send partner confirmation email", error);
+  }
+}
+
+async function sendKirtanSaanjhPartnerReportEmail(
+  partner: HydratedKirtanSaanjhPartner
+) {
+  try {
+    const from = {
+      name: "Kirtan Saanjh",
+      address: config.emails.kirtan.from,
+    };
+    const to = config.emails.kirtan.to;
+    const subject = "New Partnership Application - Kirtan Saanjh";
+    const html = getEmailTemplate(
+      EmailTypeEnum.KIRTAN_SAA_NJH_PARTNER_REPORT,
+      {
+        firstName: partner.firstName,
+        organisationName: partner.organisationName,
+        email: partner.email,
+        organisationDetails: partner.organisationDetails,
+        website: partner.website,
+        partnerType: partner.partnerType,
+        interestMessage: partner.interestMessage,
+        notes: partner.notes,
+      }
+    );
+    await sendEmail(from, to, subject, html);
+  } catch (error: unknown) {
+    logger.error("Failed to send partner report email", error);
+  }
+}
+
+async function sendKirtanSaanjhDonationReceiptEmail(
+  donation: HydratedKirtanSaanjhDonation
+) {
+  try {
+    const from = {
+      name: "Kirtan Saanjh",
+      address: config.emails.kirtan.from,
+    };
+    const subject = "Thank You for Your Donation - Kirtan Saanjh";
+    const html = getEmailTemplate(
+      EmailTypeEnum.KIRTAN_SAA_NJH_DONATION_RECEIPT,
+      {
+        donorName: donation.donorName,
+        donorEmail: donation.donorEmail,
+        amount: donation.amount,
+        currencySymbol: "$",
+        horacShare: donation.horacShare,
+        paidAt: donation.payment.paidAt
+          ? formatInTimeZone(
+              donation.payment.paidAt,
+              "Australia/Sydney",
+              "dd MMM yyyy, h:mm a"
+            )
+          : "N/A",
+      }
+    );
+    await sendEmail(from, donation.donorEmail, subject, html);
+  } catch (error: unknown) {
+    logger.error("Failed to send donation receipt email", error);
+  }
+}
+
 export {
   sendTaxFilingReportEmail,
   sendTaxFilingConfirmationEmail,
@@ -1017,4 +1206,9 @@ export {
   sendOrganizerRequestSubmissionEmail,
   sendOrganizerRequestRejectionEmail,
   sendPasswordChangeNotification,
+  sendKirtanSaanjhVolunteerConfirmationEmail,
+  sendKirtanSaanjhVolunteerReportEmail,
+  sendKirtanSaanjhPartnerConfirmationEmail,
+  sendKirtanSaanjhPartnerReportEmail,
+  sendKirtanSaanjhDonationReceiptEmail,
 };

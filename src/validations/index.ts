@@ -13,4 +13,7 @@ export * as voucherValidation from "./voucher.validation";
 export * as loanInquiryValidation from "./loanInquiry.validation";
 export * as contactSubmissionValidation from "./contactSubmission.validation";
 export * as assetValidation from "./asset.validation";
+export * as kirtanSaanjhVolunteerValidation from "./kirtanSaanjhVolunteer.validation";
+export * as kirtanSaanjhPartnerValidation from "./kirtanSaanjhPartner.validation";
+export * as kirtanSaanjhDonationValidation from "./kirtanSaanjhDonation.validation";
 

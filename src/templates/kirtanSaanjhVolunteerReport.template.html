@@ -1,0 +1,44 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html dir="ltr" lang="en">
+  <head>
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type" />
+    <meta name="x-apple-disable-message-reformatting" />
+    <style type="text/css">
+      body {
+        color: black;
+        background-color: #ffffff;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Inter", "Helvetica Neue", sans-serif;
+        padding: 0px 12px;
+      }
+      table { max-width: 37.5em; }
+      .detail-table {
+        padding: 12px 16px;
+        background-color: #f4f4f4;
+        border-radius: 6px;
+      }
+      .detail-table td { padding: 4px 0px; }
+    </style>
+  </head>
+  <body>
+    <table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation">
+      <tbody>
+        <tr>
+          <td>
+            <h1>New Volunteer Registration</h1>
+            <p>A new volunteer has registered for <strong>Kirtan Saanjh</strong>. Details below:</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation" class="detail-table">
+      <tbody>
+        <tr><td>Name</td><td style="text-align: right">{{firstName}}</td></tr>
+        <tr><td>Contact Number</td><td style="text-align: right">{{contactNumber}}</td></tr>
+        <tr><td>Email</td><td style="text-align: right">{{email}}</td></tr>
+        <tr><td>Help Area</td><td style="text-align: right">{{helpArea}}</td></tr>
+        <tr><td>Notes</td><td style="text-align: right">{{notes}}</td></tr>
+      </tbody>
+    </table>
+  </body>
+</html>
