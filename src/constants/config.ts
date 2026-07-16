@@ -42,6 +42,7 @@ export const envVarsSchema = z.object({
   CLIENT_DOMAIN_TRAVEL: z.string(),
   CLIENT_DOMAIN_CONSULT: z.string(),
   CLIENT_DOMAIN_EVENT: z.string(),
+  CLIENT_DOMAIN_KIRTAN: z.string().optional(),
   SERVER_DOMAIN: z.string().optional(),
   AUTH_EMAIL_FROM: z.string(),
   TAXATION_EMAIL_FROM: z.string(),
@@ -54,6 +55,8 @@ export const envVarsSchema = z.object({
   CONSULT_EMAIL_TO: z.string(),
   EVENT_EMAIL_FROM: z.string(),
   EVENT_EMAIL_TO: z.string(),
+  KIRTAN_EMAIL_FROM: z.string().optional(),
+  KIRTAN_EMAIL_TO: z.string().optional(),
   TAXATION_GOOGLESHEET_ID: z.string(),
   TAXATION_GOOGLESHEET_TAX_FILING_PAGE: z.string(),
   TAXATION_GOOGLESHEET_EXPERT_BOOKING_PAGE: z.string(),
@@ -151,6 +154,7 @@ export const config = {
     travel: envVars.CLIENT_DOMAIN_TRAVEL,
     consult: envVars.CLIENT_DOMAIN_CONSULT,
     event: envVars.CLIENT_DOMAIN_EVENT,
+    kirtan: envVars.CLIENT_DOMAIN_KIRTAN || envVars.CLIENT_DOMAIN_EVENT,
   },
   serverDomain:
     envVars.SERVER_DOMAIN || `http://localhost:${envVars.PORT}`,
@@ -178,6 +182,10 @@ export const config = {
     event: {
       from: envVars.EVENT_EMAIL_FROM,
       to: envVars.EVENT_EMAIL_TO.split(","),
+    },
+    kirtan: {
+      from: envVars.KIRTAN_EMAIL_FROM || envVars.EVENT_EMAIL_FROM,
+      to: (envVars.KIRTAN_EMAIL_TO || envVars.EVENT_EMAIL_TO).split(","),
     },
   },
   googleSheets: {

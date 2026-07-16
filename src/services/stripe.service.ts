@@ -7,6 +7,7 @@ import { ApiError } from "../utils/apiError";
 import * as eventService from "./event.service";
 import * as emailService from "./email.service";
 import * as googleSheetService from "./googlesheet.service";
+import * as kirtanSaanjhDonationService from "./kirtanSaanjhDonation.service";
 import { taxFilingModel } from "../models";
 import { StripePaymentActionEnum, BookingPaymentStatusEnum } from "../lib/enums";
 
@@ -187,6 +188,31 @@ async function handlePaymentIntentSucceeded(
 
       await googleSheetService.updateTaxFilingSheet(filing);
       await emailService.sendTaxFilingConfirmationEmail(filing);
+      break;
+    }
+
+    case StripePaymentActionEnum.DONATE_KIRTAN_SAA_NJH: {
+      const donationDoc = await kirtanSaanjhDonationService.markDonationPaid(
+        checkoutSession?.id ?? paymentIntent.metadata?.sessionId,
+        paymentIntent.id,
+        paymentIntent.amount_received,
+        paymentIntent.currency
+      );
+
+      if (checkoutSession?.customer_details) {
+        const { name, email } = checkoutSession.customer_details;
+        if (name && !donationDoc.donorName) {
+          donationDoc.donorName = name;
+        }
+        if (email && !donationDoc.donorEmail) {
+          donationDoc.donorEmail = email;
+        }
+        if (name || email) {
+          await donationDoc.save();
+        }
+      }
+
+      await emailService.sendKirtanSaanjhDonationReceiptEmail(donationDoc);
       break;
     }
 

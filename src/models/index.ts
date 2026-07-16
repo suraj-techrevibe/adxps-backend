@@ -21,4 +21,7 @@ export * from "./role.model";
 export * from "./organizerRequest.model";
 export * from "./loanInquiry.model";
 export * from "./contactSubmission.model";
+export * from "./kirtanSaanjhVolunteer.model";
+export * from "./kirtanSaanjhPartner.model";
+export * from "./kirtanSaanjhDonation.model";
 
