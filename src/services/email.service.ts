@@ -343,18 +343,10 @@ async function sendEmail(
   html: string,
   attachments?: Mail.Attachment[]
 ) {
-  const fromStr = typeof from === "string" ? from : `${from.name} <${from.address}>`;
-  const toStr = typeof to === "string" ? to : Array.isArray(to) ? to.join(", ") : `${(to as Address).name} <${(to as Address).address}>`;
   const options: Mail.Options = { from, html, subject, to, attachments };
-  logger.info(`[sendEmail] Sending | to="${toStr}" | subject="${subject}" | from="${fromStr}"`);
-  try {
-    await transport.sendMail(options);
-    logger.info(`[sendEmail] Delivered | to="${toStr}" | subject="${subject}"`);
-  } catch (err) {
-    const msg = err instanceof Error ? `${err.message}\n${err.stack}` : String(err);
-    logger.error(`[sendEmail] Failed | to="${toStr}" | subject="${subject}" | error=${msg}`);
-    throw err;
-  }
+  logger.info(`To: ${to} | Subject: ${subject}`, "Sending email");
+  await transport.sendMail(options);
+  logger.info(`To: ${to} | Subject: ${subject}`, "Email sent successfully");
 }
 
 async function sendTaxFilingReportEmail(taxFilingInfo: HydratedTaxFiling) {
@@ -1162,16 +1154,13 @@ async function sendKirtanSaanjhDonationReceiptEmail(
       address: config.emails.kirtan.from,
     };
     const subject = "Thank You for Your Donation - Kirtan Saanjh";
-    const donorName = donation.donorName || "Valued Supporter";
-    const donorEmail = donation.donorEmail || "";
-    logger.info(`[sendKirtanSaanjhDonationReceiptEmail] Preparing email for donorName="${donorName}" donorEmail="${donorEmail}"`);
     const html = getEmailTemplate(
       EmailTypeEnum.KIRTAN_SAA_NJH_DONATION_RECEIPT,
       {
-        donorName,
-        donorEmail,
+        donorName: donation.donorName,
+        donorEmail: donation.donorEmail,
         amount: donation.amount,
-        currencySymbol: "$",
+        currency: donation.currency || "AUD",
         horacShare: donation.horacShare,
         paidAt: donation.payment.paidAt
           ? formatInTimeZone(
@@ -1182,14 +1171,9 @@ async function sendKirtanSaanjhDonationReceiptEmail(
           : "N/A",
       }
     );
-    if (!donorEmail) {
-      logger.warn("[sendKirtanSaanjhDonationReceiptEmail] No donor email to send to — skipping");
-      return;
-    }
-    await sendEmail(from, donorEmail, subject, html);
+    await sendEmail(from, donation.donorEmail, subject, html);
   } catch (error: unknown) {
-    const msg = error instanceof Error ? `${error.message}\n${error.stack}` : String(error);
-    logger.error(`[sendKirtanSaanjhDonationReceiptEmail] Failed | error=${msg}`);
+    logger.error("Failed to send donation receipt email", error);
   }
 }
 
