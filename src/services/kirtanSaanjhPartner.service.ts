@@ -10,6 +10,10 @@ async function createKirtanSaanjhPartner(
   payload: kirtanSaanjhPartnerValidation.CreateKirtanSaanjhPartnerRequest["body"],
   userId: string | null
 ) {
+  const existing = await kirtanSaanjhPartnerModel.findOne({ email: payload.email });
+  if (existing) {
+    throw new ApiError(httpStatus.CONFLICT, "You've already submitted a partner application");
+  }
   return await kirtanSaanjhPartnerModel.create({ ...payload, userId });
 }
 
