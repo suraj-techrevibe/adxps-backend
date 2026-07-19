@@ -34,6 +34,8 @@ export const envVarsSchema = z.object({
   STRIPE_WEBHOOK_SECRET_TRAVEL: z.string().optional(),
   STRIPE_SECRET_KEY_CONSULT: z.string().optional(),
   STRIPE_WEBHOOK_SECRET_CONSULT: z.string().optional(),
+  STRIPE_SECRET_KEY_KIRTAN: z.string().optional(),
+  STRIPE_WEBHOOK_SECRET_KIRTAN: z.string().optional(),
   CLIENT_DOMAIN_CORE: z.string(),
   CLIENT_DOMAIN_AUTH: z.string(),
   CLIENT_DOMAIN_ACCOUNT: z.string(),
@@ -142,6 +144,10 @@ export const config = {
     consult: {
       secretKey: envVars.STRIPE_SECRET_KEY_CONSULT || envVars.STRIPE_SECRET_KEY,
       webhookSecret: envVars.STRIPE_WEBHOOK_SECRET_CONSULT || envVars.STRIPE_WEBHOOK_SECRET,
+    },
+    kirtan: {
+      secretKey: envVars.STRIPE_SECRET_KEY_KIRTAN || envVars.STRIPE_SECRET_KEY,
+      webhookSecret: envVars.STRIPE_WEBHOOK_SECRET_KIRTAN || envVars.STRIPE_WEBHOOK_SECRET,
     },
   } as Record<string, { secretKey: string; webhookSecret: string }>,
   clientDomains: {
