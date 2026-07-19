@@ -10,6 +10,10 @@ async function createKirtanSaanjhVolunteer(
   payload: kirtanSaanjhVolunteerValidation.CreateKirtanSaanjhVolunteerRequest["body"],
   userId: string | null
 ) {
+  const existing = await kirtanSaanjhVolunteerModel.findOne({ email: payload.email });
+  if (existing) {
+    throw new ApiError(httpStatus.CONFLICT, "You've already registered as a volunteer");
+  }
   return await kirtanSaanjhVolunteerModel.create({ ...payload, userId });
 }
 

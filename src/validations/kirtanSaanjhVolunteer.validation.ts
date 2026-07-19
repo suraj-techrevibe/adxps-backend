@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isValidObjectId } from "mongoose";
+import { isValidPhoneNumber } from "libphonenumber-js";
 
 import { BookingWorkflowStatusEnum } from "../lib/enums";
 
@@ -11,8 +12,9 @@ const createKirtanSaanjhVolunteer = z.object({
       .min(1, { message: "First name must not be empty" }),
     contactNumber: z
       .string({ message: "Contact number is required" })
-      .trim()
-      .min(1, { message: "Contact number must not be empty" }),
+      .refine((value) => isValidPhoneNumber(value), {
+        message: "Phone number is invalid",
+      }),
     email: z
       .string({ message: "Email is required" })
       .email({ message: "Email is invalid" }),
