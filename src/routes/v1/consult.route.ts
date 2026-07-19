@@ -30,6 +30,11 @@ router
     authenticate(UserRightEnum.GET_CONSULT_APPOINTMENT_BOOKINGS),
     validate(consultValidation.getConsultAppointmentBookingById),
     consultController.getConsultAppointmentBookingById
+  )
+  .delete(
+    authenticate(UserRightEnum.MANAGE_CONSULT_APPOINTMENT_BOOKINGS),
+    validate(consultValidation.deleteConsultAppointmentBookingById),
+    consultController.deleteConsultAppointmentBooking
   );
 
 router
@@ -67,6 +72,11 @@ router
     authenticate(UserRightEnum.GET_CONSULT_INSTRUCTOR_BOOKINGS),
     validate(consultValidation.getConsultInstructorBookingById),
     consultController.getConsultInstructorBookingById
+  )
+  .delete(
+    authenticate(UserRightEnum.MANAGE_CONSULT_INSTRUCTOR_BOOKINGS),
+    validate(consultValidation.deleteConsultInstructorBookingById),
+    consultController.deleteConsultInstructorBooking
   );
 
 router

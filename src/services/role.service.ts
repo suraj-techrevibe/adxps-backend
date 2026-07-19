@@ -11,6 +11,7 @@ const createRole = async (roleBody: IRole) => {
 };
 
 const queryRoles = async (filter: any, options: any) => {
+  filter.isDeleted = { $ne: true };
   const roles = await roleModel.paginate(filter, options);
   return roles;
 };
@@ -38,7 +39,9 @@ const deleteRoleById = async (roleId: string) => {
   const role = await getRoleById(roleId);
   if (!role) throw new ApiError(httpStatus.NOT_FOUND, "Role not found");
   if (role.isStatic) throw new ApiError(httpStatus.BAD_REQUEST, "Cannot delete static system role");
-  await role.deleteOne();
+  role.isDeleted = true;
+  role.deletedAt = new Date();
+  await role.save();
   return role;
 };
 

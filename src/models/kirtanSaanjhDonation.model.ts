@@ -19,6 +19,8 @@ interface IKirtanSaanjhDonation {
   stripeSessionId: string | null;
   stripePaymentIntentId: string | null;
   userId: mongoose.Types.ObjectId | null;
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 interface IKirtanSaanjhDonationModel
@@ -64,6 +66,8 @@ const kirtanSaanjhDonationSchema = new mongoose.Schema<IKirtanSaanjhDonation>(
       ref: "User",
       default: null,
     },
+    isDeleted: { type: Boolean, default: false },
+    deletedAt: { type: Date, default: null },
   },
   { timestamps: true, collection: "kirtanSaanjhDonations" }
 );

@@ -14,6 +14,8 @@ interface ILoyaltyTransaction {
   source: LoyaltyTransactionSourceEnum;
   referenceId: string;
   expiresAt: Date;
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 interface ILoyaltyTransactionModel
@@ -56,6 +58,8 @@ const loyaltyTransactionSchema = new mongoose.Schema<ILoyaltyTransaction>(
       type: Date,
       required: true,
     },
+    isDeleted: { type: Boolean, default: false },
+    deletedAt: { type: Date, default: null },
   },
   {
     timestamps: true,

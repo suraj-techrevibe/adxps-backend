@@ -58,6 +58,14 @@ router
   );
 
 router
+  .route("/filings/:taxFilingId")
+  .delete(
+    authenticate(UserRightEnum.MANAGE_TAX_FILINGS),
+    validate(taxationValidation.deleteTaxFilingById),
+    taxationController.deleteTaxFiling
+  );
+
+router
   .route("/expert-bookings")
   .get(
     authenticate(UserRightEnum.GET_TAX_EXPERT_BOOKINGS),
@@ -92,6 +100,14 @@ router
     authenticate(UserRightEnum.MANAGE_TAX_EXPERT_BOOKINGS),
     validate(taxationValidation.updateTaxExpertBookingPaymentById),
     taxationController.updateTaxExpertBookingPaymentById
+  );
+
+router
+  .route("/expert-bookings/:taxExpertBookingId")
+  .delete(
+    authenticate(UserRightEnum.MANAGE_TAX_EXPERT_BOOKINGS),
+    validate(taxationValidation.deleteTaxExpertBookingById),
+    taxationController.deleteTaxExpertBooking
   );
 
 router.use("/loan-inquiries", loanInquiryRoute);

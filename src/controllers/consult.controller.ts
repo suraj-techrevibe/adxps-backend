@@ -206,6 +206,20 @@ const updateConsultInstructorBookingPaymentById = catchAsync(
   }
 );
 
+const deleteConsultAppointmentBooking = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await consultService.deleteConsultAppointmentBookingById(req.params.appointmentBookingId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
+const deleteConsultInstructorBooking = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await consultService.deleteConsultInstructorBookingById(req.params.instructorBookingId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
 export {
   createConsultAppointmentBooking,
   getConsultAppointmentBookings,
@@ -217,4 +231,6 @@ export {
   getConsultInstructorBookingById,
   updateConsultInstructorBookingWorkflowById,
   updateConsultInstructorBookingPaymentById,
+  deleteConsultAppointmentBooking,
+  deleteConsultInstructorBooking,
 };

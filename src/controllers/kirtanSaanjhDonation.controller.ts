@@ -132,10 +132,18 @@ const donationCallbackCancel = catchAsync(
   }
 );
 
+const deleteKirtanSaanjhDonationById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await kirtanSaanjhDonationService.deleteKirtanSaanjhDonationById(String(req.params.donationId));
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
 export {
   createKirtanSaanjhDonationCheckout,
   getKirtanSaanjhDonations,
   getKirtanSaanjhDonationById,
   donationCallbackSuccess,
   donationCallbackCancel,
+  deleteKirtanSaanjhDonationById,
 };

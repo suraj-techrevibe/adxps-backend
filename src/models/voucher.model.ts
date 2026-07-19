@@ -12,6 +12,8 @@ interface IVoucher {
   pointsUsed: number;
   status: VoucherStatusEnum;
   expiresAt: Date;
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 interface IVoucherModel extends mongoose.Model<IVoucher & ITimestamps> {
@@ -57,6 +59,8 @@ const voucherSchema = new mongoose.Schema<IVoucher>(
       type: Date,
       required: true,
     },
+    isDeleted: { type: Boolean, default: false },
+    deletedAt: { type: Date, default: null },
   },
   {
     timestamps: true,

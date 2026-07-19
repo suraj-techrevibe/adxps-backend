@@ -115,6 +115,13 @@ const changeTestimonialStatus = catchAsync(
   }
 );
 
+const deleteTestimonial = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await testimonialService.deleteTestimonialById(req.params.testimonialId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
 export {
   getTestimonials,
   getTestimonial,
@@ -123,4 +130,5 @@ export {
   createTestimonial,
   updateTestimonial,
   changeTestimonialStatus,
+  deleteTestimonial,
 };

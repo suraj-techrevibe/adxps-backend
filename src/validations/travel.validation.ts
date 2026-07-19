@@ -825,6 +825,36 @@ type ChangeTravelFlightDealStatusRequest = z.infer<
   typeof changeTravelFlightDealStatus
 >;
 
+const deleteTravelFlightDealById = z.object({
+  params: z.object({
+    flightDealId: z.string().refine((val) => isValidObjectId(val), {
+      message: "FlightDealId is invalid",
+    }),
+  }),
+});
+
+type DeleteTravelFlightDealByIdRequest = z.infer<typeof deleteTravelFlightDealById>;
+
+const deleteTravelFlightBookingById = z.object({
+  params: z.object({
+    flightBookingId: z.string().refine((val) => isValidObjectId(val), {
+      message: "FlightBookingId is invalid",
+    }),
+  }),
+});
+
+type DeleteTravelFlightBookingByIdRequest = z.infer<typeof deleteTravelFlightBookingById>;
+
+const deleteTravelPackageBookingById = z.object({
+  params: z.object({
+    packageBookingId: z.string().refine((val) => isValidObjectId(val), {
+      message: "PackageBookingId is invalid",
+    }),
+  }),
+});
+
+type DeleteTravelPackageBookingByIdRequest = z.infer<typeof deleteTravelPackageBookingById>;
+
 export {
   createTravelFlightBooking,
   type CreateTravelFlightBookingRequest,
@@ -860,4 +890,10 @@ export {
   type UpdateTravelFlightDealRequest,
   changeTravelFlightDealStatus,
   type ChangeTravelFlightDealStatusRequest,
+  deleteTravelFlightDealById,
+  type DeleteTravelFlightDealByIdRequest,
+  deleteTravelFlightBookingById,
+  type DeleteTravelFlightBookingByIdRequest,
+  deleteTravelPackageBookingById,
+  type DeleteTravelPackageBookingByIdRequest,
 };

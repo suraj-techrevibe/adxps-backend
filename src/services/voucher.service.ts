@@ -67,6 +67,7 @@ async function queryVouchers(
   const skip = (options.page - 1) * options.limit;
 
   const pipeline: any[] = [
+    { $match: { isDeleted: { $ne: true } } },
     {
       $lookup: {
         from: "users",
@@ -176,10 +177,22 @@ async function changeVoucherStatusById(id: string, status: VoucherStatusEnum) {
   });
 }
 
+async function deleteVoucherById(id: string) {
+  const doc = await getVoucherById(id);
+  if (!doc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Not found");
+  }
+  doc.isDeleted = true;
+  doc.deletedAt = new Date();
+  await doc.save();
+  return doc;
+}
+
 export {
   convertLoyaltyPointsToVoucher,
   queryVouchers,
   getVoucherById,
   getVoucherByCode,
   changeVoucherStatusById,
+  deleteVoucherById,
 };

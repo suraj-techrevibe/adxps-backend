@@ -52,6 +52,8 @@ interface ITravelFlightBooking {
   workflow: IBookingWorkflow;
   payment: IBookingPayment;
   userId: mongoose.Types.ObjectId | null;
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 interface ITravelFlightBookingModel
@@ -265,6 +267,8 @@ const travelFlightBookingSchema = new mongoose.Schema<ITravelFlightBooking>(
       ref: "User",
       default: null,
     },
+    isDeleted: { type: Boolean, default: false },
+    deletedAt: { type: Date, default: null },
   },
   {
     timestamps: true,

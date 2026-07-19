@@ -47,4 +47,11 @@ const getMyLoyaltyTransactions = catchAsync(
   }
 );
 
-export { getLoyaltyTransactions, getMyLoyaltyTransactions };
+const deleteLoyaltyTransaction = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await loyaltyService.deleteLoyaltyTransactionById(req.params.transactionId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
+export { getLoyaltyTransactions, getMyLoyaltyTransactions, deleteLoyaltyTransaction };

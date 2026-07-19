@@ -225,6 +225,20 @@ const createTaxFilingCheckout = catchAsync(
   }
 );
 
+const deleteTaxFiling = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await taxationService.deleteTaxFilingById(req.params.taxFilingId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
+const deleteTaxExpertBooking = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await taxationService.deleteTaxExpertBookingById(req.params.taxExpertBookingId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
 export {
   createTaxFiling,
   getTaxFilings,
@@ -237,4 +251,6 @@ export {
   updateTaxExpertBookingWorkflowById,
   updateTaxExpertBookingPaymentById,
   createTaxFilingCheckout,
+  deleteTaxFiling,
+  deleteTaxExpertBooking,
 };

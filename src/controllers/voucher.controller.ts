@@ -82,10 +82,18 @@ const getMyVouchers = catchAsync(
   }
 );
 
+const deleteVoucher = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await voucherService.deleteVoucherById(req.params.voucherId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
 export {
   convertLoyaltyPointsToVoucher,
   getVouchers,
   getVoucherById,
   changeVoucherStatusById,
   getMyVouchers,
+  deleteVoucher,
 };

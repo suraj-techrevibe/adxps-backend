@@ -83,6 +83,8 @@ interface IEvent {
   allowCustomPrice: boolean;
   customPriceAmounts: number[];
   customPriceNote?: string;
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 interface IEventModel extends mongoose.Model<IEvent & ITimestamps> {
@@ -396,6 +398,8 @@ const eventSchema = new mongoose.Schema<IEvent>(
       ref: "User",
       default: null,
     },
+    isDeleted: { type: Boolean, default: false },
+    deletedAt: { type: Date, default: null },
   },
   {
     timestamps: true,

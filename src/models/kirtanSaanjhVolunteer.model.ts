@@ -17,6 +17,8 @@ interface IKirtanSaanjhVolunteer {
   notes: string;
   workflow: IBookingWorkflow;
   userId: mongoose.Types.ObjectId | null;
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 interface IKirtanSaanjhVolunteerModel
@@ -59,6 +61,8 @@ const kirtanSaanjhVolunteerSchema = new mongoose.Schema<IKirtanSaanjhVolunteer>(
       ref: "User",
       default: null,
     },
+    isDeleted: { type: Boolean, default: false },
+    deletedAt: { type: Date, default: null },
   },
   { timestamps: true, collection: "kirtanSaanjhVolunteers" }
 );

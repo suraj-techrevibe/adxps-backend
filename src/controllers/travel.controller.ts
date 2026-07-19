@@ -313,6 +313,27 @@ const changeTravelFlightDealStatus = catchAsync(
   }
 );
 
+const deleteTravelFlightDeal = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await travelService.deleteTravelFlightDealById(req.params.flightDealId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
+const deleteTravelFlightBooking = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await travelService.deleteTravelFlightBookingById(req.params.flightBookingId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
+const deleteTravelPackageBooking = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await travelService.deleteTravelPackageBookingById(req.params.packageBookingId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
 export {
   createTravelFlightBooking,
   getTravelFlightBookings,
@@ -331,4 +352,7 @@ export {
   getPublicTravelFlightDeal,
   updateTravelFlightDeal,
   changeTravelFlightDealStatus,
+  deleteTravelFlightDeal,
+  deleteTravelFlightBooking,
+  deleteTravelPackageBooking,
 };

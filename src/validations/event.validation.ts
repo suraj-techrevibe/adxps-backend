@@ -1784,6 +1784,36 @@ const createCustomPriceCheckout = z.object({
 
 type CreateCustomPriceCheckoutRequest = z.infer<typeof createCustomPriceCheckout>;
 
+const deleteEventById = z.object({
+  params: z.object({
+    eventId: z.string().refine((val) => isValidObjectId(val), {
+      message: "EventId is invalid",
+    }),
+  }),
+});
+
+type DeleteEventByIdRequest = z.infer<typeof deleteEventById>;
+
+const deleteEventBookingById = z.object({
+  params: z.object({
+    eventBookingId: z.string().refine((val) => isValidObjectId(val), {
+      message: "EventBookingId is invalid",
+    }),
+  }),
+});
+
+type DeleteEventBookingByIdRequest = z.infer<typeof deleteEventBookingById>;
+
+const deleteEventContactMessageById = z.object({
+  params: z.object({
+    contactMessageId: z.string().refine((val) => isValidObjectId(val), {
+      message: "ContactMessageId is invalid",
+    }),
+  }),
+});
+
+type DeleteEventContactMessageByIdRequest = z.infer<typeof deleteEventContactMessageById>;
+
 export {
   createEvent,
   type CreateEventRequest,
@@ -1843,4 +1873,10 @@ export {
   type GetContactMessagesRequest,
   createCustomPriceCheckout,
   type CreateCustomPriceCheckoutRequest,
+  deleteEventById,
+  type DeleteEventByIdRequest,
+  deleteEventBookingById,
+  type DeleteEventBookingByIdRequest,
+  deleteEventContactMessageById,
+  type DeleteEventContactMessageByIdRequest,
 };

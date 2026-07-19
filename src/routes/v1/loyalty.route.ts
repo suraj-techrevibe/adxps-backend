@@ -23,4 +23,12 @@ router
     loyaltyController.getMyLoyaltyTransactions
   );
 
+router
+  .route("/transactions/:transactionId")
+  .delete(
+    authenticate(UserRightEnum.MANAGE_LOYALTY_TRANSACTIONS),
+    validate(loyaltyValidation.deleteLoyaltyTransactionById),
+    loyaltyController.deleteLoyaltyTransaction
+  );
+
 export default router;

@@ -837,6 +837,31 @@ const customPriceCallbackCancel = catchAsync(
   }
 );
 
+const deleteEvent = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const eventDoc = await eventService.getEventById(req.params.eventId as string);
+    if (!eventDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No event found");
+    }
+    await eventService.deleteEventById(req.params.eventId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
+const deleteEventBooking = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await eventService.deleteEventBookingById(req.params.eventBookingId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
+const deleteContactMessage = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await eventService.deleteEventContactMessageById(req.params.contactMessageId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
 export {
   createEvent,
   getEvents,
@@ -872,4 +897,7 @@ export {
   createCustomPriceCheckout,
   customPriceCallbackSuccess,
   customPriceCallbackCancel,
+  deleteEvent,
+  deleteEventBooking,
+  deleteContactMessage,
 };

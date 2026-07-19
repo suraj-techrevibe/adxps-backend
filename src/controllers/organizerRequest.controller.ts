@@ -74,6 +74,12 @@ export const approveRequest = catchAsync(async (req: Request, res: Response) => 
   });
 });
 
+export const deleteRequest = catchAsync(async (req: Request, res: Response) => {
+  const { requestId } = req.params;
+  await organizerRequestService.deleteOrganizerRequestById(requestId as string);
+  res.status(httpStatus.NO_CONTENT).json({ success: true, message: "Request deleted" });
+});
+
 export const rejectRequest = catchAsync(async (req: Request, res: Response) => {
   const { requestId } = req.params;
   const { rejectionReason } = req.body;

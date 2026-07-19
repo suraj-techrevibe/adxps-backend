@@ -8,6 +8,7 @@ async function queryRemitCurrencies(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
 ) {
+  filter.isDeleted = { $ne: true };
   return await remitCurrencyModel.paginate(filter, options);
 }
 
@@ -129,7 +130,9 @@ async function deleteRemitCurrencyById(id: string) {
     }
   );
 
-  await currencyInfo.deleteOne();
+  currencyInfo.isDeleted = true;
+  currencyInfo.deletedAt = new Date();
+  await currencyInfo.save();
   return currencyInfo;
 }
 

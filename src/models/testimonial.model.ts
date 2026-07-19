@@ -15,6 +15,8 @@ interface ITestimonial {
   siteScopes: string[];
   status: TestimonialStatusEnum;
   order: number;
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 interface ITestimonialModel extends mongoose.Model<ITestimonial & ITimestamps> {
@@ -66,6 +68,8 @@ const testimonialSchema = new mongoose.Schema<ITestimonial>(
       type: Number,
       default: 0,
     },
+    isDeleted: { type: Boolean, default: false },
+    deletedAt: { type: Date, default: null },
   },
   {
     timestamps: true,

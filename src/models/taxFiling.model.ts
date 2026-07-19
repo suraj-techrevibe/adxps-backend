@@ -70,6 +70,8 @@ interface ITaxFiling {
   workflow: IBookingWorkflow;
   payment: IBookingPayment;
   userId: mongoose.Types.ObjectId | null;
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 interface ITaxFilingModel extends mongoose.Model<ITaxFiling & ITimestamps> {
@@ -353,6 +355,8 @@ const taxFilingSchema = new mongoose.Schema<ITaxFiling>(
       ref: "User",
       default: null,
     },
+    isDeleted: { type: Boolean, default: false },
+    deletedAt: { type: Date, default: null },
   },
   {
     timestamps: true,

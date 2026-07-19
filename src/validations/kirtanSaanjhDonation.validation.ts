@@ -53,6 +53,16 @@ type GetKirtanSaanjhDonationByIdRequest = z.infer<
   typeof getKirtanSaanjhDonationById
 >;
 
+const deleteKirtanSaanjhDonationById = z.object({
+  params: z.object({
+    donationId: z.string().refine((val) => isValidObjectId(val), {
+      message: "DonationId is invalid",
+    }),
+  }),
+});
+
+type DeleteKirtanSaanjhDonationByIdRequest = z.infer<typeof deleteKirtanSaanjhDonationById>;
+
 export {
   createKirtanSaanjhDonationCheckout,
   type CreateKirtanSaanjhDonationCheckoutRequest,
@@ -60,4 +70,6 @@ export {
   type GetKirtanSaanjhDonationsRequest,
   getKirtanSaanjhDonationById,
   type GetKirtanSaanjhDonationByIdRequest,
+  deleteKirtanSaanjhDonationById,
+  type DeleteKirtanSaanjhDonationByIdRequest,
 };

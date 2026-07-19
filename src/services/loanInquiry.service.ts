@@ -20,6 +20,7 @@ async function queryLoanInquiries(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
 ) {
+  filter.isDeleted = { $ne: true };
   return await loanInquiryModel.paginate(filter, options);
 }
 
@@ -77,9 +78,21 @@ async function updateLoanInquiryWorkflowById(
   }
 }
 
+async function deleteLoanInquiryById(id: string) {
+  const doc = await getLoanInquiryById(id);
+  if (!doc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Not found");
+  }
+  doc.isDeleted = true;
+  doc.deletedAt = new Date();
+  await doc.save();
+  return doc;
+}
+
 export {
   createLoanInquiry,
   queryLoanInquiries,
   getLoanInquiryById,
   updateLoanInquiryWorkflowById,
+  deleteLoanInquiryById,
 };

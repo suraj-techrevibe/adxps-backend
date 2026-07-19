@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidObjectId } from "mongoose";
 
 const getLoyaltyTransactions = z.object({
   query: z.object({
@@ -36,9 +37,21 @@ const getMyLoyaltyTransactions = z.object({
 
 type GetMyLoyaltyTransactionsRequest = z.infer<typeof getMyLoyaltyTransactions>;
 
+const deleteLoyaltyTransactionById = z.object({
+  params: z.object({
+    transactionId: z.string().refine((val) => isValidObjectId(val), {
+      message: "TransactionId is invalid",
+    }),
+  }),
+});
+
+type DeleteLoyaltyTransactionByIdRequest = z.infer<typeof deleteLoyaltyTransactionById>;
+
 export {
   getLoyaltyTransactions,
   type GetLoyaltyTransactionsRequest,
   getMyLoyaltyTransactions,
   type GetMyLoyaltyTransactionsRequest,
+  deleteLoyaltyTransactionById,
+  type DeleteLoyaltyTransactionByIdRequest,
 };

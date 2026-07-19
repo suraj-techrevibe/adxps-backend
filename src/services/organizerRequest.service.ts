@@ -59,6 +59,7 @@ async function getRequests(options: GetOrganizerRequestsOptions) {
       { organizationName: regex },
     ];
   }
+  filter.isDeleted = { $ne: true };
   return await organizerRequestModel.paginate(filter, {
     page,
     limit,
@@ -139,4 +140,15 @@ async function rejectRequest(id: string, rejectionReason: string) {
   return request;
 }
 
-export { createRequest, getRequests, getRequestById, getPendingOrApprovedRequestByEmail, approveRequest, rejectRequest };
+async function deleteOrganizerRequestById(id: string) {
+  const doc = await getRequestById(id);
+  if (!doc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Not found");
+  }
+  doc.isDeleted = true;
+  doc.deletedAt = new Date();
+  await doc.save();
+  return doc;
+}
+
+export { createRequest, getRequests, getRequestById, getPendingOrApprovedRequestByEmail, approveRequest, rejectRequest, deleteOrganizerRequestById };

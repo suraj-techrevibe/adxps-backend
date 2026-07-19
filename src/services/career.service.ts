@@ -15,6 +15,7 @@ async function queryCareers(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
 ) {
+  filter.isDeleted = { $ne: true };
   return await careerModel.paginate(filter, options);
 }
 
@@ -50,6 +51,17 @@ async function changeCareerStatusById(
   });
 }
 
+async function deleteCareerById(id: string) {
+  const doc = await getCareerById(id);
+  if (!doc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Not found");
+  }
+  doc.isDeleted = true;
+  doc.deletedAt = new Date();
+  await doc.save();
+  return doc;
+}
+
 export {
   createCareer,
   queryCareers,
@@ -57,4 +69,5 @@ export {
   getCareerBySlug,
   updateCareerById,
   changeCareerStatusById,
+  deleteCareerById,
 };

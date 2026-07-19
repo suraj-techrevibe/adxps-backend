@@ -288,6 +288,16 @@ const changeTestimonialStatus = z.object({
 
 type ChangeTestimonialStatusRequest = z.infer<typeof changeTestimonialStatus>;
 
+const deleteTestimonialById = z.object({
+  params: z.object({
+    testimonialId: z.string().refine((val) => isValidObjectId(val), {
+      message: "TestimonialId is invalid",
+    }),
+  }),
+});
+
+type DeleteTestimonialByIdRequest = z.infer<typeof deleteTestimonialById>;
+
 export {
   getTestimonials,
   type GetTestimonialRequest,
@@ -303,4 +313,6 @@ export {
   type UpdateTestimonialRequest,
   changeTestimonialStatus,
   type ChangeTestimonialStatusRequest,
+  deleteTestimonialById,
+  type DeleteTestimonialByIdRequest,
 };

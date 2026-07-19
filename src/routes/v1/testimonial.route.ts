@@ -45,6 +45,11 @@ router
     authenticate(UserRightEnum.MANAGE_TESTIMONIALS),
     validate(testimonialValidation.updateTestimonial),
     testimonialController.updateTestimonial
+  )
+  .delete(
+    authenticate(UserRightEnum.MANAGE_TESTIMONIALS),
+    validate(testimonialValidation.deleteTestimonialById),
+    testimonialController.deleteTestimonial
   );
 
 router

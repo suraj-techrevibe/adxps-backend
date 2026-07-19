@@ -92,6 +92,7 @@ async function queryEvents(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
 ) {
+  filter.isDeleted = { $ne: true };
   return await eventModel.paginate(filter, options);
 }
 
@@ -840,6 +841,7 @@ async function queryEventBookings(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
 ) {
+  filter.isDeleted = { $ne: true };
   return await eventBookingModel.paginate(filter, options);
 }
 
@@ -1274,14 +1276,42 @@ async function deleteEventGalleryImageById(imageId: string) {
     throw new ApiError(httpStatus.NOT_FOUND, "Gallery image not found");
   }
 
-  const deletedRank = imageDoc.rank;
-  await eventGalleryImageModel.findByIdAndDelete(imageId);
+  imageDoc.isDeleted = true;
+  imageDoc.deletedAt = new Date();
+  await imageDoc.save();
+}
 
-  // Shift all images ranked after the deleted one down by 1 to close the gap
-  await eventGalleryImageModel.updateMany(
-    { rank: { $gt: deletedRank } },
-    { $inc: { rank: -1 } }
-  );
+async function deleteEventById(id: string) {
+  const event = await getEventById(id);
+  if (!event) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Event not found");
+  }
+  event.isDeleted = true;
+  event.deletedAt = new Date();
+  await event.save();
+  return event;
+}
+
+async function deleteEventBookingById(id: string) {
+  const booking = await getEventBookingById(id);
+  if (!booking) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
+  }
+  booking.isDeleted = true;
+  booking.deletedAt = new Date();
+  await booking.save();
+  return booking;
+}
+
+async function deleteEventContactMessageById(id: string) {
+  const message = await eventContactMessageModel.findById(id);
+  if (!message) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No contact message found");
+  }
+  message.isDeleted = true;
+  message.deletedAt = new Date();
+  await message.save();
+  return message;
 }
 
 async function createCustomPriceCheckoutSession(
@@ -1460,6 +1490,7 @@ async function getContactMessages(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
 ) {
+  filter.isDeleted = { $ne: true };
   return await eventContactMessageModel.paginate(filter, options);
 }
 
@@ -1498,5 +1529,8 @@ export {
   createCustomPriceCheckoutSession,
   createCustomPriceBooking,
   createContactMessage,
-  getContactMessages
+  getContactMessages,
+  deleteEventById,
+  deleteEventBookingById,
+  deleteEventContactMessageById,
 };

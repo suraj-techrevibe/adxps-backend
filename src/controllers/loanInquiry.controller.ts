@@ -116,9 +116,17 @@ const updateLoanInquiryWorkflowById = catchAsync(
   }
 );
 
+const deleteLoanInquiry = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await loanInquiryService.deleteLoanInquiryById(String(req.params.loanInquiryId));
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
 export {
   createLoanInquiry,
   getLoanInquiries,
   getLoanInquiryById,
   updateLoanInquiryWorkflowById,
+  deleteLoanInquiry,
 };

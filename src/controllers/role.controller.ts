@@ -2,6 +2,7 @@ import express from "express";
 import httpStatus from "http-status";
 import { ModuleEnum } from "../models";
 import { roleService } from "../services";
+import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
 import { UserRightEnum } from "../lib/enums/userRight.enum";
@@ -47,7 +48,17 @@ const updateRole = catchAsync(async (req: express.Request, res: express.Response
 });
 
 const deleteRole = catchAsync(async (req: express.Request, res: express.Response) => {
-  await roleService.deleteRoleById(req.params.roleId as string);
+  const role = await roleService.getRoleById(req.params.roleId as string);
+  if (!role) {
+    res.status(httpStatus.NOT_FOUND).send({ message: "Role not found" });
+    return;
+  }
+  if (role.isStatic) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Cannot delete static system role");
+  }
+  role.isDeleted = true;
+  role.deletedAt = new Date();
+  await role.save();
   res.status(httpStatus.NO_CONTENT).send();
 });
 

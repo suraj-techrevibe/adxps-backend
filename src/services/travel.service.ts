@@ -76,6 +76,7 @@ async function queryTravelFlightBookings(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
 ) {
+  filter.isDeleted = { $ne: true };
   return await travelFlightBookingModel.paginate(filter, options);
 }
 
@@ -213,6 +214,7 @@ async function queryTravelPackageBookings(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
 ) {
+  filter.isDeleted = { $ne: true };
   return await travelPackageBookingModel.paginate(filter, options);
 }
 
@@ -320,6 +322,7 @@ async function queryTravelFlightDeals(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
 ) {
+  filter.isDeleted = { $ne: true };
   return await travelFlightDealModel.paginate(filter, options);
 }
 
@@ -345,6 +348,39 @@ async function changeTravelFlightDealStatusById(
   });
 }
 
+async function deleteTravelFlightDealById(id: string) {
+  const deal = await getTravelFlightDealById(id);
+  if (!deal) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No flight deal found");
+  }
+  deal.isDeleted = true;
+  deal.deletedAt = new Date();
+  await deal.save();
+  return deal;
+}
+
+async function deleteTravelFlightBookingById(id: string) {
+  const booking = await getTravelFlightBookingById(id);
+  if (!booking) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No flight booking found");
+  }
+  booking.isDeleted = true;
+  booking.deletedAt = new Date();
+  await booking.save();
+  return booking;
+}
+
+async function deleteTravelPackageBookingById(id: string) {
+  const booking = await getTravelPackageBookingById(id);
+  if (!booking) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No package booking found");
+  }
+  booking.isDeleted = true;
+  booking.deletedAt = new Date();
+  await booking.save();
+  return booking;
+}
+
 export {
   createTravelFlightBooking,
   queryTravelFlightBookings,
@@ -361,4 +397,7 @@ export {
   getTravelFlightDealById,
   updateTravelFlightDealById,
   changeTravelFlightDealStatusById,
+  deleteTravelFlightDealById,
+  deleteTravelFlightBookingById,
+  deleteTravelPackageBookingById,
 };

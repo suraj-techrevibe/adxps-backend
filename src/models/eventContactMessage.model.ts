@@ -10,6 +10,8 @@ interface IContactMessage {
     phone: string;
     message: string;
     helpType?: string;
+    isDeleted?: boolean;
+    deletedAt?: Date;
 }
 
 interface IContactMessageModel extends mongoose.Model<IContactMessage & ITimestamps> {
@@ -57,6 +59,8 @@ const contactMessageSchema = new mongoose.Schema<IContactMessage>(
             default: null,
             optional: true,
         },
+        isDeleted: { type: Boolean, default: false },
+        deletedAt: { type: Date, default: null },
     },
     {
         timestamps: true,

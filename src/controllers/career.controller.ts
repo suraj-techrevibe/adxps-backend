@@ -140,6 +140,13 @@ const getPublicCareerBySlug = catchAsync(
   }
 );
 
+const deleteCareer = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await careerService.deleteCareerById(req.params.careerId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
 export {
   createCareer,
   getCareers,
@@ -148,4 +155,5 @@ export {
   changeCareerStatusById,
   getPublicCareers,
   getPublicCareerBySlug,
+  deleteCareer,
 };

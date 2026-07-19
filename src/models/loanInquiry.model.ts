@@ -23,6 +23,8 @@ interface ILoanInquiry {
   phone: string;
   workflow: IBookingWorkflow;
   userId: mongoose.Types.ObjectId | null;
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 interface ILoanInquiryModel
@@ -100,6 +102,8 @@ const loanInquirySchema = new mongoose.Schema<ILoanInquiry>(
       ref: "User",
       default: null,
     },
+    isDeleted: { type: Boolean, default: false },
+    deletedAt: { type: Date, default: null },
   },
   {
     timestamps: true,

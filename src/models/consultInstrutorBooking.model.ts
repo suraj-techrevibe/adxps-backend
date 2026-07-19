@@ -31,6 +31,8 @@ interface IConsultInstructorBooking {
   workflow: IBookingWorkflow;
   payment: IBookingPayment;
   userId: mongoose.Types.ObjectId | null;
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 interface IConsultInstructorBookingModel
@@ -180,6 +182,8 @@ const consultInstructorBookingSchema =
         ref: "User",
         default: null,
       },
+      isDeleted: { type: Boolean, default: false },
+      deletedAt: { type: Date, default: null },
     },
     {
       timestamps: true,
