@@ -286,7 +286,7 @@ const getTaxFilings = z.object({
       .optional(),
     sortBy: z.string().optional(),
     referenceNumber: z.string().optional(),
-    fiscalYear: z.string().optional(),
+    fiscalYear: z.union([z.string(), z.array(z.string())]).optional(),
   }),
 });
 
@@ -508,7 +508,7 @@ const getTaxExpertBookings = z.object({
     search: z.string().optional(),
     workflow_status: z.union([z.string(), z.array(z.string())]).optional(),
     payment_status: z.union([z.string(), z.array(z.string())]).optional(),
-    fiscalYear: z.string().optional(),
+    fiscalYear: z.union([z.string(), z.array(z.string())]).optional(),
   }),
 });
 

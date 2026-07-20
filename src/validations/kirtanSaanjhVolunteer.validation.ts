@@ -38,7 +38,7 @@ const getKirtanSaanjhVolunteers = z.object({
     search: z.string().optional(),
     helpArea: z.string().optional(),
     workflow_status: z.union([z.string(), z.array(z.string())]).optional(),
-    fiscalYear: z.string().optional(),
+    fiscalYear: z.union([z.string(), z.array(z.string())]).optional(),
   }),
 });
 

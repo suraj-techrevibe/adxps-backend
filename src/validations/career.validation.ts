@@ -171,7 +171,7 @@ const getCareers = z.object({
         ),
       ])
       .optional(),
-    fiscalYear: z.string().optional(),
+    fiscalYear: z.union([z.string(), z.array(z.string())]).optional(),
   }),
 });
 
