@@ -26,4 +26,5 @@ export * as contactSubmissionService from "./contactSubmission.service";
 export * as kirtanSaanjhVolunteerService from "./kirtanSaanjhVolunteer.service";
 export * as kirtanSaanjhPartnerService from "./kirtanSaanjhPartner.service";
 export * as kirtanSaanjhDonationService from "./kirtanSaanjhDonation.service";
+export * as kirtanSaanjhUpdateService from "./kirtanSaanjhUpdate.service";
 

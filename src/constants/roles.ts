@@ -53,6 +53,8 @@ const allRoles: Record<UserRoleEnum, string[]> = {
     UserRightEnum.MANAGE_KIRTAN_SAA_NJH_PARTNERS,
     UserRightEnum.GET_KIRTAN_SAA_NJH_DONATIONS,
     UserRightEnum.MANAGE_KIRTAN_SAA_NJH_DONATIONS,
+    UserRightEnum.GET_KIRTAN_SAA_NJH_COMMUNITY_UPDATES,
+    UserRightEnum.MANAGE_KIRTAN_SAA_NJH_COMMUNITY_UPDATES,
   ],
 
   [UserRoleEnum.SUPER_ADMIN]: [
@@ -120,6 +122,8 @@ const allRoles: Record<UserRoleEnum, string[]> = {
     UserRightEnum.MANAGE_KIRTAN_SAA_NJH_PARTNERS,
     UserRightEnum.GET_KIRTAN_SAA_NJH_DONATIONS,
     UserRightEnum.MANAGE_KIRTAN_SAA_NJH_DONATIONS,
+    UserRightEnum.GET_KIRTAN_SAA_NJH_COMMUNITY_UPDATES,
+    UserRightEnum.MANAGE_KIRTAN_SAA_NJH_COMMUNITY_UPDATES,
   ],
 
   // Module Admin Roles

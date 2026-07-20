@@ -43,7 +43,7 @@ const createKirtanSaanjhDonationCheckout = catchAsync(
     }
 
     const session = await stripeService.createCheckoutSession(
-      "event",
+      "kirtan",
       lineItems,
       metadata,
       `${config.clientDomains.kirtan}/donation/success`,
