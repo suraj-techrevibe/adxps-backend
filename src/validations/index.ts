@@ -16,4 +16,5 @@ export * as assetValidation from "./asset.validation";
 export * as kirtanSaanjhVolunteerValidation from "./kirtanSaanjhVolunteer.validation";
 export * as kirtanSaanjhPartnerValidation from "./kirtanSaanjhPartner.validation";
 export * as kirtanSaanjhDonationValidation from "./kirtanSaanjhDonation.validation";
+export * as kirtanSaanjhUpdateValidation from "./kirtanSaanjhUpdate.validation";
 

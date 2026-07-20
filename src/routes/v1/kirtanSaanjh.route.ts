@@ -10,11 +10,13 @@ import {
   kirtanSaanjhVolunteerController,
   kirtanSaanjhPartnerController,
   kirtanSaanjhDonationController,
+  kirtanSaanjhUpdateController,
 } from "../../controllers";
 import {
   kirtanSaanjhVolunteerValidation,
   kirtanSaanjhPartnerValidation,
   kirtanSaanjhDonationValidation,
+  kirtanSaanjhUpdateValidation,
 } from "../../validations";
 
 const router = express.Router();
@@ -126,6 +128,43 @@ router
     authenticate(UserRightEnum.GET_KIRTAN_SAA_NJH_DONATIONS),
     validate(kirtanSaanjhDonationValidation.getKirtanSaanjhDonationById),
     kirtanSaanjhDonationController.getKirtanSaanjhDonationById
+  );
+
+// Community update routes (public)
+router
+  .route("/community-updates")
+  .get(kirtanSaanjhUpdateController.getPublicUpdates);
+
+// Community update routes (admin)
+router
+  .route("/updates")
+  .get(
+    authenticate(UserRightEnum.GET_KIRTAN_SAA_NJH_COMMUNITY_UPDATES),
+    validate(kirtanSaanjhUpdateValidation.getKirtanSaanjhUpdates),
+    kirtanSaanjhUpdateController.getUpdates
+  )
+  .post(
+    authenticate(UserRightEnum.MANAGE_KIRTAN_SAA_NJH_COMMUNITY_UPDATES),
+    validate(kirtanSaanjhUpdateValidation.createKirtanSaanjhUpdate),
+    kirtanSaanjhUpdateController.createUpdate
+  );
+
+router
+  .route("/updates/:updateId")
+  .get(
+    authenticate(UserRightEnum.GET_KIRTAN_SAA_NJH_COMMUNITY_UPDATES),
+    validate(kirtanSaanjhUpdateValidation.getKirtanSaanjhUpdateById),
+    kirtanSaanjhUpdateController.getUpdateById
+  )
+  .patch(
+    authenticate(UserRightEnum.MANAGE_KIRTAN_SAA_NJH_COMMUNITY_UPDATES),
+    validate(kirtanSaanjhUpdateValidation.updateKirtanSaanjhUpdate),
+    kirtanSaanjhUpdateController.updateUpdate
+  )
+  .delete(
+    authenticate(UserRightEnum.MANAGE_KIRTAN_SAA_NJH_COMMUNITY_UPDATES),
+    validate(kirtanSaanjhUpdateValidation.deleteKirtanSaanjhUpdateById),
+    kirtanSaanjhUpdateController.deleteUpdate
   );
 
 export default router;
