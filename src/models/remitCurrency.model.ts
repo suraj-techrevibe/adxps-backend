@@ -17,6 +17,8 @@ interface IRemitCurrency {
   isConversionAllowed: boolean;
   conversions: ICurrencyConversion[];
   isDefault: boolean;
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 interface IRemitCurrencyModel
@@ -91,6 +93,8 @@ const remitCurrencySchema = new mongoose.Schema<IRemitCurrency>(
       type: Boolean,
       default: false,
     },
+    isDeleted: { type: Boolean, default: false },
+    deletedAt: { type: Date, default: null },
   },
   {
     timestamps: true,

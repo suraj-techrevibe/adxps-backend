@@ -45,6 +45,11 @@ router
     authenticate(UserRightEnum.GET_CAREERS),
     validate(careerValidation.updateCareerById),
     careerController.updateCareerById
+  )
+  .delete(
+    authenticate(UserRightEnum.MANAGE_CAREERS),
+    validate(careerValidation.deleteCareerById),
+    careerController.deleteCareer
   );
 
 router

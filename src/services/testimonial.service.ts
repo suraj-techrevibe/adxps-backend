@@ -1,10 +1,14 @@
+import httpStatus from "http-status";
+
 import { testimonialModel } from "../models";
+import { ApiError } from "../utils/apiError";
 import { testimonialValidation } from "../validations";
 
 async function queryTestimonials(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
 ) {
+  filter.isDeleted = { $ne: true };
   return await testimonialModel.paginate(filter, options);
 }
 
@@ -36,10 +40,22 @@ async function changeTestimonialStatusById(
   });
 }
 
+async function deleteTestimonialById(id: string) {
+  const doc = await getTestimonialById(id);
+  if (!doc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Not found");
+  }
+  doc.isDeleted = true;
+  doc.deletedAt = new Date();
+  await doc.save();
+  return doc;
+}
+
 export {
   createTestimonial,
   queryTestimonials,
   getTestimonialById,
   updateTestimonialById,
   changeTestimonialStatusById,
+  deleteTestimonialById,
 };

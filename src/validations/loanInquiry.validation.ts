@@ -46,7 +46,7 @@ const getLoanInquiries = z.object({
     source: z.union([z.string(), z.array(z.string())]).optional(),
     loanType: z.union([z.string(), z.array(z.string())]).optional(),
     workflow_status: z.union([z.string(), z.array(z.string())]).optional(),
-    fiscalYear: z.string().optional(),
+    fiscalYear: z.union([z.string(), z.array(z.string())]).optional(),
   }),
 });
 
@@ -91,6 +91,16 @@ type UpdateLoanInquiryWorkflowByIdRequest = z.infer<
   typeof updateLoanInquiryWorkflowById
 >;
 
+const deleteLoanInquiryById = z.object({
+  params: z.object({
+    loanInquiryId: z.string().refine((val) => isValidObjectId(val), {
+      message: "LoanInquiryId is invalid",
+    }),
+  }),
+});
+
+type DeleteLoanInquiryByIdRequest = z.infer<typeof deleteLoanInquiryById>;
+
 export {
   createLoanInquiry,
   type CreateLoanInquiryRequest,
@@ -100,4 +110,6 @@ export {
   type GetLoanInquiryByIdRequest,
   updateLoanInquiryWorkflowById,
   type UpdateLoanInquiryWorkflowByIdRequest,
+  deleteLoanInquiryById,
+  type DeleteLoanInquiryByIdRequest,
 };

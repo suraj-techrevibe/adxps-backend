@@ -22,6 +22,13 @@ router.get(
   organizerRequestController.getRequest
 );
 
+// Admin — delete a request
+router.delete(
+  "/:requestId",
+  authenticate(UserRightEnum.MANAGE_AGENTS),
+  organizerRequestController.deleteRequest
+);
+
 // Admin — approve a request (sets user role to EVENT_AGENT)
 router.patch(
   "/:requestId/approve",

@@ -137,6 +137,7 @@ async function updateTaxFilingSheet(taxFilingInfo: HydratedTaxFiling) {
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -184,6 +185,7 @@ async function updateTaxExpertBookingSheet(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -268,6 +270,7 @@ async function updateSimpleTravelFlightBookingSheet(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -336,6 +339,7 @@ async function updateMultiTravelFlightBookingSheet(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -415,6 +419,7 @@ async function updateTravelPackageBookingSheet(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -465,6 +470,7 @@ async function updateConsultAppointmentBookingSheet(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -521,6 +527,7 @@ async function updateConsultInstructorBookingSheet(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -563,6 +570,7 @@ async function updateConsultInquirySheet(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -605,6 +613,46 @@ async function updateMortgageBrokerInquirySheet(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
+  }
+}
+
+async function updateLoanInquirySheet(
+  inquiryInfo: {
+    name: string;
+    email: string;
+    phone: string;
+    loanType?: string | null;
+    loanAmount?: number | null;
+    source: string;
+  }
+) {
+  try {
+    const range = `${config.googleSheets.taxation.pages.loanInquiry}!A:G`;
+    const spreadsheetId = config.googleSheets.taxation.id;
+
+    const values = [[
+      inquiryInfo.name.split(" ")[0] ?? inquiryInfo.name,
+      inquiryInfo.name.split(" ").slice(1).join(" ") || "",
+      inquiryInfo.phone,
+      inquiryInfo.email,
+      inquiryInfo.loanType ?? "N/A",
+      `Source: ${inquiryInfo.source}${inquiryInfo.loanAmount ? `, Amount: $${inquiryInfo.loanAmount.toLocaleString()}` : ""}`,
+      new Date().toISOString(),
+    ]];
+
+    const googleSheetsInstance = getGoogleSheetSInstance();
+    return await googleSheetsInstance.spreadsheets.values.append({
+      spreadsheetId,
+      range,
+      valueInputOption: "USER_ENTERED",
+      requestBody: {
+        values,
+      },
+    });
+  } catch (error) {
+    logger.error(error);
+    throw error;
   }
 }
 
@@ -617,4 +665,5 @@ export {
   updateConsultInstructorBookingSheet,
   updateConsultInquirySheet,
   updateMortgageBrokerInquirySheet,
+  updateLoanInquirySheet,
 };

@@ -20,6 +20,8 @@ interface IKirtanSaanjhPartner {
   notes: string;
   workflow: IBookingWorkflow;
   userId: mongoose.Types.ObjectId | null;
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 interface IKirtanSaanjhPartnerModel
@@ -65,6 +67,8 @@ const kirtanSaanjhPartnerSchema = new mongoose.Schema<IKirtanSaanjhPartner>(
       ref: "User",
       default: null,
     },
+    isDeleted: { type: Boolean, default: false },
+    deletedAt: { type: Date, default: null },
   },
   { timestamps: true, collection: "kirtanSaanjhPartners" }
 );

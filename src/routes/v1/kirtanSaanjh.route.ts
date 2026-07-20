@@ -128,6 +128,11 @@ router
     authenticate(UserRightEnum.GET_KIRTAN_SAA_NJH_DONATIONS),
     validate(kirtanSaanjhDonationValidation.getKirtanSaanjhDonationById),
     kirtanSaanjhDonationController.getKirtanSaanjhDonationById
+  )
+  .delete(
+    authenticate(UserRightEnum.MANAGE_KIRTAN_SAA_NJH_DONATIONS),
+    validate(kirtanSaanjhDonationValidation.deleteKirtanSaanjhDonationById),
+    kirtanSaanjhDonationController.deleteKirtanSaanjhDonationById
   );
 
 // Community update routes (public)

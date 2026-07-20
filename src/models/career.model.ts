@@ -32,6 +32,8 @@ interface ICareer {
   responsibilities: string;
   deadline: Date;
   status: CareerStatusEnum;
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 interface ICareerModel extends mongoose.Model<ICareer & ITimestamps> {
@@ -138,6 +140,8 @@ const careerSchema = new mongoose.Schema<ICareer>(
       enum: Object.values(CareerStatusEnum),
       default: CareerStatusEnum.DRAFT,
     },
+    isDeleted: { type: Boolean, default: false },
+    deletedAt: { type: Date, default: null },
   },
   {
     timestamps: true,

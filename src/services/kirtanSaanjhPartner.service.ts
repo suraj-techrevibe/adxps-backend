@@ -21,6 +21,7 @@ async function queryKirtanSaanjhPartners(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
 ) {
+  filter.isDeleted = { $ne: true };
   return await kirtanSaanjhPartnerModel.paginate(filter, options);
 }
 
@@ -61,7 +62,9 @@ async function deleteKirtanSaanjhPartnerById(id: string) {
     throw new ApiError(httpStatus.NOT_FOUND, "No partner found");
   }
 
-  await doc.deleteOne();
+  doc.isDeleted = true;
+  doc.deletedAt = new Date();
+  await doc.save();
   return doc;
 }
 

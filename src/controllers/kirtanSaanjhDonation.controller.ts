@@ -78,16 +78,29 @@ const getKirtanSaanjhDonations = catchAsync(
     }
 
     if (filters.fiscalYear) {
-      const [startYearStr, endYearStr] = (filters.fiscalYear as string).split(
-        "/"
-      );
-      const startYear = parseInt(startYearStr, 10);
-      const endYear = parseInt(endYearStr, 10);
-      if (!isNaN(startYear) && !isNaN(endYear)) {
-        filters.createdAt = {
-          $gte: new Date(`${startYear}-07-01T00:00:00.000Z`),
-          $lte: new Date(`${endYear}-06-30T23:59:59.999Z`),
-        };
+      const fiscalYearsList = Array.isArray(filters.fiscalYear)
+        ? filters.fiscalYear
+        : [filters.fiscalYear];
+
+      const dateRanges = fiscalYearsList
+        .map((fy: string) => {
+          const [startYearStr, endYearStr] = fy.split("/");
+          const startYear = parseInt(startYearStr, 10);
+          const endYear = parseInt(endYearStr, 10);
+          if (!isNaN(startYear) && !isNaN(endYear)) {
+            return {
+              $gte: new Date(`${startYear}-07-01T00:00:00.000Z`),
+              $lte: new Date(`${endYear}-06-30T23:59:59.999Z`),
+            };
+          }
+          return null;
+        })
+        .filter(Boolean);
+
+      if (dateRanges.length === 1) {
+        filters.createdAt = dateRanges[0];
+      } else if (dateRanges.length > 1) {
+        filters.$or = dateRanges.map((d) => ({ createdAt: d }));
       }
       delete filters.fiscalYear;
     }
@@ -132,10 +145,18 @@ const donationCallbackCancel = catchAsync(
   }
 );
 
+const deleteKirtanSaanjhDonationById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await kirtanSaanjhDonationService.deleteKirtanSaanjhDonationById(String(req.params.donationId));
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
 export {
   createKirtanSaanjhDonationCheckout,
   getKirtanSaanjhDonations,
   getKirtanSaanjhDonationById,
   donationCallbackSuccess,
   donationCallbackCancel,
+  deleteKirtanSaanjhDonationById,
 };

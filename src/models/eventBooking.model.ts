@@ -35,6 +35,8 @@ interface IEventBooking {
   expiredAt: Date;
   userId: mongoose.Types.ObjectId | null;
   isAdminBooking: boolean;
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 interface IEventBookingModel
@@ -159,6 +161,8 @@ const eventBookingSchema = new mongoose.Schema<IEventBooking>(
       type: Boolean,
       default: false,
     },
+    isDeleted: { type: Boolean, default: false },
+    deletedAt: { type: Date, default: null },
   },
   {
     timestamps: true,

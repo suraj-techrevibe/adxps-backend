@@ -107,6 +107,7 @@ async function sendTravelFlightBookingMessage(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -146,6 +147,7 @@ async function sendTravelPackageBookingMessage(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -161,6 +163,7 @@ async function sendTravelInquiryMessage(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -176,6 +179,7 @@ async function sendConsultAppointmentBookingMessage(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -191,6 +195,7 @@ async function sendConsultInstructorBookingMessage(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 
@@ -206,6 +211,7 @@ async function sendConsultInquiryMessage(
     });
   } catch (error) {
     logger.error(error);
+    throw error;
   }
 }
 

@@ -57,6 +57,7 @@ async function queryKirtanSaanjhDonations(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
 ) {
+  filter.isDeleted = { $ne: true };
   return await kirtanSaanjhDonationModel.paginate(filter, options);
 }
 
@@ -64,9 +65,21 @@ async function getKirtanSaanjhDonationById(id: string) {
   return await kirtanSaanjhDonationModel.findById(id);
 }
 
+async function deleteKirtanSaanjhDonationById(id: string) {
+  const donation = await getKirtanSaanjhDonationById(id);
+  if (!donation) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No donation found");
+  }
+  donation.isDeleted = true;
+  donation.deletedAt = new Date();
+  await donation.save();
+  return donation;
+}
+
 export {
   createKirtanSaanjhDonationRecord,
   markDonationPaid,
   queryKirtanSaanjhDonations,
   getKirtanSaanjhDonationById,
+  deleteKirtanSaanjhDonationById,
 };

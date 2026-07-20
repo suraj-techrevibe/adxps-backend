@@ -142,6 +142,11 @@ router
     authenticate(UserRightEnum.GET_EVENT_BOOKINGS),
     validate(eventValidation.getEventBookingById),
     eventController.getEventBookingById
+  )
+  .delete(
+    authenticate(UserRightEnum.MANAGE_EVENT_BOOKINGS),
+    validate(eventValidation.deleteEventBookingById),
+    eventController.deleteEventBooking
   );
 
 router
@@ -163,6 +168,11 @@ router
     authenticate(UserRightEnum.GET_EVENTS),
     validate(eventValidation.updateEventById),
     eventController.updateEventById
+  )
+  .delete(
+    authenticate(UserRightEnum.MANAGE_EVENTS),
+    validate(eventValidation.deleteEventById),
+    eventController.deleteEvent
   );
 
 router
@@ -250,6 +260,14 @@ router
     authenticate(UserRightEnum.GET_EVENT_BOOKINGS),
     validate(eventValidation.getContactMessages),
     eventController.getContactMessages
+  );
+
+router
+  .route("/contact-messages/:contactMessageId")
+  .delete(
+    authenticate(UserRightEnum.MANAGE_EVENT_CONTACT_MESSAGES),
+    validate(eventValidation.deleteEventContactMessageById),
+    eventController.deleteContactMessage
   );
 
 export default router;

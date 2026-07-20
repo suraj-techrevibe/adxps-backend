@@ -45,7 +45,7 @@ const getKirtanSaanjhPartners = z.object({
     search: z.string().optional(),
     partnerType: z.string().optional(),
     workflow_status: z.union([z.string(), z.array(z.string())]).optional(),
-    fiscalYear: z.string().optional(),
+    fiscalYear: z.union([z.string(), z.array(z.string())]).optional(),
   }),
 });
 

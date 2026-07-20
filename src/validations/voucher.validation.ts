@@ -50,7 +50,7 @@ const getVouchers = z.object({
         ),
       ])
       .optional(),
-    fiscalYear: z.string().optional(),
+    fiscalYear: z.union([z.string(), z.array(z.string())]).optional(),
   }),
 });
 
@@ -121,6 +121,16 @@ const getMyVouchers = z.object({
 
 type GetMyVouchersRequest = z.infer<typeof getMyVouchers>;
 
+const deleteVoucherById = z.object({
+  params: z.object({
+    voucherId: z.string().refine((val) => mongoose.isValidObjectId(val), {
+      message: "VoucherId is invalid",
+    }),
+  }),
+});
+
+type DeleteVoucherByIdRequest = z.infer<typeof deleteVoucherById>;
+
 export {
   convertLoyaltyPointsToVoucher,
   type ConvertLoyaltyPointsToVoucherRequest,
@@ -132,4 +142,6 @@ export {
   type ChangeVoucherStatusByIdRequest,
   getMyVouchers,
   type GetMyVouchersRequest,
+  deleteVoucherById,
+  type DeleteVoucherByIdRequest,
 };

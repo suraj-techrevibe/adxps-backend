@@ -21,6 +21,7 @@ async function queryLoyaltyTransactions(
   const skip = (page - 1) * limit;
 
   const pipeline: any[] = [
+    { $match: { isDeleted: { $ne: true } } },
     {
       $lookup: {
         from: "users",
@@ -370,6 +371,17 @@ async function redeemLoyaltyPoints(
   );
 }
 
+async function deleteLoyaltyTransactionById(id: string) {
+  const doc = await loyaltyTransactionModel.findById(id);
+  if (!doc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Not found");
+  }
+  doc.isDeleted = true;
+  doc.deletedAt = new Date();
+  await doc.save();
+  return doc;
+}
+
 export {
   queryLoyaltyTransactions,
   createLoyaltyTransactions,
@@ -377,4 +389,5 @@ export {
   cancelLoyaltyPoints,
   refundLoyaltyPoints,
   redeemLoyaltyPoints,
+  deleteLoyaltyTransactionById,
 };

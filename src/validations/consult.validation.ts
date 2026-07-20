@@ -99,7 +99,7 @@ const getConsultAppointmentBookings = z.object({
       .optional(),
     sortBy: z.string().optional(),
     referenceNumber: z.string().optional(),
-    fiscalYear: z.string().optional(),
+    fiscalYear: z.union([z.string(), z.array(z.string())]).optional(),
   }),
 });
 
@@ -333,7 +333,7 @@ const getConsultInstructorBookings = z.object({
       .optional(),
     sortBy: z.string().optional(),
     referenceNumber: z.string().optional(),
-    fiscalYear: z.string().optional(),
+    fiscalYear: z.union([z.string(), z.array(z.string())]).optional(),
   }),
 });
 
@@ -455,6 +455,26 @@ type UpdateConsultInstructorBookingPaymentByIdRequest = z.infer<
   typeof updateConsultInstructorBookingPaymentById
 >;
 
+const deleteConsultAppointmentBookingById = z.object({
+  params: z.object({
+    appointmentBookingId: z.string().refine((val) => isValidObjectId(val), {
+      message: "AppointmentBookingId is invalid",
+    }),
+  }),
+});
+
+type DeleteConsultAppointmentBookingByIdRequest = z.infer<typeof deleteConsultAppointmentBookingById>;
+
+const deleteConsultInstructorBookingById = z.object({
+  params: z.object({
+    instructorBookingId: z.string().refine((val) => isValidObjectId(val), {
+      message: "InstructorBookingId is invalid",
+    }),
+  }),
+});
+
+type DeleteConsultInstructorBookingByIdRequest = z.infer<typeof deleteConsultInstructorBookingById>;
+
 export {
   createConsultAppointmentBooking,
   type CreateConsultAppointmentRequest,
@@ -476,4 +496,8 @@ export {
   type UpdateConsultInstructorBookingWorkflowByIdRequest,
   updateConsultInstructorBookingPaymentById,
   type UpdateConsultInstructorBookingPaymentByIdRequest,
+  deleteConsultAppointmentBookingById,
+  type DeleteConsultAppointmentBookingByIdRequest,
+  deleteConsultInstructorBookingById,
+  type DeleteConsultInstructorBookingByIdRequest,
 };

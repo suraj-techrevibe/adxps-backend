@@ -32,7 +32,7 @@ const getKirtanSaanjhDonations = z.object({
     page: z.coerce.number().optional(),
     sortBy: z.string().optional(),
     payment_status: z.union([z.string(), z.array(z.string())]).optional(),
-    fiscalYear: z.string().optional(),
+    fiscalYear: z.union([z.string(), z.array(z.string())]).optional(),
   }),
 });
 
@@ -53,6 +53,16 @@ type GetKirtanSaanjhDonationByIdRequest = z.infer<
   typeof getKirtanSaanjhDonationById
 >;
 
+const deleteKirtanSaanjhDonationById = z.object({
+  params: z.object({
+    donationId: z.string().refine((val) => isValidObjectId(val), {
+      message: "DonationId is invalid",
+    }),
+  }),
+});
+
+type DeleteKirtanSaanjhDonationByIdRequest = z.infer<typeof deleteKirtanSaanjhDonationById>;
+
 export {
   createKirtanSaanjhDonationCheckout,
   type CreateKirtanSaanjhDonationCheckoutRequest,
@@ -60,4 +70,6 @@ export {
   type GetKirtanSaanjhDonationsRequest,
   getKirtanSaanjhDonationById,
   type GetKirtanSaanjhDonationByIdRequest,
+  deleteKirtanSaanjhDonationById,
+  type DeleteKirtanSaanjhDonationByIdRequest,
 };

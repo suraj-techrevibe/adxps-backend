@@ -21,6 +21,8 @@ interface ITravelFlightDeal {
   status: FlightDealStatusEnum;
   order: number;
   targetForm: string;
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 interface ITravelFlightDealModel
@@ -93,6 +95,8 @@ const travelFlightDealSchema = new mongoose.Schema<ITravelFlightDeal>(
       type: String,
       default: "FLIGHT",
     },
+    isDeleted: { type: Boolean, default: false },
+    deletedAt: { type: Date, default: null },
   },
   {
     timestamps: true,

@@ -17,6 +17,8 @@ interface IOrganizerRequest {
   additionalInfo?: string | null;
   rejectionReason?: string | null;
   status: OrganizerRequestStatusEnum;
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 interface IOrganizerRequestModel extends mongoose.Model<IOrganizerRequest & ITimestamps> {
@@ -45,6 +47,8 @@ const organizerRequestSchema = new mongoose.Schema<IOrganizerRequest>(
       enum: Object.values(OrganizerRequestStatusEnum),
       default: OrganizerRequestStatusEnum.PENDING,
     },
+    isDeleted: { type: Boolean, default: false },
+    deletedAt: { type: Date, default: null },
   },
   {
     timestamps: true,

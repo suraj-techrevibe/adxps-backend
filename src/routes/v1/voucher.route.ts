@@ -37,6 +37,11 @@ router
     authenticate(UserRightEnum.GET_VOUCHERS),
     validate(voucherValidation.getVoucherById),
     voucherController.getVoucherById
+  )
+  .delete(
+    authenticate(UserRightEnum.MANAGE_VOUCHERS),
+    validate(voucherValidation.deleteVoucherById),
+    voucherController.deleteVoucher
   );
 
 router

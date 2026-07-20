@@ -57,6 +57,7 @@ async function queryTaxFilings(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
 ) {
+  filter.isDeleted = { $ne: true };
   return await taxFilingModel.paginate(filter, options);
 }
 
@@ -194,6 +195,7 @@ async function queryTaxExpertBookings(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
 ) {
+  filter.isDeleted = { $ne: true };
   return await taxExpertBookingModel.paginate(filter, options);
 }
 
@@ -351,16 +353,40 @@ async function createTaxFilingCheckout(
   return { url: session.url, sessionId: session.id };
 }
 
+async function deleteTaxFilingById(id: string) {
+  const doc = await getTaxFilingById(id);
+  if (!doc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Not found");
+  }
+  doc.isDeleted = true;
+  doc.deletedAt = new Date();
+  await doc.save();
+  return doc;
+}
+
+async function deleteTaxExpertBookingById(id: string) {
+  const doc = await getTaxExpertBookingById(id);
+  if (!doc) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Not found");
+  }
+  doc.isDeleted = true;
+  doc.deletedAt = new Date();
+  await doc.save();
+  return doc;
+}
+
 export {
   createTaxFiling,
   queryTaxFilings,
   getTaxFilingById,
   updateTaxFilingWorkflowById,
   updateTaxFilingPaymentById,
+  deleteTaxFilingById,
   createTaxExpertBooking,
   queryTaxExpertBookings,
   getTaxExpertBookingById,
   updateTaxExpertBookingWorkflowById,
   updateTaxExpertBookingPaymentById,
+  deleteTaxExpertBookingById,
   createTaxFilingCheckout,
 };

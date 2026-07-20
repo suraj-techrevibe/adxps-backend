@@ -38,15 +38,30 @@ const getCareers = catchAsync(
     }
 
     if (filters.fiscalYear) {
-      const [startYearStr, endYearStr] = (filters.fiscalYear as string).split("/");
-      const startYear = parseInt(startYearStr, 10);
-      const endYear = parseInt(endYearStr, 10);
-      if (!isNaN(startYear) && !isNaN(endYear)) {
+      const fiscalYearsList = Array.isArray(filters.fiscalYear)
+        ? filters.fiscalYear
+        : [filters.fiscalYear];
+
+      const dateRanges = fiscalYearsList
+        .map((fy: string) => {
+          const [startYearStr, endYearStr] = fy.split("/");
+          const startYear = parseInt(startYearStr, 10);
+          const endYear = parseInt(endYearStr, 10);
+          if (!isNaN(startYear) && !isNaN(endYear)) {
+            return {
+              $gte: new Date(`${startYear}-07-01T00:00:00.000Z`),
+              $lte: new Date(`${endYear}-06-30T23:59:59.999Z`),
+            };
+          }
+          return null;
+        })
+        .filter(Boolean);
+
+      if (dateRanges.length === 1) {
+        andQueries.push({ createdAt: dateRanges[0] });
+      } else if (dateRanges.length > 1) {
         andQueries.push({
-          createdAt: {
-            $gte: new Date(`${startYear}-07-16T00:00:00.000Z`),
-            $lte: new Date(`${endYear}-07-15T23:59:59.999Z`),
-          },
+          $or: dateRanges.map((d) => ({ createdAt: d })),
         });
       }
     }
@@ -140,6 +155,13 @@ const getPublicCareerBySlug = catchAsync(
   }
 );
 
+const deleteCareer = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await careerService.deleteCareerById(req.params.careerId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
 export {
   createCareer,
   getCareers,
@@ -148,4 +170,5 @@ export {
   changeCareerStatusById,
   getPublicCareers,
   getPublicCareerBySlug,
+  deleteCareer,
 };

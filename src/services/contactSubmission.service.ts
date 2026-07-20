@@ -20,6 +20,7 @@ async function queryContactSubmissions(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
 ) {
+  filter.isDeleted = { $ne: true };
   return await contactSubmissionModel.paginate(filter, options);
 }
 
@@ -84,7 +85,9 @@ async function deleteContactSubmissionById(id: string) {
     throw new ApiError(httpStatus.NOT_FOUND, "No contact submission found");
   }
 
-  await doc.deleteOne();
+  doc.isDeleted = true;
+  doc.deletedAt = new Date();
+  await doc.save();
   return doc;
 }
 

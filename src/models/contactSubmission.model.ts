@@ -27,6 +27,8 @@ interface IContactSubmission {
   notes: string;
   workflow: IBookingWorkflow;
   userId: mongoose.Types.ObjectId | null;
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 interface IContactSubmissionModel
@@ -113,6 +115,8 @@ const contactSubmissionSchema = new mongoose.Schema<IContactSubmission>(
       ref: "User",
       default: null,
     },
+    isDeleted: { type: Boolean, default: false },
+    deletedAt: { type: Date, default: null },
   },
   {
     timestamps: true,

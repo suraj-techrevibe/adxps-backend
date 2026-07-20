@@ -77,6 +77,7 @@ async function queryConsultAppointmentBookings(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
 ) {
+  filter.isDeleted = { $ne: true };
   return await consultAppointmentBookingModel.paginate(filter, options);
 }
 
@@ -191,6 +192,7 @@ async function queryConsultInstructorBookings(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
 ) {
+  filter.isDeleted = { $ne: true };
   return await consultInstructorBookingModel.paginate(filter, options);
 }
 
@@ -289,6 +291,28 @@ async function updateConsultInstructorBookingPaymentById(
   );
 }
 
+async function deleteConsultAppointmentBookingById(id: string) {
+  const booking = await getConsultAppointmentBookingById(id);
+  if (!booking) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No appointment booking found");
+  }
+  booking.isDeleted = true;
+  booking.deletedAt = new Date();
+  await booking.save();
+  return booking;
+}
+
+async function deleteConsultInstructorBookingById(id: string) {
+  const booking = await getConsultInstructorBookingById(id);
+  if (!booking) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No instructor booking found");
+  }
+  booking.isDeleted = true;
+  booking.deletedAt = new Date();
+  await booking.save();
+  return booking;
+}
+
 export {
   createConsultAppointmentBooking,
   queryConsultAppointmentBookings,
@@ -300,4 +324,6 @@ export {
   getConsultInstructorBookingById,
   updateConsultInstructorBookingWorkflowById,
   updateConsultInstructorBookingPaymentById,
+  deleteConsultAppointmentBookingById,
+  deleteConsultInstructorBookingById,
 };

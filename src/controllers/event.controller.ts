@@ -68,15 +68,30 @@ const getEvents = catchAsync(
     }
 
     if (filters.fiscalYear) {
-      const [startYearStr, endYearStr] = (filters.fiscalYear as string).split("/");
-      const startYear = parseInt(startYearStr, 10);
-      const endYear = parseInt(endYearStr, 10);
-      if (!isNaN(startYear) && !isNaN(endYear)) {
+      const fiscalYearsList = Array.isArray(filters.fiscalYear)
+        ? filters.fiscalYear
+        : [filters.fiscalYear];
+
+      const dateRanges = fiscalYearsList
+        .map((fy: string) => {
+          const [startYearStr, endYearStr] = fy.split("/");
+          const startYear = parseInt(startYearStr, 10);
+          const endYear = parseInt(endYearStr, 10);
+          if (!isNaN(startYear) && !isNaN(endYear)) {
+            return {
+              $gte: new Date(`${startYear}-07-01T00:00:00.000Z`),
+              $lte: new Date(`${endYear}-06-30T23:59:59.999Z`),
+            };
+          }
+          return null;
+        })
+        .filter(Boolean);
+
+      if (dateRanges.length === 1) {
+        andQueries.push({ createdAt: dateRanges[0] });
+      } else if (dateRanges.length > 1) {
         andQueries.push({
-          createdAt: {
-            $gte: new Date(`${startYear}-07-16T00:00:00.000Z`),
-            $lte: new Date(`${endYear}-07-15T23:59:59.999Z`),
-          },
+          $or: dateRanges.map((d) => ({ createdAt: d })),
         });
       }
     }
@@ -493,7 +508,7 @@ const reserveFreeEvent = catchAsync(
       req.body,
       (req.user as HydratedUser | null)?.id ?? null
     );
-    await Promise.allSettled([
+    await Promise.all([
       emailService.sendEventBookingConfirmationEmail(eventDoc, eventBookingDoc),
     ]);
 
@@ -555,15 +570,30 @@ const getEventBookings = catchAsync(
     }
 
     if (filters.fiscalYear) {
-      const [startYearStr, endYearStr] = (filters.fiscalYear as string).split("/");
-      const startYear = parseInt(startYearStr, 10);
-      const endYear = parseInt(endYearStr, 10);
-      if (!isNaN(startYear) && !isNaN(endYear)) {
+      const fiscalYearsList = Array.isArray(filters.fiscalYear)
+        ? filters.fiscalYear
+        : [filters.fiscalYear];
+
+      const dateRanges = fiscalYearsList
+        .map((fy: string) => {
+          const [startYearStr, endYearStr] = fy.split("/");
+          const startYear = parseInt(startYearStr, 10);
+          const endYear = parseInt(endYearStr, 10);
+          if (!isNaN(startYear) && !isNaN(endYear)) {
+            return {
+              $gte: new Date(`${startYear}-07-01T00:00:00.000Z`),
+              $lte: new Date(`${endYear}-06-30T23:59:59.999Z`),
+            };
+          }
+          return null;
+        })
+        .filter(Boolean);
+
+      if (dateRanges.length === 1) {
+        andQueries.push({ createdAt: dateRanges[0] });
+      } else if (dateRanges.length > 1) {
         andQueries.push({
-          createdAt: {
-            $gte: new Date(`${startYear}-07-16T00:00:00.000Z`),
-            $lte: new Date(`${endYear}-07-15T23:59:59.999Z`),
-          },
+          $or: dateRanges.map((d) => ({ createdAt: d })),
         });
       }
     }
@@ -734,7 +764,7 @@ const createContactMessage = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const contactMessage = await eventService.createContactMessage(req.body);
 
-    await Promise.allSettled([
+    await Promise.all([
       emailService.sendEventContactMessageConfirmationEmail(contactMessage),
       emailService.sendEventContactMessageAdminNotificationEmail(contactMessage),
     ]);
@@ -837,6 +867,31 @@ const customPriceCallbackCancel = catchAsync(
   }
 );
 
+const deleteEvent = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const eventDoc = await eventService.getEventById(req.params.eventId as string);
+    if (!eventDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No event found");
+    }
+    await eventService.deleteEventById(req.params.eventId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
+const deleteEventBooking = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await eventService.deleteEventBookingById(req.params.eventBookingId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
+const deleteContactMessage = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await eventService.deleteEventContactMessageById(req.params.contactMessageId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
 export {
   createEvent,
   getEvents,
@@ -872,4 +927,7 @@ export {
   createCustomPriceCheckout,
   customPriceCallbackSuccess,
   customPriceCallbackCancel,
+  deleteEvent,
+  deleteEventBooking,
+  deleteContactMessage,
 };

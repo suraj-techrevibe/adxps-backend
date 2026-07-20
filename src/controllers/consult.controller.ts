@@ -19,7 +19,7 @@ const createConsultAppointmentBooking = catchAsync(
         req.body,
         (req.user as HydratedUser | null)?.id ?? null
       );
-    await Promise.allSettled([
+    await Promise.all([
       emailService.sendConsultAppointmentBookingReportEmail(
         consultAppointmentBookingInfo
       ),
@@ -50,14 +50,29 @@ const getConsultAppointmentBookings = catchAsync(
     }
 
     if (filters.fiscalYear) {
-      const [startYearStr, endYearStr] = (filters.fiscalYear as string).split("/");
-      const startYear = parseInt(startYearStr, 10);
-      const endYear = parseInt(endYearStr, 10);
-      if (!isNaN(startYear) && !isNaN(endYear)) {
-        filters.createdAt = {
-          $gte: new Date(`${startYear}-07-16T00:00:00.000Z`),
-          $lte: new Date(`${endYear}-07-15T23:59:59.999Z`),
-        };
+      const fiscalYearsList = Array.isArray(filters.fiscalYear)
+        ? filters.fiscalYear
+        : [filters.fiscalYear];
+
+      const dateRanges = fiscalYearsList
+        .map((fy: string) => {
+          const [startYearStr, endYearStr] = fy.split("/");
+          const startYear = parseInt(startYearStr, 10);
+          const endYear = parseInt(endYearStr, 10);
+          if (!isNaN(startYear) && !isNaN(endYear)) {
+            return {
+              $gte: new Date(`${startYear}-07-01T00:00:00.000Z`),
+              $lte: new Date(`${endYear}-06-30T23:59:59.999Z`),
+            };
+          }
+          return null;
+        })
+        .filter(Boolean);
+
+      if (dateRanges.length === 1) {
+        filters.createdAt = dateRanges[0];
+      } else if (dateRanges.length > 1) {
+        filters.$or = dateRanges.map((d) => ({ createdAt: d }));
       }
       delete filters.fiscalYear;
     }
@@ -116,7 +131,7 @@ const createConsultInstructorBooking = catchAsync(
         req.body,
         (req.user as HydratedUser | null)?.id ?? null
       );
-    await Promise.allSettled([
+    await Promise.all([
       emailService.sendConsultInstructorBookingReportEmail(
         consultInstructorBookingInfo
       ),
@@ -147,14 +162,29 @@ const getConsultInstructorBookings = catchAsync(
     }
 
     if (filters.fiscalYear) {
-      const [startYearStr, endYearStr] = (filters.fiscalYear as string).split("/");
-      const startYear = parseInt(startYearStr, 10);
-      const endYear = parseInt(endYearStr, 10);
-      if (!isNaN(startYear) && !isNaN(endYear)) {
-        filters.createdAt = {
-          $gte: new Date(`${startYear}-07-16T00:00:00.000Z`),
-          $lte: new Date(`${endYear}-07-15T23:59:59.999Z`),
-        };
+      const fiscalYearsList = Array.isArray(filters.fiscalYear)
+        ? filters.fiscalYear
+        : [filters.fiscalYear];
+
+      const dateRanges = fiscalYearsList
+        .map((fy: string) => {
+          const [startYearStr, endYearStr] = fy.split("/");
+          const startYear = parseInt(startYearStr, 10);
+          const endYear = parseInt(endYearStr, 10);
+          if (!isNaN(startYear) && !isNaN(endYear)) {
+            return {
+              $gte: new Date(`${startYear}-07-01T00:00:00.000Z`),
+              $lte: new Date(`${endYear}-06-30T23:59:59.999Z`),
+            };
+          }
+          return null;
+        })
+        .filter(Boolean);
+
+      if (dateRanges.length === 1) {
+        filters.createdAt = dateRanges[0];
+      } else if (dateRanges.length > 1) {
+        filters.$or = dateRanges.map((d) => ({ createdAt: d }));
       }
       delete filters.fiscalYear;
     }
@@ -206,6 +236,20 @@ const updateConsultInstructorBookingPaymentById = catchAsync(
   }
 );
 
+const deleteConsultAppointmentBooking = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await consultService.deleteConsultAppointmentBookingById(req.params.appointmentBookingId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
+const deleteConsultInstructorBooking = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await consultService.deleteConsultInstructorBookingById(req.params.instructorBookingId as string);
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
 export {
   createConsultAppointmentBooking,
   getConsultAppointmentBookings,
@@ -217,4 +261,6 @@ export {
   getConsultInstructorBookingById,
   updateConsultInstructorBookingWorkflowById,
   updateConsultInstructorBookingPaymentById,
+  deleteConsultAppointmentBooking,
+  deleteConsultInstructorBooking,
 };

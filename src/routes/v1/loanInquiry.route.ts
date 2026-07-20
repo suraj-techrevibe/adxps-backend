@@ -30,6 +30,11 @@ router
     authenticate(UserRightEnum.GET_LOAN_INQUIRIES),
     validate(loanInquiryValidation.getLoanInquiryById),
     loanInquiryController.getLoanInquiryById
+  )
+  .delete(
+    authenticate(UserRightEnum.MANAGE_LOAN_INQUIRIES),
+    validate(loanInquiryValidation.deleteLoanInquiryById),
+    loanInquiryController.deleteLoanInquiry
   );
 
 router

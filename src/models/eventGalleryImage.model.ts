@@ -7,6 +7,8 @@ interface IEventGalleryImage {
   url: string;
   rank: number;
   isActive: boolean;
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 interface IEventGalleryImageModel
@@ -34,6 +36,8 @@ const eventGalleryImageSchema = new mongoose.Schema<IEventGalleryImage>(
       type: Boolean,
       default: true,
     },
+    isDeleted: { type: Boolean, default: false },
+    deletedAt: { type: Date, default: null },
   },
   {
     timestamps: true,

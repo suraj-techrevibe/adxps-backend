@@ -5,14 +5,18 @@ import { HydratedUser } from "../models";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
-import { loanInquiryService } from "../services";
+import { googleSheetService, loanInquiryService } from "../services";
 
 const createLoanInquiry = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const loanInquiryInfo = await loanInquiryService.createLoanInquiry(
-      req.body,
-      (req.user as HydratedUser | null)?.id ?? null
-    );
+    const [loanInquiryInfo] = await Promise.all([
+      loanInquiryService.createLoanInquiry(
+        req.body,
+        (req.user as HydratedUser | null)?.id ?? null
+      ),
+      googleSheetService.updateLoanInquirySheet(req.body),
+    ]);
+
     res.status(httpStatus.CREATED).send(loanInquiryInfo);
   }
 );
@@ -66,14 +70,29 @@ const getLoanInquiries = catchAsync(
     }
 
     if (filters.fiscalYear) {
-      const [startYearStr, endYearStr] = (filters.fiscalYear as string).split("/");
-      const startYear = parseInt(startYearStr, 10);
-      const endYear = parseInt(endYearStr, 10);
-      if (!isNaN(startYear) && !isNaN(endYear)) {
-        filters.createdAt = {
-          $gte: new Date(`${startYear}-07-16T00:00:00.000Z`),
-          $lte: new Date(`${endYear}-07-15T23:59:59.999Z`),
-        };
+      const fiscalYearsList = Array.isArray(filters.fiscalYear)
+        ? filters.fiscalYear
+        : [filters.fiscalYear];
+
+      const dateRanges = fiscalYearsList
+        .map((fy: string) => {
+          const [startYearStr, endYearStr] = fy.split("/");
+          const startYear = parseInt(startYearStr, 10);
+          const endYear = parseInt(endYearStr, 10);
+          if (!isNaN(startYear) && !isNaN(endYear)) {
+            return {
+              $gte: new Date(`${startYear}-07-01T00:00:00.000Z`),
+              $lte: new Date(`${endYear}-06-30T23:59:59.999Z`),
+            };
+          }
+          return null;
+        })
+        .filter(Boolean);
+
+      if (dateRanges.length === 1) {
+        filters.createdAt = dateRanges[0];
+      } else if (dateRanges.length > 1) {
+        filters.$or = dateRanges.map((d) => ({ createdAt: d }));
       }
       delete filters.fiscalYear;
     }
@@ -112,9 +131,17 @@ const updateLoanInquiryWorkflowById = catchAsync(
   }
 );
 
+const deleteLoanInquiry = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    await loanInquiryService.deleteLoanInquiryById(String(req.params.loanInquiryId));
+    res.status(httpStatus.NO_CONTENT).send();
+  }
+);
+
 export {
   createLoanInquiry,
   getLoanInquiries,
   getLoanInquiryById,
   updateLoanInquiryWorkflowById,
+  deleteLoanInquiry,
 };

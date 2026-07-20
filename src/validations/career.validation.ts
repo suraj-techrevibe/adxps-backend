@@ -171,7 +171,7 @@ const getCareers = z.object({
         ),
       ])
       .optional(),
-    fiscalYear: z.string().optional(),
+    fiscalYear: z.union([z.string(), z.array(z.string())]).optional(),
   }),
 });
 
@@ -390,6 +390,16 @@ const getPublicCareerBySlug = z.object({
 
 type GetPublicCareerBySlugRequest = z.infer<typeof getPublicCareerBySlug>;
 
+const deleteCareerById = z.object({
+  params: z.object({
+    careerId: z.string().refine((val) => isValidObjectId(val), {
+      message: "CareerId is invalid",
+    }),
+  }),
+});
+
+type DeleteCareerByIdRequest = z.infer<typeof deleteCareerById>;
+
 export {
   createCareer,
   type CreateCareerRequest,
@@ -405,4 +415,6 @@ export {
   type GetPublicCareersRequest,
   getPublicCareerBySlug,
   type GetPublicCareerBySlugRequest,
+  deleteCareerById,
+  type DeleteCareerByIdRequest,
 };

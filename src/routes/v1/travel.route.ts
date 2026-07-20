@@ -30,6 +30,11 @@ router
     authenticate(UserRightEnum.GET_TRAVEL_FLIGHT_BOOKINGS),
     validate(travelValidation.getTravelFlightBookingById),
     travelController.getTravelFlightBookingById
+  )
+  .delete(
+    authenticate(UserRightEnum.MANAGE_TRAVEL_FLIGHT_BOOKINGS),
+    validate(travelValidation.deleteTravelFlightBookingById),
+    travelController.deleteTravelFlightBooking
   );
 
 router
@@ -67,6 +72,11 @@ router
     authenticate(UserRightEnum.GET_TRAVEL_PACKAGE_BOOKINGS),
     validate(travelValidation.getTravelPackageBookingById),
     travelController.getTravelPackageBookingById
+  )
+  .delete(
+    authenticate(UserRightEnum.MANAGE_TRAVEL_PACKAGE_BOOKINGS),
+    validate(travelValidation.deleteTravelPackageBookingById),
+    travelController.deleteTravelPackageBooking
   );
 
 router
@@ -123,6 +133,11 @@ router
     authenticate(UserRightEnum.MANAGE_TRAVEL_FLIGHT_DEALS),
     validate(travelValidation.updateTravelFlightDeal),
     travelController.updateTravelFlightDeal
+  )
+  .delete(
+    authenticate(UserRightEnum.MANAGE_TRAVEL_FLIGHT_DEALS),
+    validate(travelValidation.deleteTravelFlightDealById),
+    travelController.deleteTravelFlightDeal
   );
 
 router
