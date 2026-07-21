@@ -1,43 +1,22 @@
 import { z } from "zod";
 import { isValidObjectId } from "mongoose";
-import { KirtanSaanjhUpdateStatusEnum } from "../models/kirtanSaanjhUpdate.model";
+
+import { KirtanSaanjhUpdateStatusEnum } from "../lib/enums";
 
 const createKirtanSaanjhUpdate = z.object({
   body: z.object({
-    title: z.string({ message: "Title is required" }).trim().min(1),
-    body: z.string({ message: "Body is required" }).trim().min(1),
-    tag: z.string().trim().optional().default(""),
-    image: z.string().trim().optional().nullable().default(null),
-    externalUrl: z.string().trim().optional().nullable().default(null),
-    status: z
-      .nativeEnum(KirtanSaanjhUpdateStatusEnum)
-      .optional()
-      .default(KirtanSaanjhUpdateStatusEnum.DRAFT),
-    order: z.coerce.number().optional().default(0),
+    title: z.string().trim().min(1, { message: "Title is required" }),
+    body: z.string().trim().min(1, { message: "Body is required" }),
+    tag: z.string().trim().min(1, { message: "Tag is required" }),
+    image: z.string().nullable().optional(),
+    externalUrl: z.string().nullable().optional(),
+    status: z.nativeEnum(KirtanSaanjhUpdateStatusEnum).optional(),
+    order: z.number().optional(),
   }),
 });
+
 type CreateKirtanSaanjhUpdateRequest = z.infer<
   typeof createKirtanSaanjhUpdate
->;
-
-const updateKirtanSaanjhUpdate = z.object({
-  body: z.object({
-    title: z.string().trim().min(1).optional(),
-    body: z.string().trim().min(1).optional(),
-    tag: z.string().trim().optional(),
-    image: z.string().trim().optional().nullable(),
-    externalUrl: z.string().trim().optional().nullable(),
-    status: z.nativeEnum(KirtanSaanjhUpdateStatusEnum).optional(),
-    order: z.coerce.number().optional(),
-  }),
-  params: z.object({
-    updateId: z
-      .string()
-      .refine((val) => isValidObjectId(val), { message: "Update id is invalid" }),
-  }),
-});
-type UpdateKirtanSaanjhUpdateRequest = z.infer<
-  typeof updateKirtanSaanjhUpdate
 >;
 
 const getKirtanSaanjhUpdates = z.object({
@@ -48,28 +27,55 @@ const getKirtanSaanjhUpdates = z.object({
     status: z.string().optional(),
   }),
 });
+
 type GetKirtanSaanjhUpdatesRequest = z.infer<
   typeof getKirtanSaanjhUpdates
 >;
 
 const getKirtanSaanjhUpdateById = z.object({
   params: z.object({
-    updateId: z
-      .string()
-      .refine((val) => isValidObjectId(val), { message: "Update id is invalid" }),
+    updateId: z.string().refine(
+      (val) => isValidObjectId(val),
+      { message: "Update id is invalid" }
+    ),
   }),
 });
+
 type GetKirtanSaanjhUpdateByIdRequest = z.infer<
   typeof getKirtanSaanjhUpdateById
 >;
 
-const deleteKirtanSaanjhUpdateById = z.object({
+const updateKirtanSaanjhUpdate = z.object({
   params: z.object({
-    updateId: z
-      .string()
-      .refine((val) => isValidObjectId(val), { message: "Update id is invalid" }),
+    updateId: z.string().refine(
+      (val) => isValidObjectId(val),
+      { message: "Update id is invalid" }
+    ),
+  }),
+  body: z.object({
+    title: z.string().trim().optional(),
+    body: z.string().trim().optional(),
+    tag: z.string().trim().optional(),
+    image: z.string().nullable().optional(),
+    externalUrl: z.string().nullable().optional(),
+    status: z.nativeEnum(KirtanSaanjhUpdateStatusEnum).optional(),
+    order: z.number().optional(),
   }),
 });
+
+type UpdateKirtanSaanjhUpdateRequest = z.infer<
+  typeof updateKirtanSaanjhUpdate
+>;
+
+const deleteKirtanSaanjhUpdateById = z.object({
+  params: z.object({
+    updateId: z.string().refine(
+      (val) => isValidObjectId(val),
+      { message: "Update id is invalid" }
+    ),
+  }),
+});
+
 type DeleteKirtanSaanjhUpdateByIdRequest = z.infer<
   typeof deleteKirtanSaanjhUpdateById
 >;
@@ -77,12 +83,12 @@ type DeleteKirtanSaanjhUpdateByIdRequest = z.infer<
 export {
   createKirtanSaanjhUpdate,
   type CreateKirtanSaanjhUpdateRequest,
-  updateKirtanSaanjhUpdate,
-  type UpdateKirtanSaanjhUpdateRequest,
   getKirtanSaanjhUpdates,
   type GetKirtanSaanjhUpdatesRequest,
   getKirtanSaanjhUpdateById,
   type GetKirtanSaanjhUpdateByIdRequest,
+  updateKirtanSaanjhUpdate,
+  type UpdateKirtanSaanjhUpdateRequest,
   deleteKirtanSaanjhUpdateById,
   type DeleteKirtanSaanjhUpdateByIdRequest,
 };

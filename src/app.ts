@@ -85,6 +85,7 @@ const limitedPaths = [
   "/v1/kirtan-saanjh/volunteers",
   "/v1/kirtan-saanjh/partners",
   "/v1/kirtan-saanjh/donations/checkout",
+  "/v1/kirtan-saanjh/sections",
   "/v1/kirtan-saanjh/community-updates",
 ];
 

@@ -22,5 +22,6 @@ export * as contactSubmissionController from "./contactSubmission.controller";
 export * as kirtanSaanjhVolunteerController from "./kirtanSaanjhVolunteer.controller";
 export * as kirtanSaanjhPartnerController from "./kirtanSaanjhPartner.controller";
 export * as kirtanSaanjhDonationController from "./kirtanSaanjhDonation.controller";
+export * as kirtanSaanjhContentController from "./kirtanSaanjhContent.controller";
 export * as kirtanSaanjhUpdateController from "./kirtanSaanjhUpdate.controller";
 

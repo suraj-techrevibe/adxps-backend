@@ -25,3 +25,5 @@ export * from "./loyaltyTransactionType.enum";
 export * from "./loyaltyTransactionSource.enum";
 export * from "./voucherStatus.enum";
 export * from "./organizerRequestStatus.enum";
+export * from "./kirtanSaanjhContentSection.enum";
+export * from "./kirtanSaanjhUpdateStatus.enum";
