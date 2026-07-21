@@ -1,14 +1,16 @@
 import express from "express";
 import httpStatus from "http-status";
+import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
 import { kirtanSaanjhUpdateService } from "../services";
-import { KirtanSaanjhUpdateStatusEnum } from "../models/kirtanSaanjhUpdate.model";
+import { KirtanSaanjhUpdateStatusEnum } from "../lib/enums";
 
 const getPublicUpdates = catchAsync(
   async (_req: express.Request, res: express.Response) => {
     const result = await kirtanSaanjhUpdateService.queryUpdates(
-      { status: KirtanSaanjhUpdateStatusEnum.PUBLISHED },
+      { status: KirtanSaanjhUpdateStatusEnum
+        .PUBLISHED },
       { sortBy: "order:asc" }
     );
     res.status(httpStatus.OK).send(result);
@@ -74,4 +76,67 @@ export {
   createUpdate,
   updateUpdate,
   deleteUpdate,
+};
+
+const createKirtanSaanjhUpdate = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const info = await kirtanSaanjhUpdateService.createUpdate(req.body);
+    res.status(httpStatus.CREATED).send(info);
+  }
+);
+
+const getKirtanSaanjhUpdates = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const filters = filterObject(req.query, ["status"]);
+    const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+
+    const result = await kirtanSaanjhUpdateService.queryUpdates(
+      filters,
+      options
+    );
+    res.status(httpStatus.OK).send(result);
+  }
+);
+
+const getKirtanSaanjhUpdateById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const doc = await kirtanSaanjhUpdateService.getUpdateById(
+      String(req.params.updateId)
+    );
+
+    if (!doc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No update found");
+    }
+
+    res.status(httpStatus.OK).send(doc);
+  }
+);
+
+const updateKirtanSaanjhUpdate = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const doc = await kirtanSaanjhUpdateService.updateUpdateById(
+      String(req.params.updateId),
+      req.body
+    );
+
+    res.status(httpStatus.OK).send(doc);
+  }
+);
+
+const deleteKirtanSaanjhUpdateById = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const doc = await kirtanSaanjhUpdateService.deleteUpdateById(
+      String(req.params.updateId)
+    );
+
+    res.status(httpStatus.OK).send(doc);
+  }
+);
+
+export {
+  createKirtanSaanjhUpdate,
+  getKirtanSaanjhUpdates,
+  getKirtanSaanjhUpdateById,
+  updateKirtanSaanjhUpdate,
+  deleteKirtanSaanjhUpdateById,
 };

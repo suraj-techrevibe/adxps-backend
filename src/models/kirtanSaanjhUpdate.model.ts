@@ -1,11 +1,8 @@
 import mongoose, { HydratedDocument } from "mongoose";
-import { paginate, toJSON } from "../plugins";
-import { ITimestamps, IPaginateOptions, PaginatedData } from "../lib/types";
 
-export enum KirtanSaanjhUpdateStatusEnum {
-  DRAFT = "DRAFT",
-  PUBLISHED = "PUBLISHED",
-}
+import { paginate, toJSON } from "../plugins";
+import { KirtanSaanjhUpdateStatusEnum } from "../lib/enums";
+import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface IKirtanSaanjhUpdate {
   title: string;
@@ -13,8 +10,10 @@ interface IKirtanSaanjhUpdate {
   tag: string;
   image: string | null;
   externalUrl: string | null;
-  status: KirtanSaanjhUpdateStatusEnum;
+  status: string;
   order: number;
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 interface IKirtanSaanjhUpdateModel
@@ -22,32 +21,35 @@ interface IKirtanSaanjhUpdateModel
   paginate: (
     filter: any,
     options: IPaginateOptions
-  ) => Promise<PaginatedData<IKirtanSaanjhUpdate & ITimestamps>>;
+  ) => Promise<
+    PaginatedData<IKirtanSaanjhUpdate & ITimestamps & { id: string }>
+  >;
 }
 
-const kirtanSaanjhUpdateSchema =
-  new mongoose.Schema<IKirtanSaanjhUpdate & ITimestamps>(
-    {
-      title: { type: String, required: true, trim: true },
-      body: { type: String, required: true, trim: true },
-      tag: { type: String, trim: true, default: "" },
-      image: { type: String, trim: true, default: null },
-      externalUrl: { type: String, trim: true, default: null },
-      status: {
-        type: String,
-        enum: Object.values(KirtanSaanjhUpdateStatusEnum),
-        default: KirtanSaanjhUpdateStatusEnum.DRAFT,
-      },
-      order: { type: Number, default: 0 },
+const kirtanSaanjhUpdateSchema = new mongoose.Schema<IKirtanSaanjhUpdate>(
+  {
+    title: { type: String, required: true, trim: true },
+    body: { type: String, required: true, trim: true },
+    tag: { type: String, required: true, trim: true },
+    image: { type: String, default: null },
+    externalUrl: { type: String, default: null },
+    status: {
+      type: String,
+      enum: Object.values(KirtanSaanjhUpdateStatusEnum),
+      default: KirtanSaanjhUpdateStatusEnum.PUBLISHED,
     },
-    { timestamps: true, collection: "kirtanSaanjhUpdates" }
-  );
+    order: { type: Number, default: 0 },
+    isDeleted: { type: Boolean, default: false },
+    deletedAt: { type: Date, default: null },
+  },
+  { timestamps: true, collection: "kirtanSaanjhUpdates" }
+);
 
 kirtanSaanjhUpdateSchema.plugin(toJSON);
 kirtanSaanjhUpdateSchema.plugin(paginate);
 
 const kirtanSaanjhUpdateModel = mongoose.model<
-  IKirtanSaanjhUpdate & ITimestamps,
+  IKirtanSaanjhUpdate,
   IKirtanSaanjhUpdateModel
 >("KirtanSaanjhUpdate", kirtanSaanjhUpdateSchema);
 

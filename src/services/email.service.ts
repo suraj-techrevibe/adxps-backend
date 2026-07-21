@@ -785,7 +785,7 @@ async function sendEventGuestInvitationEmail(
 ) {
   try {
     const from = {
-      name: "ADXPS Events",
+      name: "Ad Events",
       address: config.emails.event.to[0],
     };
     const subject = `🎉 You're Invited to ${eventDoc.title}`;
@@ -991,7 +991,7 @@ async function sendPasswordChangeNotification(to: string) {
 async function sendEventContactMessageConfirmationEmail(contactMessage: any) {
   try {
     const from = {
-      name: "ADXPS Events",
+      name: "Ad Events",
       address: config.emails.event.from,
     };
     const to = contactMessage.email;
