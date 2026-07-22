@@ -6,6 +6,7 @@ dotenv.config({ path: path.join(__dirname, "../../.env") });
 
 export const envVarsSchema = z.object({
   MONGODB_URL: z.string(),
+  REDIS_URL: z.string().default("redis://127.0.0.1:6379"),
   NODE_ENV: z.enum(["production", "development", "test"]),
   PORT: z.coerce.number(),
   COOKIE_DOMAIN: z.string(),
@@ -88,6 +89,9 @@ if (!success) {
 
 export const config = {
   env: envVars.NODE_ENV,
+  redis: {
+    url: envVars.REDIS_URL,
+  },
   mongoose: {
     options: {},
     url: envVars.MONGODB_URL,

@@ -4,6 +4,8 @@ import mongoose from "mongoose";
 import app from "./app";
 import { config } from "./constants/config";
 import { logger } from "./utils/logger";
+import { startAllWorkers } from "./queues/worker";
+import { closeConnection } from "./queues";
 
 let server: http.Server;
 
@@ -22,6 +24,7 @@ mongoose
   )
   .then(() => {
     logger.info("Connected to MongoDB");
+    startAllWorkers();
     server = app.listen(config.port, () => {
       logger.info(`Server running on port ${String(config.port)}`);
     });
@@ -31,13 +34,16 @@ mongoose
   });
 
 function exitHandler() {
+  const shutdown = () => {
+    closeConnection().then(() => process.exit(1));
+  };
   if (server) {
     server.close(() => {
       logger.info("Server closed");
-      process.exit(1);
+      shutdown();
     });
   } else {
-    process.exit(1);
+    shutdown();
   }
 }
 
@@ -52,6 +58,10 @@ process.on("unhandledRejection", unexpectedErrorHandler);
 process.on("SIGTERM", () => {
   logger.info("SIGTERM received");
   if (server) {
-    server.close();
+    server.close(() => {
+      closeConnection().then(() => process.exit(0));
+    });
+  } else {
+    closeConnection().then(() => process.exit(0));
   }
 });
