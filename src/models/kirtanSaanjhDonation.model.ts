@@ -19,6 +19,7 @@ interface IKirtanSaanjhDonation {
   stripeSessionId: string | null;
   stripePaymentIntentId: string | null;
   userId: mongoose.Types.ObjectId | null;
+  expiresAt?: Date | null;
   isDeleted?: boolean;
   deletedAt?: Date;
 }
@@ -66,6 +67,10 @@ const kirtanSaanjhDonationSchema = new mongoose.Schema<IKirtanSaanjhDonation>(
       ref: "User",
       default: null,
     },
+    expiresAt: {
+      type: Date,
+      default: () => new Date(Date.now() + 15 * 60 * 1000), // 15 mins expiry
+    },
     isDeleted: { type: Boolean, default: false },
     deletedAt: { type: Date, default: null },
   },
@@ -74,6 +79,8 @@ const kirtanSaanjhDonationSchema = new mongoose.Schema<IKirtanSaanjhDonation>(
 
 kirtanSaanjhDonationSchema.plugin(toJSON);
 kirtanSaanjhDonationSchema.plugin(paginate);
+
+kirtanSaanjhDonationSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 const kirtanSaanjhDonationModel = mongoose.model<
   IKirtanSaanjhDonation,

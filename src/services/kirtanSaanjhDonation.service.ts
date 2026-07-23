@@ -48,6 +48,7 @@ async function markDonationPaid(
   donation.payment.currency = currency.toUpperCase();
   donation.payment.paidAt = new Date();
   donation.stripePaymentIntentId = stripePaymentIntentId;
+  donation.expiresAt = undefined;
   await donation.save();
 
   return donation;

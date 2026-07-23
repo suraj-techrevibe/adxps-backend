@@ -14,4 +14,15 @@ transport
     )
   );
 
-export { transport };
+const kirtanTransport = nodemailer.createTransport(config.kirtanSmtp);
+
+kirtanTransport
+  .verify()
+  .then(() => logger.info("Connected to Kirtan email server"))
+  .catch(() =>
+    logger.error(
+      "Unable to connect to Kirtan email server. Make sure you have configured the Kirtan SMTP options in .env"
+    )
+  );
+
+export { transport, kirtanTransport };

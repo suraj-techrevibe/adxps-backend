@@ -6,6 +6,7 @@ dotenv.config({ path: path.join(__dirname, "../../.env") });
 
 export const envVarsSchema = z.object({
   MONGODB_URL: z.string(),
+  REDIS_URL: z.string().default("redis://127.0.0.1:6379"),
   NODE_ENV: z.enum(["production", "development", "test"]),
   PORT: z.coerce.number(),
   COOKIE_DOMAIN: z.string(),
@@ -24,6 +25,10 @@ export const envVarsSchema = z.object({
   SMTP_PORT: z.coerce.number(),
   SMTP_USERNAME: z.string(),
   SMTP_PASSWORD: z.string(),
+  KIRTAN_SMTP_HOST: z.string().optional(),
+  KIRTAN_SMTP_PORT: z.coerce.number().optional(),
+  KIRTAN_SMTP_USERNAME: z.string().optional(),
+  KIRTAN_SMTP_PASSWORD: z.string().optional(),
   STRIPE_SECRET_KEY: z.string(),
   STRIPE_WEBHOOK_SECRET: z.string(),
   STRIPE_SECRET_KEY_EVENT: z.string().optional(),
@@ -88,6 +93,9 @@ if (!success) {
 
 export const config = {
   env: envVars.NODE_ENV,
+  redis: {
+    url: envVars.REDIS_URL,
+  },
   mongoose: {
     options: {},
     url: envVars.MONGODB_URL,
@@ -123,6 +131,14 @@ export const config = {
     auth: {
       user: envVars.SMTP_USERNAME,
       pass: envVars.SMTP_PASSWORD,
+    },
+  },
+  kirtanSmtp: {
+    host: envVars.KIRTAN_SMTP_HOST || envVars.SMTP_HOST,
+    port: envVars.KIRTAN_SMTP_PORT || envVars.SMTP_PORT,
+    auth: {
+      user: envVars.KIRTAN_SMTP_USERNAME || envVars.SMTP_USERNAME,
+      pass: envVars.KIRTAN_SMTP_PASSWORD || envVars.SMTP_PASSWORD,
     },
   },
   stripe: {

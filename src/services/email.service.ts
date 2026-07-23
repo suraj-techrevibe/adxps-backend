@@ -21,7 +21,7 @@ import * as qrService from "./qr.service";
 import Handlebars from "../utils/handlebars";
 import { config } from "../constants/config";
 import { EmailTypeEnum } from "../lib/enums";
-import { transport } from "../utils/nodemailer";
+import { transport, kirtanTransport } from "../utils/nodemailer";
 import { inquiryValidation } from "../validations";
 import { getTzAbbreviation } from "../helpers/getTzAbbreviation";
 import { getCurrencySymbol } from "../helpers/getCurrencySymbol";
@@ -341,11 +341,12 @@ async function sendEmail(
   to: string | Address | string[] | Address[],
   subject: string,
   html: string,
-  attachments?: Mail.Attachment[]
+  attachments?: Mail.Attachment[],
+  mailerTransport = transport
 ) {
   const options: Mail.Options = { from, html, subject, to, attachments };
   logger.info(`To: ${to} | Subject: ${subject}`, "Sending email");
-  await transport.sendMail(options);
+  await mailerTransport.sendMail(options);
   logger.info(`To: ${to} | Subject: ${subject}`, "Email sent successfully");
 }
 
@@ -1059,7 +1060,7 @@ async function sendKirtanSaanjhVolunteerConfirmationEmail(
         helpArea: volunteer.helpArea,
       }
     );
-    await sendEmail(from, volunteer.email, subject, html);
+    await sendEmail(from, volunteer.email, subject, html, undefined, kirtanTransport);
   } catch (error: unknown) {
     logger.error("Failed to send volunteer confirmation email", error);
   }
@@ -1085,7 +1086,7 @@ async function sendKirtanSaanjhVolunteerReportEmail(
         notes: volunteer.notes,
       }
     );
-    await sendEmail(from, to, subject, html);
+    await sendEmail(from, to, subject, html, undefined, kirtanTransport);
   } catch (error: unknown) {
     logger.error("Failed to send volunteer report email", error);
   }
@@ -1110,7 +1111,7 @@ async function sendKirtanSaanjhPartnerConfirmationEmail(
         website: partner.website,
       }
     );
-    await sendEmail(from, partner.email, subject, html);
+    await sendEmail(from, partner.email, subject, html, undefined, kirtanTransport);
   } catch (error: unknown) {
     logger.error("Failed to send partner confirmation email", error);
   }
@@ -1139,7 +1140,7 @@ async function sendKirtanSaanjhPartnerReportEmail(
         notes: partner.notes,
       }
     );
-    await sendEmail(from, to, subject, html);
+    await sendEmail(from, to, subject, html, undefined, kirtanTransport);
   } catch (error: unknown) {
     logger.error("Failed to send partner report email", error);
   }
@@ -1171,7 +1172,7 @@ async function sendKirtanSaanjhDonationReceiptEmail(
           : "N/A",
       }
     );
-    await sendEmail(from, donation.donorEmail, subject, html);
+    await sendEmail(from, donation.donorEmail, subject, html, undefined, kirtanTransport);
   } catch (error: unknown) {
     logger.error("Failed to send donation receipt email", error);
   }
