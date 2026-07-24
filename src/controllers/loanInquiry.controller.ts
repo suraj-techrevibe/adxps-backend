@@ -5,17 +5,19 @@ import { HydratedUser } from "../models";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
-import { googleSheetService, loanInquiryService } from "../services";
+import { loanInquiryService } from "../services";
+import { dispatchGoogleSheetUpdate } from "../queues/queues";
 
 const createLoanInquiry = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const [loanInquiryInfo] = await Promise.all([
-      loanInquiryService.createLoanInquiry(
-        req.body,
-        (req.user as HydratedUser | null)?.id ?? null
-      ),
-      googleSheetService.updateLoanInquirySheet(req.body),
-    ]);
+    const loanInquiryInfo = await loanInquiryService.createLoanInquiry(
+      req.body,
+      (req.user as HydratedUser | null)?.id ?? null
+    );
+    await dispatchGoogleSheetUpdate({
+      sheet: "loan-inquiry",
+      data: req.body,
+    });
 
     res.status(httpStatus.CREATED).send(loanInquiryInfo);
   }

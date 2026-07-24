@@ -6,6 +6,8 @@ import { stripeService } from "../services";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
 
+import { dispatchStripeEvent } from "../queues/queues";
+
 const handleStripeWebhook = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const appName = req.params.appName as string;
@@ -25,19 +27,31 @@ const handleStripeWebhook = catchAsync(
     switch (event.type) {
       case "payment_intent.succeeded": {
         const paymentIntent = event.data.object;
-        await stripeService.handlePaymentIntentSucceeded(appName, paymentIntent);
+        await dispatchStripeEvent({
+          type: "payment-succeeded",
+          appName,
+          data: paymentIntent,
+        });
         break;
       }
 
       case "checkout.session.expired": {
         const checkoutSession = event.data.object;
-        await stripeService.handleCheckoutSessionExpired(appName, checkoutSession);
+        await dispatchStripeEvent({
+          type: "session-expired",
+          appName,
+          data: checkoutSession,
+        });
         break;
       }
 
       case "payment_intent.payment_failed": {
         const paymentIntent = event.data.object;
-        await stripeService.handlePaymentFailed(appName, paymentIntent);
+        await dispatchStripeEvent({
+          type: "payment-failed",
+          appName,
+          data: paymentIntent,
+        });
         break;
       }
     }

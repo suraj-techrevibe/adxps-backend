@@ -5,7 +5,8 @@ import { HydratedUser } from "../models";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
-import { taxationService, emailService, googleSheetService } from "../services";
+import { taxationService } from "../services";
+import { dispatchDomainEmail, dispatchGoogleSheetUpdate } from "../queues/queues";
 
 const createTaxFiling = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -14,9 +15,18 @@ const createTaxFiling = catchAsync(
       (req.user as HydratedUser | null)?.id ?? null
     );
     await Promise.all([
-      emailService.sendTaxFilingReportEmail(taxFilingInfo),
-      emailService.sendTaxFilingConfirmationEmail(taxFilingInfo),
-      googleSheetService.updateTaxFilingSheet(taxFilingInfo),
+      dispatchDomainEmail("taxation-confirmation", {
+        type: "filing-report",
+        data: taxFilingInfo,
+      }),
+      dispatchDomainEmail("taxation-confirmation", {
+        type: "filing-confirmation",
+        data: taxFilingInfo,
+      }),
+      dispatchGoogleSheetUpdate({
+        sheet: "tax-filing",
+        data: taxFilingInfo,
+      }),
     ]);
     res.status(httpStatus.CREATED).send(taxFilingInfo);
   }
@@ -110,9 +120,18 @@ const createTaxExpertBooking = catchAsync(
       (req.user as HydratedUser | null)?.id ?? null
     );
     await Promise.all([
-      emailService.sendTaxExpertBookingReportEmail(taxExpertBookingInfo),
-      emailService.sendTaxExpertBookingConfirmationEmail(taxExpertBookingInfo),
-      googleSheetService.updateTaxExpertBookingSheet(taxExpertBookingInfo),
+      dispatchDomainEmail("taxation-confirmation", {
+        type: "expert-report",
+        data: taxExpertBookingInfo,
+      }),
+      dispatchDomainEmail("taxation-confirmation", {
+        type: "expert-confirmation",
+        data: taxExpertBookingInfo,
+      }),
+      dispatchGoogleSheetUpdate({
+        sheet: "tax-expert",
+        data: taxExpertBookingInfo,
+      }),
     ]);
     res.status(httpStatus.CREATED).send(taxExpertBookingInfo);
   }

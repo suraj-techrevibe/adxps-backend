@@ -33,11 +33,15 @@ export function startTelegramWorker(): void {
 
 export async function dispatchTelegramNotification(payload: {
   type: "travel" | "consult";
+  subType: "flight-booking" | "package-booking" | "appointment-booking" | "instructor-booking" | "inquiry";
   data: unknown;
 }): Promise<void> {
   const jobName =
     payload.type === "travel" ? "notify-travel" : "notify-consult";
-  await addJob(getQueue(), jobName, payload.data);
+  await addJob(getQueue(), jobName, {
+    type: payload.subType,
+    data: payload.data,
+  });
 }
 
 export { getQueue as getTelegramQueue };

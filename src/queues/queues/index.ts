@@ -1,4 +1,9 @@
-export { startEmailWorker, getEmailQueue, dispatchEmail } from "./email.queue";
+export {
+  startEmailWorker,
+  getEmailQueue,
+  dispatchEmail,
+  dispatchDomainEmail,
+} from "./email.queue";
 export { startPdfWorker, getPdfQueue, dispatchPdfGeneration } from "./pdf.queue";
 export {
   startTelegramWorker,

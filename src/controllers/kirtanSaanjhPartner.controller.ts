@@ -5,7 +5,8 @@ import { HydratedUser } from "../models";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
-import { kirtanSaanjhPartnerService, emailService } from "../services";
+import { kirtanSaanjhPartnerService } from "../services";
+import { dispatchDomainEmail } from "../queues/queues";
 
 const createKirtanSaanjhPartner = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -14,8 +15,14 @@ const createKirtanSaanjhPartner = catchAsync(
       (req.user as HydratedUser | null)?.id ?? null
     );
     await Promise.allSettled([
-      emailService.sendKirtanSaanjhPartnerConfirmationEmail(info),
-      emailService.sendKirtanSaanjhPartnerReportEmail(info),
+      dispatchDomainEmail("kirtan-saanjh-confirmation", {
+        type: "partner-confirmation",
+        data: info,
+      }),
+      dispatchDomainEmail("kirtan-saanjh-confirmation", {
+        type: "partner-report",
+        data: info,
+      }),
     ]);
     res.status(httpStatus.CREATED).send(info);
   }

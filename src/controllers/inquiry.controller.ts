@@ -10,10 +10,16 @@ import {
 } from "../services";
 import { ContactModuleEnum } from "../models/contactSubmission.model";
 
+import {
+  dispatchDomainEmail,
+  dispatchGoogleSheetUpdate,
+  dispatchTelegramNotification,
+} from "../queues/queues";
+
 const dispatchGeneralInquiry = catchAsync(
   async (req: express.Request, res: express.Response) => {
     await Promise.all([
-      emailService.sendGeneralInquiryEmail(req.body),
+      dispatchDomainEmail("inquiry", { type: "general", data: req.body }),
       contactSubmissionService.createContactSubmission(
         { ...req.body, module: ContactModuleEnum.CORE },
         null
@@ -28,8 +34,11 @@ const dispatchGeneralInquiry = catchAsync(
 const dispatchMortgageBrokerInquiry = catchAsync(
   async (req: express.Request, res: express.Response) => {
     await Promise.all([
-      emailService.sendMortgageBrokerInquiryEmail(req.body),
-      googleSheetService.updateMortgageBrokerInquirySheet(req.body),
+      dispatchDomainEmail("inquiry", { type: "mortgage", data: req.body }),
+      dispatchGoogleSheetUpdate({
+        sheet: "mortgage-broker-inquiry",
+        data: req.body,
+      }),
     ]);
     res.status(httpStatus.CREATED).send({
       message: "Your inquiry has been sent successfully.",
@@ -40,8 +49,12 @@ const dispatchMortgageBrokerInquiry = catchAsync(
 const dispatchTravelInquiry = catchAsync(
   async (req: express.Request, res: express.Response) => {
     await Promise.all([
-      emailService.sendTravelInquiryEmail(req.body),
-      telegramService.sendTravelInquiryMessage(req.body),
+      dispatchDomainEmail("inquiry", { type: "travel", data: req.body }),
+      dispatchTelegramNotification({
+        type: "travel",
+        subType: "inquiry",
+        data: req.body,
+      }),
     ]);
     res.status(httpStatus.CREATED).send({
       message: "Your contact form has been sent successfully.",
@@ -52,9 +65,16 @@ const dispatchTravelInquiry = catchAsync(
 const dispatchConsultInquiry = catchAsync(
   async (req: express.Request, res: express.Response) => {
     await Promise.all([
-      emailService.sendConsultInquiryEmail(req.body),
-      googleSheetService.updateConsultInquirySheet(req.body),
-      telegramService.sendConsultInquiryMessage(req.body),
+      dispatchDomainEmail("inquiry", { type: "consult", data: req.body }),
+      dispatchGoogleSheetUpdate({
+        sheet: "consult-inquiry",
+        data: req.body,
+      }),
+      dispatchTelegramNotification({
+        type: "consult",
+        subType: "inquiry",
+        data: req.body,
+      }),
     ]);
     res.status(httpStatus.CREATED).send({
       message: "Your contact form has been sent successfully.",

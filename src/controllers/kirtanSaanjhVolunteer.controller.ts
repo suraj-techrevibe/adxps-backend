@@ -5,7 +5,8 @@ import { HydratedUser } from "../models";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
-import { kirtanSaanjhVolunteerService, emailService } from "../services";
+import { kirtanSaanjhVolunteerService } from "../services";
+import { dispatchDomainEmail } from "../queues/queues";
 
 const createKirtanSaanjhVolunteer = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -14,8 +15,14 @@ const createKirtanSaanjhVolunteer = catchAsync(
       (req.user as HydratedUser | null)?.id ?? null
     );
     await Promise.allSettled([
-      emailService.sendKirtanSaanjhVolunteerConfirmationEmail(info),
-      emailService.sendKirtanSaanjhVolunteerReportEmail(info),
+      dispatchDomainEmail("kirtan-saanjh-confirmation", {
+        type: "volunteer-confirmation",
+        data: info,
+      }),
+      dispatchDomainEmail("kirtan-saanjh-confirmation", {
+        type: "volunteer-report",
+        data: info,
+      }),
     ]);
     res.status(httpStatus.CREATED).send(info);
   }

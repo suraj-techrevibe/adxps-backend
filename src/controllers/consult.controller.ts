@@ -1,12 +1,12 @@
 import express from "express";
 import httpStatus from "http-status";
 
+import { consultService } from "../services";
 import {
-  consultService,
-  emailService,
-  googleSheetService,
-  telegramService,
-} from "../services";
+  dispatchDomainEmail,
+  dispatchGoogleSheetUpdate,
+  dispatchTelegramNotification,
+} from "../queues/queues";
 import { HydratedUser } from "../models";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
@@ -20,18 +20,23 @@ const createConsultAppointmentBooking = catchAsync(
         (req.user as HydratedUser | null)?.id ?? null
       );
     await Promise.all([
-      emailService.sendConsultAppointmentBookingReportEmail(
-        consultAppointmentBookingInfo
-      ),
-      emailService.sendConsultAppointmentBookingConfirmationEmail(
-        consultAppointmentBookingInfo
-      ),
-      googleSheetService.updateConsultAppointmentBookingSheet(
-        consultAppointmentBookingInfo
-      ),
-      telegramService.sendConsultAppointmentBookingMessage(
-        consultAppointmentBookingInfo
-      ),
+      dispatchDomainEmail("consult-confirmation", {
+        type: "appointment-report",
+        data: consultAppointmentBookingInfo,
+      }),
+      dispatchDomainEmail("consult-confirmation", {
+        type: "appointment-booking",
+        data: consultAppointmentBookingInfo,
+      }),
+      dispatchGoogleSheetUpdate({
+        sheet: "consult-appointment",
+        data: consultAppointmentBookingInfo,
+      }),
+      dispatchTelegramNotification({
+        type: "consult",
+        subType: "appointment-booking",
+        data: consultAppointmentBookingInfo,
+      }),
     ]);
     res.status(httpStatus.CREATED).send(consultAppointmentBookingInfo);
   }
@@ -132,18 +137,23 @@ const createConsultInstructorBooking = catchAsync(
         (req.user as HydratedUser | null)?.id ?? null
       );
     await Promise.all([
-      emailService.sendConsultInstructorBookingReportEmail(
-        consultInstructorBookingInfo
-      ),
-      emailService.sendConsultInstructorBookingConfirmationEmail(
-        consultInstructorBookingInfo
-      ),
-      googleSheetService.updateConsultInstructorBookingSheet(
-        consultInstructorBookingInfo
-      ),
-      telegramService.sendConsultInstructorBookingMessage(
-        consultInstructorBookingInfo
-      ),
+      dispatchDomainEmail("consult-confirmation", {
+        type: "instructor-report",
+        data: consultInstructorBookingInfo,
+      }),
+      dispatchDomainEmail("consult-confirmation", {
+        type: "instructor-booking",
+        data: consultInstructorBookingInfo,
+      }),
+      dispatchGoogleSheetUpdate({
+        sheet: "consult-instructor",
+        data: consultInstructorBookingInfo,
+      }),
+      dispatchTelegramNotification({
+        type: "consult",
+        subType: "instructor-booking",
+        data: consultInstructorBookingInfo,
+      }),
     ]);
     res.status(httpStatus.CREATED).send(consultInstructorBookingInfo);
   }

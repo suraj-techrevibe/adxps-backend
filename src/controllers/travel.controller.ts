@@ -1,12 +1,12 @@
 import express from "express";
 import httpStatus from "http-status";
 
+import { travelService } from "../services";
 import {
-  emailService,
-  googleSheetService,
-  travelService,
-  telegramService,
-} from "../services";
+  dispatchDomainEmail,
+  dispatchGoogleSheetUpdate,
+  dispatchTelegramNotification,
+} from "../queues/queues";
 import { HydratedUser } from "../models";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
@@ -21,14 +21,19 @@ const createTravelFlightBooking = catchAsync(
         (req.user as HydratedUser | null)?.id ?? null
       );
     await Promise.all([
-      emailService.sendTravelFlightBookingReportEmail(travelFlightBookingInfo),
-      emailService.sendTravelFlightBookingConfirmationEmail(
-        travelFlightBookingInfo
-      ),
-      googleSheetService.updateTravelFlightBookingSheet(
-        travelFlightBookingInfo
-      ),
-      telegramService.sendTravelFlightBookingMessage(travelFlightBookingInfo),
+      dispatchDomainEmail("travel-receipt", {
+        type: "flight",
+        data: travelFlightBookingInfo,
+      }),
+      dispatchGoogleSheetUpdate({
+        sheet: "travel-flight",
+        data: travelFlightBookingInfo,
+      }),
+      dispatchTelegramNotification({
+        type: "travel",
+        subType: "flight-booking",
+        data: travelFlightBookingInfo,
+      }),
     ]);
     res.status(httpStatus.CREATED).send(travelFlightBookingInfo);
   }
@@ -129,16 +134,19 @@ const createTravelPackageBooking = catchAsync(
         (req.user as HydratedUser | null)?.id ?? null
       );
     await Promise.all([
-      emailService.sendTravelPackageBookingReportEmail(
-        travelPackageBookingInfo
-      ),
-      emailService.sendTravelPackageBookingConfirmationEmail(
-        travelPackageBookingInfo
-      ),
-      googleSheetService.updateTravelPackageBookingSheet(
-        travelPackageBookingInfo
-      ),
-      telegramService.sendTravelPackageBookingMessage(travelPackageBookingInfo),
+      dispatchDomainEmail("travel-receipt", {
+        type: "package",
+        data: travelPackageBookingInfo,
+      }),
+      dispatchGoogleSheetUpdate({
+        sheet: "travel-package",
+        data: travelPackageBookingInfo,
+      }),
+      dispatchTelegramNotification({
+        type: "travel",
+        subType: "package-booking",
+        data: travelPackageBookingInfo,
+      }),
     ]);
     res.status(httpStatus.CREATED).send(travelPackageBookingInfo);
   }
