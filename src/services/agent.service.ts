@@ -2,7 +2,7 @@ import { userModel } from "../models";
 import { ApiError } from "../utils/apiError";
 import { UserRoleEnum } from "../lib/enums/userRole.enum";
 import { AgentStatusEnum } from "../lib/enums/agentStatus.enum";
-import { sendAgentAccountCreationEmail } from "./email.service";
+import { dispatchAuthEmail } from "../queues/queues";
 
 interface CreateAgentData {
   name: string;
@@ -64,7 +64,7 @@ export class AgentService {
     const savedAgent = await agent.save();
 
     // Send credentials email to the agent
-    await sendAgentAccountCreationEmail({
+    dispatchAuthEmail("agent-account-creation", {
       name: data.name,
       email: data.email,
       moduleId: data.moduleId,

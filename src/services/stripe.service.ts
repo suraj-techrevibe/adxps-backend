@@ -5,9 +5,8 @@ import { logger } from "../utils/logger";
 import { config } from "../constants/config";
 import { ApiError } from "../utils/apiError";
 import * as eventService from "./event.service";
-import * as emailService from "./email.service";
-import * as googleSheetService from "./googlesheet.service";
 import * as kirtanSaanjhDonationService from "./kirtanSaanjhDonation.service";
+import { dispatchDomainEmail, dispatchGoogleSheetUpdate } from "../queues/queues";
 import { taxFilingModel } from "../models";
 import { StripePaymentActionEnum, BookingPaymentStatusEnum } from "../lib/enums";
 
@@ -140,10 +139,7 @@ async function handlePaymentIntentSucceeded(
         checkoutSession
       );
 
-      await emailService.sendEventBookingConfirmationEmail(
-        eventDoc,
-        eventBookingDoc
-      );
+      dispatchDomainEmail("event-booking-confirmation", { eventDoc, eventBookingDoc });
       break;
     }
 
@@ -153,10 +149,7 @@ async function handlePaymentIntentSucceeded(
         checkoutSession
       );
 
-      await emailService.sendEventBookingConfirmationEmail(
-        eventDoc,
-        eventBookingDoc
-      );
+      dispatchDomainEmail("event-booking-confirmation", { eventDoc, eventBookingDoc });
       break;
     }
 
@@ -186,8 +179,8 @@ async function handlePaymentIntentSucceeded(
       filing.payment.paidAt = new Date();
       await filing.save();
 
-      await googleSheetService.updateTaxFilingSheet(filing);
-      await emailService.sendTaxFilingConfirmationEmail(filing);
+      dispatchGoogleSheetUpdate({ sheet: "tax-filing", data: filing });
+      dispatchDomainEmail("tax-filing-confirmation", filing);
       break;
     }
 
@@ -212,7 +205,7 @@ async function handlePaymentIntentSucceeded(
         }
       }
 
-      await emailService.sendKirtanSaanjhDonationReceiptEmail(donationDoc);
+      dispatchDomainEmail("kirtan-donation-receipt", donationDoc);
       break;
     }
 

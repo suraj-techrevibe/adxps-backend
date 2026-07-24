@@ -3,9 +3,6 @@ import httpStatus from "http-status";
 
 import { catchAsync } from "../utils/catchAsync";
 import {
-  emailService,
-  googleSheetService,
-  telegramService,
   contactSubmissionService,
 } from "../services";
 import { ContactModuleEnum } from "../models/contactSubmission.model";

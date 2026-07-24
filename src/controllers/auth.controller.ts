@@ -3,7 +3,8 @@ import httpStatus from "http-status";
 
 import { catchAsync } from "../utils/catchAsync";
 import { cookieOptions } from "../constants/cookieOptions";
-import { authService, emailService, tokenService, userService } from "../services";
+import { dispatchAuthEmail } from "../queues/queues";
+import { authService, tokenService, userService } from "../services";
 import { ApiError } from "../utils/apiError";
 
 const signupUser = catchAsync(
@@ -46,9 +47,9 @@ const loginUser = catchAsync(
 
 const forgotPassword = catchAsync(async (req, res) => {
   const result = await authService.forgotPassword(req.body);
-  await emailService.sendResetPasswordEmail(result.email, result.code);
+  dispatchAuthEmail("reset-password", { email: result.email, code: result.code });
   res.status(httpStatus.OK).send({
-    message: "OPT code sent successfully",
+    message: "OTP code sent successfully",
   });
 });
 

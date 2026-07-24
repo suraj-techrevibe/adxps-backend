@@ -6,7 +6,7 @@ import { UserRoleEnum } from "../lib/enums/userRole.enum";
 import { userModel } from "../models";
 import { ApiError } from "../utils/apiError";
 import * as otpService from "./otp.service";
-import * as emailService from "./email.service";
+import { dispatchAuthEmail } from "../queues/queues";
 import { config } from "../constants/config";
 
 const generatePlaceholderPassword = customAlphabet(
@@ -38,7 +38,7 @@ async function createRequest(data: CreateOrganizerRequestData) {
   const request = await organizerRequestModel.create(data);
 
   const fullName = `${data.firstName} ${data.lastName}`;
-  await emailService.sendOrganizerRequestSubmissionEmail({
+  dispatchAuthEmail("organizer-request-submission", {
     name: fullName,
     email: data.email,
   });
@@ -110,7 +110,7 @@ async function approveRequest(id: string) {
   const otpDoc = await otpService.generateResetPasswordOtp(newUser.id);
   const setPasswordUrl = `${config.clientDomains.auth}/set-password?email=${encodeURIComponent(request.email)}&code=${otpDoc.code}`;
 
-  await emailService.sendOrganizerAccountCreationEmail({
+  dispatchAuthEmail("organizer-account-creation", {
     name: fullName,
     email: request.email,
     setPasswordUrl,
@@ -131,7 +131,7 @@ async function rejectRequest(id: string, rejectionReason: string) {
   await request.save();
 
   const fullName = `${request.firstName} ${request.lastName}`;
-  await emailService.sendOrganizerRequestRejectionEmail({
+  dispatchAuthEmail("organizer-request-rejection", {
     name: fullName,
     email: request.email,
     rejectionReason,

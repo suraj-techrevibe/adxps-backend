@@ -11,7 +11,7 @@ import { config } from "../constants/config";
 import * as userService from "./user.service";
 import { authValidation } from "../validations";
 import * as tokenService from "./token.service";
-import * as emailService from "./email.service";
+import { dispatchAuthEmail } from "../queues/queues";
 import * as loyaltyService from "./loyalty.service";
 
 async function signupUser(payload: authValidation.SignupUserRequest["body"]) {
@@ -41,7 +41,7 @@ async function signupUser(payload: authValidation.SignupUserRequest["body"]) {
   );
 
   const optDoc = await otpService.generateVerifyAccountOtp(user.id);
-  await emailService.sendAccountVerificationEmail(user.email, optDoc.code);
+  dispatchAuthEmail("account-verification", { email: user.email, code: optDoc.code });
 
   return user;
 }
@@ -60,7 +60,7 @@ async function sendAccountVerificationCode(
   }
 
   const optDoc = await otpService.generateVerifyAccountOtp(user.id);
-  await emailService.sendAccountVerificationEmail(user.email, optDoc.code);
+  dispatchAuthEmail("account-verification", { email: user.email, code: optDoc.code });
 
   return null;
 }
@@ -109,10 +109,8 @@ async function verifyAccount(
     }
   }
 
-  await Promise.all([
-    otpService.deleteOtpsByUserId(OtpEnum.VERIFY_ACCOUNT, user.id),
-    emailService.sendAccountVerifiedEmail(user.email),
-  ]);
+  dispatchAuthEmail("account-verified", { email: user.email });
+  await otpService.deleteOtpsByUserId(OtpEnum.VERIFY_ACCOUNT, user.id);
 }
 
 async function loginUser(payload: authValidation.LoginUserRequest["body"]) {
@@ -188,7 +186,7 @@ async function changePassword(
     password: payload.newPassword,
   });
 
-  await emailService.sendPasswordChangeNotification(user.email);
+  dispatchAuthEmail("password-change", { email: user.email });
 
   await tokenService.deleteTokensByUserId(TokenEnum.REFRESH, user.id);
 }
@@ -200,7 +198,7 @@ async function deleteAccount(userId: string) {
     throw new ApiError(httpStatus.NOT_FOUND, "No user found");
   }
 
-  await emailService.sendAccountVerifiedEmail(user.email); // Reusing template for now
+  dispatchAuthEmail("account-verified", { email: user.email });
 
   // Soft delete user and invalidate all tokens
   await Promise.all([

@@ -11,7 +11,8 @@ import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
 import { EventStatusEnum, StripePaymentActionEnum, UserRoleEnum } from "../lib/enums";
 import { eventModel } from "../models/event.model";
-import { emailService, eventService, stripeService } from "../services";
+import { dispatchDomainEmail } from "../queues/queues";
+import { eventService, stripeService } from "../services";
 
 const createEvent = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -508,9 +509,7 @@ const reserveFreeEvent = catchAsync(
       req.body,
       (req.user as HydratedUser | null)?.id ?? null
     );
-    await Promise.all([
-      emailService.sendEventBookingConfirmationEmail(eventDoc, eventBookingDoc),
-    ]);
+    dispatchDomainEmail("event-booking-confirmation", { eventDoc, eventBookingDoc });
 
     res.status(httpStatus.CREATED).send(eventBookingDoc);
   }
@@ -764,10 +763,8 @@ const createContactMessage = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const contactMessage = await eventService.createContactMessage(req.body);
 
-    await Promise.all([
-      emailService.sendEventContactMessageConfirmationEmail(contactMessage),
-      emailService.sendEventContactMessageAdminNotificationEmail(contactMessage),
-    ]);
+    dispatchDomainEmail("event-contact-confirmation", contactMessage);
+    dispatchDomainEmail("event-contact-admin-notification", contactMessage);
 
     res.status(httpStatus.CREATED).send(contactMessage);
   }
@@ -851,7 +848,7 @@ const customPriceCallbackSuccess = catchAsync(
         const paymentIntentId = checkoutSession.payment_intent as string;
         const paymentIntent = await stripeService.retrievePaymentIntent("event", paymentIntentId);
         const { eventDoc, eventBookingDoc } = await eventService.createCustomPriceBooking(paymentIntent, checkoutSession);
-        await emailService.sendEventBookingConfirmationEmail(eventDoc, eventBookingDoc);
+        dispatchDomainEmail("event-booking-confirmation", { eventDoc, eventBookingDoc });
       }
 
       return res.redirect(`${config.clientDomains.event}/custom-checkout/success`);

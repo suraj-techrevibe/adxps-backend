@@ -49,6 +49,48 @@ export function startEmailWorker(): void {
           await emailService.sendConsultInquiryEmail(data.data);
         }
         break;
+      case "account-verification":
+        await emailService.sendAccountVerificationEmail(data.email, data.code);
+        break;
+      case "account-verified":
+        await emailService.sendAccountVerifiedEmail(data.email);
+        break;
+      case "reset-password":
+        await emailService.sendResetPasswordEmail(data.email, data.code);
+        break;
+      case "password-change":
+        await emailService.sendPasswordChangeNotification(data.email);
+        break;
+      case "agent-account-creation":
+        await emailService.sendAgentAccountCreationEmail(data);
+        break;
+      case "organizer-account-creation":
+        await emailService.sendOrganizerAccountCreationEmail(data);
+        break;
+      case "organizer-request-submission":
+        await emailService.sendOrganizerRequestSubmissionEmail(data);
+        break;
+      case "organizer-request-rejection":
+        await emailService.sendOrganizerRequestRejectionEmail(data);
+        break;
+      case "event-booking-confirmation":
+        await emailService.sendEventBookingConfirmationEmail(data.eventDoc, data.eventBookingDoc);
+        break;
+      case "event-guest-invitation":
+        await emailService.sendEventGuestInvitationEmail(data.eventDoc, data.eventBookingDoc);
+        break;
+      case "event-contact-confirmation":
+        await emailService.sendEventContactMessageConfirmationEmail(data);
+        break;
+      case "event-contact-admin-notification":
+        await emailService.sendEventContactMessageAdminNotificationEmail(data);
+        break;
+      case "kirtan-donation-receipt":
+        await emailService.sendKirtanSaanjhDonationReceiptEmail(data);
+        break;
+      case "tax-filing-confirmation":
+        await emailService.sendTaxFilingConfirmationEmail(data);
+        break;
       default:
         logger.warn(`Unknown email job: ${name}`);
     }
@@ -71,7 +113,28 @@ export async function dispatchDomainEmail(
     | "taxation-confirmation"
     | "travel-receipt"
     | "kirtan-saanjh-confirmation"
-    | "inquiry",
+    | "inquiry"
+    | "event-booking-confirmation"
+    | "event-guest-invitation"
+    | "event-contact-confirmation"
+    | "event-contact-admin-notification"
+    | "kirtan-donation-receipt"
+    | "tax-filing-confirmation",
+  data: any
+): Promise<void> {
+  await addJob(getQueue(), jobName, data);
+}
+
+export async function dispatchAuthEmail(
+  jobName:
+    | "account-verification"
+    | "account-verified"
+    | "reset-password"
+    | "password-change"
+    | "agent-account-creation"
+    | "organizer-account-creation"
+    | "organizer-request-submission"
+    | "organizer-request-rejection",
   data: any
 ): Promise<void> {
   await addJob(getQueue(), jobName, data);

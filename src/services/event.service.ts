@@ -27,8 +27,8 @@ import {
 import { logger } from "../utils/logger";
 import { ApiError } from "../utils/apiError";
 import { eventValidation } from "../validations";
+import { dispatchDomainEmail } from "../queues/queues";
 import * as loyaltyService from "./loyalty.service";
-import * as emailService from "./email.service";
 import * as stripeService from "./stripe.service";
 import { config } from "../constants/config";
 import { eventBookingPaymentStatusTransitions } from "../constants/eventBookingPaymentStatusTransitions";
@@ -830,9 +830,7 @@ async function inviteGuestToEvent(
   });
   await eventDoc.save();
 
-  await Promise.all([
-    emailService.sendEventGuestInvitationEmail(eventDoc, eventBookingDoc),
-  ]);
+  dispatchDomainEmail("event-guest-invitation", { eventDoc, eventBookingDoc });
 
   return eventBookingDoc;
 }

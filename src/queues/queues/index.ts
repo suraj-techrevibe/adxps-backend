@@ -3,6 +3,7 @@ export {
   getEmailQueue,
   dispatchEmail,
   dispatchDomainEmail,
+  dispatchAuthEmail,
 } from "./email.queue";
 export { startPdfWorker, getPdfQueue, dispatchPdfGeneration } from "./pdf.queue";
 export {
