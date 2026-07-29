@@ -2,27 +2,37 @@ import nodemailer from "nodemailer";
 
 import { logger } from "./logger";
 import { config } from "../constants/config";
+import type { Mailbox } from "./senders";
 
-const transport = nodemailer.createTransport(config.smtp);
+const adminTransport = nodemailer.createTransport(config.smtp);
 
-transport
+adminTransport
   .verify()
-  .then(() => logger.info("Connected to email server"))
+  .then(() => logger.info("Connected to admin email server (admin@adxps.com.au)"))
   .catch(() =>
     logger.error(
-      "Unable to connect to email server. Make sure you have configured the SMTP options in .env"
+      "Unable to connect to admin email server. Make sure you have configured the SMTP options in .env"
     )
   );
 
-const kirtanTransport = nodemailer.createTransport(config.kirtanSmtp);
+const eventsTransport = nodemailer.createTransport(config.eventsSmtp);
 
-kirtanTransport
+eventsTransport
   .verify()
-  .then(() => logger.info("Connected to Kirtan email server"))
+  .then(() => logger.info("Connected to events email server (events@adxps.com.au)"))
   .catch(() =>
     logger.error(
-      "Unable to connect to Kirtan email server. Make sure you have configured the Kirtan SMTP options in .env"
+      "Unable to connect to events email server. Make sure you have configured the EVENTS_SMTP options in .env"
     )
   );
 
-export { transport, kirtanTransport };
+export function getTransport(mailbox: Mailbox): nodemailer.Transporter {
+  switch (mailbox) {
+    case "events":
+      return eventsTransport;
+    default:
+      return adminTransport;
+  }
+}
+
+export { adminTransport as transport, eventsTransport };

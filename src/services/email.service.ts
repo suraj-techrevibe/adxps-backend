@@ -2,6 +2,7 @@ import path from "path";
 import { readFileSync } from "fs";
 import { formatInTimeZone } from "date-fns-tz";
 import Mail, { Address } from "nodemailer/lib/mailer";
+import nodemailer from "nodemailer";
 
 import {
   HydratedConsultAppointmentBooking,
@@ -21,7 +22,8 @@ import * as qrService from "./qr.service";
 import Handlebars from "../utils/handlebars";
 import { config } from "../constants/config";
 import { EmailTypeEnum } from "../lib/enums";
-import { transport, kirtanTransport } from "../utils/nodemailer";
+import { transport, getTransport } from "../utils/nodemailer";
+import { resolveSender, isKnownSender } from "../utils/senders";
 import { inquiryValidation } from "../validations";
 import { getTzAbbreviation } from "../helpers/getTzAbbreviation";
 import { getCurrencySymbol } from "../helpers/getCurrencySymbol";
@@ -336,26 +338,67 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
   });
 }
 
+export interface EmailOptions {
+  from: string;
+  to: string | Address | (string | Address)[];
+  subject: string;
+  html: string;
+  text?: string;
+  attachments?: Mail.Attachment[];
+  cc?: string | Address | (string | Address)[];
+  bcc?: string | Address | (string | Address)[];
+  replyTo?: string | Address;
+}
+
 async function sendEmail(
-  from: string | Address,
-  to: string | Address | string[] | Address[],
+  senderOrFrom: string | Address,
+  to: string | Address | (string | Address)[],
   subject: string,
   html: string,
   attachments?: Mail.Attachment[],
-  mailerTransport = transport
+  mailerTransport?: nodemailer.Transporter
 ) {
-  const options: Mail.Options = { from, html, subject, to, attachments };
+  let resolvedFrom: string | Address;
+  let selectedTransport: nodemailer.Transporter;
+
+  if (typeof senderOrFrom === "string" && isKnownSender(senderOrFrom)) {
+    const sender = resolveSender(senderOrFrom);
+    resolvedFrom = { name: sender.name, address: sender.email };
+    selectedTransport = getTransport(sender.mailbox);
+  } else {
+    resolvedFrom = senderOrFrom;
+    selectedTransport = mailerTransport || transport;
+  }
+  const options: Mail.Options = { from: resolvedFrom, html, subject, to, attachments };
   logger.info(`To: ${to} | Subject: ${subject}`, "Sending email");
-  await mailerTransport.sendMail(options);
+  await selectedTransport.sendMail(options);
   logger.info(`To: ${to} | Subject: ${subject}`, "Email sent successfully");
+}
+
+export async function sendEmailWithSender(options: EmailOptions): Promise<void> {
+  const sender = resolveSender(options.from);
+  const transport = getTransport(sender.mailbox);
+  const from: Address = { name: sender.name, address: sender.email };
+
+  const mailOptions: Mail.Options = {
+    from,
+    to: options.to,
+    subject: options.subject,
+    html: options.html,
+    text: options.text,
+    attachments: options.attachments,
+    cc: options.cc,
+    bcc: options.bcc,
+    replyTo: options.replyTo,
+  };
+
+  logger.info(`To: ${options.to} | Subject: ${options.subject}`, "Sending email via sendEmailWithSender");
+  await transport.sendMail(mailOptions);
+  logger.info(`To: ${options.to} | Subject: ${options.subject}`, "Email sent successfully via sendEmailWithSender");
 }
 
 async function sendTaxFilingReportEmail(taxFilingInfo: HydratedTaxFiling) {
   try {
-    const from = {
-      name: "AD Admin",
-      address: config.emails.taxation.from,
-    };
     const to = config.emails.taxation.to;
     const subject = `Tax Filing Report – ${taxFilingInfo.firstName} ${taxFilingInfo.lastName} - Ref #${taxFilingInfo.referenceNumber}`;
     const html = getEmailTemplate(
@@ -363,7 +406,7 @@ async function sendTaxFilingReportEmail(taxFilingInfo: HydratedTaxFiling) {
       taxFilingInfo
     );
 
-    await sendEmail(from, to, subject, html);
+    await sendEmail("admin", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -373,10 +416,6 @@ async function sendTaxFilingConfirmationEmail(
   taxFilingInfo: HydratedTaxFiling
 ) {
   try {
-    const from = {
-      name: "AD Tax",
-      address: config.emails.taxation.to[0],
-    };
     const to = taxFilingInfo.email;
     const subject = `✅ Tax Filing Form Received – Ref #${taxFilingInfo.referenceNumber}`;
 
@@ -391,7 +430,7 @@ async function sendTaxFilingConfirmationEmail(
       whatsappUrl: whatsappUrl,
     });
 
-    await sendEmail(from, to, subject, html);
+    await sendEmail("tax", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -401,10 +440,6 @@ async function sendTaxExpertBookingReportEmail(
   taxExpertBookingInfo: HydratedTaxExpertBooking
 ) {
   try {
-    const from = {
-      name: "AD Admin",
-      address: config.emails.taxation.from,
-    };
     const to = config.emails.taxation.to;
     const subject = `Tax Expert Booking Report – ${taxExpertBookingInfo.firstName} ${taxExpertBookingInfo.lastName} - Ref #${taxExpertBookingInfo.referenceNumber}`;
     const html = getEmailTemplate(
@@ -412,7 +447,7 @@ async function sendTaxExpertBookingReportEmail(
       taxExpertBookingInfo
     );
 
-    await sendEmail(from, to, subject, html);
+    await sendEmail("admin", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -422,10 +457,6 @@ async function sendTaxExpertBookingConfirmationEmail(
   taxExpertBookingInfo: HydratedTaxExpertBooking
 ) {
   try {
-    const from = {
-      name: "AD Tax",
-      address: config.emails.taxation.to[0],
-    };
     const to = taxExpertBookingInfo.email;
     const subject = "📞 Your Call Back Request is Confirmed – AD Tax";
 
@@ -443,7 +474,7 @@ async function sendTaxExpertBookingConfirmationEmail(
       }
     );
 
-    await sendEmail(from, to, subject, html);
+    await sendEmail("tax", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -453,10 +484,6 @@ async function sendGeneralInquiryEmail(
   inquiryInfo: inquiryValidation.DispatchGeneralInquiryRequest["body"]
 ) {
   try {
-    const from = {
-      name: "AD Admin",
-      address: config.emails.inquiry.from,
-    };
     const to = config.emails.inquiry.to;
     const subject = `Inquiry Summary - ${inquiryInfo.firstName} ${inquiryInfo.lastName}`;
     const html = getEmailTemplate(
@@ -464,7 +491,7 @@ async function sendGeneralInquiryEmail(
       inquiryInfo
     );
 
-    await sendEmail(from, to, subject, html);
+    await sendEmail("admin", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -474,10 +501,6 @@ async function sendTravelFlightBookingReportEmail(
   travelFlightBookingInfo: HydratedTravelFlightBooking
 ) {
   try {
-    const from = {
-      name: "AD Admin",
-      address: config.emails.travel.from,
-    };
     const to = config.emails.travel.to;
     const subject = `Travel Flight Booking Report - ${travelFlightBookingInfo.firstName} ${travelFlightBookingInfo.lastName} – Ref #${travelFlightBookingInfo.referenceNumber}`;
     const html = getEmailTemplate(
@@ -485,7 +508,7 @@ async function sendTravelFlightBookingReportEmail(
       travelFlightBookingInfo
     );
 
-    await sendEmail(from, to, subject, html);
+    await sendEmail("admin", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -495,10 +518,6 @@ async function sendTravelFlightBookingConfirmationEmail(
   travelFlightBookingInfo: HydratedTravelFlightBooking
 ) {
   try {
-    const from = {
-      name: "AD Travel",
-      address: config.emails.travel.to[0],
-    };
     const to = travelFlightBookingInfo.email;
     const subject = `✅ Flight Booking Request Received – Ref #${travelFlightBookingInfo.referenceNumber}`;
 
@@ -516,7 +535,7 @@ async function sendTravelFlightBookingConfirmationEmail(
       }
     );
 
-    await sendEmail(from, to, subject, html);
+    await sendEmail("travel", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -526,10 +545,6 @@ async function sendTravelPackageBookingReportEmail(
   travelPackageBookingInfo: HydratedTravelPackageBooking
 ) {
   try {
-    const from = {
-      name: "AD Admin",
-      address: config.emails.travel.from,
-    };
     const to = config.emails.travel.to;
     const subject = `Travel Package Booking Report - ${travelPackageBookingInfo.firstName} ${travelPackageBookingInfo.lastName} - Ref #${travelPackageBookingInfo.referenceNumber}`;
     const html = getEmailTemplate(
@@ -537,7 +552,7 @@ async function sendTravelPackageBookingReportEmail(
       travelPackageBookingInfo
     );
 
-    await sendEmail(from, to, subject, html);
+    await sendEmail("admin", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -547,10 +562,6 @@ async function sendTravelPackageBookingConfirmationEmail(
   travelPackageBookingInfo: HydratedTravelPackageBooking
 ) {
   try {
-    const from = {
-      name: "AD Travel",
-      address: config.emails.travel.to[0],
-    };
     const to = travelPackageBookingInfo.email;
     const subject = `✅ Travel Package Request Received – Ref #${travelPackageBookingInfo.referenceNumber}`;
 
@@ -568,7 +579,7 @@ async function sendTravelPackageBookingConfirmationEmail(
       }
     );
 
-    await sendEmail(from, to, subject, html);
+    await sendEmail("travel", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -578,10 +589,6 @@ async function sendConsultAppointmentBookingReportEmail(
   consultAppointmentBookingInfo: HydratedConsultAppointmentBooking
 ) {
   try {
-    const from = {
-      name: "AD Admin",
-      address: config.emails.consult.from,
-    };
     const to = config.emails.consult.to;
     const subject = `Consult Appointment Booking Summary - ${consultAppointmentBookingInfo.firstName} ${consultAppointmentBookingInfo.lastName}`;
     const html = getEmailTemplate(
@@ -589,7 +596,7 @@ async function sendConsultAppointmentBookingReportEmail(
       consultAppointmentBookingInfo
     );
 
-    await sendEmail(from, to, subject, html);
+    await sendEmail("admin", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -599,10 +606,6 @@ async function sendConsultAppointmentBookingConfirmationEmail(
   consultAppointmentBookingInfo: HydratedConsultAppointmentBooking
 ) {
   try {
-    const from = {
-      name: "AD Consult",
-      address: config.emails.consult.to[0],
-    };
     const to = consultAppointmentBookingInfo.email;
     const subject = `✅ Consult Appointment Request Received – Ref #${consultAppointmentBookingInfo.referenceNumber}`;
 
@@ -620,7 +623,7 @@ async function sendConsultAppointmentBookingConfirmationEmail(
       }
     );
 
-    await sendEmail(from, to, subject, html);
+    await sendEmail("consult", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -630,10 +633,6 @@ async function sendConsultInstructorBookingReportEmail(
   consultInstructorBookingInfo: HydratedConsultInstructorBooking
 ) {
   try {
-    const from = {
-      name: "AD Admin",
-      address: config.emails.consult.from,
-    };
     const to = config.emails.consult.to;
     const subject = `Consult Instructor Booking Summary - ${consultInstructorBookingInfo.firstName} ${consultInstructorBookingInfo.lastName}`;
     const html = getEmailTemplate(
@@ -641,7 +640,7 @@ async function sendConsultInstructorBookingReportEmail(
       consultInstructorBookingInfo
     );
 
-    await sendEmail(from, to, subject, html);
+    await sendEmail("admin", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -651,10 +650,6 @@ async function sendConsultInstructorBookingConfirmationEmail(
   consultInstructorBookingInfo: HydratedConsultInstructorBooking
 ) {
   try {
-    const from = {
-      name: "AD Consult",
-      address: config.emails.consult.to[0],
-    };
     const to = consultInstructorBookingInfo.email;
     const subject = `✅ Consult Instructor Request Received – Ref #${consultInstructorBookingInfo.referenceNumber}`;
 
@@ -672,7 +667,7 @@ async function sendConsultInstructorBookingConfirmationEmail(
       }
     );
 
-    await sendEmail(from, to, subject, html);
+    await sendEmail("consult", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -680,16 +675,12 @@ async function sendConsultInstructorBookingConfirmationEmail(
 
 async function sendAccountVerificationEmail(to: string, code: string) {
   try {
-    const from = {
-      name: "AD Express Services",
-      address: config.emails.auth.from,
-    };
     const subject = "Account Verification";
     const html = getEmailTemplate(EmailTypeEnum.ACCOUNT_VERIFICATION_EMAIL, {
       code,
       expirationMinutes: config.otp.verifyAccountExpirationMinutes,
     });
-    await sendEmail(from, to, subject, html);
+    await sendEmail("info", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -697,13 +688,9 @@ async function sendAccountVerificationEmail(to: string, code: string) {
 
 async function sendAccountVerifiedEmail(to: string) {
   try {
-    const from = {
-      name: "AD Express Services",
-      address: config.emails.auth.from,
-    };
     const subject = "Welcome to AD Express Community";
     const html = getEmailTemplate(EmailTypeEnum.ACCOUNT_VERIFIED_EMAIL);
-    await sendEmail(from, to, subject, html);
+    await sendEmail("info", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -711,16 +698,12 @@ async function sendAccountVerifiedEmail(to: string) {
 
 async function sendResetPasswordEmail(to: string, code: string) {
   try {
-    const from = {
-      name: "AD Express Services",
-      address: config.emails.auth.from,
-    };
     const subject = "Reset Password";
     const html = getEmailTemplate(EmailTypeEnum.RESET_PASSWORD_EMAIL, {
       code,
       expirationMinutes: config.otp.resetPasswordExpirationMinutes,
     });
-    await sendEmail(from, to, subject, html);
+    await sendEmail("info", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -731,10 +714,6 @@ async function sendEventBookingConfirmationEmail(
   eventBookingDoc: HydratedEventBooking
 ) {
   try {
-    const from = {
-      name: "AD Events",
-      address: config.emails.event.to[0],
-    };
     const subject = `✅ Event Booking Confirmed – Ref #${eventBookingDoc.referenceNumber}`;
 
     const tickets = await Promise.all(
@@ -774,7 +753,7 @@ async function sendEventBookingConfirmationEmail(
       customMessage: undefined,
     });
 
-    await sendEmail(from, eventBookingDoc.customer.email, subject, html);
+    await sendEmail("events", eventBookingDoc.customer.email, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -785,10 +764,6 @@ async function sendEventGuestInvitationEmail(
   eventBookingDoc: HydratedEventBooking
 ) {
   try {
-    const from = {
-      name: "Ad Events",
-      address: config.emails.event.to[0],
-    };
     const subject = `🎉 You're Invited to ${eventDoc.title}`;
 
     const tickets = await Promise.all(
@@ -815,7 +790,7 @@ async function sendEventGuestInvitationEmail(
       tickets,
     });
 
-    await sendEmail(from, eventBookingDoc.customer.email, subject, html);
+    await sendEmail("events", eventBookingDoc.customer.email, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -825,10 +800,6 @@ async function sendMortgageBrokerInquiryEmail(
   inquiryInfo: inquiryValidation.DispatchMortgageBrokerInquiry["body"]
 ) {
   try {
-    const from = {
-      name: "AD Admin",
-      address: config.emails.inquiry.from,
-    };
     const to = config.emails.inquiry.to;
     const subject = `Mortgage Broker's Inquiry Summary - ${inquiryInfo.firstName} ${inquiryInfo.lastName}`;
     const html = getEmailTemplate(
@@ -836,7 +807,7 @@ async function sendMortgageBrokerInquiryEmail(
       inquiryInfo
     );
 
-    await sendEmail(from, to, subject, html);
+    await sendEmail("admin", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -846,10 +817,6 @@ async function sendTravelInquiryEmail(
   travelInquiryInfo: inquiryValidation.DispatchTravelInquiryRequest["body"]
 ) {
   try {
-    const from = {
-      name: "AD Admin",
-      address: config.emails.travel.from,
-    };
     const to = config.emails.travel.to;
     const subject = `Travel Inquiry Summary - ${travelInquiryInfo.firstName} ${travelInquiryInfo.lastName}`;
     const html = getEmailTemplate(
@@ -857,7 +824,7 @@ async function sendTravelInquiryEmail(
       travelInquiryInfo
     );
 
-    await sendEmail(from, to, subject, html);
+    await sendEmail("admin", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -867,10 +834,6 @@ async function sendConsultInquiryEmail(
   consultInquiryInfo: inquiryValidation.DispatchConsultInquiryRequest["body"]
 ) {
   try {
-    const from = {
-      name: "AD Admin",
-      address: config.emails.consult.from,
-    };
     const to = config.emails.consult.to;
     const subject = `Consult Inquiry Summary - ${consultInquiryInfo.firstName} ${consultInquiryInfo.lastName}`;
     const html = getEmailTemplate(
@@ -878,7 +841,7 @@ async function sendConsultInquiryEmail(
       consultInquiryInfo
     );
 
-    await sendEmail(from, to, subject, html);
+    await sendEmail("admin", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -893,10 +856,6 @@ async function sendAgentAccountCreationEmail(
   }
 ) {
   try {
-    const from = {
-      name: "AD Express Services",
-      address: config.emails.auth.from,
-    };
     const to = agentInfo.email;
     const subject = "Welcome to ADXPS Agent Portal - Your Account is Ready";
 
@@ -910,7 +869,7 @@ async function sendAgentAccountCreationEmail(
       loginUrl: loginUrl,
     });
 
-    await sendEmail(from, to, subject, html);
+    await sendEmail("info", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -922,16 +881,12 @@ async function sendOrganizerAccountCreationEmail(info: {
   setPasswordUrl: string;
 }) {
   try {
-    const from = {
-      name: "AD Express Services",
-      address: config.emails.auth.from,
-    };
     const html = getEmailTemplate(EmailTypeEnum.ORGANISER_ACCOUNT_CREATION_EMAIL, {
       name: info.name,
       email: info.email,
       setPasswordUrl: info.setPasswordUrl,
     });
-    await sendEmail(from, info.email, "Your ADXPS Organiser Account is Ready - Set Your Password", html);
+    await sendEmail("info", info.email, "Your ADXPS Organiser Account is Ready - Set Your Password", html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -942,14 +897,10 @@ async function sendOrganizerRequestSubmissionEmail(info: {
   email: string;
 }) {
   try {
-    const from = {
-      name: "AD Events",
-      address: config.emails.event.to[0],
-    };
     const html = getEmailTemplate(EmailTypeEnum.ORGANISER_REQUEST_SUBMISSION_EMAIL, {
       name: info.name,
     });
-    await sendEmail(from, info.email, "Your ADXPS Organiser Application Has Been Received", html);
+    await sendEmail("events", info.email, "Your ADXPS Organiser Application Has Been Received", html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -961,15 +912,11 @@ async function sendOrganizerRequestRejectionEmail(info: {
   rejectionReason: string;
 }) {
   try {
-    const from = {
-      name: "AD Events",
-      address: config.emails.event.to[0],
-    };
     const html = getEmailTemplate(EmailTypeEnum.ORGANISER_REQUEST_REJECTION_EMAIL, {
       name: info.name,
       rejectionReason: info.rejectionReason,
     });
-    await sendEmail(from, info.email, "Update on Your ADXPS Organiser Application", html);
+    await sendEmail("events", info.email, "Update on Your ADXPS Organiser Application", html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -977,13 +924,9 @@ async function sendOrganizerRequestRejectionEmail(info: {
 
 async function sendPasswordChangeNotification(to: string) {
   try {
-    const from = {
-      name: "AD Express Services",
-      address: config.emails.auth.from,
-    };
     const subject = "Password Changed Successfully";
     const html = getEmailTemplate(EmailTypeEnum.PASSWORD_CHANGE_NOTIFICATION_EMAIL);
-    await sendEmail(from, to, subject, html);
+    await sendEmail("info", to, subject, html);
   } catch (error: unknown) {
     logger.error(error);
   }
@@ -991,10 +934,6 @@ async function sendPasswordChangeNotification(to: string) {
 
 async function sendEventContactMessageConfirmationEmail(contactMessage: any) {
   try {
-    const from = {
-      name: "Ad Events",
-      address: config.emails.event.from,
-    };
     const to = contactMessage.email;
     const subject = `Thank you for your event inquiry - Reference #${contactMessage.referenceNumber}`;
 
@@ -1009,7 +948,7 @@ async function sendEventContactMessageConfirmationEmail(contactMessage: any) {
       }
     );
 
-    await sendEmail(from, to, subject, html);
+    await sendEmail("events", to, subject, html);
   } catch (error: unknown) {
     logger.error('Failed to send event contact message confirmation email', error);
   }
@@ -1017,10 +956,6 @@ async function sendEventContactMessageConfirmationEmail(contactMessage: any) {
 
 async function sendEventContactMessageAdminNotificationEmail(contactMessage: any) {
   try {
-    const from = {
-      name: "ADXPS Support",
-      address: config.emails.inquiry.from,
-    };
     const to = config.emails.inquiry.to;
     const subject = `Event Contact - ${contactMessage.firstName} ${contactMessage.lastName}`;
 
@@ -1036,7 +971,7 @@ async function sendEventContactMessageAdminNotificationEmail(contactMessage: any
       }
     );
 
-    await sendEmail(from, to, subject, html);
+    await sendEmail("support", to, subject, html);
   } catch (error: unknown) {
     logger.error('Failed to send event contact message admin notification email', error);
   }
@@ -1046,10 +981,6 @@ async function sendKirtanSaanjhVolunteerConfirmationEmail(
   volunteer: HydratedKirtanSaanjhVolunteer
 ) {
   try {
-    const from = {
-      name: "Kirtan Saanjh",
-      address: config.emails.kirtan.from,
-    };
     const subject = "Thank You for Volunteering at Kirtan Saanjh!";
     const html = getEmailTemplate(
       EmailTypeEnum.KIRTAN_SAA_NJH_VOLUNTEER_CONFIRMATION,
@@ -1060,7 +991,7 @@ async function sendKirtanSaanjhVolunteerConfirmationEmail(
         helpArea: volunteer.helpArea,
       }
     );
-    await sendEmail(from, volunteer.email, subject, html, undefined, kirtanTransport);
+    await sendEmail("kirtan", volunteer.email, subject, html);
   } catch (error: unknown) {
     logger.error("Failed to send volunteer confirmation email", error);
   }
@@ -1070,10 +1001,6 @@ async function sendKirtanSaanjhVolunteerReportEmail(
   volunteer: HydratedKirtanSaanjhVolunteer
 ) {
   try {
-    const from = {
-      name: "Kirtan Saanjh",
-      address: config.emails.kirtan.from,
-    };
     const to = config.emails.kirtan.to;
     const subject = "New Volunteer Registration - Kirtan Saanjh";
     const html = getEmailTemplate(
@@ -1086,7 +1013,7 @@ async function sendKirtanSaanjhVolunteerReportEmail(
         notes: volunteer.notes,
       }
     );
-    await sendEmail(from, to, subject, html, undefined, kirtanTransport);
+    await sendEmail("kirtan", to, subject, html);
   } catch (error: unknown) {
     logger.error("Failed to send volunteer report email", error);
   }
@@ -1096,10 +1023,6 @@ async function sendKirtanSaanjhPartnerConfirmationEmail(
   partner: HydratedKirtanSaanjhPartner
 ) {
   try {
-    const from = {
-      name: "Kirtan Saanjh",
-      address: config.emails.kirtan.from,
-    };
     const subject = "Partnership Application Received - Kirtan Saanjh";
     const html = getEmailTemplate(
       EmailTypeEnum.KIRTAN_SAA_NJH_PARTNER_CONFIRMATION,
@@ -1111,7 +1034,7 @@ async function sendKirtanSaanjhPartnerConfirmationEmail(
         website: partner.website,
       }
     );
-    await sendEmail(from, partner.email, subject, html, undefined, kirtanTransport);
+    await sendEmail("kirtan", partner.email, subject, html);
   } catch (error: unknown) {
     logger.error("Failed to send partner confirmation email", error);
   }
@@ -1121,10 +1044,6 @@ async function sendKirtanSaanjhPartnerReportEmail(
   partner: HydratedKirtanSaanjhPartner
 ) {
   try {
-    const from = {
-      name: "Kirtan Saanjh",
-      address: config.emails.kirtan.from,
-    };
     const to = config.emails.kirtan.to;
     const subject = "New Partnership Application - Kirtan Saanjh";
     const html = getEmailTemplate(
@@ -1140,7 +1059,7 @@ async function sendKirtanSaanjhPartnerReportEmail(
         notes: partner.notes,
       }
     );
-    await sendEmail(from, to, subject, html, undefined, kirtanTransport);
+    await sendEmail("kirtan", to, subject, html);
   } catch (error: unknown) {
     logger.error("Failed to send partner report email", error);
   }
@@ -1150,10 +1069,6 @@ async function sendKirtanSaanjhDonationReceiptEmail(
   donation: HydratedKirtanSaanjhDonation
 ) {
   try {
-    const from = {
-      name: "Kirtan Saanjh",
-      address: config.emails.kirtan.from,
-    };
     const subject = "Thank You for Your Donation - Kirtan Saanjh";
     const html = getEmailTemplate(
       EmailTypeEnum.KIRTAN_SAA_NJH_DONATION_RECEIPT,
@@ -1172,7 +1087,7 @@ async function sendKirtanSaanjhDonationReceiptEmail(
           : "N/A",
       }
     );
-    await sendEmail(from, donation.donorEmail, subject, html, undefined, kirtanTransport);
+    await sendEmail("kirtan", donation.donorEmail, subject, html);
   } catch (error: unknown) {
     logger.error("Failed to send donation receipt email", error);
   }

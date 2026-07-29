@@ -23,12 +23,15 @@ export const envVarsSchema = z.object({
   CLOUDINARY_API_SECRET: z.string(),
   SMTP_HOST: z.string(),
   SMTP_PORT: z.coerce.number(),
+  SMTP_SECURE: z.union([z.boolean(), z.string()]).optional(),
   SMTP_USERNAME: z.string(),
   SMTP_PASSWORD: z.string(),
-  KIRTAN_SMTP_HOST: z.string().optional(),
-  KIRTAN_SMTP_PORT: z.coerce.number().optional(),
-  KIRTAN_SMTP_USERNAME: z.string().optional(),
-  KIRTAN_SMTP_PASSWORD: z.string().optional(),
+  EVENTS_SMTP_HOST: z.string().optional(),
+  EVENTS_SMTP_PORT: z.coerce.number().optional(),
+  EVENTS_SMTP_SECURE: z.union([z.boolean(), z.string()]).optional(),
+  EVENTS_SMTP_USERNAME: z.string().optional(),
+  EVENTS_SMTP_PASSWORD: z.string().optional(),
+
   STRIPE_SECRET_KEY: z.string(),
   STRIPE_WEBHOOK_SECRET: z.string(),
   STRIPE_SECRET_KEY_EVENT: z.string().optional(),
@@ -128,19 +131,22 @@ export const config = {
   smtp: {
     host: envVars.SMTP_HOST,
     port: envVars.SMTP_PORT,
+    secure: envVars.SMTP_SECURE === true || envVars.SMTP_SECURE === "true" || envVars.SMTP_PORT === 465,
     auth: {
       user: envVars.SMTP_USERNAME,
       pass: envVars.SMTP_PASSWORD,
     },
   },
-  kirtanSmtp: {
-    host: envVars.KIRTAN_SMTP_HOST || envVars.SMTP_HOST,
-    port: envVars.KIRTAN_SMTP_PORT || envVars.SMTP_PORT,
+  eventsSmtp: {
+    host: envVars.EVENTS_SMTP_HOST || envVars.SMTP_HOST,
+    port: envVars.EVENTS_SMTP_PORT || envVars.SMTP_PORT,
+    secure: envVars.EVENTS_SMTP_SECURE === true || envVars.EVENTS_SMTP_SECURE === "true" || (envVars.EVENTS_SMTP_PORT || envVars.SMTP_PORT) === 465,
     auth: {
-      user: envVars.KIRTAN_SMTP_USERNAME || envVars.SMTP_USERNAME,
-      pass: envVars.KIRTAN_SMTP_PASSWORD || envVars.SMTP_PASSWORD,
+      user: envVars.EVENTS_SMTP_USERNAME || envVars.SMTP_USERNAME,
+      pass: envVars.EVENTS_SMTP_PASSWORD || envVars.SMTP_PASSWORD,
     },
   },
+
   stripe: {
     secretKey: envVars.STRIPE_SECRET_KEY,
     webhookSecret: envVars.STRIPE_WEBHOOK_SECRET,
