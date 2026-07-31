@@ -54,6 +54,34 @@ async function markDonationPaid(
   return donation;
 }
 
+const DURATION_MAP: Record<string, number> = {
+  "7d": 7,
+  "14d": 14,
+  "30d": 30,
+  "90d": 90,
+};
+
+async function getTotalRaised(duration?: string): Promise<{ totalRaised: number; raised30Days: number }> {
+  const days = DURATION_MAP[duration || "30d"] ?? 30;
+  const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+
+  const [allTimeResult, recentResult] = await Promise.all([
+    kirtanSaanjhDonationModel.aggregate([
+      { $match: { "payment.status": BookingPaymentStatusEnum.PAID, isDeleted: { $ne: true } } },
+      { $group: { _id: null, total: { $sum: "$payment.amount" } } },
+    ]),
+    kirtanSaanjhDonationModel.aggregate([
+      { $match: { "payment.status": BookingPaymentStatusEnum.PAID, isDeleted: { $ne: true }, createdAt: { $gte: cutoff } } },
+      { $group: { _id: null, total: { $sum: "$payment.amount" } } },
+    ]),
+  ]);
+
+  return {
+    totalRaised: allTimeResult.length > 0 ? allTimeResult[0].total : 0,
+    raised30Days: recentResult.length > 0 ? recentResult[0].total : 0,
+  };
+}
+
 async function queryKirtanSaanjhDonations(
   filter: Record<string, any> = {},
   options: Record<string, any> = {}
@@ -80,6 +108,7 @@ async function deleteKirtanSaanjhDonationById(id: string) {
 export {
   createKirtanSaanjhDonationRecord,
   markDonationPaid,
+  getTotalRaised,
   queryKirtanSaanjhDonations,
   getKirtanSaanjhDonationById,
   deleteKirtanSaanjhDonationById,

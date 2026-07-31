@@ -145,6 +145,14 @@ const donationCallbackCancel = catchAsync(
   }
 );
 
+const getKirtanSaanjhTotalRaised = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const duration = req.query.duration as string | undefined;
+    const totals = await kirtanSaanjhDonationService.getTotalRaised(duration);
+    res.status(httpStatus.OK).send(totals);
+  }
+);
+
 const deleteKirtanSaanjhDonationById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     await kirtanSaanjhDonationService.deleteKirtanSaanjhDonationById(String(req.params.donationId));
@@ -156,6 +164,7 @@ export {
   createKirtanSaanjhDonationCheckout,
   getKirtanSaanjhDonations,
   getKirtanSaanjhDonationById,
+  getKirtanSaanjhTotalRaised,
   donationCallbackSuccess,
   donationCallbackCancel,
   deleteKirtanSaanjhDonationById,

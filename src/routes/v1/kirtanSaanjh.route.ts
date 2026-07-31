@@ -137,6 +137,10 @@ router
     kirtanSaanjhDonationController.deleteKirtanSaanjhDonationById
   );
 
+router
+  .route("/donations/raised")
+  .get(kirtanSaanjhDonationController.getKirtanSaanjhTotalRaised);
+
 // Community update routes
 router
   .route("/community-updates")
