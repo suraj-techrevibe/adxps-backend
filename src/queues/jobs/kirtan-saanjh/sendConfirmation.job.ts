@@ -7,15 +7,15 @@ import * as emailService from "../../../services/email.service";
 
 interface KirtanSaanjhConfirmationPayload {
   type:
-    | "volunteer-confirmation"
-    | "volunteer-report"
-    | "partner-confirmation"
-    | "partner-report"
-    | "donation-receipt";
+  | "volunteer-confirmation"
+  | "volunteer-report"
+  | "partner-confirmation"
+  | "partner-report"
+  | "contribution-receipt";
   data:
-    | HydratedKirtanSaanjhVolunteer
-    | HydratedKirtanSaanjhPartner
-    | HydratedKirtanSaanjhDonation;
+  | HydratedKirtanSaanjhVolunteer
+  | HydratedKirtanSaanjhPartner
+  | HydratedKirtanSaanjhDonation;
 }
 
 export async function sendKirtanSaanjhConfirmation(

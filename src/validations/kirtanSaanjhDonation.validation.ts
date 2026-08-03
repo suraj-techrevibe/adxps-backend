@@ -44,7 +44,7 @@ const getKirtanSaanjhDonationById = z.object({
   params: z.object({
     donationId: z.string().refine(
       (val) => isValidObjectId(val),
-      { message: "Donation id is invalid" }
+      { message: "Contribution id is invalid" }
     ),
   }),
 });

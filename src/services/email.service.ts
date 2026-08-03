@@ -165,10 +165,10 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
 
     case EmailTypeEnum.EVENT_BOOKING_CONFIRMATION:
       source = readFileSync(
-          path.join(
-            __dirname,
-            "../templates/eventBookingConfirmation.template.html"
-          ),
+        path.join(
+          __dirname,
+          "../templates/eventBookingConfirmation.template.html"
+        ),
         "utf-8"
       );
       break;
@@ -420,9 +420,8 @@ async function sendTaxFilingConfirmationEmail(
     const subject = `✅ Tax Filing Form Received – Ref #${taxFilingInfo.referenceNumber}`;
 
     const whatsappMessage = `Can I get an update on my tax return — Ref: ${taxFilingInfo.referenceNumber}, Name: ${taxFilingInfo.firstName} ${taxFilingInfo.lastName}, TFN: ${taxFilingInfo.taxFileNumber}, Contact: ${taxFilingInfo.phone}, Email: ${taxFilingInfo.email}.`;
-    const whatsappUrl = `https://wa.me/${
-      config.whatsappNumbers.taxation
-    }?text=${encodeURI(whatsappMessage)}`;
+    const whatsappUrl = `https://wa.me/${config.whatsappNumbers.taxation
+      }?text=${encodeURI(whatsappMessage)}`;
 
     const html = getEmailTemplate(EmailTypeEnum.TAX_FILING_CONFIRMATION_EMAIL, {
       firstName: taxFilingInfo.firstName,
@@ -461,9 +460,8 @@ async function sendTaxExpertBookingConfirmationEmail(
     const subject = "📞 Your Call Back Request is Confirmed – AD Tax";
 
     const whatsappMessage = `I recently submitted a call back form and wanted to get an update on it. — Ref: ${taxExpertBookingInfo.referenceNumber}, Name: ${taxExpertBookingInfo.firstName} ${taxExpertBookingInfo.lastName},  Contact: ${taxExpertBookingInfo.phone}, Email: ${taxExpertBookingInfo.email}.`;
-    const whatsappUrl = `https://wa.me/${
-      config.whatsappNumbers.taxation
-    }?text=${encodeURI(whatsappMessage)}`;
+    const whatsappUrl = `https://wa.me/${config.whatsappNumbers.taxation
+      }?text=${encodeURI(whatsappMessage)}`;
 
     const html = getEmailTemplate(
       EmailTypeEnum.TAX_EXPERT_BOOKING_CONFIRMATION_EMAIL,
@@ -522,9 +520,8 @@ async function sendTravelFlightBookingConfirmationEmail(
     const subject = `✅ Flight Booking Request Received – Ref #${travelFlightBookingInfo.referenceNumber}`;
 
     const whatsappMessage = `I recently submitted a flight booking form and wanted to get an update on it. — Ref: ${travelFlightBookingInfo.referenceNumber}, Name: ${travelFlightBookingInfo.firstName} ${travelFlightBookingInfo.lastName},  Contact: ${travelFlightBookingInfo.phone}, Email: ${travelFlightBookingInfo.email}.`;
-    const whatsappUrl = `https://wa.me/${
-      config.whatsappNumbers.travel
-    }?text=${encodeURI(whatsappMessage)}`;
+    const whatsappUrl = `https://wa.me/${config.whatsappNumbers.travel
+      }?text=${encodeURI(whatsappMessage)}`;
 
     const html = getEmailTemplate(
       EmailTypeEnum.TRAVEL_FLIGHT_BOOKING_CONFIRMATION_EMAIL,
@@ -566,9 +563,8 @@ async function sendTravelPackageBookingConfirmationEmail(
     const subject = `✅ Travel Package Request Received – Ref #${travelPackageBookingInfo.referenceNumber}`;
 
     const whatsappMessage = `I recently submitted a package booking form and wanted to get an update on it. — Ref: ${travelPackageBookingInfo.referenceNumber}, Name: ${travelPackageBookingInfo.firstName} ${travelPackageBookingInfo.lastName},  Contact: ${travelPackageBookingInfo.phone}, Email: ${travelPackageBookingInfo.email}.`;
-    const whatsappUrl = `https://wa.me/${
-      config.whatsappNumbers.travel
-    }?text=${encodeURI(whatsappMessage)}`;
+    const whatsappUrl = `https://wa.me/${config.whatsappNumbers.travel
+      }?text=${encodeURI(whatsappMessage)}`;
 
     const html = getEmailTemplate(
       EmailTypeEnum.TRAVEL_PACKAGE_BOOKING_CONFIRMATION_EMAIL,
@@ -610,9 +606,8 @@ async function sendConsultAppointmentBookingConfirmationEmail(
     const subject = `✅ Consult Appointment Request Received – Ref #${consultAppointmentBookingInfo.referenceNumber}`;
 
     const whatsappMessage = `I recently submitted an appointment booking form and wanted to get an update on it. — Ref: ${consultAppointmentBookingInfo.referenceNumber}, Name: ${consultAppointmentBookingInfo.firstName} ${consultAppointmentBookingInfo.lastName},  Contact: ${consultAppointmentBookingInfo.phone}, Email: ${consultAppointmentBookingInfo.email}.`;
-    const whatsappUrl = `https://wa.me/${
-      config.whatsappNumbers.consult
-    }?text=${encodeURI(whatsappMessage)}`;
+    const whatsappUrl = `https://wa.me/${config.whatsappNumbers.consult
+      }?text=${encodeURI(whatsappMessage)}`;
 
     const html = getEmailTemplate(
       EmailTypeEnum.CONSULT_APPOINTMENT_BOOKING_CONFIRMATION_EMAIL,
@@ -654,9 +649,8 @@ async function sendConsultInstructorBookingConfirmationEmail(
     const subject = `✅ Consult Instructor Request Received – Ref #${consultInstructorBookingInfo.referenceNumber}`;
 
     const whatsappMessage = `I recently submitted an instructor booking form and wanted to get an update on it. — Ref: ${consultInstructorBookingInfo.referenceNumber}, Name: ${consultInstructorBookingInfo.firstName} ${consultInstructorBookingInfo.lastName},  Contact: ${consultInstructorBookingInfo.phone}, Email: ${consultInstructorBookingInfo.email}.`;
-    const whatsappUrl = `https://wa.me/${
-      config.whatsappNumbers.consult
-    }?text=${encodeURI(whatsappMessage)}`;
+    const whatsappUrl = `https://wa.me/${config.whatsappNumbers.consult
+      }?text=${encodeURI(whatsappMessage)}`;
 
     const html = getEmailTemplate(
       EmailTypeEnum.CONSULT_INSTRUCTOR_BOOKING_CONFIRMATION_EMAIL,
@@ -1066,30 +1060,30 @@ async function sendKirtanSaanjhPartnerReportEmail(
 }
 
 async function sendKirtanSaanjhDonationReceiptEmail(
-  donation: HydratedKirtanSaanjhDonation
+  contribution: HydratedKirtanSaanjhDonation
 ) {
   try {
-    const subject = "Thank You for Your Donation - Kirtan Saanjh";
+    const subject = "Thank You for Your Contribution - Kirtan Saanjh";
     const html = getEmailTemplate(
       EmailTypeEnum.KIRTAN_SAA_NJH_DONATION_RECEIPT,
       {
-        donorName: donation.donorName,
-        donorEmail: donation.donorEmail,
-        amount: donation.amount,
-        currency: donation.currency || "AUD",
-        horacShare: donation.horacShare,
-        paidAt: donation.payment.paidAt
+        donorName: contribution.donorName,
+        donorEmail: contribution.donorEmail,
+        amount: contribution.amount,
+        currency: contribution.currency || "AUD",
+        horacShare: contribution.horacShare,
+        paidAt: contribution.payment.paidAt
           ? formatInTimeZone(
-              donation.payment.paidAt,
-              "Australia/Sydney",
-              "dd MMM yyyy, h:mm a"
-            )
+            contribution.payment.paidAt,
+            "Australia/Sydney",
+            "dd MMM yyyy, h:mm a"
+          )
           : "N/A",
       }
     );
-    await sendEmail("kirtan", donation.donorEmail, subject, html);
+    await sendEmail("kirtan", contribution.donorEmail, subject, html);
   } catch (error: unknown) {
-    logger.error("Failed to send donation receipt email", error);
+    logger.error("Failed to send contribution receipt email", error);
   }
 }
 

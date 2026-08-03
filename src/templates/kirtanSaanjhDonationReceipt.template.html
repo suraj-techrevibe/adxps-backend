@@ -1,62 +1,89 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!DOCTYPE html
+  PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html dir="ltr" lang="en">
-  <head>
-    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type" />
-    <meta name="x-apple-disable-message-reformatting" />
-    <style type="text/css">
-      body {
-        color: black;
-        background-color: #ffffff;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Inter", "Helvetica Neue", sans-serif;
-        padding: 0px 12px;
-      }
-      table { max-width: 37.5em; }
-      .detail-table {
-        padding: 12px 16px;
-        background-color: #f4f4f4;
-        border-radius: 6px;
-      }
-      .detail-table td { padding: 4px 0px; }
-    </style>
-  </head>
-  <body>
-    <table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation">
-      <tbody>
-        <tr>
-          <td>
-            <h1>Thank You for Your Donation!</h1>
-            <p>Dear <strong>{{donorName}}</strong>,</p>
-            <p>
-              Thank you for your generous contribution to <strong>Kirtan Saanjh</strong>.
-              Your support helps us bring the community together through devotional music.
-            </p>
-            <p><strong>10% of your donation</strong> has been directed to support <strong>HORAC Nepal's</strong> children's home in Kathmandu.</p>
-            <p>Here's your donation receipt:</p>
-          </td>
-        </tr>
-      </tbody>
-    </table>
 
-    <table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation" class="detail-table">
-      <tbody>
-        <tr><td>Donor Name</td><td style="text-align: right">{{donorName}}</td></tr>
-        <tr><td>Email</td><td style="text-align: right">{{donorEmail}}</td></tr>
-        <tr><td>Amount</td><td style="text-align: right">{{currencySymbol currency}} {{amount}}</td></tr>
-        <tr><td>Contribution to HORAC Nepal (10%)</td><td style="text-align: right">{{currencySymbol currency}} {{horacShare}}</td></tr>
-        <tr><td>Date</td><td style="text-align: right">{{paidAt}}</td></tr>
-      </tbody>
-    </table>
+<head>
+  <meta content="text/html; charset=UTF-8" http-equiv="Content-Type" />
+  <meta name="x-apple-disable-message-reformatting" />
+  <style type="text/css">
+    body {
+      color: black;
+      background-color: #ffffff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Inter", "Helvetica Neue", sans-serif;
+      padding: 0px 12px;
+    }
 
-    <br />
+    table {
+      max-width: 37.5em;
+    }
 
-    <table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation">
-      <tbody>
-        <tr>
-          <td>
-            <p>With gratitude,<br />The Kirtan Saanjh Team</p>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </body>
+    .detail-table {
+      padding: 12px 16px;
+      background-color: #f4f4f4;
+      border-radius: 6px;
+    }
+
+    .detail-table td {
+      padding: 4px 0px;
+    }
+  </style>
+</head>
+
+<body>
+  <table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation">
+    <tbody>
+      <tr>
+        <td>
+          <h1>Thank You for Your Contribution!</h1>
+          <p>Dear <strong>{{donorName}}</strong>,</p>
+          <p>
+            Thank you for your generous contribution to <strong>Kirtan Saanjh</strong>.
+            Your support helps us bring the community together through devotional music.
+          </p>
+          <p><strong>10% of your contribution</strong> has been directed to support <strong>HORAC Nepal's</strong>
+            children's home in Kathmandu.</p>
+          <p>Here's your contribution receipt:</p>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation" class="detail-table">
+    <tbody>
+      <tr>
+        <td>Donor Name</td>
+        <td style="text-align: right">{{donorName}}</td>
+      </tr>
+      <tr>
+        <td>Email</td>
+        <td style="text-align: right">{{donorEmail}}</td>
+      </tr>
+      <tr>
+        <td>Amount</td>
+        <td style="text-align: right">{{currencySymbol currency}} {{amount}}</td>
+      </tr>
+      <tr>
+        <td>Contribution to HORAC Nepal (10%)</td>
+        <td style="text-align: right">{{currencySymbol currency}} {{horacShare}}</td>
+      </tr>
+      <tr>
+        <td>Date</td>
+        <td style="text-align: right">{{paidAt}}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <br />
+
+  <table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation">
+    <tbody>
+      <tr>
+        <td>
+          <p>With gratitude,<br />The Kirtan Saanjh Team</p>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+
 </html>

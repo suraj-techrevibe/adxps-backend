@@ -150,7 +150,7 @@ const sectionContentSchemas: Record<string, z.ZodTypeAny> = {
   [KirtanSaanjhContentSectionEnum.WHY]: whyContent,
   [KirtanSaanjhContentSectionEnum.GET_INVOLVED]: getInvolvedContent,
   [KirtanSaanjhContentSectionEnum.VOLUNTEER]: volunteerContent,
-  [KirtanSaanjhContentSectionEnum.DONATION]: donationContent,
+  [KirtanSaanjhContentSectionEnum.CONTRIBUTION]: donationContent,
   [KirtanSaanjhContentSectionEnum.COMMUNITY]: communityContent,
   [KirtanSaanjhContentSectionEnum.HEADER]: headerContent,
   [KirtanSaanjhContentSectionEnum.FOOTER]: footerContent,

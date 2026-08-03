@@ -3,7 +3,7 @@ export enum KirtanSaanjhContentSectionEnum {
   WHY = "why",
   GET_INVOLVED = "get-involved",
   VOLUNTEER = "volunteer",
-  DONATION = "donation",
+  CONTRIBUTION = "contribution",
   COMMUNITY = "community",
   HEADER = "header",
   FOOTER = "footer",

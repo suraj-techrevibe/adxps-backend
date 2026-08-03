@@ -205,7 +205,7 @@ async function handlePaymentIntentSucceeded(
         }
       }
 
-      dispatchDomainEmail("kirtan-donation-receipt", donationDoc);
+      dispatchDomainEmail("kirtan-contribution-receipt", donationDoc);
       break;
     }
 

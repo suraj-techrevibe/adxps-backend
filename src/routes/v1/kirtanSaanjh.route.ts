@@ -97,7 +97,7 @@ router
     kirtanSaanjhPartnerController.updateKirtanSaanjhPartnerWorkflowById
   );
 
-// Donation routes
+// Contribution routes
 router
   .route("/donations/callback/success")
   .get(kirtanSaanjhDonationController.donationCallbackSuccess);

@@ -31,27 +31,27 @@ async function markDonationPaid(
   amountReceived: number,
   currency: string
 ) {
-  const donation = await kirtanSaanjhDonationModel.findOne({
+  const contribution = await kirtanSaanjhDonationModel.findOne({
     stripeSessionId,
   });
 
-  if (!donation) {
-    throw new ApiError(httpStatus.NOT_FOUND, "No donation found for this session");
+  if (!contribution) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No contribution found for this session");
   }
 
-    if (donation.payment.status === BookingPaymentStatusEnum.PAID) {
-    return donation;
+  if (contribution.payment.status === BookingPaymentStatusEnum.PAID) {
+    return contribution;
   }
 
-  donation.payment.status = BookingPaymentStatusEnum.PAID;
-  donation.payment.amount = amountReceived / 100;
-  donation.payment.currency = currency.toUpperCase();
-  donation.payment.paidAt = new Date();
-  donation.stripePaymentIntentId = stripePaymentIntentId;
-  donation.expiresAt = undefined;
-  await donation.save();
+  contribution.payment.status = BookingPaymentStatusEnum.PAID;
+  contribution.payment.amount = amountReceived / 100;
+  contribution.payment.currency = currency.toUpperCase();
+  contribution.payment.paidAt = new Date();
+  contribution.stripePaymentIntentId = stripePaymentIntentId;
+  contribution.expiresAt = undefined;
+  await contribution.save();
 
-  return donation;
+  return contribution;
 }
 
 const DURATION_MAP: Record<string, number> = {
@@ -95,14 +95,14 @@ async function getKirtanSaanjhDonationById(id: string) {
 }
 
 async function deleteKirtanSaanjhDonationById(id: string) {
-  const donation = await getKirtanSaanjhDonationById(id);
-  if (!donation) {
-    throw new ApiError(httpStatus.NOT_FOUND, "No donation found");
+  const contribution = await getKirtanSaanjhDonationById(id);
+  if (!contribution) {
+    throw new ApiError(httpStatus.NOT_FOUND, "No contribution found");
   }
-  donation.isDeleted = true;
-  donation.deletedAt = new Date();
-  await donation.save();
-  return donation;
+  contribution.isDeleted = true;
+  contribution.deletedAt = new Date();
+  await contribution.save();
+  return contribution;
 }
 
 export {

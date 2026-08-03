@@ -18,7 +18,7 @@ const createKirtanSaanjhDonationCheckout = catchAsync(
         price_data: {
           currency: (currency as string || "AUD").toLowerCase(),
           product_data: {
-            name: "Donation to Kirtan Saanjh",
+            name: "Contribution to Kirtan Saanjh",
             description:
               "Support Kirtan Saanjh — 10% goes to HORAC Nepal children's home",
           },
@@ -46,8 +46,8 @@ const createKirtanSaanjhDonationCheckout = catchAsync(
       "kirtan",
       lineItems,
       metadata,
-      `${config.clientDomains.kirtan}/donation/success`,
-      `${config.clientDomains.kirtan}/donation/cancel`,
+      `${config.clientDomains.kirtan}/contribution/success`,
+      `${config.clientDomains.kirtan}/contribution/cancel`,
       donorEmail || undefined
     );
 
@@ -122,7 +122,7 @@ const getKirtanSaanjhDonationById = catchAsync(
       );
 
     if (!doc) {
-      throw new ApiError(httpStatus.NOT_FOUND, "No donation found");
+      throw new ApiError(httpStatus.NOT_FOUND, "No contribution found");
     }
 
     res.status(httpStatus.OK).send(doc);
@@ -132,7 +132,7 @@ const getKirtanSaanjhDonationById = catchAsync(
 const donationCallbackSuccess = catchAsync(
   async (req: express.Request, res: express.Response) => {
     res.status(httpStatus.OK).send({
-      message: "Thank you for your donation to Kirtan Saanjh!",
+      message: "Thank you for your contribution to Kirtan Saanjh!",
     });
   }
 );
@@ -140,7 +140,7 @@ const donationCallbackSuccess = catchAsync(
 const donationCallbackCancel = catchAsync(
   async (req: express.Request, res: express.Response) => {
     res.status(httpStatus.OK).send({
-      message: "Donation cancelled. If you change your mind, we'd love your support!",
+      message: "Contribution cancelled. If you change your mind, we'd love your support!",
     });
   }
 );

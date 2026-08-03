@@ -85,7 +85,7 @@ export function startEmailWorker(): void {
       case "event-contact-admin-notification":
         await emailService.sendEventContactMessageAdminNotificationEmail(data);
         break;
-      case "kirtan-donation-receipt":
+      case "kirtan-contribution-receipt":
         await emailService.sendKirtanSaanjhDonationReceiptEmail(data);
         break;
       case "tax-filing-confirmation":
@@ -118,7 +118,7 @@ export async function dispatchDomainEmail(
     | "event-guest-invitation"
     | "event-contact-confirmation"
     | "event-contact-admin-notification"
-    | "kirtan-donation-receipt"
+    | "kirtan-contribution-receipt"
     | "tax-filing-confirmation",
   data: any
 ): Promise<void> {
