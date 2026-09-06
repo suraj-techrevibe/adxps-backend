@@ -146,10 +146,10 @@ router
   .route("/community-updates")
   .get(
     validate(kirtanSaanjhUpdateValidation.getKirtanSaanjhUpdates),
-    kirtanSaanjhUpdateController.getKirtanSaanjhUpdates
+    kirtanSaanjhUpdateController.getPublicUpdates
   )
   .post(
-    authenticate(UserRightEnum.MANAGE_KIRTAN_SAA_NJH_CONTENT),
+    authenticate(UserRightEnum.MANAGE_KIRTAN_SAA_NJH_COMMUNITY_UPDATES),
     validate(kirtanSaanjhUpdateValidation.createKirtanSaanjhUpdate),
     kirtanSaanjhUpdateController.createKirtanSaanjhUpdate
   );
@@ -157,17 +157,17 @@ router
 router
   .route("/community-updates/:updateId")
   .get(
-    authenticate(UserRightEnum.GET_KIRTAN_SAA_NJH_CONTENT),
+    authenticate(UserRightEnum.GET_KIRTAN_SAA_NJH_COMMUNITY_UPDATES),
     validate(kirtanSaanjhUpdateValidation.getKirtanSaanjhUpdateById),
     kirtanSaanjhUpdateController.getKirtanSaanjhUpdateById
   )
   .patch(
-    authenticate(UserRightEnum.MANAGE_KIRTAN_SAA_NJH_CONTENT),
+    authenticate(UserRightEnum.MANAGE_KIRTAN_SAA_NJH_COMMUNITY_UPDATES),
     validate(kirtanSaanjhUpdateValidation.updateKirtanSaanjhUpdate),
     kirtanSaanjhUpdateController.updateKirtanSaanjhUpdate
   )
   .delete(
-    authenticate(UserRightEnum.MANAGE_KIRTAN_SAA_NJH_CONTENT),
+    authenticate(UserRightEnum.MANAGE_KIRTAN_SAA_NJH_COMMUNITY_UPDATES),
     validate(kirtanSaanjhUpdateValidation.deleteKirtanSaanjhUpdateById),
     kirtanSaanjhUpdateController.deleteKirtanSaanjhUpdateById
   );
