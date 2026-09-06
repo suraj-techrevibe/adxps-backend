@@ -7,11 +7,12 @@ import { kirtanSaanjhUpdateService } from "../services";
 import { KirtanSaanjhUpdateStatusEnum } from "../lib/enums";
 
 const getPublicUpdates = catchAsync(
-  async (_req: express.Request, res: express.Response) => {
+  async (req: express.Request, res: express.Response) => {
+    const options = filterObject(req.query, ["limit", "page"]);
     const result = await kirtanSaanjhUpdateService.queryUpdates(
       { status: KirtanSaanjhUpdateStatusEnum
         .PUBLISHED },
-      { sortBy: "order:asc" }
+      { ...options, sortBy: "order:asc" }
     );
     res.status(httpStatus.OK).send(result);
   }
