@@ -21,6 +21,7 @@ import roleRoute from "./role.route";
 import organizerRequestRoute from "./organizerRequest.route";
 import contactSubmissionRoute from "./contactSubmission.route";
 import kirtanSaanjhRoute from "./kirtanSaanjh.route";
+import siteContentRoute from "./siteContent.route";
 import queueRoute from "./queue.route";
 
 const router = express.Router();
@@ -109,6 +110,10 @@ const routes = [
   {
     path: "/kirtan-saanjh",
     route: kirtanSaanjhRoute,
+  },
+  {
+    path: "/site-content",
+    route: siteContentRoute,
   },
   {
     path: "/queues/admin",

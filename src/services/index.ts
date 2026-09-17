@@ -28,4 +28,5 @@ export * as kirtanSaanjhPartnerService from "./kirtanSaanjhPartner.service";
 export * as kirtanSaanjhDonationService from "./kirtanSaanjhDonation.service";
 export * as kirtanSaanjhContentService from "./kirtanSaanjhContent.service";
 export * as kirtanSaanjhUpdateService from "./kirtanSaanjhUpdate.service";
+export * as siteContentService from "./siteContent.service";
 

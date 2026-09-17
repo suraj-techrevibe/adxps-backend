@@ -44,6 +44,9 @@ const allRoles: Record<string, string[]> = {
     UserRightEnum.MANAGE_KIRTAN_SAA_NJH_DONATIONS,
     UserRightEnum.GET_KIRTAN_SAA_NJH_COMMUNITY_UPDATES,
     UserRightEnum.MANAGE_KIRTAN_SAA_NJH_COMMUNITY_UPDATES,
+
+    UserRightEnum.GET_SITE_CONTENT,
+    UserRightEnum.MANAGE_SITE_CONTENT,
   ],
   [UserRoleEnum.SUPER_ADMIN]: [
     UserRightEnum.GET_USERS,
@@ -96,6 +99,9 @@ const allRoles: Record<string, string[]> = {
     UserRightEnum.MANAGE_KIRTAN_SAA_NJH_DONATIONS,
     UserRightEnum.GET_KIRTAN_SAA_NJH_COMMUNITY_UPDATES,
     UserRightEnum.MANAGE_KIRTAN_SAA_NJH_COMMUNITY_UPDATES,
+
+    UserRightEnum.GET_SITE_CONTENT,
+    UserRightEnum.MANAGE_SITE_CONTENT,
   ],
   [UserRoleEnum.EVENT_ADMIN]: [
     UserRightEnum.GET_USERS,

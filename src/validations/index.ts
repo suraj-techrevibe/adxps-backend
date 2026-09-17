@@ -18,4 +18,5 @@ export * as kirtanSaanjhPartnerValidation from "./kirtanSaanjhPartner.validation
 export * as kirtanSaanjhDonationValidation from "./kirtanSaanjhDonation.validation";
 export * as kirtanSaanjhContentValidation from "./kirtanSaanjhContent.validation";
 export * as kirtanSaanjhUpdateValidation from "./kirtanSaanjhUpdate.validation";
+export * as siteContentValidation from "./siteContent.validation";
 
