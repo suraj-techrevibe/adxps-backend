@@ -24,4 +24,5 @@ export * as kirtanSaanjhPartnerController from "./kirtanSaanjhPartner.controller
 export * as kirtanSaanjhDonationController from "./kirtanSaanjhDonation.controller";
 export * as kirtanSaanjhContentController from "./kirtanSaanjhContent.controller";
 export * as kirtanSaanjhUpdateController from "./kirtanSaanjhUpdate.controller";
+export * as siteContentController from "./siteContent.controller";
 

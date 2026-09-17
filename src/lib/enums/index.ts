@@ -27,3 +27,5 @@ export * from "./voucherStatus.enum";
 export * from "./organizerRequestStatus.enum";
 export * from "./kirtanSaanjhContentSection.enum";
 export * from "./kirtanSaanjhUpdateStatus.enum";
+export * from "./siteContentScope.enum";
+export * from "./siteContentType.enum";

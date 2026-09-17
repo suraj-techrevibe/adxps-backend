@@ -87,6 +87,7 @@ const limitedPaths = [
   "/v1/kirtan-saanjh/donations/checkout",
   "/v1/kirtan-saanjh/sections",
   "/v1/kirtan-saanjh/community-updates",
+  "/v1/site-content/public/:scope/:type",
 ];
 
 limitedPaths.forEach((path) => {

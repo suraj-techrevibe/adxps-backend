@@ -26,4 +26,5 @@ export * from "./kirtanSaanjhPartner.model";
 export * from "./kirtanSaanjhDonation.model";
 export * from "./kirtanSaanjhContent.model";
 export * from "./kirtanSaanjhUpdate.model";
+export * from "./siteContent.model";
 
