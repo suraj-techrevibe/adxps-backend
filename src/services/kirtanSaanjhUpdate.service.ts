@@ -14,9 +14,6 @@ async function queryUpdates(
   options: Record<string, any> = {}
 ) {
   filter.isDeleted = { $ne: true };
-  if (filter.status) {
-    filter.status = filter.status;
-  }
   return await kirtanSaanjhUpdateModel.paginate(filter, options);
 }
 
