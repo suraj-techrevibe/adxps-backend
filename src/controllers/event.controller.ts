@@ -31,6 +31,8 @@ const getEvents = catchAsync(
       "keywords",
       "categories",
       "isFeatured",
+      "isFree",
+      "isExternalEvent",
       "status",
       "fiscalYear",
     ]);
@@ -66,6 +68,26 @@ const getEvents = catchAsync(
 
     if (typeof filters.isFeatured === "boolean") {
       andQueries.push({ isFeatured: filters.isFeatured });
+    }
+
+    if (filters.isFree !== undefined) {
+      const isFreeValues = (
+        Array.isArray(filters.isFree) ? filters.isFree : [filters.isFree]
+      );
+
+      if (isFreeValues.length) {
+        andQueries.push({ isFree: { $in: isFreeValues } });
+      }
+    }
+
+    if (filters.isExternalEvent !== undefined) {
+      const isExternalValues = Array.isArray(filters.isExternalEvent)
+        ? filters.isExternalEvent
+        : [filters.isExternalEvent];
+
+      if (isExternalValues.length) {
+        andQueries.push({ isExternalEvent: { $in: isExternalValues } });
+      }
     }
 
     if (filters.fiscalYear) {
@@ -541,7 +563,7 @@ const inviteGuestToEvent = catchAsync(
 
 const getEventBookings = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const filters = filterObject(req.query, ["keywords", "eventId", "ticketVariant", "fiscalYear"]);
+    const filters = filterObject(req.query, ["keywords", "eventId", "ticketVariant", "fiscalYear", "isFree"]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
     const andQueries: any[] = [];
@@ -594,6 +616,25 @@ const getEventBookings = catchAsync(
         andQueries.push({
           $or: dateRanges.map((d) => ({ createdAt: d })),
         });
+      }
+    }
+
+    if (filters.isFree !== undefined) {
+      const isFreeValues = Array.isArray(filters.isFree)
+        ? filters.isFree
+        : [filters.isFree];
+
+      const totalAmountQueries = isFreeValues.map((isFree: boolean) => {
+        if (isFree) {
+          return { totalAmount: 0 };
+        }
+        return { totalAmount: { $gt: 0 } };
+      });
+
+      if (totalAmountQueries.length === 1) {
+        andQueries.push(totalAmountQueries[0]);
+      } else {
+        andQueries.push({ $or: totalAmountQueries });
       }
     }
 
@@ -749,6 +790,13 @@ const reorderEventGalleryImageById = catchAsync(
       req.body.rank
     );
     res.status(httpStatus.OK).send(imageDoc);
+  }
+);
+
+const reorderEventGalleryImages = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const images = await eventService.reorderEventGalleryImages(req.body.ids);
+    res.status(httpStatus.OK).send(images);
   }
 );
 
@@ -915,6 +963,7 @@ export {
   getPublicEventGalleryImages,
   updateEventGalleryImageById,
   reorderEventGalleryImageById,
+  reorderEventGalleryImages,
   deleteEventGalleryImageById,
   createContactMessage,
   getContactMessages,
