@@ -145,6 +145,7 @@ const allRoles: Record<UserRoleEnum, string[]> = {
     UserRightEnum.CREATE_EVENT_AGENTS,
     UserRightEnum.MANAGE_EVENT_AGENTS,
     UserRightEnum.VIEW_EVENT_AGENTS,
+    UserRightEnum.GET_EVENT_ANALYTICS,
   ],
 
   [UserRoleEnum.TRAVEL_ADMIN]: [

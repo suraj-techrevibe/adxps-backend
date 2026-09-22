@@ -1,134 +1,270 @@
 import { Request, Response } from "express";
 import { catchAsync } from "../utils/catchAsync";
 import { eventBookingModel } from "../models/eventBooking.model";
+import { eventModel } from "../models/event.model";
+import {
+  EventBookingPaymentStatusEnum,
+  BookingPaymentStatusEnum,
+} from "../lib/enums";
 import { travelFlightBookingModel } from "../models/travelFlightBooking.model";
 import { travelPackageBookingModel } from "../models/travelPackageBooking.model";
 import { consultAppointmentBookingModel } from "../models/consultAppointmentBooking.model";
 import { consultInstructorBookingModel } from "../models/consultInstrutorBooking.model";
 import { taxExpertBookingModel } from "../models/taxExpertBooking.model";
 import { taxFilingModel } from "../models/taxFiling.model";
-import { EventBookingPaymentStatusEnum, BookingPaymentStatusEnum } from "../lib/enums";
-
-// Helper function to get date range for analytics
-const getDateRange = (period: string) => {
-  const now = new Date();
-  let startDate = new Date();
-  
-  switch (period) {
-    case '7d':
-      startDate.setDate(now.getDate() - 7);
-      break;
-    case '30d':
-      startDate.setDate(now.getDate() - 30);
-      break;
-    case '90d':
-      startDate.setDate(now.getDate() - 90);
-      break;
-    case '1y':
-      startDate.setFullYear(now.getFullYear() - 1);
-      break;
-    default:
-      startDate.setDate(now.getDate() - 30);
-  }
-  
-  return { startDate, endDate: now };
-};
+import {
+  ANALYTICS_PERIODS,
+  AnalyticsPeriod,
+  AnalyticsRequestQuery,
+  RevenueByStatusItem,
+  BookingsByDayItem,
+  EventSummaryItem,
+  LatestEventItem,
+  EventOptionItem,
+  PaymentMethodItem,
+  EventAnalyticsResponse,
+  ACTIVE_BOOKING_MATCH,
+  getDateRange,
+  normalizePeriod,
+  normalizeEventId,
+} from "../utils/analytics";
 
 // Event Analytics
 export const getEventAnalytics = catchAsync(async (req: Request, res: Response) => {
-  const { period = '30d' } = req.query;
-  const { startDate, endDate } = getDateRange(period as string);
+  const { period: rawPeriod } = req.query as AnalyticsRequestQuery;
+  const period = normalizePeriod(rawPeriod);
+  const requestedEventId = normalizeEventId(req);
+  const { startDate, endDate } = getDateRange(period);
 
-  // Total bookings
+  const dateMatch = {
+    createdAt: { $gte: startDate, $lte: endDate },
+    ...ACTIVE_BOOKING_MATCH,
+  };
+
+  const paidDateMatch = {
+    ...dateMatch,
+    "payment.status": EventBookingPaymentStatusEnum.PAID,
+  };
+
+  const eventFilter = requestedEventId ? { eventId: requestedEventId } : {};
+
+  // Total bookings: all statuses, paid/unpaid and all currencies, excludes deleted bookings, scoped to selected event when set
   const totalBookings = await eventBookingModel.countDocuments({
-    createdAt: { $gte: startDate, $lte: endDate }
+    ...dateMatch,
+    ...eventFilter,
   });
 
-  // Revenue by status
-  const revenueByStatus = await eventBookingModel.aggregate([
-    {
-      $match: {
-        createdAt: { $gte: startDate, $lte: endDate }
-      }
-    },
+  // Revenue KPIs: paid bookings only, scoped to selected event when set
+  const revenueKpis = await eventBookingModel.aggregate([
+    { $match: { ...paidDateMatch, ...eventFilter } },
     {
       $group: {
-        _id: '$payment.status',
-        totalRevenue: { $sum: '$totalAmount' },
-        count: { $sum: 1 }
-      }
-    }
+        _id: null,
+        paidBookings: { $sum: 1 },
+        totalRevenue: { $sum: { $ifNull: ["$totalAmount", 0] } },
+      },
+    },
+  ]);
+  const paidBookings = revenueKpis[0]?.paidBookings ?? 0;
+  const totalRevenue = revenueKpis[0]?.totalRevenue ?? 0;
+
+  // Revenue by status: booking counts retain all statuses, revenue is paid only, scoped to selected event when set
+  const revenueByStatus = await eventBookingModel.aggregate([
+    { $match: { ...dateMatch, ...eventFilter } },
+    {
+      $group: {
+        _id: { $ifNull: ["$payment.status", "UNKNOWN"] },
+        count: { $sum: 1 },
+        totalRevenue: {
+          $sum: {
+            $cond: [
+              {
+                $eq: ["$payment.status", EventBookingPaymentStatusEnum.PAID],
+              },
+              { $ifNull: ["$totalAmount", 0] },
+              0,
+            ],
+          },
+        },
+      },
+    },
+    { $sort: { count: -1 } },
   ]);
 
-  // Bookings by day
+  // Bookings by day: counts all statuses, revenue is paid only, scoped to selected event when set
   const bookingsByDay = await eventBookingModel.aggregate([
-    {
-      $match: {
-        createdAt: { $gte: startDate, $lte: endDate }
-      }
-    },
+    { $match: { ...dateMatch, ...eventFilter } },
     {
       $group: {
         _id: {
-          year: { $year: '$createdAt' },
-          month: { $month: '$createdAt' },
-          day: { $dayOfMonth: '$createdAt' }
+          $dateToString: { format: "%Y-%m-%d", date: "$createdAt" },
         },
         count: { $sum: 1 },
-        revenue: { $sum: '$totalAmount' }
-      }
+        revenue: {
+          $sum: {
+            $cond: [
+              {
+                $eq: ["$payment.status", EventBookingPaymentStatusEnum.PAID],
+              },
+              { $ifNull: ["$totalAmount", 0] },
+              0,
+            ],
+          },
+        },
+      },
     },
-    {
-      $sort: { '_id.year': 1, '_id.month': 1, '_id.day': 1 }
-    }
+    { $sort: { _id: 1 } },
   ]);
 
-  // Top events by bookings
-  const topEvents = await eventBookingModel.aggregate([
-    {
-      $match: {
-        createdAt: { $gte: startDate, $lte: endDate }
-      }
-    },
+  // Top revenue events: paid bookings only, limited to ten highest-revenue events, scoped to selected event when set
+  const topRevenueEvents = await eventBookingModel.aggregate([
+    { $match: { ...paidDateMatch, ...eventFilter } },
     {
       $group: {
-        _id: '$eventId',
-        count: { $sum: 1 },
-        revenue: { $sum: '$totalAmount' }
-      }
+        _id: "$eventId",
+        paidBookings: { $sum: 1 },
+        revenue: { $sum: { $ifNull: ["$totalAmount", 0] } },
+      },
     },
+    { $sort: { revenue: -1 } },
+    { $limit: 10 },
     {
-      $sort: { count: -1 }
+      $lookup: {
+        from: eventModel.collection.name,
+        let: { eventId: "$_id" },
+        pipeline: [
+          {
+            $match: {
+              $expr: { $eq: ["$_id", "$$eventId"] },
+              isDeleted: { $ne: true },
+            },
+          },
+        ],
+        as: "event",
+      },
     },
+    { $set: { event: { $arrayElemAt: ["$event", 0] } } },
     {
-      $limit: 10
-    }
+      $project: {
+        _id: 0,
+        eventId: { $toString: "$_id" },
+        title: { $ifNull: ["$event.title", "Deleted or unavailable event"] },
+        organizerName: {
+          $ifNull: ["$event.organizer.name", "Unknown organizer"],
+        },
+        paidBookings: 1,
+        revenue: 1,
+      },
+    },
   ]);
 
-  // Payment method distribution
+  // Latest five non-deleted events, independent of period/event selection
+  const latestEvents = await eventModel.aggregate([
+    { $match: { isDeleted: { $ne: true } } },
+    { $sort: { createdAt: -1 } },
+    { $limit: 5 },
+    {
+      $lookup: {
+        from: eventBookingModel.collection.name,
+        let: { eventId: "$_id", startDate, endDate },
+        pipeline: [
+          {
+            $match: {
+              $expr: {
+                $and: [
+                  { $eq: ["$eventId", "$$eventId"] },
+                  { $gte: ["$createdAt", startDate] },
+                  { $lte: ["$createdAt", endDate] },
+                ],
+              },
+              isDeleted: { $ne: true },
+              "payment.status": EventBookingPaymentStatusEnum.PAID,
+            },
+          },
+          {
+            $group: {
+              _id: null,
+              paidBookings: { $sum: 1 },
+              revenue: { $sum: { $ifNull: ["$totalAmount", 0] } },
+            },
+          },
+        ],
+        as: "bookingAnalytics",
+      },
+    },
+    {
+      $set: {
+        bookingAnalytics: { $ifNull: [{ $arrayElemAt: ["$bookingAnalytics", 0] }, { paidBookings: 0, revenue: 0 }] },
+      },
+    },
+    {
+      $project: {
+        _id: 0,
+        eventId: { $toString: "$_id" },
+        title: 1,
+        organizerName: { $ifNull: ["$organizer.name", "Unknown organizer"] },
+        createdAt: { $toString: "$createdAt" },
+        status: { $ifNull: ["$status", "UNKNOWN"] },
+        paidBookings: "$bookingAnalytics.paidBookings",
+        revenue: "$bookingAnalytics.revenue",
+      },
+    },
+  ]);
+
+  // Event options: derived from latest-five event identities for the selector
+  const eventOptions: EventOptionItem[] = (latestEvents as LatestEventItem[]).map(
+    (event) => ({
+      eventId: event.eventId,
+      title: event.title,
+      organizerName: event.organizerName,
+      paidBookings: event.paidBookings,
+      revenue: event.revenue,
+    })
+  );
+
+  // Payment method distribution: scoped to selected event when set
   const paymentMethods = await eventBookingModel.aggregate([
     {
       $match: {
-        createdAt: { $gte: startDate, $lte: endDate },
-        'payment.method': { $exists: true, $ne: null, $nin: ['', null] }
-      }
+        ...dateMatch,
+        "payment.method": { $exists: true, $nin: [null, ""] },
+        ...eventFilter,
+      },
     },
     {
       $group: {
-        _id: '$payment.method',
-        count: { $sum: 1 }
-      }
-    }
+        _id: { $ifNull: ["$payment.method", "UNKNOWN"] },
+        count: { $sum: 1 },
+      },
+    },
+    { $sort: { count: -1 } },
   ]);
 
-  res.json({
+  const response: EventAnalyticsResponse = {
     period,
     totalBookings,
-    revenueByStatus,
-    bookingsByDay,
-    topEvents,
-    paymentMethods
-  });
+    paidBookings,
+    totalRevenue,
+    revenueByStatus: revenueByStatus.map((item) => ({
+      status: item._id as string,
+      count: item.count as number,
+      totalRevenue: item.totalRevenue as number,
+    })),
+    bookingsByDay: bookingsByDay.map((item) => ({
+      date: item._id as string,
+      count: item.count as number,
+      revenue: item.revenue as number,
+    })),
+    latestEvents: latestEvents as LatestEventItem[],
+    topRevenueEvents: topRevenueEvents as EventSummaryItem[],
+    paymentMethods: paymentMethods.map((item) => ({
+      method: item._id as string,
+      count: item.count as number,
+    })),
+    eventOptions: eventOptions as EventOptionItem[],
+  };
+
+  res.json(response);
 });
 
 // Travel Analytics
