@@ -20,7 +20,7 @@ router
 router
   .route("/events/analytics")
   .get(
-    // authenticate(UserRightEnum.GET_EVENT_ANALYTICS),
+    authenticate(UserRightEnum.GET_EVENT_ANALYTICS),
     analyticsController.getEventAnalytics
   );
 

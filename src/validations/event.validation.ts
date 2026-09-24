@@ -538,6 +538,38 @@ const getEvents = z.object({
         ),
       ])
       .optional(),
+    isFree: z
+      .union([
+        z
+          .enum(["true", "false"], {
+            invalid_type_error: "IsFree must be boolean",
+          })
+          .transform((val) => val === "true"),
+        z.array(
+          z
+            .enum(["true", "false"], {
+              invalid_type_error: "IsFree must be boolean",
+            })
+            .transform((val) => val === "true")
+        ),
+      ])
+      .optional(),
+    isExternalEvent: z
+      .union([
+        z
+          .enum(["true", "false"], {
+            invalid_type_error: "IsExternalEvent must be boolean",
+          })
+          .transform((val) => val === "true"),
+        z.array(
+          z
+            .enum(["true", "false"], {
+              invalid_type_error: "IsExternalEvent must be boolean",
+            })
+            .transform((val) => val === "true")
+        ),
+      ])
+      .optional(),
     fiscalYear: z.union([z.string(), z.array(z.string())]).optional(),
   }),
 });
@@ -1415,6 +1447,22 @@ const getEventBookings = z.object({
       .optional(),
     ticketVariant: z.union([z.string(), z.array(z.string())]).optional(),
     fiscalYear: z.union([z.string(), z.array(z.string())]).optional(),
+    isFree: z
+      .union([
+        z
+          .enum(["true", "false"], {
+            invalid_type_error: "IsFree must be boolean",
+          })
+          .transform((val) => val === "true"),
+        z.array(
+          z
+            .enum(["true", "false"], {
+              invalid_type_error: "IsFree must be boolean",
+            })
+            .transform((val) => val === "true")
+        ),
+      ])
+      .optional(),
   }),
 });
 
@@ -1648,6 +1696,27 @@ const reorderEventGalleryImageById = z.object({
 
 type ReorderEventGalleryImageByIdRequest = z.infer<typeof reorderEventGalleryImageById>;
 
+const reorderEventGalleryImages = z.object({
+  body: z.object({
+    ids: z
+      .array(
+        z.string().refine((val) => isValidObjectId(val), {
+          message: "ImageId is invalid",
+        }),
+        {
+          required_error: "Ids are required",
+          invalid_type_error: "Ids must be an array",
+        }
+      )
+      .min(1, { message: "At least one image id is required" })
+      .refine((ids) => new Set(ids).size === ids.length, {
+        message: "Ids must be unique",
+      }),
+  }),
+});
+
+type ReorderEventGalleryImagesRequest = z.infer<typeof reorderEventGalleryImages>;
+
 const deleteEventGalleryImageById = z.object({
   params: z.object({
     imageId: z.string().refine((val) => isValidObjectId(val), {
@@ -1865,6 +1934,8 @@ export {
   type UpdateEventGalleryImageByIdRequest,
   reorderEventGalleryImageById,
   type ReorderEventGalleryImageByIdRequest,
+  reorderEventGalleryImages,
+  type ReorderEventGalleryImagesRequest,
   deleteEventGalleryImageById,
   type DeleteEventGalleryImageByIdRequest,
   CreateContactMessageSchema,

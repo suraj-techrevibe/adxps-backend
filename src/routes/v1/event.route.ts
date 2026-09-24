@@ -92,6 +92,14 @@ router
   );
 
 router
+  .route("/gallery/reorder")
+  .patch(
+    authenticate(UserRightEnum.MANAGE_EVENTS),
+    validate(eventValidation.reorderEventGalleryImages),
+    eventController.reorderEventGalleryImages
+  );
+
+router
   .route("/gallery/:imageId")
   .patch(
     authenticate(UserRightEnum.MANAGE_EVENTS),
