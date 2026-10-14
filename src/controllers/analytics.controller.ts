@@ -36,9 +36,14 @@ export const getEventAnalytics = catchAsync(async (req: Request, res: Response) 
   const requestedEventId = normalizeEventId(req);
   const { startDate, endDate } = getDateRange(period);
 
+  const externalEventIds = await eventModel.distinct("_id", {
+    isExternalEvent: true,
+  });
+
   const dateMatch = {
     createdAt: { $gte: startDate, $lte: endDate },
     ...ACTIVE_BOOKING_MATCH,
+    ...(externalEventIds.length ? { eventId: { $nin: externalEventIds } } : {}),
   };
 
   const paidDateMatch = {
@@ -144,6 +149,7 @@ export const getEventAnalytics = catchAsync(async (req: Request, res: Response) 
       },
     },
     { $set: { event: { $arrayElemAt: ["$event", 0] } } },
+    { $match: { "event.isExternalEvent": { $ne: true } } },
     {
       $project: {
         _id: 0,
@@ -160,7 +166,7 @@ export const getEventAnalytics = catchAsync(async (req: Request, res: Response) 
 
   // Latest five non-deleted events, independent of period/event selection
   const latestEvents = await eventModel.aggregate([
-    { $match: { isDeleted: { $ne: true } } },
+    { $match: { isDeleted: { $ne: true }, isExternalEvent: { $ne: true } } },
     { $sort: { createdAt: -1 } },
     { $limit: 5 },
     {
