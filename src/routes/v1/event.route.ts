@@ -77,6 +77,8 @@ router
     eventController.createCustomPriceCheckout
   );
 
+router.route("/public/tickets/:ticketToken").get(eventController.getPublicTicket);
+
 // Event Gallery Image CRUD
 router
   .route("/gallery")

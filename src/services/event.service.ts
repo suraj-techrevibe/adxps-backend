@@ -847,6 +847,14 @@ async function getEventBookingById(id: string) {
   return await eventBookingModel.findById(id).populate("userId");
 }
 
+async function getPublicTicketByBookingId(id: string) {
+  const booking = await eventBookingModel.findById(id);
+  if (!booking) return null;
+  const event = await eventModel.findById(booking.eventId);
+  if (!event) return null;
+  return { booking, event };
+}
+
 async function getEventBookingByTicketId(ticketId: string) {
   return await eventBookingModel
     .findOne({ "tickets.id": ticketId })
@@ -1584,6 +1592,7 @@ export {
   inviteGuestToEvent,
   queryEventBookings,
   getEventBookingById,
+  getPublicTicketByBookingId,
   changeEventBookingPaymentById,
   changeEventTicketStatusById,
   verifyEventTicketById,

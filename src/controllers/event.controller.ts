@@ -13,6 +13,8 @@ import { EventStatusEnum, StripePaymentActionEnum, UserRoleEnum } from "../lib/e
 import { eventModel } from "../models/event.model";
 import { dispatchDomainEmail } from "../queues/queues";
 import { eventService, stripeService } from "../services";
+import { decodeToken } from "../services/token.service";
+import * as qrService from "../services/qr.service";
 
 const createEvent = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -141,6 +143,44 @@ const getEventById = catchAsync(
     }
 
     res.status(httpStatus.OK).send(eventDoc);
+  }
+);
+
+const getPublicTicket = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const payload = await decodeToken(req.params.ticketToken as string, config.jwt.secrets.eventTicket);
+    const bookingId = typeof payload === "string" ? payload : payload.sub;
+    if (!bookingId) throw new ApiError(httpStatus.UNAUTHORIZED, "Invalid ticket link");
+
+    const ticketData = await eventService.getPublicTicketByBookingId(bookingId);
+    if (!ticketData) throw new ApiError(httpStatus.NOT_FOUND, "Ticket not found");
+
+    const { booking, event } = ticketData;
+    const tickets = await Promise.all(booking.tickets.map(async (ticket) => ({
+      id: ticket.id,
+      variant: ticket.variant,
+      price: ticket.price,
+      status: ticket.status,
+      qrUrl: await qrService.getQrUrlFromCloud(ticket.id),
+    })));
+
+    res.status(httpStatus.OK).send({
+      booking: {
+        id: booking.id,
+        referenceNumber: booking.referenceNumber,
+        customerName: booking.customer.name,
+        currency: booking.currency,
+        totalAmount: booking.totalAmount,
+        tickets,
+      },
+      event: {
+        title: event.title,
+        cover: event.cover,
+        venue: event.venue,
+        schedule: event.schedule,
+        organizer: event.organizer,
+      },
+    });
   }
 );
 
@@ -941,6 +981,7 @@ export {
   createEvent,
   getEvents,
   getEventById,
+  getPublicTicket,
   updateEventById,
   changeEventStatusById,
   featureEventById,

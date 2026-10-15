@@ -92,11 +92,15 @@ const logoutUser = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const token: string | undefined = req.cookies.refresh_token;
 
-    if (!token) {
-      throw new ApiError(httpStatus.BAD_REQUEST, "Token not found");
+    if (token) {
+      try {
+        await authService.logoutUser(token);
+      } catch {
+        // Logout must also clear cookies when the refresh token is expired
+        // or already invalidated.
+      }
     }
 
-    await authService.logoutUser(token);
     res.clearCookie("access_token", cookieOptions);
     res.clearCookie("refresh_token", cookieOptions);
     res.status(httpStatus.OK).send({

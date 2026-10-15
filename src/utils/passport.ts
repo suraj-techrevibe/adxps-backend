@@ -32,6 +32,9 @@ async function jwtVerify(payload: any, done: VerifiedCallback) {
     const dbRole = await roleService.getRoleByName(user.role);
     const userWithModules = user.toJSON();
     (userWithModules as any).authorizedModules = dbRole ? dbRole.modules : [];
+    (userWithModules as any).authorizedPermissions = dbRole
+      ? dbRole.permissions
+      : [];
 
     done(null, userWithModules);
   } catch (error) {

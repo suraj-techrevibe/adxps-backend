@@ -27,6 +27,8 @@ import { resolveSender, isKnownSender } from "../utils/senders";
 import { inquiryValidation } from "../validations";
 import { getTzAbbreviation } from "../helpers/getTzAbbreviation";
 import { getCurrencySymbol } from "../helpers/getCurrencySymbol";
+import { generateToken } from "./token.service";
+import { TokenEnum } from "../lib/enums";
 
 function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
   let source: string = "";
@@ -725,6 +727,9 @@ async function sendEventBookingConfirmationEmail(
       })
     );
 
+    const ticketToken = generateToken(eventBookingDoc.id, TokenEnum.TICKET_VIEW, new Date(Date.now() + 1000 * 60 * 60 * 24 * 30), config.jwt.secrets.eventTicket);
+    const ticketUrl = `${config.clientDomains.event.replace(/\/+$/, "")}/tickets/${encodeURIComponent(ticketToken)}`;
+
     const html = getEmailTemplate(EmailTypeEnum.EVENT_BOOKING_CONFIRMATION, {
       referenceNumber: eventBookingDoc.referenceNumber,
       eventName: eventDoc.title,
@@ -745,6 +750,7 @@ async function sendEventBookingConfirmationEmail(
           ? "0"
           : `${eventBookingDoc.currency ? getCurrencySymbol(eventBookingDoc.currency) : ""}${eventBookingDoc.totalBookingFee}`,
       customMessage: undefined,
+      ticketUrl,
     });
 
     await sendEmail("events", eventBookingDoc.customer.email, subject, html);
@@ -772,6 +778,9 @@ async function sendEventGuestInvitationEmail(
       })
     );
 
+    const ticketToken = generateToken(eventBookingDoc.id, TokenEnum.TICKET_VIEW, new Date(Date.now() + 1000 * 60 * 60 * 24 * 30), config.jwt.secrets.eventTicket);
+    const ticketUrl = `${config.clientDomains.event.replace(/\/+$/, "")}/tickets/${encodeURIComponent(ticketToken)}`;
+
     const html = getEmailTemplate(EmailTypeEnum.EVENT_GUEST_INVITATION, {
       referenceNumber: eventBookingDoc.referenceNumber,
       eventName: eventDoc.title,
@@ -782,6 +791,7 @@ async function sendEventGuestInvitationEmail(
       )} (${getTzAbbreviation(eventDoc.schedule.timezone)})`,
       eventVenue: eventDoc.venue.name,
       tickets,
+      ticketUrl,
     });
 
     await sendEmail("events", eventBookingDoc.customer.email, subject, html);
