@@ -843,6 +843,21 @@ async function queryEventBookings(
   return await eventBookingModel.paginate(filter, options);
 }
 
+async function countEventBookingTickets(filter: Record<string, any> = {}) {
+  filter.isDeleted = { $ne: true };
+
+  const statusCounts = await eventBookingModel.aggregate([
+    { $match: filter },
+    { $unwind: "$tickets" },
+    { $group: { _id: "$tickets.status", count: { $sum: 1 } } },
+  ]);
+
+  return statusCounts.reduce<Record<string, number>>((counts, item) => {
+    counts[item._id] = item.count;
+    return counts;
+  }, {});
+}
+
 async function getEventBookingById(id: string) {
   return await eventBookingModel.findById(id).populate("userId");
 }
@@ -1591,6 +1606,7 @@ export {
   createEventBookingByAdmin,
   inviteGuestToEvent,
   queryEventBookings,
+  countEventBookingTickets,
   getEventBookingById,
   getPublicTicketByBookingId,
   changeEventBookingPaymentById,

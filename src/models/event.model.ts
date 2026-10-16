@@ -63,6 +63,7 @@ interface IEvent {
   currency: string | null;
   tickets: IEventTicket[];
   guests: IEventGuest[];
+  partnersAndCommunities: IEventGuest[];
   organizer: IEventOrganizer;
   policy: string | null;
   minimumAge: number | null;
@@ -289,6 +290,10 @@ const eventSchema = new mongoose.Schema<IEvent>(
       default: [],
     },
     guests: {
+      type: [eventGuestSchema],
+      default: [],
+    },
+    partnersAndCommunities: {
       type: [eventGuestSchema],
       default: [],
     },

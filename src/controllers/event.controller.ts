@@ -691,11 +691,11 @@ const getEventBookings = catchAsync(
 
     options.populate = "userId";
 
-    const result = await eventService.queryEventBookings(
-      filterQueries,
-      options
-    );
-    res.status(httpStatus.OK).send(result);
+    const [result, ticketStatusCounts] = await Promise.all([
+      eventService.queryEventBookings(filterQueries, options),
+      eventService.countEventBookingTickets(filterQueries),
+    ]);
+    res.status(httpStatus.OK).send({ ...result, ticketStatusCounts });
   }
 );
 

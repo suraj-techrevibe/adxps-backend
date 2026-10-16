@@ -275,42 +275,42 @@ const createEvent = z.object({
         .min(1, {
           message: "Tickets must have at least one item",
         }),
-      guests: z
+      partnersAndCommunities: z
         .array(
           z.object({
             name: z
               .string({
-                required_error: "Guest name is required",
-                invalid_type_error: "Guest name must be string",
+                required_error: "Partner/community name is required",
+                invalid_type_error: "Partner/community name must be string",
               })
               .trim()
               .nonempty({
-                message: "Guest name must not be empty",
+                message: "Partner/community name must not be empty",
               }),
             role: z
               .string({
-                required_error: "Guest role is required",
-                invalid_type_error: "Guest role must be string",
+                required_error: "Partner/community role is required",
+                invalid_type_error: "Partner/community role must be string",
               })
               .trim()
               .nonempty({
-                message: "Guest role must not be empty",
+                message: "Partner/community role must not be empty",
               }),
             phone: z
               .string({
-                invalid_type_error: "Guest phone must be string",
+                invalid_type_error: "Partner/community phone must be string",
               })
               .trim()
               .optional(),
             avatar: z
               .string({
-                invalid_type_error: "Guest avatar must be string",
+                invalid_type_error: "Partner/community avatar must be string",
               })
               .trim()
               .optional(),
           }),
           {
-            invalid_type_error: "Guests must be array",
+            invalid_type_error: "Partners and communities must be array",
           }
         )
         .optional(),
@@ -870,42 +870,42 @@ const updateEventById = z.object({
           message: "Tickets must have at least one item",
         })
         .optional(),
-      guests: z
+      partnersAndCommunities: z
         .array(
           z.object({
             name: z
               .string({
-                required_error: "Guest name is required",
-                invalid_type_error: "Guest name must be string",
+                required_error: "Partner/community name is required",
+                invalid_type_error: "Partner/community name must be string",
               })
               .trim()
               .nonempty({
-                message: "Guest name must not be empty",
+                message: "Partner/community name must not be empty",
               }),
             role: z
               .string({
-                required_error: "Guest role is required",
-                invalid_type_error: "Guest role must be string",
+                required_error: "Partner/community role is required",
+                invalid_type_error: "Partner/community role must be string",
               })
               .trim()
               .nonempty({
-                message: "Guest role must not be empty",
+                message: "Partner/community role must not be empty",
               }),
             phone: z
               .string({
-                invalid_type_error: "Guest phone must be string",
+                invalid_type_error: "Partner/community phone must be string",
               })
               .trim()
               .optional(),
             avatar: z
               .string({
-                invalid_type_error: "Guest avatar must be string",
+                invalid_type_error: "Partner/community avatar must be string",
               })
               .trim()
               .optional(),
           }),
           {
-            invalid_type_error: "Guests must be array",
+            invalid_type_error: "Partners and communities must be array",
           }
         )
         .optional(),
