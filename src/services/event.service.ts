@@ -844,18 +844,51 @@ async function queryEventBookings(
 }
 
 async function countEventBookingTickets(filter: Record<string, any> = {}) {
-  filter.isDeleted = { $ne: true };
+  const match: Record<string, any> = { ...filter, isDeleted: { $ne: true } };
+
+  // Aggregations don't auto-cast like find() does, so eventId strings must be
+  // converted to ObjectId or the $match silently matches nothing.
+  const toObjectId = (value: any) =>
+    mongoose.isValidObjectId(value)
+      ? new mongoose.Types.ObjectId(String(value))
+      : value;
+
+  const castEventIdQuery = (query: Record<string, any>): Record<string, any> => {
+    if (!query.eventId) return query;
+    const { eventId, ...rest } = query;
+    return {
+      ...rest,
+      eventId:
+        typeof eventId === "object" &&
+        eventId !== null &&
+        Array.isArray(eventId.$in)
+          ? { $in: eventId.$in.map(toObjectId) }
+          : toObjectId(eventId),
+    };
+  };
+
+  if (Array.isArray(match.$and)) {
+    match.$and = match.$and.map(castEventIdQuery);
+  } else {
+    Object.assign(match, castEventIdQuery(match));
+  }
 
   const statusCounts = await eventBookingModel.aggregate([
-    { $match: filter },
+    { $match: match },
     { $unwind: "$tickets" },
     { $group: { _id: "$tickets.status", count: { $sum: 1 } } },
   ]);
 
-  return statusCounts.reduce<Record<string, number>>((counts, item) => {
-    counts[item._id] = item.count;
-    return counts;
-  }, {});
+  const counts: Record<string, number> = {};
+  for (const status of Object.values(EventBookingTicketStatusEnum)) {
+    counts[status] = 0;
+  }
+  for (const row of statusCounts) {
+    if (row._id && row._id in counts) {
+      counts[row._id] = row.count;
+    }
+  }
+  return counts;
 }
 
 async function getEventBookingById(id: string) {
