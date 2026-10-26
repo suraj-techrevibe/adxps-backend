@@ -1,5 +1,4 @@
 import httpStatus from "http-status";
-import { customAlphabet } from "nanoid";
 import { organizerRequestModel } from "../models/organizerRequest.model";
 import { OrganizerRequestStatusEnum } from "../lib/enums/organizerRequestStatus.enum";
 import { UserRoleEnum } from "../lib/enums/userRole.enum";
@@ -8,11 +7,7 @@ import { ApiError } from "../utils/apiError";
 import * as otpService from "./otp.service";
 import { dispatchAuthEmail } from "../queues/queues";
 import { config } from "../constants/config";
-
-const generatePlaceholderPassword = customAlphabet(
-  "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789",
-  20
-);
+import { generateSecurePassword } from "../utils/password";
 
 interface CreateOrganizerRequestData {
   firstName: string;
@@ -102,7 +97,7 @@ async function approveRequest(id: string) {
     name: fullName,
     email: request.email,
     phone: request.phone,
-    password: generatePlaceholderPassword(),
+    password: generateSecurePassword(20),
     role: UserRoleEnum.ORGANISER,
     isEmailVerified: false,
   });

@@ -3,6 +3,7 @@ import { ApiError } from "../utils/apiError";
 import { UserRoleEnum } from "../lib/enums/userRole.enum";
 import { AgentStatusEnum } from "../lib/enums/agentStatus.enum";
 import { dispatchAuthEmail } from "../queues/queues";
+import { generateSecurePassword } from "../utils/password";
 
 interface CreateAgentData {
   name: string;
@@ -28,16 +29,7 @@ interface GetManagedUsersByAgentOptions {
 
 export class AgentService {
   private generateRandomPassword(): string {
-    const length = 12;
-    const charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$";
-    let password = "";
-    
-    for (let i = 0; i < length; i++) {
-      const randomIndex = Math.floor(Math.random() * charset.length);
-      password += charset[randomIndex];
-    }
-    
-    return password;
+    return generateSecurePassword(12);
   }
 
   async createAgent(data: CreateAgentData) {
