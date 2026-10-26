@@ -19,4 +19,5 @@ export * as kirtanSaanjhDonationValidation from "./kirtanSaanjhDonation.validati
 export * as kirtanSaanjhContentValidation from "./kirtanSaanjhContent.validation";
 export * as kirtanSaanjhUpdateValidation from "./kirtanSaanjhUpdate.validation";
 export * as siteContentValidation from "./siteContent.validation";
+export * as agentReferralValidation from "./agentReferral.validation";
 

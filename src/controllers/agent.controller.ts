@@ -14,7 +14,7 @@ export const createAgent = catchAsync(async (req: Request, res: Response) => {
   res.status(201).json({
     success: true,
     data: agent,
-    message: "Agent created successfully",
+    message: "Agent invitation sent successfully",
   });
 });
 

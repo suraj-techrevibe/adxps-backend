@@ -4,6 +4,9 @@ import { UserRoleEnum } from "../lib/enums/userRole.enum";
 import { AgentStatusEnum } from "../lib/enums/agentStatus.enum";
 import { dispatchAuthEmail } from "../queues/queues";
 import { generateSecurePassword } from "../utils/password";
+import * as otpService from "./otp.service";
+import { OtpEnum } from "../lib/enums";
+import { config } from "../constants/config";
 
 interface CreateAgentData {
   name: string;
@@ -33,7 +36,6 @@ export class AgentService {
   }
 
   async createAgent(data: CreateAgentData) {
-    const password = this.generateRandomPassword();
     const role = data.role || `${data.moduleId.split('S')[0]}_AGENT` as UserRoleEnum;
 
      if (await userModel.isEmailTaken(data.email)) {
@@ -48,19 +50,22 @@ export class AgentService {
       ...data,
       role,
       agentStatus: data.agentStatus || AgentStatusEnum.PENDING,
-      emailVerified: true, // Agents are verified by admin
-      password: password, // Set the generated password
+      isEmailVerified: false,
+      // The schema requires a password; it is replaced when the invitation is accepted.
+      password: this.generateRandomPassword(),
     };
 
     const agent = new userModel(agentData);
     const savedAgent = await agent.save();
 
-    // Send credentials email to the agent
-    dispatchAuthEmail("agent-account-creation", {
+    const otpDoc = await otpService.generateResetPasswordOtp(savedAgent.id);
+    const setPasswordUrl = `${config.clientDomains.auth}/set-password?email=${encodeURIComponent(data.email)}&code=${otpDoc.code}&invite=agent`;
+
+    dispatchAuthEmail("agent-invitation", {
       name: data.name,
       email: data.email,
-      moduleId: data.moduleId,
-      password: password,
+      module: data.moduleId,
+      setPasswordUrl,
     });
 
     return savedAgent;

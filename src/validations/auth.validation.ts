@@ -69,6 +69,8 @@ const signupUser = z.object({
       .transform((value) => value.toUpperCase())
       .optional(),
     password: passwordSchema,
+    agentReferralId: z.string().optional(),
+    agentReferralToken: z.string().optional(),
   }),
 });
 

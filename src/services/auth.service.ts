@@ -13,9 +13,10 @@ import { authValidation } from "../validations";
 import * as tokenService from "./token.service";
 import { dispatchAuthEmail } from "../queues/queues";
 import * as loyaltyService from "./loyalty.service";
+import * as agentReferralService from "./agentReferral.service";
 
 async function signupUser(payload: authValidation.SignupUserRequest["body"]) {
-  const { referralCode, ...signupPayload } = payload;
+  const { referralCode, agentReferralId, agentReferralToken, ...signupPayload } = payload;
 
   let referredBy: string | null = null;
 
@@ -33,6 +34,15 @@ async function signupUser(payload: authValidation.SignupUserRequest["body"]) {
     ...signupPayload,
     referredBy,
   });
+
+  if (agentReferralId && agentReferralToken) {
+    await agentReferralService.linkReferralToUser(
+      agentReferralId,
+      agentReferralToken,
+      user.id,
+      user.email
+    );
+  }
 
   await loyaltyService.earnLoyaltyPoints(
     user.id,
@@ -158,6 +168,7 @@ async function resetPassword(
     userService.updateUserById(user.id, {
       password: payload.password,
       ...(!user.isEmailVerified ? { isEmailVerified: true } : {}),
+      ...(user.role.endsWith("_AGENT") ? { agentStatus: "ACTIVE" } : {}),
     }),
     otpService.deleteOtpsByUserId(OtpEnum.RESET_PASSWORD, user.id),
     tokenService.deleteTokensByUserId(TokenEnum.REFRESH, user.id),

@@ -1,10 +1,25 @@
 import { Router } from "express";
 import { userValidation } from "../../validations";
-import { agentController } from "../../controllers";
+import { agentController, agentReferralController } from "../../controllers";
 import { authenticate, validate } from "../../middlewares";
 import { UserRightEnum } from "../../lib/enums/userRight.enum";
+import { agentReferralValidation } from "../../validations";
 
 const router = Router();
+
+router.post(
+  "/referrals",
+  authenticate(),
+  validate(agentReferralValidation.createReferral),
+  agentReferralController.createReferral
+);
+
+router.get(
+  "/referrals",
+  authenticate(),
+  validate(agentReferralValidation.getMyReferrals),
+  agentReferralController.getMyReferrals
+);
 
 router.post(
   "/",
