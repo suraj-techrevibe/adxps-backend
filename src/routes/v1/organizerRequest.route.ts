@@ -11,35 +11,35 @@ router.post("/", organizerRequestController.submitRequest);
 // Admin — list all requests
 router.get(
   "/",
-  authenticate(UserRightEnum.VIEW_AGENTS),
+  authenticate(UserRightEnum.GET_EVENTS),
   organizerRequestController.getRequests
 );
 
 // Admin — get single request by ID
 router.get(
   "/:requestId",
-  authenticate(UserRightEnum.VIEW_AGENTS),
+  authenticate(UserRightEnum.GET_EVENTS),
   organizerRequestController.getRequest
 );
 
 // Admin — delete a request
 router.delete(
   "/:requestId",
-  authenticate(UserRightEnum.MANAGE_AGENTS),
+  authenticate(UserRightEnum.MANAGE_EVENTS),
   organizerRequestController.deleteRequest
 );
 
-// Admin — approve a request (sets user role to EVENT_AGENT)
+// Admin — approve a request
 router.patch(
   "/:requestId/approve",
-  authenticate(UserRightEnum.MANAGE_AGENTS),
+  authenticate(UserRightEnum.MANAGE_EVENTS),
   organizerRequestController.approveRequest
 );
 
 // Admin — reject a request
 router.patch(
   "/:requestId/reject",
-  authenticate(UserRightEnum.MANAGE_AGENTS),
+  authenticate(UserRightEnum.MANAGE_EVENTS),
   organizerRequestController.rejectRequest
 );
 

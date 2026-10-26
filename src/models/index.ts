@@ -27,5 +27,5 @@ export * from "./kirtanSaanjhDonation.model";
 export * from "./kirtanSaanjhContent.model";
 export * from "./kirtanSaanjhUpdate.model";
 export * from "./siteContent.model";
-export * from "./agentReferral.model";
+export * from "./auditActivity.model";
 

@@ -15,7 +15,6 @@ export * as loyaltyController from "./loyalty.controller";
 export * as referralController from "./referral.controller";
 export * as voucherController from "./voucher.controller";
 export * as analyticsController from "./analytics.controller";
-export * as agentController from "./agent.controller";
 export * as organizerRequestController from "./organizerRequest.controller";
 export * as loanInquiryController from "./loanInquiry.controller";
 export * as contactSubmissionController from "./contactSubmission.controller";
@@ -25,5 +24,5 @@ export * as kirtanSaanjhDonationController from "./kirtanSaanjhDonation.controll
 export * as kirtanSaanjhContentController from "./kirtanSaanjhContent.controller";
 export * as kirtanSaanjhUpdateController from "./kirtanSaanjhUpdate.controller";
 export * as siteContentController from "./siteContent.controller";
-export * as agentReferralController from "./agentReferral.controller";
+export * as auditActivityController from "./auditActivity.controller";
 

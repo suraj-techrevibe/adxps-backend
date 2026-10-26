@@ -6,7 +6,6 @@ import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
 import { HydratedUser } from "../models";
-import { UserRightEnum } from "../lib/enums";
 
 const getUsers = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -49,53 +48,6 @@ const getUsers = catchAsync(
 const getMyProfile = catchAsync(
   (req: express.Request, res: express.Response) => {
     res.status(httpStatus.OK).send(req.user);
-  }
-);
-
-const getMyManagedUsers = catchAsync(
-  async (req: express.Request, res: express.Response) => {
-    if (!req.user) throw new ApiError(httpStatus.UNAUTHORIZED, "User not authenticated");
-
-    const currentUser = req.user as HydratedUser & { authorizedPermissions?: string[] };
-    if (currentUser.role.endsWith("_AGENT")) {
-      const permissionByRole: Record<string, UserRightEnum> = {
-        EVENT_AGENT: UserRightEnum.VIEW_EVENT_USERS,
-        TRAVEL_AGENT: UserRightEnum.VIEW_TRAVEL_USERS,
-        CONSULT_AGENT: UserRightEnum.VIEW_CONSULT_USERS,
-        TAXATION_AGENT: UserRightEnum.VIEW_TAXATION_USERS,
-      };
-      const requiredPermission = permissionByRole[currentUser.role];
-      if (!requiredPermission || !currentUser.authorizedPermissions?.includes(requiredPermission)) {
-        throw new ApiError(httpStatus.FORBIDDEN, "You are not authorized to view managed users");
-      }
-    }
-
-    const { page = 1, limit = 10, search } = req.query;
-    const userId = (req.user as HydratedUser).id;
-
-    const query: any = {
-      $or: [{ agentId: userId }, { referredBy: userId }],
-      isDeleted: { $ne: true }
-    };
-
-    if (search) {
-      query.$or = query.$or.map((q: any) => ({
-        ...q,
-        $or: [
-          { name: { $regex: search, $options: "i" } },
-          { email: { $regex: search, $options: "i" } },
-        ]
-      }));
-    }
-
-    const options = {
-      page: parseInt(page as string),
-      limit: parseInt(limit as string),
-      sortBy: "createdAt:desc",
-    };
-
-    const result = await userService.queryUsers(query, options);
-    res.status(httpStatus.OK).send(result);
   }
 );
 
@@ -221,7 +173,6 @@ const setDefaultAddress = catchAsync(
 export {
   getUsers,
   getMyProfile,
-  getMyManagedUsers,
   updateMyProfile,
   getUserById,
   updateUserRoleById,

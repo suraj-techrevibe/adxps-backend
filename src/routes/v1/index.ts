@@ -16,13 +16,13 @@ import loyaltyRoute from "./loyalty.route";
 import referralRoute from "./referral.route";
 import voucherRoute from "./voucher.route";
 import analyticsRoute from "./analytics.route";
-import agentRoute from "./agent.route";
 import roleRoute from "./role.route";
 import organizerRequestRoute from "./organizerRequest.route";
 import contactSubmissionRoute from "./contactSubmission.route";
 import kirtanSaanjhRoute from "./kirtanSaanjh.route";
 import siteContentRoute from "./siteContent.route";
 import queueRoute from "./queue.route";
+import auditActivityRoute from "./auditActivity.route";
 
 const router = express.Router();
 
@@ -92,10 +92,6 @@ const routes = [
     route: analyticsRoute,
   },
   {
-    path: "/agents",
-    route: agentRoute,
-  },
-  {
     path: "/roles",
     route: roleRoute,
   },
@@ -118,6 +114,10 @@ const routes = [
   {
     path: "/queues/admin",
     route: queueRoute,
+  },
+  {
+    path: "/audit-activities",
+    route: auditActivityRoute,
   },
 ];
 

@@ -1,8 +1,6 @@
 import { z } from "zod";
 import mongoose from "mongoose";
 
-import { AgentStatusEnum } from "../lib/enums/agentStatus.enum";
-import { ModuleEnum } from "../models";
 
 const getUsers = z.object({
   query: z.object({
@@ -68,79 +66,6 @@ const updateUserRoleById = z.object({
 });
 
 type UpdateUserRoleByIdRequest = z.infer<typeof updateUserRoleById>;
-
-const createAgent = z.object({
-  body: z.object({
-    moduleId: z.nativeEnum(ModuleEnum, {
-      message: "Invalid module ID",
-    }),
-    name: z.string().min(2, "Name must be at least 2 characters"),
-    email: z.string().email("Invalid email format"),
-    phone: z.string().min(10, "Phone number must be at least 10 digits"),
-    status: z.nativeEnum(AgentStatusEnum, {
-      message: "Invalid agent status",
-    }).optional(),
-  }),
-});
-
-type CreateAgentRequest = z.infer<typeof createAgent>;
-
-const updateAgentStatus = z.object({
-  params: z.object({
-    agentId: z.string().refine(
-      (val) => {
-        return mongoose.isValidObjectId(val);
-      },
-      {
-        message: "Agent ID is invalid",
-      }
-    ),
-  }),
-  body: z.object({
-    status: z.nativeEnum(AgentStatusEnum, {
-      message: "Invalid agent status",
-    }),
-  }),
-});
-
-type UpdateAgentStatusRequest = z.infer<typeof updateAgentStatus>;
-
-const assignUserToAgent = z.object({
-  body: z.object({
-    userId: z.string().refine(
-      (val) => {
-        return mongoose.isValidObjectId(val);
-      },
-      {
-        message: "User ID is invalid",
-      }
-    ).optional(),
-    userIds: z.array(z.string().refine(
-      (val) => {
-        return mongoose.isValidObjectId(val);
-      },
-      {
-        message: "User ID is invalid",
-      }
-    )).optional(),
-    agentId: z.string().refine(
-      (val) => {
-        return mongoose.isValidObjectId(val);
-      },
-      {
-        message: "Agent ID is invalid",
-      }
-    ),
-  }).refine(
-    (data) => data.userId || data.userIds,
-    {
-      message: "Either userId or userIds is required",
-      path: ["userId"]
-    }
-  ),
-});
-
-type AssignUserToAgentRequest = z.infer<typeof assignUserToAgent>;
 
 const addAddress = z.object({
   body: z.object({
@@ -222,12 +147,6 @@ export {
   type GetUserByIdRequest,
   updateUserRoleById,
   type UpdateUserRoleByIdRequest,
-  createAgent,
-  type CreateAgentRequest,
-  updateAgentStatus,
-  type UpdateAgentStatusRequest,
-  assignUserToAgent,
-  type AssignUserToAgentRequest,
   addAddress,
   type AddAddressRequest,
   updateAddress,

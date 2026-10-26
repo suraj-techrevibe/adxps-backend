@@ -14,6 +14,7 @@ import {
   xssSanitize,
   mongoSanitize,
   appIdentification,
+  auditMiddleware,
 } from "./middlewares";
 import routes from "./routes/v1";
 import { config } from "./constants/config";
@@ -55,6 +56,7 @@ app.use(cors(corsOptions));
 
 app.use(passport.initialize());
 passport.use("jwt", jwtStrategy);
+app.use(auditMiddleware);
 
 const defaultLimiter = rateLimit({
   windowMs: config.rateLimit.intervalMinutes * 60 * 1000,

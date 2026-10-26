@@ -233,30 +233,6 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
       );
       break;
 
-    case EmailTypeEnum.AGENT_ACCOUNT_CREATION_EMAIL:
-      source = readFileSync(
-        path.join(
-          __dirname,
-          "../templates/agentAccountCreation.template.html"
-        ),
-        "utf-8"
-      );
-      break;
-
-    case EmailTypeEnum.AGENT_INVITATION_EMAIL:
-      source = readFileSync(
-        path.join(__dirname, "../templates/agentInvitation.template.html"),
-        "utf-8"
-      );
-      break;
-
-    case EmailTypeEnum.AGENT_REFERRAL_INVITATION_EMAIL:
-      source = readFileSync(
-        path.join(__dirname, "../templates/agentReferralInvitation.template.html"),
-        "utf-8"
-      );
-      break;
-
     case EmailTypeEnum.ORGANISER_ACCOUNT_CREATION_EMAIL:
       source = readFileSync(
         path.join(
@@ -865,62 +841,6 @@ async function sendConsultInquiryEmail(
   }
 }
 
-async function sendAgentAccountCreationEmail(
-  agentInfo: {
-    name: string;
-    email: string;
-    moduleId: string;
-    password: string;
-  }
-) {
-  try {
-    const to = agentInfo.email;
-    const subject = "Welcome to ADXPS Agent Portal - Your Account is Ready";
-
-    const loginUrl = `${config.clientDomains.admin}/login`;
-
-    const html = getEmailTemplate(EmailTypeEnum.AGENT_ACCOUNT_CREATION_EMAIL, {
-      name: agentInfo.name,
-      email: agentInfo.email,
-      module: agentInfo.moduleId,
-      password: agentInfo.password,
-      loginUrl: loginUrl,
-    });
-
-    await sendEmail("info", to, subject, html);
-  } catch (error: unknown) {
-    logger.error(error);
-  }
-}
-
-async function sendAgentInvitationEmail(info: {
-  name: string;
-  email: string;
-  module: string;
-  setPasswordUrl: string;
-}) {
-  try {
-    const html = getEmailTemplate(EmailTypeEnum.AGENT_INVITATION_EMAIL, info);
-    await sendEmail("info", info.email, "You're invited to join the ADXPS Agent Portal", html);
-  } catch (error: unknown) {
-    logger.error(error);
-  }
-}
-
-async function sendAgentReferralInvitationEmail(info: {
-  name: string;
-  email: string;
-  module: string;
-  signupUrl: string;
-}) {
-  try {
-    const html = getEmailTemplate(EmailTypeEnum.AGENT_REFERRAL_INVITATION_EMAIL, info);
-    await sendEmail("info", info.email, "You're invited to connect with ADXPS", html);
-  } catch (error: unknown) {
-    logger.error(error);
-  }
-}
-
 async function sendOrganizerAccountCreationEmail(info: {
   name: string;
   email: string;
@@ -1163,9 +1083,6 @@ export {
   sendMortgageBrokerInquiryEmail,
   sendTravelInquiryEmail,
   sendConsultInquiryEmail,
-  sendAgentAccountCreationEmail,
-  sendAgentInvitationEmail,
-  sendAgentReferralInvitationEmail,
   sendOrganizerAccountCreationEmail,
   sendOrganizerRequestSubmissionEmail,
   sendOrganizerRequestRejectionEmail,

@@ -29,4 +29,3 @@ export * from "./kirtanSaanjhContentSection.enum";
 export * from "./kirtanSaanjhUpdateStatus.enum";
 export * from "./siteContentScope.enum";
 export * from "./siteContentType.enum";
-export * from "./agentReferralStatus.enum";
