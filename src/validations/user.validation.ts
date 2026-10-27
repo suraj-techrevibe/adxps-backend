@@ -1,7 +1,7 @@
 import { z } from "zod";
 import mongoose from "mongoose";
 
-
+// Invitation fields are validated here so admin-created accounts follow the same API contract.
 const getUsers = z.object({
   query: z.object({
     limit: z.coerce
