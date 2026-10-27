@@ -34,6 +34,20 @@ const getUsers = z.object({
 
 type GetUsersRequest = z.infer<typeof getUsers>;
 
+const inviteUser = z.object({
+  body: z.object({
+    name: z.string().trim().min(2, "Name must be at least 2 characters"),
+    email: z.string().email("Email is invalid"),
+    phone: z.string().min(10, "Phone number must be at least 10 digits"),
+    role: z.string().min(1, "Role is required").refine(
+      (role) => !["USER", "SUPER_ADMIN", "ORGANISER"].includes(role),
+      { message: "Select a non-system administration role" }
+    ),
+  }),
+});
+
+type InviteUserRequest = z.infer<typeof inviteUser>;
+
 const getUserById = z.object({
   params: z.object({
     userId: z.string().refine(
@@ -143,6 +157,8 @@ type UpdateMyProfileRequest = z.infer<typeof updateMyProfile>;
 export {
   getUsers,
   type GetUsersRequest,
+  inviteUser,
+  type InviteUserRequest,
   getUserById,
   type GetUserByIdRequest,
   updateUserRoleById,

@@ -15,6 +15,13 @@ router
     userController.getUsers
   );
 
+router.post(
+  "/invite",
+  authenticate(UserRightEnum.MANAGE_USERS),
+  validate(userValidation.inviteUser),
+  userController.inviteUser
+);
+
 router.route("/me").get(authenticate(), userController.getMyProfile);
 
 router

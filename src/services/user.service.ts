@@ -10,6 +10,10 @@ import { UpdateUserPayload } from "../lib/types";
 import { UserRoleEnum } from "../lib/enums/userRole.enum";
 import { uploadFile, deleteFile } from "./cloudinary.service";
 import { cloudinary } from "../utils/cloudinary";
+import { generateSecurePassword } from "../utils/password";
+import * as otpService from "./otp.service";
+import { config } from "../constants/config";
+import { dispatchAuthEmail } from "../queues/queues";
 
 const referralCodeSuffixGenerator = customAlphabet(
   "ABCDEFGHJKLMNPQRSTUVWXYZ23456789",
@@ -73,6 +77,42 @@ async function createOrganiserUser(payload: {
     isEmailVerified: true,
     referralCode: await generateUniqueReferralCode(payload.name),
   });
+}
+
+async function inviteUser(payload: {
+  name: string;
+  email: string;
+  phone: string;
+  role: string;
+  inviterName: string;
+}) {
+  const email = payload.email.trim().toLowerCase();
+  if (await userModel.isEmailTaken(email)) {
+    throw new ApiError(httpStatus.CONFLICT, "An account already exists for this email");
+  }
+
+  const user = await userModel.create({
+    name: payload.name,
+    email,
+    phone: payload.phone,
+    password: generateSecurePassword(),
+    role: payload.role,
+    isEmailVerified: false,
+    referralCode: await generateUniqueReferralCode(payload.name),
+  });
+
+  const otpDoc = await otpService.generateResetPasswordOtp(user.id);
+  const inviteUrl = `${config.clientDomains.auth}/set-password?email=${encodeURIComponent(email)}&code=${otpDoc.code}&invitation=1`;
+  dispatchAuthEmail("user-invitation", {
+    name: user.name,
+    email,
+    role: payload.role,
+    inviterName: payload.inviterName,
+    inviteUrl,
+    expirationMinutes: config.otp.resetPasswordExpirationMinutes,
+  });
+
+  return user;
 }
 
 async function getUserByEmail(email: string) {
@@ -395,6 +435,7 @@ async function deleteUserById(userId: string) {
 
 export {
   createUser,
+  inviteUser,
   createOrganiserUser,
   getUserByEmail,
   getUserByReferralCode,

@@ -61,6 +61,9 @@ export function startEmailWorker(): void {
       case "password-change":
         await emailService.sendPasswordChangeNotification(data.email);
         break;
+      case "user-invitation":
+        await emailService.sendUserInvitationEmail(data);
+        break;
       case "organizer-account-creation":
         await emailService.sendOrganizerAccountCreationEmail(data);
         break;
@@ -128,6 +131,7 @@ export async function dispatchAuthEmail(
     | "account-verified"
     | "reset-password"
     | "password-change"
+    | "user-invitation"
     | "organizer-account-creation"
     | "organizer-request-submission"
     | "organizer-request-rejection",

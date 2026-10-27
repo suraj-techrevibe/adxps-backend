@@ -216,6 +216,13 @@ function getEmailTemplate(type: EmailTypeEnum, context: any = {}) {
       );
       break;
 
+    case EmailTypeEnum.USER_INVITATION_EMAIL:
+      source = readFileSync(
+        path.join(__dirname, "../templates/userInvitation.template.html"),
+        "utf-8"
+      );
+      break;
+
     case EmailTypeEnum.GENERAL_INQUIRY_EMAIL:
       source = readFileSync(
         path.join(__dirname, "../templates/generalInquiry.template.html"),
@@ -695,6 +702,22 @@ async function sendResetPasswordEmail(to: string, code: string) {
   }
 }
 
+async function sendUserInvitationEmail(info: {
+  name: string;
+  email: string;
+  role: string;
+  inviterName: string;
+  inviteUrl: string;
+  expirationMinutes: number;
+}) {
+  try {
+    const html = getEmailTemplate(EmailTypeEnum.USER_INVITATION_EMAIL, info);
+    await sendEmail("info", info.email, "You’re invited to ADXPS", html);
+  } catch (error: unknown) {
+    logger.error(error);
+  }
+}
+
 async function sendEventBookingConfirmationEmail(
   eventDoc: HydratedEvent,
   eventBookingDoc: HydratedEventBooking
@@ -1075,6 +1098,7 @@ export {
   sendAccountVerificationEmail,
   sendAccountVerifiedEmail,
   sendResetPasswordEmail,
+  sendUserInvitationEmail,
   sendEventBookingConfirmationEmail,
   sendEventGuestInvitationEmail,
   sendEventContactMessageConfirmationEmail,

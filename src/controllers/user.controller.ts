@@ -45,6 +45,19 @@ const getUsers = catchAsync(
   }
 );
 
+const inviteUser = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const user = await userService.inviteUser({
+      ...req.body,
+      inviterName: (req.user as HydratedUser)?.name ?? "An ADXPS administrator",
+    });
+    res.status(httpStatus.CREATED).send({
+      message: "Invitation sent successfully",
+      user,
+    });
+  }
+);
+
 const getMyProfile = catchAsync(
   (req: express.Request, res: express.Response) => {
     res.status(httpStatus.OK).send(req.user);
@@ -172,6 +185,7 @@ const setDefaultAddress = catchAsync(
 
 export {
   getUsers,
+  inviteUser,
   getMyProfile,
   updateMyProfile,
   getUserById,
