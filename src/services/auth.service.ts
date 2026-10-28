@@ -159,6 +159,9 @@ async function resetPassword(
     userService.updateUserById(user.id, {
       password: payload.password,
       ...(!user.isEmailVerified ? { isEmailVerified: true } : {}),
+      ...(!user.isEmailVerified && user.invitationStatus === "PENDING"
+        ? { invitationStatus: "ACCEPTED", invitationExpiresAt: null }
+        : {}),
     }),
     otpService.deleteOtpsByUserId(OtpEnum.RESET_PASSWORD, user.id),
     tokenService.deleteTokensByUserId(TokenEnum.REFRESH, user.id),

@@ -5,6 +5,8 @@ export type UpdateUserPayload = {
   password?: string;
   role?: string;
   isEmailVerified?: boolean;
+  invitationStatus?: "PENDING" | "ACCEPTED" | "REVOKED" | "EXPIRED" | "FAILED" | null;
+  invitationExpiresAt?: Date | null;
   referredBy?: string | null;
   language?: string;
   occupation?: string;

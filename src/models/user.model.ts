@@ -47,6 +47,9 @@ interface IUser {
   avatar: string;
   isEmailVerified: boolean;
   isPhoneVerified: boolean;
+  invitationStatus?: "PENDING" | "ACCEPTED" | "REVOKED" | "EXPIRED" | "FAILED" | null;
+  invitationSentAt?: Date;
+  invitationExpiresAt?: Date;
   addresses: IUserAddress[];
   loyaltyPoints: IUserLoyaltyPoints;
   referralCode?: string;
@@ -145,6 +148,19 @@ const userSchema = new mongoose.Schema<IUser>(
     isPhoneVerified: {
       type: Boolean,
       default: false,
+    },
+    invitationStatus: {
+      type: String,
+      enum: ["PENDING", "ACCEPTED", "REVOKED", "EXPIRED", "FAILED", null],
+      default: null,
+    },
+    invitationSentAt: {
+      type: Date,
+      default: null,
+    },
+    invitationExpiresAt: {
+      type: Date,
+      default: null,
     },
     loyaltyPoints: {
       type: userLoyaltyPointsSchema,

@@ -22,6 +22,20 @@ router.post(
   userController.inviteUser
 );
 
+router.post(
+  "/:userId/invitation/resend",
+  authenticate(UserRightEnum.MANAGE_USERS),
+  validate(userValidation.getUserById),
+  userController.resendUserInvitation,
+);
+
+router.post(
+  "/:userId/invitation/revoke",
+  authenticate(UserRightEnum.MANAGE_USERS),
+  validate(userValidation.getUserById),
+  userController.revokeUserInvitation,
+);
+
 router.route("/me").get(authenticate(), userController.getMyProfile);
 
 router

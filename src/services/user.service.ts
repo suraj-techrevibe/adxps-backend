@@ -8,6 +8,7 @@ import { ApiError } from "../utils/apiError";
 import { authValidation } from "../validations";
 import { UpdateUserPayload } from "../lib/types";
 import { UserRoleEnum } from "../lib/enums/userRole.enum";
+import { OtpEnum } from "../lib/enums/otp.enum";
 import { uploadFile, deleteFile } from "./cloudinary.service";
 import { cloudinary } from "../utils/cloudinary";
 import { generateSecurePassword } from "../utils/password";
@@ -102,6 +103,10 @@ async function inviteUser(payload: {
   });
 
   const otpDoc = await otpService.generateResetPasswordOtp(user.id);
+  user.invitationStatus = "PENDING";
+  user.invitationSentAt = new Date();
+  user.invitationExpiresAt = otpDoc.expiredAt;
+  await user.save();
   const inviteUrl = `${config.clientDomains.auth}/set-password?email=${encodeURIComponent(email)}&code=${otpDoc.code}&invitation=1`;
   dispatchAuthEmail("user-invitation", {
     name: user.name,
@@ -112,6 +117,47 @@ async function inviteUser(payload: {
     expirationMinutes: config.otp.resetPasswordExpirationMinutes,
   });
 
+  return user;
+}
+
+async function resendUserInvitation(userId: string, inviterName: string) {
+  const user = await getUserById(userId);
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+  if (user.isEmailVerified || user.invitationStatus === "ACCEPTED") {
+    throw new ApiError(httpStatus.BAD_REQUEST, "This invitation has already been accepted");
+  }
+
+  await otpService.deleteOtpsByUserId(OtpEnum.RESET_PASSWORD, user.id);
+  const otpDoc = await otpService.generateResetPasswordOtp(user.id);
+  user.invitationStatus = "PENDING";
+  user.invitationSentAt = new Date();
+  user.invitationExpiresAt = otpDoc.expiredAt;
+  await user.save();
+
+  const inviteUrl = `${config.clientDomains.auth}/set-password?email=${encodeURIComponent(user.email)}&code=${otpDoc.code}&invitation=1`;
+  await dispatchAuthEmail("user-invitation", {
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    inviterName,
+    inviteUrl,
+    expirationMinutes: config.otp.resetPasswordExpirationMinutes,
+  });
+
+  return user;
+}
+
+async function revokeUserInvitation(userId: string) {
+  const user = await getUserById(userId);
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+  if (user.isEmailVerified || user.invitationStatus === "ACCEPTED") {
+    throw new ApiError(httpStatus.BAD_REQUEST, "This invitation has already been accepted");
+  }
+
+  await otpService.deleteOtpsByUserId(OtpEnum.RESET_PASSWORD, user.id);
+  user.invitationStatus = "REVOKED";
+  user.invitationExpiresAt = new Date();
+  await user.save();
   return user;
 }
 
@@ -436,6 +482,8 @@ async function deleteUserById(userId: string) {
 export {
   createUser,
   inviteUser,
+  resendUserInvitation,
+  revokeUserInvitation,
   createOrganiserUser,
   getUserByEmail,
   getUserByReferralCode,

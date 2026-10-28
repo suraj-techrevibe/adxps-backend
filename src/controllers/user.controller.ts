@@ -58,6 +58,23 @@ const inviteUser = catchAsync(
   }
 );
 
+const resendUserInvitation = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const user = await userService.resendUserInvitation(
+      req.params.userId as string,
+      (req.user as HydratedUser)?.name ?? "An ADXPS administrator",
+    );
+    res.status(httpStatus.OK).send({ message: "Invitation resent successfully", user });
+  },
+);
+
+const revokeUserInvitation = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const user = await userService.revokeUserInvitation(req.params.userId as string);
+    res.status(httpStatus.OK).send({ message: "Invitation revoked successfully", user });
+  },
+);
+
 const getMyProfile = catchAsync(
   (req: express.Request, res: express.Response) => {
     res.status(httpStatus.OK).send(req.user);
@@ -186,6 +203,8 @@ const setDefaultAddress = catchAsync(
 export {
   getUsers,
   inviteUser,
+  resendUserInvitation,
+  revokeUserInvitation,
   getMyProfile,
   updateMyProfile,
   getUserById,
