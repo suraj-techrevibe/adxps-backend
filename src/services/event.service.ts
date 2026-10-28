@@ -179,6 +179,52 @@ async function queryEOMEvents(
   };
 }
 
+async function queryEventsSortedByPrice(
+  filter: Record<string, any> = {},
+  options: Record<string, any> = {},
+  priceSort: "asc" | "desc" = "asc"
+) {
+  const limit =
+    options.limit && options.limit > 0 ? Number(options.limit) : 6;
+  const page = options.page && options.page > 0 ? Number(options.page) : 1;
+  const skip = (page - 1) * limit;
+  const direction = priceSort === "desc" ? -1 : 1;
+
+  const pipeline: any[] = [
+    { $match: filter },
+    {
+      $addFields: {
+        minPrice: { $min: "$tickets.price" },
+      },
+    },
+    // Free events (no ticket price) sort as 0
+    {
+      $addFields: {
+        sortPrice: { $ifNull: ["$minPrice", 0] },
+      },
+    },
+    { $sort: { sortPrice: direction } },
+    {
+      $facet: {
+        metadata: [{ $count: "total" }],
+        results: [{ $skip: skip }, { $limit: limit }],
+      },
+    },
+  ];
+
+  const aggregationResult = await eventModel.aggregate(pipeline);
+  const totalResults = aggregationResult[0]?.metadata?.[0]?.total ?? 0;
+  const results = aggregationResult[0]?.results ?? [];
+
+  return {
+    results,
+    page,
+    limit,
+    totalPages: Math.ceil(totalResults / limit),
+    totalResults,
+  };
+}
+
 async function getEventBySlug(slug: string) {
   return await eventModel.findOne({ slug });
 }
@@ -1622,8 +1668,9 @@ async function getContactMessages(
 
 export {
   createEvent,
-  queryEvents,
-  queryEOMEvents,
+   queryEvents,
+   queryEventsSortedByPrice,
+   queryEOMEvents,
   getEventBySlug,
   getEventById,
   updateEventById,

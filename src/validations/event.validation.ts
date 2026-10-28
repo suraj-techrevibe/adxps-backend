@@ -1147,17 +1147,23 @@ const getPublicEvents = z.object({
         },
         { message: "dateFrom is invalid" }
       ),
-    dateTo: z
-      .string()
-      .optional()
-      .refine(
-        (val) => {
-          if (!val) return true;
-          return !isNaN(new Date(val).getTime());
-        },
-        { message: "dateTo is invalid" }
-      ),
-  }),
+     dateTo: z
+       .string()
+       .optional()
+       .refine(
+         (val) => {
+           if (!val) return true;
+           return !isNaN(new Date(val).getTime());
+         },
+         { message: "dateTo is invalid" }
+       ),
+     priceSort: z
+       .enum(["asc", "desc"])
+       .optional()
+       .refine((val) => (val ? ["asc", "desc"].includes(val) : true), {
+         message: "Price sort must be 'asc' or 'desc'",
+       }),
+   }),
 });
 
 type GetPublicEventsRequest = z.infer<typeof getPublicEvents>;
