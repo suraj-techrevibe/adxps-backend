@@ -15,7 +15,7 @@ const router = express.Router();
 router
   .route("/")
   .get(
-    authenticateEvent("EVENT_VIEW", UserRightEnum.GET_EVENTS),
+    authenticateEvent("EVENT_VIEW", UserRightEnum.GET_EVENTS, false, true),
     validate(eventValidation.getEvents),
     eventController.getEvents
   )
@@ -128,7 +128,7 @@ router
 router
   .route("/bookings")
   .get(
-    authenticateEvent("EVENT_VIEW_BOOKINGS", UserRightEnum.GET_EVENT_BOOKINGS),
+    authenticateEvent("EVENT_VIEW_BOOKINGS", UserRightEnum.GET_EVENT_BOOKINGS, false, true),
     validate(eventValidation.getEventBookings),
     eventController.getEventBookings
   );

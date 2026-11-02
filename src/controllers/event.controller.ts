@@ -737,16 +737,16 @@ const getEventBookings = catchAsync(
         UserRoleEnum.EVENT_ADMIN,
       ].includes(bookingUser.role as UserRoleEnum)
     ) {
-      const organiserEventIds = await eventModel
+      const organiserEventIds = (req as any).eventAccessibleIds ?? (await eventModel
         .find({
           $or: [
             { createdBy: bookingUser.id },
             { "managementUsers.userId": bookingUser.id },
           ],
         })
-        .distinct("_id");
+        .distinct("_id"));
       andQueries.push({
-        eventId: { $in: organiserEventIds.map((id) => id.toString()) },
+        eventId: { $in: organiserEventIds.map((id: { toString: () => string }) => id.toString()) },
       });
     }
 

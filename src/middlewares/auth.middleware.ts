@@ -140,7 +140,8 @@ const authenticateEvent =
   (
     permission: EventPermission,
     globalRight?: string,
-    organiserOnlyWithoutEvent = false
+    organiserOnlyWithoutEvent = false,
+    allowEventMembersWithoutEvent = false
   ) =>
   async (
     req: express.Request,
@@ -176,6 +177,35 @@ const authenticateEvent =
               return reject(
                 new ApiError(httpStatus.FORBIDDEN, "Organiser access required")
               );
+            if (allowEventMembersWithoutEvent && user.role !== "ORGANISER") {
+              const eventDocs = await eventModel
+                .find({
+                $or: [
+                  { createdBy: user._id },
+                  { "managementUsers.userId": user._id },
+                ],
+                })
+                .select("createdBy managementUsers");
+              const accessibleEventIds = eventDocs
+                .filter((event) => {
+                  if (event.createdBy?.toString() === user._id.toString()) return true;
+                  const membership = event.managementUsers.find(
+                    (member) => member.userId.toString() === user._id.toString(),
+                  );
+                  return Boolean(membership && eventRoleHasPermission(membership.role, permission));
+                })
+                .map((event) => event._id);
+              if (!accessibleEventIds.length)
+                return reject(
+                  new ApiError(httpStatus.FORBIDDEN, "Event access denied")
+                );
+              (req as any).eventAccessibleIds = accessibleEventIds;
+            }
+            if (!allowEventMembersWithoutEvent && user.role !== "ORGANISER") {
+              return reject(
+                new ApiError(httpStatus.FORBIDDEN, "Event access denied")
+              );
+            }
             req.user = user;
             return resolve();
           }
