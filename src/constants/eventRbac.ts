@@ -65,6 +65,30 @@ export const eventRolePermissions: Record<
   ],
 };
 
+export const legacyEventPermissionAliases: Record<string, string> = {
+  "GET_KIRTAN_SAA NJH_VOLUNTEERS": "GET_KIRTAN_SAANJH_VOLUNTEERS",
+  "MANAGE_KIRTAN_SAA NJH_VOLUNTEERS": "MANAGE_KIRTAN_SAANJH_VOLUNTEERS",
+  "GET_KIRTAN_SAA NJH_PARTNERS": "GET_KIRTAN_SAANJH_PARTNERS",
+  "MANAGE_KIRTAN_SAA NJH_PARTNERS": "MANAGE_KIRTAN_SAANJH_PARTNERS",
+  "GET_KIRTAN_SAA NJH_DONATIONS": "GET_KIRTAN_SAANJH_DONATIONS",
+  "MANAGE_KIRTAN_SAA NJH_DONATIONS": "MANAGE_KIRTAN_SAANJH_DONATIONS",
+  "GET_KIRTAN_SAA NJH_COMMUNITY_UPDATES": "GET_KIRTAN_SAANJH_COMMUNITY_UPDATES",
+  "MANAGE_KIRTAN_SAA NJH_COMMUNITY_UPDATES":
+    "MANAGE_KIRTAN_SAANJH_COMMUNITY_UPDATES",
+  "GET_KIRTAN_SAA NJH_CONTENT": "GET_KIRTAN_SAANJH_CONTENT",
+  "MANAGE_KIRTAN_SAA NJH_CONTENT": "MANAGE_KIRTAN_SAANJH_CONTENT",
+};
+
+export function normalizeEventPermissions(permissions: string[]) {
+  return [
+    ...new Set(
+      permissions.map(
+        (permission) => legacyEventPermissionAliases[permission] ?? permission
+      )
+    ),
+  ];
+}
+
 export function isEventRoleKey(value: string): value is EventRoleKey {
   return Object.values(eventRoles).includes(value as EventRoleKey);
 }

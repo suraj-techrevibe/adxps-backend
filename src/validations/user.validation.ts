@@ -43,10 +43,23 @@ const inviteUser = z.object({
       (role) => !["USER", "SUPER_ADMIN", "ORGANISER"].includes(role),
       { message: "Select a non-system administration role" }
     ),
+    isAgent: z.boolean().optional(),
   }),
 });
 
 type InviteUserRequest = z.infer<typeof inviteUser>;
+
+const agentInviteClient = z.object({
+  body: z.object({
+    name: z.string().trim().min(2),
+    email: z.string().email(),
+    phone: z.string().min(10),
+  }),
+});
+
+const getClientActivities = z.object({
+  params: z.object({ clientId: z.string().refine((val) => mongoose.isValidObjectId(val)) }),
+});
 
 const getUserById = z.object({
   params: z.object({
@@ -76,6 +89,7 @@ const updateUserRoleById = z.object({
   }),
   body: z.object({
     role: z.string().min(1, "Role is required"),
+    isAgent: z.boolean().optional(),
   }),
 });
 
@@ -159,6 +173,8 @@ export {
   type GetUsersRequest,
   inviteUser,
   type InviteUserRequest,
+  agentInviteClient,
+  getClientActivities,
   getUserById,
   type GetUserByIdRequest,
   updateUserRoleById,

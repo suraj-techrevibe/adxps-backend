@@ -27,7 +27,7 @@ const router = express.Router();
 router
   .route("/volunteers")
   .get(
-    authenticate(UserRightEnum.GET_KIRTAN_SAA_NJH_VOLUNTEERS),
+    authenticate(UserRightEnum.GET_KIRTAN_SAANJH_VOLUNTEERS),
     validate(kirtanSaanjhVolunteerValidation.getKirtanSaanjhVolunteers),
     kirtanSaanjhVolunteerController.getKirtanSaanjhVolunteers
   )
@@ -40,12 +40,12 @@ router
 router
   .route("/volunteers/:volunteerId")
   .get(
-    authenticate(UserRightEnum.GET_KIRTAN_SAA_NJH_VOLUNTEERS),
+    authenticate(UserRightEnum.GET_KIRTAN_SAANJH_VOLUNTEERS),
     validate(kirtanSaanjhVolunteerValidation.getKirtanSaanjhVolunteerById),
     kirtanSaanjhVolunteerController.getKirtanSaanjhVolunteerById
   )
   .delete(
-    authenticate(UserRightEnum.MANAGE_KIRTAN_SAA_NJH_VOLUNTEERS),
+    authenticate(UserRightEnum.MANAGE_KIRTAN_SAANJH_VOLUNTEERS),
     validate(kirtanSaanjhVolunteerValidation.deleteKirtanSaanjhVolunteerById),
     kirtanSaanjhVolunteerController.deleteKirtanSaanjhVolunteerById
   );
@@ -53,7 +53,7 @@ router
 router
   .route("/volunteers/:volunteerId/workflow")
   .patch(
-    authenticate(UserRightEnum.MANAGE_KIRTAN_SAA_NJH_VOLUNTEERS),
+    authenticate(UserRightEnum.MANAGE_KIRTAN_SAANJH_VOLUNTEERS),
     validate(
       kirtanSaanjhVolunteerValidation.updateKirtanSaanjhVolunteerWorkflowById
     ),
@@ -64,7 +64,7 @@ router
 router
   .route("/partners")
   .get(
-    authenticate(UserRightEnum.GET_KIRTAN_SAA_NJH_PARTNERS),
+    authenticate(UserRightEnum.GET_KIRTAN_SAANJH_PARTNERS),
     validate(kirtanSaanjhPartnerValidation.getKirtanSaanjhPartners),
     kirtanSaanjhPartnerController.getKirtanSaanjhPartners
   )
@@ -77,12 +77,12 @@ router
 router
   .route("/partners/:partnerId")
   .get(
-    authenticate(UserRightEnum.GET_KIRTAN_SAA_NJH_PARTNERS),
+    authenticate(UserRightEnum.GET_KIRTAN_SAANJH_PARTNERS),
     validate(kirtanSaanjhPartnerValidation.getKirtanSaanjhPartnerById),
     kirtanSaanjhPartnerController.getKirtanSaanjhPartnerById
   )
   .delete(
-    authenticate(UserRightEnum.MANAGE_KIRTAN_SAA_NJH_PARTNERS),
+    authenticate(UserRightEnum.MANAGE_KIRTAN_SAANJH_PARTNERS),
     validate(kirtanSaanjhPartnerValidation.deleteKirtanSaanjhPartnerById),
     kirtanSaanjhPartnerController.deleteKirtanSaanjhPartnerById
   );
@@ -90,7 +90,7 @@ router
 router
   .route("/partners/:partnerId/workflow")
   .patch(
-    authenticate(UserRightEnum.MANAGE_KIRTAN_SAA_NJH_PARTNERS),
+    authenticate(UserRightEnum.MANAGE_KIRTAN_SAANJH_PARTNERS),
     validate(
       kirtanSaanjhPartnerValidation.updateKirtanSaanjhPartnerWorkflowById
     ),
@@ -119,7 +119,7 @@ router
 router
   .route("/donations")
   .get(
-    authenticate(UserRightEnum.GET_KIRTAN_SAA_NJH_DONATIONS),
+    authenticate(UserRightEnum.GET_KIRTAN_SAANJH_DONATIONS),
     validate(kirtanSaanjhDonationValidation.getKirtanSaanjhDonations),
     kirtanSaanjhDonationController.getKirtanSaanjhDonations
   );
@@ -127,12 +127,12 @@ router
 router
   .route("/donations/:donationId")
   .get(
-    authenticate(UserRightEnum.GET_KIRTAN_SAA_NJH_DONATIONS),
+    authenticate(UserRightEnum.GET_KIRTAN_SAANJH_DONATIONS),
     validate(kirtanSaanjhDonationValidation.getKirtanSaanjhDonationById),
     kirtanSaanjhDonationController.getKirtanSaanjhDonationById
   )
   .delete(
-    authenticate(UserRightEnum.MANAGE_KIRTAN_SAA_NJH_DONATIONS),
+    authenticate(UserRightEnum.MANAGE_KIRTAN_SAANJH_DONATIONS),
     validate(kirtanSaanjhDonationValidation.deleteKirtanSaanjhDonationById),
     kirtanSaanjhDonationController.deleteKirtanSaanjhDonationById
   );
@@ -149,7 +149,7 @@ router
     kirtanSaanjhUpdateController.getPublicUpdates
   )
   .post(
-    authenticate(UserRightEnum.MANAGE_KIRTAN_SAA_NJH_COMMUNITY_UPDATES),
+    authenticate(UserRightEnum.MANAGE_KIRTAN_SAANJH_COMMUNITY_UPDATES),
     validate(kirtanSaanjhUpdateValidation.createKirtanSaanjhUpdate),
     kirtanSaanjhUpdateController.createKirtanSaanjhUpdate
   );
@@ -157,17 +157,17 @@ router
 router
   .route("/community-updates/:updateId")
   .get(
-    authenticate(UserRightEnum.GET_KIRTAN_SAA_NJH_COMMUNITY_UPDATES),
+    authenticate(UserRightEnum.GET_KIRTAN_SAANJH_COMMUNITY_UPDATES),
     validate(kirtanSaanjhUpdateValidation.getKirtanSaanjhUpdateById),
     kirtanSaanjhUpdateController.getKirtanSaanjhUpdateById
   )
   .patch(
-    authenticate(UserRightEnum.MANAGE_KIRTAN_SAA_NJH_COMMUNITY_UPDATES),
+    authenticate(UserRightEnum.MANAGE_KIRTAN_SAANJH_COMMUNITY_UPDATES),
     validate(kirtanSaanjhUpdateValidation.updateKirtanSaanjhUpdate),
     kirtanSaanjhUpdateController.updateKirtanSaanjhUpdate
   )
   .delete(
-    authenticate(UserRightEnum.MANAGE_KIRTAN_SAA_NJH_COMMUNITY_UPDATES),
+    authenticate(UserRightEnum.MANAGE_KIRTAN_SAANJH_COMMUNITY_UPDATES),
     validate(kirtanSaanjhUpdateValidation.deleteKirtanSaanjhUpdateById),
     kirtanSaanjhUpdateController.deleteKirtanSaanjhUpdateById
   );
@@ -176,7 +176,7 @@ router
 router
   .route("/sections")
   .get(
-    authenticate(UserRightEnum.GET_KIRTAN_SAA_NJH_CONTENT),
+    authenticate(UserRightEnum.GET_KIRTAN_SAANJH_CONTENT),
     validate(kirtanSaanjhContentValidation.getKirtanSaanjhContents),
     kirtanSaanjhContentController.getKirtanSaanjhContents
   );
@@ -188,12 +188,12 @@ router
     kirtanSaanjhContentController.getKirtanSaanjhContentBySection
   )
   .patch(
-    authenticate(UserRightEnum.MANAGE_KIRTAN_SAA_NJH_CONTENT),
+    authenticate(UserRightEnum.MANAGE_KIRTAN_SAANJH_CONTENT),
     validate(kirtanSaanjhContentValidation.updateKirtanSaanjhContent),
     kirtanSaanjhContentController.updateKirtanSaanjhContent
   )
   .delete(
-    authenticate(UserRightEnum.MANAGE_KIRTAN_SAA_NJH_CONTENT),
+    authenticate(UserRightEnum.MANAGE_KIRTAN_SAANJH_CONTENT),
     validate(kirtanSaanjhContentValidation.getKirtanSaanjhContentBySection),
     kirtanSaanjhContentController.deleteKirtanSaanjhContentBySection
   );

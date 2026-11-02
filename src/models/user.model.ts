@@ -54,6 +54,8 @@ interface IUser {
   loyaltyPoints: IUserLoyaltyPoints;
   referralCode?: string;
   referredBy?: mongoose.Types.ObjectId | null;
+  createdBy?: mongoose.Types.ObjectId | null;
+  isAgent?: boolean;
   isDeleted?: boolean;
   deletedAt?: Date;
   createdAt?: Date;
@@ -175,6 +177,17 @@ const userSchema = new mongoose.Schema<IUser>(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       default: null,
+    },
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+      index: true,
+    },
+    isAgent: {
+      type: Boolean,
+      default: false,
+      index: true,
     },
     addresses: {
       type: [

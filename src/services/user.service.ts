@@ -3,7 +3,7 @@ import httpStatus from "http-status";
 import { customAlphabet } from "nanoid";
 import slugify from "slugify";
 
-import { userModel } from "../models";
+import { userModel, eventBookingModel, travelFlightBookingModel, travelPackageBookingModel, consultAppointmentBookingModel, consultInstructorBookingModel, taxFilingModel, taxExpertBookingModel, loanInquiryModel } from "../models";
 import { ApiError } from "../utils/apiError";
 import { authValidation } from "../validations";
 import { UpdateUserPayload } from "../lib/types";
@@ -86,6 +86,8 @@ async function inviteUser(payload: {
   phone: string;
   role: string;
   inviterName: string;
+  createdBy?: mongoose.Types.ObjectId | string | null;
+  isAgent?: boolean;
 }) {
   const email = payload.email.trim().toLowerCase();
   if (await userModel.isEmailTaken(email)) {
@@ -100,6 +102,8 @@ async function inviteUser(payload: {
     role: payload.role,
     isEmailVerified: false,
     referralCode: await generateUniqueReferralCode(payload.name),
+    createdBy: payload.createdBy ?? null,
+    isAgent: payload.isAgent ?? false,
   });
 
   const otpDoc = await otpService.generateResetPasswordOtp(user.id);
@@ -186,7 +190,12 @@ async function updateUserById(
     throw new ApiError(httpStatus.NOT_FOUND, "User not found");
   }
 
-  Object.assign(user, payload);
+  const safePayload = { ...payload } as Record<string, unknown>;
+  delete safePayload.createdBy;
+  if (!Object.prototype.hasOwnProperty.call(safePayload, "isAgent")) {
+    delete safePayload.isAgent;
+  }
+  Object.assign(user, safePayload);
   if (mongoClientSession) {
     await user.save({ session: mongoClientSession });
   } else {
@@ -239,6 +248,28 @@ async function queryUsers(
 
   const users = await userModel.paginate(filter, options);
   return users;
+}
+
+async function getClientActivities(agentId: string, clientId: string) {
+  const client = await userModel.findOne({ _id: clientId, createdBy: agentId, isDeleted: { $ne: true } }).select("name email");
+  if (!client) throw new ApiError(httpStatus.NOT_FOUND, "Client not found");
+  const userId = new mongoose.Types.ObjectId(clientId);
+  const sources: Array<{ model: any; type: string; title: string }> = [
+    { model: eventBookingModel, type: "EVENT_BOOKING", title: "Event booking" },
+    { model: travelFlightBookingModel, type: "FLIGHT_BOOKING", title: "Travel ticket" },
+    { model: travelPackageBookingModel, type: "TRAVEL_PACKAGE", title: "Travel package" },
+    { model: consultAppointmentBookingModel, type: "CONSULTATION", title: "Consultation" },
+    { model: consultInstructorBookingModel, type: "INSTRUCTOR_BOOKING", title: "Instructor booking" },
+    { model: taxFilingModel, type: "TAX_FILING", title: "Tax filing" },
+    { model: taxExpertBookingModel, type: "TAX_EXPERT_BOOKING", title: "Tax expert booking" },
+    { model: loanInquiryModel, type: "LOAN_INQUIRY", title: "Loan inquiry" },
+  ];
+  const records = await Promise.all(sources.map(async ({ model, type, title }) => {
+    const rows = await model.find({ userId }).sort({ createdAt: -1 }).lean();
+    return rows.map((row: any) => ({ id: row._id.toString(), type, title, referenceNumber: row.referenceNumber ?? null, status: row.status ?? row.workflow?.status ?? row.payment?.status ?? "Submitted", createdAt: row.createdAt }));
+  }));
+  const activities = records.flat().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  return { client, activities, total: activities.length };
 }
 
 // Avatar management methods
@@ -491,6 +522,7 @@ export {
   updateUserById,
   ensureUserReferralCode,
   queryUsers,
+  getClientActivities,
   uploadAvatar,
   deleteAvatar,
   addAddress,

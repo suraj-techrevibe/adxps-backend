@@ -9,6 +9,7 @@ import { eventModel } from "../models/event.model";
 import {
   eventRoleHasPermission,
   EventPermission,
+  normalizeEventPermissions,
 } from "../constants/eventRbac";
 
 const verifyCallback =
@@ -50,7 +51,7 @@ const verifyCallback =
       });
 
       if (dbRole) {
-        userRights = dbRole.permissions;
+        userRights = normalizeEventPermissions(dbRole.permissions);
       } else {
         userRights = roleRights.get(user.role) ?? [];
       }
@@ -124,6 +125,17 @@ const optionalAuthenticate =
       .catch((err: unknown) => next(err));
   };
 
+const requireAgent = (
+  req: express.Request,
+  _res: express.Response,
+  next: express.NextFunction
+) => {
+  if (!(req.user as HydratedUser | undefined)?.isAgent) {
+    return next(new ApiError(httpStatus.FORBIDDEN, "Agent access required"));
+  }
+  next();
+};
+
 const authenticateEvent =
   (
     permission: EventPermission,
@@ -149,8 +161,9 @@ const authenticateEvent =
             name: user.role,
             isDeleted: { $ne: true },
           });
-          const userRights =
-            dbRole?.permissions ?? roleRights.get(user.role) ?? [];
+          const userRights = normalizeEventPermissions(
+            dbRole?.permissions ?? roleRights.get(user.role) ?? []
+          );
           if (globalRight && userRights.includes(globalRight)) {
             req.user = user;
             return resolve();
@@ -201,4 +214,4 @@ const authenticateEvent =
       .catch((err: unknown) => next(err));
   };
 
-export { authenticate, optionalAuthenticate, authenticateEvent };
+export { authenticate, optionalAuthenticate, authenticateEvent, requireAgent };
