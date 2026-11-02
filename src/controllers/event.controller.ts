@@ -284,10 +284,11 @@ const getPublicEvents = catchAsync(
       "date",
       "dateFrom",
       "dateTo",
-      "states",
+       "states",
       "isFeatured",
       "status",
       "month",
+      "priceSort",
     ]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
@@ -378,19 +379,25 @@ const getPublicEvents = catchAsync(
       andQueries.push({ isEOM: true });
     }
 
-    if (typeof filters.isFeatured === "boolean") {
-      andQueries.push({ isFeatured: filters.isFeatured });
-    }
+     if (typeof filters.isFeatured === "boolean") {
+       andQueries.push({ isFeatured: filters.isFeatured });
+     }
 
-    const filterQueries =
-      andQueries.length > 1 ? { $and: andQueries } : andQueries[0];
+     const filterQueries =
+       andQueries.length > 1 ? { $and: andQueries } : andQueries[0];
 
-    let result;
-    if (filters.month) {
-      result = await eventService.queryEOMEvents(filterQueries, options);
-    } else {
-      result = await eventService.queryEvents(filterQueries, options);
-    }
+     let result;
+     if (filters.month) {
+       result = await eventService.queryEOMEvents(filterQueries, options);
+     } else if (filters.priceSort) {
+       result = await eventService.queryEventsSortedByPrice(
+         filterQueries,
+         options,
+         filters.priceSort
+       );
+     } else {
+       result = await eventService.queryEvents(filterQueries, options);
+     }
 
     res.status(httpStatus.OK).send(result);
   }
