@@ -9,6 +9,7 @@ import {
   eventBookingModel,
   eventGalleryImageModel,
   eventModel,
+  userModel,
   HydratedEvent,
   HydratedEventBooking,
 } from "../models";
@@ -34,6 +35,12 @@ import { config } from "../constants/config";
 import { eventBookingPaymentStatusTransitions } from "../constants/eventBookingPaymentStatusTransitions";
 import { eventBookingTicketStatusTransitions } from "../constants/eventBookingTicketStatusTransitions";
 import { eventContactMessageModel } from "../models/eventContactMessage.model";
+import {
+  eventPermissions,
+  eventRolePermissions,
+  eventRoles,
+  isEventRoleKey,
+} from "../constants/eventRbac";
 
 async function generateUniqueSlug(title: string): Promise<string> {
   const base = slugify(title, {
@@ -85,6 +92,16 @@ async function createEvent(
 
   resolvedPayload.slug = await generateUniqueSlug(resolvedPayload.title);
 
+  if (resolvedPayload.createdBy) {
+    resolvedPayload.managementUsers = [
+      {
+        userId: new mongoose.Types.ObjectId(resolvedPayload.createdBy),
+        role: eventRoles.OWNER,
+        assignedAt: new Date(),
+      },
+    ];
+  }
+
   return await eventModel.create(resolvedPayload);
 }
 
@@ -113,17 +130,19 @@ async function queryEOMEvents(
         daysUntilEvent: {
           $ceil: {
             $divide: [
-              { $subtract: [{ $arrayElemAt: ["$schedule.occurrences.start", 0] }, now] },
+              {
+                $subtract: [
+                  { $arrayElemAt: ["$schedule.occurrences.start", 0] },
+                  now,
+                ],
+              },
               86400000,
             ],
           },
         },
         daysSinceCreated: {
           $ceil: {
-            $divide: [
-              { $subtract: [now, "$createdAt"] },
-              86400000,
-            ],
+            $divide: [{ $subtract: [now, "$createdAt"] }, 86400000],
           },
         },
       },
@@ -140,7 +159,12 @@ async function queryEOMEvents(
         recency: {
           $divide: [
             1,
-            { $add: [1, { $multiply: [{ $ifNull: ["$daysSinceCreated", 30] }, 0.1] }] },
+            {
+              $add: [
+                1,
+                { $multiply: [{ $ifNull: ["$daysSinceCreated", 30] }, 0.1] },
+              ],
+            },
           ],
         },
       },
@@ -262,7 +286,10 @@ async function submitEventForReview(id: string, requesterId?: string) {
     throw new ApiError(httpStatus.FORBIDDEN, "You do not own this event");
   }
   if (event.status !== EventStatusEnum.DRAFT) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Only DRAFT events can be submitted for review");
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Only DRAFT events can be submitted for review"
+    );
   }
   return await eventModel.findByIdAndUpdate(
     id,
@@ -277,7 +304,10 @@ async function approveEvent(id: string) {
     throw new ApiError(httpStatus.NOT_FOUND, "Event not found");
   }
   if (event.status !== EventStatusEnum.PENDING_REVIEW) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Only PENDING_REVIEW events can be approved");
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Only PENDING_REVIEW events can be approved"
+    );
   }
   return await eventModel.findByIdAndUpdate(
     id,
@@ -292,7 +322,10 @@ async function rejectEvent(id: string) {
     throw new ApiError(httpStatus.NOT_FOUND, "Event not found");
   }
   if (event.status !== EventStatusEnum.PENDING_REVIEW) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Only PENDING_REVIEW events can be rejected");
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Only PENDING_REVIEW events can be rejected"
+    );
   }
   return await eventModel.findByIdAndUpdate(
     id,
@@ -482,9 +515,8 @@ async function buyEventTickets(
       paymentIntentId: paymentIntent.id,
       sessionId: checkoutSession.id,
       expiredAt: new Date(
-        eventDoc.schedule.occurrences[
-          eventDoc.schedule.occurrences.length - 1
-        ]?.end
+        eventDoc.schedule.occurrences[eventDoc.schedule.occurrences.length - 1]
+          ?.end
       ).toISOString(),
       userId: checkoutSession.metadata?.userId ?? null,
       isAdminBooking: false,
@@ -636,9 +668,8 @@ async function createEventBookingByAdmin(
         status: EventBookingPaymentStatusEnum.PENDING,
       },
       expiredAt: new Date(
-        eventDoc.schedule.occurrences[
-          eventDoc.schedule.occurrences.length - 1
-        ]?.end
+        eventDoc.schedule.occurrences[eventDoc.schedule.occurrences.length - 1]
+          ?.end
       ).toISOString(),
       userId: adminId,
       isAdminBooking: true,
@@ -713,9 +744,8 @@ async function reserveFreeEvent(
         status: EventBookingPaymentStatusEnum.PAID,
       },
       expiredAt: new Date(
-        eventDoc.schedule.occurrences[
-          eventDoc.schedule.occurrences.length - 1
-        ]?.end
+        eventDoc.schedule.occurrences[eventDoc.schedule.occurrences.length - 1]
+          ?.end
       ).toISOString(),
       userId,
       isAdminBooking: false,
@@ -758,7 +788,10 @@ async function inviteGuestToEvent(
   const eventDoc = await getEventById(eventId);
 
   if (!eventDoc) {
-    throw new ApiError(httpStatus.NOT_FOUND, "No event found with the provided id");
+    throw new ApiError(
+      httpStatus.NOT_FOUND,
+      "No event found with the provided id"
+    );
   }
 
   if (eventDoc.status !== EventStatusEnum.PUBLISHED) {
@@ -779,9 +812,8 @@ async function inviteGuestToEvent(
   if (
     isBefore(
       new Date(
-        eventDoc.schedule.occurrences[
-          eventDoc.schedule.occurrences.length - 1
-        ]?.end
+        eventDoc.schedule.occurrences[eventDoc.schedule.occurrences.length - 1]
+          ?.end
       ),
       new Date()
     )
@@ -813,9 +845,8 @@ async function inviteGuestToEvent(
       status: EventBookingPaymentStatusEnum.PAID,
     },
     expiredAt: new Date(
-      eventDoc.schedule.occurrences[
-        eventDoc.schedule.occurrences.length - 1
-      ]?.end
+      eventDoc.schedule.occurrences[eventDoc.schedule.occurrences.length - 1]
+        ?.end
     ).toISOString(),
     userId: adminId,
     isAdminBooking: true,
@@ -853,7 +884,9 @@ async function countEventBookingTickets(filter: Record<string, any> = {}) {
       ? new mongoose.Types.ObjectId(String(value))
       : value;
 
-  const castEventIdQuery = (query: Record<string, any>): Record<string, any> => {
+  const castEventIdQuery = (
+    query: Record<string, any>
+  ): Record<string, any> => {
     if (!query.eventId) return query;
     const { eventId, ...rest } = query;
     return {
@@ -1130,7 +1163,19 @@ async function verifyEventTicketById(id: string) {
   return eventBookingDoc;
 }
 
-async function assignUserToEvent(eventId: string, userId: string, role: string) {
+async function assignUserToEvent(
+  eventId: string,
+  userId: string,
+  role: string
+) {
+  if (!isEventRoleKey(role) || role === eventRoles.OWNER) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Invalid event management role");
+  }
+
+  if (!(await userModel.exists({ _id: userId, isDeleted: { $ne: true } }))) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+  }
+
   const eventDoc = await getEventById(eventId);
 
   if (!eventDoc) throw new ApiError(httpStatus.NOT_FOUND, "Event not found");
@@ -1140,7 +1185,11 @@ async function assignUserToEvent(eventId: string, userId: string, role: string) 
     (m) => m.userId.toString() === userId && m.role === role
   );
 
-  if (existingAssignment) throw new ApiError(httpStatus.CONFLICT, "User already assigned to this role");
+  if (existingAssignment)
+    throw new ApiError(
+      httpStatus.CONFLICT,
+      "User already assigned to this role"
+    );
 
   // Remove any existing assignment for this user in this event
   eventDoc.managementUsers = eventDoc.managementUsers.filter(
@@ -1156,6 +1205,19 @@ async function assignUserToEvent(eventId: string, userId: string, role: string) 
   return await eventDoc.save();
 }
 
+async function inviteUserToEvent(eventId: string, email: string, role: string) {
+  const user = await userModel.findOne({
+    email: email.trim().toLowerCase(),
+    isDeleted: { $ne: true },
+  });
+  if (!user)
+    throw new ApiError(
+      httpStatus.NOT_FOUND,
+      "No ADXPS account was found for this email"
+    );
+  return assignUserToEvent(eventId, user.id, role);
+}
+
 async function removeUserFromEvent(eventId: string, userId: string) {
   const eventDoc = await getEventById(eventId);
   if (!eventDoc) throw new ApiError(httpStatus.NOT_FOUND, "Event not found");
@@ -1166,16 +1228,63 @@ async function removeUserFromEvent(eventId: string, userId: string) {
   );
 
   if (eventDoc.managementUsers.length === initialLength) {
-    throw new ApiError(httpStatus.NOT_FOUND, "User not found in event management");
+    throw new ApiError(
+      httpStatus.NOT_FOUND,
+      "User not found in event management"
+    );
   }
 
   return await eventDoc.save();
 }
 
 async function getEventManagementUsers(eventId: string) {
-  const eventDoc = await eventModel.findById(eventId).populate("managementUsers.userId", "name email");
+  const eventDoc = await eventModel
+    .findById(eventId)
+    .populate("managementUsers.userId", "name email")
+    .populate("createdBy", "name email");
   if (!eventDoc) throw new ApiError(httpStatus.NOT_FOUND, "Event not found");
-  return eventDoc.managementUsers;
+  const members = [...eventDoc.managementUsers];
+  if (
+    eventDoc.createdBy &&
+    !members.some(
+      (member) => member.userId.toString() === eventDoc.createdBy?.toString()
+    )
+  ) {
+    members.unshift({
+      userId: eventDoc.createdBy as mongoose.Types.ObjectId,
+      role: eventRoles.OWNER,
+      assignedAt: eventDoc.createdAt
+        ? new Date(eventDoc.createdAt)
+        : new Date(),
+    });
+  }
+  return members;
+}
+
+async function getEventAccess(eventId: string, userId: string) {
+  const eventDoc = await eventModel
+    .findById(eventId)
+    .select("createdBy managementUsers");
+  if (!eventDoc) throw new ApiError(httpStatus.NOT_FOUND, "Event not found");
+
+  if (eventDoc.createdBy?.toString() === userId) {
+    return {
+      role: eventRoles.OWNER,
+      permissions: Object.values(eventPermissions),
+    };
+  }
+
+  const membership = eventDoc.managementUsers.find(
+    (member) => member.userId.toString() === userId
+  );
+  if (!membership || !isEventRoleKey(membership.role)) {
+    throw new ApiError(httpStatus.FORBIDDEN, "Event access denied");
+  }
+
+  return {
+    role: membership.role,
+    permissions: eventRolePermissions[membership.role],
+  };
 }
 
 // Event Gallery Image CRUD
@@ -1451,16 +1560,25 @@ async function createCustomPriceCheckoutSession(
   const eventDoc = await getEventBySlug(eventSlug);
 
   if (!eventDoc) {
-    throw new ApiError(httpStatus.NOT_FOUND, "No event found with the provided slug");
+    throw new ApiError(
+      httpStatus.NOT_FOUND,
+      "No event found with the provided slug"
+    );
   }
 
   const ticket = eventDoc.tickets.find((t) => t.variant === ticketVariant);
   if (!ticket) {
-    throw new ApiError(httpStatus.NOT_FOUND, `Ticket variant "${ticketVariant}" not found`);
+    throw new ApiError(
+      httpStatus.NOT_FOUND,
+      `Ticket variant "${ticketVariant}" not found`
+    );
   }
 
   if (ticket.isLimited && ticket.sold >= ticket.total) {
-    throw new ApiError(httpStatus.BAD_REQUEST, `${ticketVariant} tickets are sold out`);
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      `${ticketVariant} tickets are sold out`
+    );
   }
 
   const lineItems: Array<Stripe.Checkout.SessionCreateParams.LineItem> = [
@@ -1506,7 +1624,9 @@ async function createCustomPriceBooking(
   paymentIntent: Stripe.PaymentIntent,
   checkoutSession: Stripe.Checkout.Session
 ) {
-  const existingBooking = await eventBookingModel.findOne({ sessionId: checkoutSession.id });
+  const existingBooking = await eventBookingModel.findOne({
+    sessionId: checkoutSession.id,
+  });
   if (existingBooking) {
     const eventDoc = await getEventById(existingBooking.eventId.toString());
     return { eventDoc: eventDoc!, eventBookingDoc: existingBooking };
@@ -1526,7 +1646,10 @@ async function createCustomPriceBooking(
 
   const ticket = eventDoc.tickets.find((t) => t.variant === ticketVariant);
   if (!ticket) {
-    throw new ApiError(httpStatus.NOT_FOUND, `Ticket variant "${ticketVariant}" not found`);
+    throw new ApiError(
+      httpStatus.NOT_FOUND,
+      `Ticket variant "${ticketVariant}" not found`
+    );
   }
 
   if (ticket.isLimited && ticket.sold + 1 > ticket.total) {
@@ -1568,17 +1691,19 @@ async function createCustomPriceBooking(
       sessionId: checkoutSession.id,
       paymentIntentId: paymentIntent.id,
       expiredAt: new Date(
-        eventDoc.schedule.occurrences[
-          eventDoc.schedule.occurrences.length - 1
-        ]?.end
+        eventDoc.schedule.occurrences[eventDoc.schedule.occurrences.length - 1]
+          ?.end
       ).toISOString(),
       userId: null,
       isAdminBooking: false,
     };
 
-    const eventBookingDocs = await eventBookingModel.create([eventBookingPayload], {
-      session: mongoClientSession,
-    });
+    const eventBookingDocs = await eventBookingModel.create(
+      [eventBookingPayload],
+      {
+        session: mongoClientSession,
+      }
+    );
     const eventBookingDoc = eventBookingDocs[0];
 
     if (ticket.isLimited) {
@@ -1598,7 +1723,6 @@ async function createCustomPriceBooking(
 async function createContactMessage(
   payload: eventValidation.CreateContactMessageRequest["body"]
 ) {
-
   const resolvedPayload: Record<string, any> = { ...payload };
   resolvedPayload.firstName = payload.firstName.trim();
   resolvedPayload.lastName = payload.lastName.trim();
@@ -1646,8 +1770,10 @@ export {
   changeEventTicketStatusById,
   verifyEventTicketById,
   assignUserToEvent,
+  inviteUserToEvent,
   removeUserFromEvent,
   getEventManagementUsers,
+  getEventAccess,
   addEventGalleryImage,
   queryEventGalleryImages,
   getPublicEventGalleryImages,

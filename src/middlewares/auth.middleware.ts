@@ -5,6 +5,11 @@ import httpStatus from "http-status";
 import { HydratedUser, roleModel } from "../models";
 import { ApiError } from "../utils/apiError";
 import { roleRights } from "../constants/roles";
+import { eventModel } from "../models/event.model";
+import {
+  eventRoleHasPermission,
+  EventPermission,
+} from "../constants/eventRbac";
 
 const verifyCallback =
   (
@@ -39,8 +44,11 @@ const verifyCallback =
 
     if (requiredRights.length) {
       let userRights: string[] = [];
-      const dbRole = await roleModel.findOne({ name: user.role, isDeleted: { $ne: true } });
-      
+      const dbRole = await roleModel.findOne({
+        name: user.role,
+        isDeleted: { $ne: true },
+      });
+
       if (dbRole) {
         userRights = dbRole.permissions;
       } else {
@@ -116,4 +124,81 @@ const optionalAuthenticate =
       .catch((err: unknown) => next(err));
   };
 
-export { authenticate, optionalAuthenticate };
+const authenticateEvent =
+  (
+    permission: EventPermission,
+    globalRight?: string,
+    organiserOnlyWithoutEvent = false
+  ) =>
+  async (
+    req: express.Request,
+    res: express.Response,
+    next: express.NextFunction
+  ) => {
+    return new Promise<void>((resolve, reject) => {
+      passport.authenticate(
+        "jwt",
+        { session: false },
+        async (err: any, user: HydratedUser | null, info: any) => {
+          if (err || info || !user)
+            return reject(
+              new ApiError(httpStatus.UNAUTHORIZED, "Please authenticate")
+            );
+
+          const dbRole = await roleModel.findOne({
+            name: user.role,
+            isDeleted: { $ne: true },
+          });
+          const userRights =
+            dbRole?.permissions ?? roleRights.get(user.role) ?? [];
+          if (globalRight && userRights.includes(globalRight)) {
+            req.user = user;
+            return resolve();
+          }
+
+          const eventId = (req.params.eventId ?? req.query.eventId) as
+            string | undefined;
+          if (!eventId) {
+            if (organiserOnlyWithoutEvent && user.role !== "ORGANISER")
+              return reject(
+                new ApiError(httpStatus.FORBIDDEN, "Organiser access required")
+              );
+            req.user = user;
+            return resolve();
+          }
+
+          const event = await eventModel
+            .findById(eventId)
+            .select("createdBy managementUsers");
+          if (!event)
+            return reject(
+              new ApiError(httpStatus.NOT_FOUND, "Event not found")
+            );
+          const userId = user._id.toString();
+          const isOwner = event.createdBy?.toString() === userId;
+          const membership = event.managementUsers.find(
+            (member) => member.userId.toString() === userId
+          );
+          if (!isOwner && !membership)
+            return reject(
+              new ApiError(httpStatus.FORBIDDEN, "Event access denied")
+            );
+          if (
+            !isOwner &&
+            !eventRoleHasPermission(membership!.role, permission)
+          ) {
+            return reject(
+              new ApiError(httpStatus.FORBIDDEN, "Event permission denied")
+            );
+          }
+
+          req.user = user;
+          resolve();
+        }
+      )(req, res, next);
+    })
+      .then(() => next())
+      .catch((err: unknown) => next(err));
+  };
+
+export { authenticate, optionalAuthenticate, authenticateEvent };

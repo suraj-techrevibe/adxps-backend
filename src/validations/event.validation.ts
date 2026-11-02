@@ -8,6 +8,7 @@ import {
   EventStatusEnum,
   EventBookingPaymentStatusEnum,
 } from "../lib/enums";
+import { eventRoles } from "../constants/eventRbac";
 
 const createEvent = z.object({
   body: z
@@ -1201,19 +1202,18 @@ const featureEventById = z.object({
       }
     ),
   }),
-  body: z
-    .object({
-      isFeatured: z
-        .boolean({
-          invalid_type_error: "IsFeatured must be boolean",
-        })
-        .optional(),
-      isEOM: z
-        .boolean({
-          invalid_type_error: "IsEOM must be boolean",
-        })
-        .optional(),
-    })
+  body: z.object({
+    isFeatured: z
+      .boolean({
+        invalid_type_error: "IsFeatured must be boolean",
+      })
+      .optional(),
+    isEOM: z
+      .boolean({
+        invalid_type_error: "IsEOM must be boolean",
+      })
+      .optional(),
+  }),
 });
 
 type FeatureEventByIdRequest = z.infer<typeof featureEventById>;
@@ -1577,17 +1577,29 @@ const assignUserToEvent = z.object({
         message: "UserId is invalid",
       }
     ),
-    role: z
-      .string({
-        required_error: "Role is required",
-        invalid_type_error: "Role must be string",
-      })
-      .trim()
-      .nonempty({
-        message: "Role must not be empty",
-      }),
+    role: z.enum(Object.values(eventRoles) as [string, ...string[]], {
+      required_error: "Role is required",
+      invalid_type_error: "Role is invalid",
+    }),
   }),
 });
+
+const inviteUserToEvent = z.object({
+  params: z.object({
+    eventId: z
+      .string()
+      .refine((val) => isValidObjectId(val), { message: "EventId is invalid" }),
+  }),
+  body: z.object({
+    email: z.string().trim().email("Email is invalid"),
+    role: z.enum(Object.values(eventRoles) as [string, ...string[]], {
+      required_error: "Role is required",
+      invalid_type_error: "Role is invalid",
+    }),
+  }),
+});
+
+type InviteUserToEventRequest = z.infer<typeof inviteUserToEvent>;
 
 type AssignUserToEventRequest = z.infer<typeof assignUserToEvent>;
 
@@ -1618,7 +1630,10 @@ type RemoveUserFromEventRequest = z.infer<typeof removeUserFromEvent>;
 const addEventGalleryImage = z.object({
   body: z.object({
     url: z
-      .string({ required_error: "Image URL is required", invalid_type_error: "Image URL must be string" })
+      .string({
+        required_error: "Image URL is required",
+        invalid_type_error: "Image URL must be string",
+      })
       .trim()
       .url({ message: "Image URL must be a valid URL" }),
     rank: z
@@ -1640,7 +1655,9 @@ const getEventGalleryImages = z.object({
     page: z.coerce.number({ message: "Page must be number" }).optional(),
     sortBy: z.string().optional(),
     isActive: z
-      .enum(["true", "false"], { invalid_type_error: "IsActive must be true or false" })
+      .enum(["true", "false"], {
+        invalid_type_error: "IsActive must be true or false",
+      })
       .transform((val) => val === "true")
       .optional(),
   }),
@@ -1650,7 +1667,9 @@ type GetEventGalleryImagesRequest = z.infer<typeof getEventGalleryImages>;
 
 const getPublicEventGalleryImages = z.object({});
 
-type GetPublicEventGalleryImagesRequest = z.infer<typeof getPublicEventGalleryImages>;
+type GetPublicEventGalleryImagesRequest = z.infer<
+  typeof getPublicEventGalleryImages
+>;
 
 const updateEventGalleryImageById = z.object({
   params: z.object({
@@ -1669,13 +1688,14 @@ const updateEventGalleryImageById = z.object({
         .boolean({ invalid_type_error: "IsActive must be boolean" })
         .optional(),
     })
-    .refine(
-      (data) => data.url !== undefined || data.isActive !== undefined,
-      { message: "At least one field must be provided for update" }
-    ),
+    .refine((data) => data.url !== undefined || data.isActive !== undefined, {
+      message: "At least one field must be provided for update",
+    }),
 });
 
-type UpdateEventGalleryImageByIdRequest = z.infer<typeof updateEventGalleryImageById>;
+type UpdateEventGalleryImageByIdRequest = z.infer<
+  typeof updateEventGalleryImageById
+>;
 
 const reorderEventGalleryImageById = z.object({
   params: z.object({
@@ -1694,7 +1714,9 @@ const reorderEventGalleryImageById = z.object({
   }),
 });
 
-type ReorderEventGalleryImageByIdRequest = z.infer<typeof reorderEventGalleryImageById>;
+type ReorderEventGalleryImageByIdRequest = z.infer<
+  typeof reorderEventGalleryImageById
+>;
 
 const reorderEventGalleryImages = z.object({
   body: z.object({
@@ -1715,7 +1737,9 @@ const reorderEventGalleryImages = z.object({
   }),
 });
 
-type ReorderEventGalleryImagesRequest = z.infer<typeof reorderEventGalleryImages>;
+type ReorderEventGalleryImagesRequest = z.infer<
+  typeof reorderEventGalleryImages
+>;
 
 const deleteEventGalleryImageById = z.object({
   params: z.object({
@@ -1725,7 +1749,9 @@ const deleteEventGalleryImageById = z.object({
   }),
 });
 
-type DeleteEventGalleryImageByIdRequest = z.infer<typeof deleteEventGalleryImageById>;
+type DeleteEventGalleryImageByIdRequest = z.infer<
+  typeof deleteEventGalleryImageById
+>;
 
 const CreateContactMessageSchema = z.object({
   body: z.object({
@@ -1778,7 +1804,8 @@ const CreateContactMessageSchema = z.object({
       .string({
         invalid_type_error: "Help type must be string",
       })
-      .trim().optional(),
+      .trim()
+      .optional(),
   }),
 });
 
@@ -1851,7 +1878,9 @@ const createCustomPriceCheckout = z.object({
   }),
 });
 
-type CreateCustomPriceCheckoutRequest = z.infer<typeof createCustomPriceCheckout>;
+type CreateCustomPriceCheckoutRequest = z.infer<
+  typeof createCustomPriceCheckout
+>;
 
 const deleteEventById = z.object({
   params: z.object({
@@ -1881,7 +1910,9 @@ const deleteEventContactMessageById = z.object({
   }),
 });
 
-type DeleteEventContactMessageByIdRequest = z.infer<typeof deleteEventContactMessageById>;
+type DeleteEventContactMessageByIdRequest = z.infer<
+  typeof deleteEventContactMessageById
+>;
 
 export {
   createEvent,
@@ -1921,6 +1952,7 @@ export {
   getEventManagementUsers,
   type GetEventManagementUsersRequest,
   assignUserToEvent,
+  inviteUserToEvent,
   type AssignUserToEventRequest,
   removeUserFromEvent,
   type RemoveUserFromEventRequest,
