@@ -25,6 +25,12 @@ router
     eventController.createEvent
   );
 
+router.get(
+  "/teams",
+  authenticateEvent("EVENT_VIEW", UserRightEnum.GET_EVENTS, false, true),
+  eventController.getEventTeams,
+);
+
 router
   .route("/public")
   .get(

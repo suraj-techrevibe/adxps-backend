@@ -110,7 +110,45 @@ async function queryEvents(
   options: Record<string, any> = {}
 ) {
   filter.isDeleted = { $ne: true };
+  options.populate = options.populate ?? "managementUsers.userId";
   return await eventModel.paginate(filter, options);
+}
+
+async function getAccessibleEventTeams(userId: string, accessibleEventIds?: mongoose.Types.ObjectId[]) {
+  const userObjectId = new mongoose.Types.ObjectId(userId);
+  const privilegedRoles = ["ADMIN", "SUPER_ADMIN", "EVENT_ADMIN"];
+  const filter: Record<string, any> = { isDeleted: { $ne: true } };
+  if (accessibleEventIds?.length) {
+    filter._id = { $in: accessibleEventIds };
+  } else {
+    const user = await userModel.findById(userObjectId).select("role").lean();
+    if (!privilegedRoles.includes(user?.role ?? "")) {
+      filter.$or = [{ createdBy: userObjectId }, { "managementUsers.userId": userObjectId }];
+    }
+  }
+
+  const events = await eventModel
+    .find(filter)
+    .select("title createdBy managementUsers")
+    .populate("managementUsers.userId", "name email avatar")
+    .populate("createdBy", "name email avatar")
+    .lean();
+  const members = new Map<string, any>();
+  for (const event of events as any[]) {
+    const assignments = [...(event.managementUsers ?? [])];
+    if (event.createdBy && !assignments.some((member) => member.userId?._id?.toString() === event.createdBy._id?.toString())) {
+      assignments.unshift({ userId: event.createdBy, role: "EVENT_OWNER", assignedAt: event.createdAt });
+    }
+    for (const assignment of assignments) {
+      const member = assignment.userId;
+      if (!member?._id) continue;
+      const key = member._id.toString();
+      const current = members.get(key) ?? { userId: key, name: member.name, email: member.email, avatar: member.avatar ?? "", events: [] };
+      current.events.push({ eventId: event._id.toString(), eventTitle: event.title, role: assignment.role, assignedAt: assignment.assignedAt });
+      members.set(key, current);
+    }
+  }
+  return Array.from(members.values()).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 async function queryEOMEvents(
@@ -1793,6 +1831,7 @@ async function getContactMessages(
 export {
   createEvent,
    queryEvents,
+  getAccessibleEventTeams,
    queryEventsSortedByPrice,
    queryEOMEvents,
   getEventBySlug,

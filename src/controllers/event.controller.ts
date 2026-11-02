@@ -147,6 +147,15 @@ const getEvents = catchAsync(
   }
 );
 
+const getEventTeams = catchAsync(async (req: express.Request, res: express.Response) => {
+  const user = req.user as HydratedUser;
+  const teams = await eventService.getAccessibleEventTeams(
+    user.id.toString(),
+    (req as any).eventAccessibleIds,
+  );
+  res.status(httpStatus.OK).send({ results: teams, totalResults: teams.length });
+});
+
 const getEventById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const eventDoc = await eventService.getEventById(
@@ -1114,6 +1123,7 @@ const deleteContactMessage = catchAsync(
 export {
   createEvent,
   getEvents,
+  getEventTeams,
   getEventById,
   getPublicTicket,
   updateEventById,
