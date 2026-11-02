@@ -1,0 +1,282 @@
+<html>
+  <style>
+    * {
+      padding: 0px;
+      margin: 0px;
+      box-sizing: border-box;
+      font-family:
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        Oxygen,
+        Ubuntu,
+        Cantarell,
+        "Inter",
+        "Helvetica Neue",
+        sans-serif;
+    }
+  </style>
+  <body>
+    {{#each tickets}}
+    <div style="padding: {{paddingTop}} 24px 0px 24px">
+      <div
+        style="
+        width: 100%;
+        height: 244px;
+        background-color: #ffffff;
+        background-image: url({{../eventCover}});
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: cover;
+        border-radius: 12px;
+        position: relative;
+        "
+      >
+        <table
+          cellpadding="0"
+          cellspacing="0"
+          border="0"
+          style="width: 100%; height: 100%; position: relative; z-index: 10"
+        >
+          <tbody>
+            <tr>
+              <td
+                align="center"
+                valign="center"
+                style="
+                  width: 64px;
+                  border-right: 1px solid #ffffff;
+                  position: relative;
+                "
+              >
+                {{variant}}
+
+                <svg
+                  width="14"
+                  height="200"
+                  viewBox="0 0 14 100"
+                  xmlns="http://www.w3.org/2000/svg"
+                  style="display: inline-block; margin: auto"
+                >
+                  <text
+                    x="8"
+                    y="50"
+                    font-size="18"
+                    font-weight="700"
+                    fill="white"
+                    text-anchor="middle"
+                    dominant-baseline="middle"
+                    transform="rotate(-90 8 50)"
+                  >
+                    {{currencySymbol ../currency}}{{price}}
+                  </text>
+                </svg>
+              </td>
+
+              <td>
+                <table
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  style="width: 100%; height: 100%"
+                >
+                  <tbody>
+                    <tr>
+                      <td colspan="2" style="padding: 0px 16px">
+                        <h4
+                          style="
+                            font-weight: 600;
+                            font-size: 16px;
+                            color: #ffffff;
+                          "
+                        >
+                          {{../eventOrganizer}} Presents
+                        </h4>
+                        <h1
+                          style="
+                            font-weight: 800;
+                            font-size: 28px;
+                            color: #ffffff;
+                          "
+                        >
+                          {{../eventTitle}}
+                        </h1>
+                      </td>
+                    </tr>
+
+                    <tr>
+                      <td
+                        valign="top"
+                        style="
+                          border-right: 1px solid #ffffff;
+                          border-top: 1px solid #ffffff;
+                          width: 50%;
+                          padding: 16px;
+                          height: 72px;
+                        "
+                      >
+                        <p
+                          style="
+                            font-weight: 600;
+                            font-size: 12px;
+                            color: #ffffff;
+                            margin-bottom: 4px;
+                          "
+                        >
+                          DATE
+                        </p>
+                        <p style="color: ffffff; font-size: 12px">
+                          {{../eventDate}}
+                        </p>
+                      </td>
+
+                      <td
+                        valign="top"
+                        style="padding: 16px; border-top: 1px solid #ffffff"
+                      >
+                        <p
+                          style="
+                            font-weight: 600;
+                            font-size: 12px;
+                            color: #ffffff;
+                            margin-bottom: 4px;
+                          "
+                        >
+                          VENUE
+                        </p>
+                        <p style="color: ffffff; font-size: 12px">
+                          {{../eventVenue}}
+                        </p>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+
+              <td
+                style="
+                  position: relative;
+                  width: 132px;
+                  border-left: 1.5px dashed #ffffff;
+                  padding: 0px 16px;
+                "
+              >
+                <img
+                  src="{{qrUrl}}"
+                  alt="qr-code"
+                  style="width: 100px; height: auto; aspect-ratio: 1 / 1"
+                />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div
+          style="
+            position: absolute;
+            top: 0px;
+            left: 0px;
+            right: 0px;
+            bottom: 0px;
+            background-color: #000000;
+            opacity: 0.15;
+            border-radius: 12px;
+            z-index: 8;
+          "
+        ></div>
+
+        <svg
+          width="24"
+          height="12"
+          viewBox="0 0 48 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          style="
+            position: absolute;
+            top: -2px;
+            left: 52px;
+            color: #ffffff;
+            width: 24px;
+            height: auto;
+            z-index: 9;
+          "
+        >
+          <path
+            d="M24 24C37.2549 24 48 13.2548 48 0L0 0C0 13.2548 10.7452 24 24 24Z"
+            fill="currentColor"
+          />
+        </svg>
+
+        <svg
+          width="24"
+          height="12"
+          viewBox="0 0 48 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          style="
+            position: absolute;
+            top: -2px;
+            right: 120px;
+            color: #ffffff;
+            width: 24px;
+            height: auto;
+            z-index: 9;
+          "
+        >
+          <path
+            d="M24 24C37.2549 24 48 13.2548 48 0L0 0C0 13.2548 10.7452 24 24 24Z"
+            fill="currentColor"
+          />
+        </svg>
+
+        <svg
+          width="24"
+          height="12"
+          viewBox="0 0 48 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          style="
+            position: absolute;
+            bottom: -2px;
+            left: 52px;
+            color: #ffffff;
+            width: 24px;
+            height: auto;
+            z-index: 9;
+          "
+        >
+          <path
+            d="M24 0C10.7451 0 0 10.7452 0 24H48C48 10.7452 37.2548 0 24 0Z"
+            fill="currentColor"
+          />
+        </svg>
+
+        <svg
+          width="24"
+          height="12"
+          viewBox="0 0 48 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          style="
+            position: absolute;
+            bottom: -2px;
+            right: 120px;
+            color: #ffffff;
+            width: 24px;
+            height: auto;
+            z-index: 9;
+          "
+        >
+          <path
+            d="M24 0C10.7451 0 0 10.7452 0 24H48C48 10.7452 37.2548 0 24 0Z"
+            fill="currentColor"
+          />
+        </svg>
+      </div>
+    </div>
+
+    {{/each}}
+  </body>
+</html>

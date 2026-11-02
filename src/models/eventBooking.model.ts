@@ -1,0 +1,183 @@
+import mongoose, { HydratedDocument } from "mongoose";
+
+import { paginate, toJSON } from "../plugins";
+import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
+import {
+  EventBookingTicketStatusEnum,
+  EventBookingPaymentStatusEnum,
+} from "../lib/enums";
+
+interface IEventBookingTicket {
+  id: string;
+  variant: string;
+  price: number;
+  status: EventBookingTicketStatusEnum;
+}
+
+interface IEventBooking {
+  referenceNumber: string;
+  eventId: mongoose.Types.ObjectId;
+  customer: {
+    name: string;
+    email: string;
+    phone: string;
+  };
+  currency: string | null;
+  totalAmount: number;
+  totalBookingFee: number;
+  tickets: IEventBookingTicket[];
+  payment: {
+    method: string;
+    status: EventBookingPaymentStatusEnum;
+  };
+  sessionId: string | null;
+  paymentIntentId: string | null;
+  expiredAt: Date;
+  userId: mongoose.Types.ObjectId | null;
+  isAdminBooking: boolean;
+  isDeleted?: boolean;
+  deletedAt?: Date;
+}
+
+interface IEventBookingModel
+  extends mongoose.Model<IEventBooking & ITimestamps> {
+  paginate: (
+    filter: any,
+    options: IPaginateOptions
+  ) => Promise<PaginatedData<IEventBooking & ITimestamps & { id: string }>>;
+  toJSON: (
+    schema: any
+  ) => Promise<IEventBooking & ITimestamps & { id: string }>;
+}
+
+const eventBookingTicketSchema = new mongoose.Schema<IEventBookingTicket>(
+  {
+    id: {
+      type: String,
+      unique: true,
+      trim: true,
+      required: true,
+    },
+    variant: {
+      type: String,
+      trim: true,
+      required: true,
+    },
+    price: {
+      type: Number,
+      required: true,
+    },
+    status: {
+      type: String,
+      enum: Object.values(EventBookingTicketStatusEnum),
+      default: EventBookingTicketStatusEnum.VALID,
+    },
+  },
+  {
+    _id: false,
+  }
+);
+
+const eventBookingSchema = new mongoose.Schema<IEventBooking>(
+  {
+    referenceNumber: {
+      type: String,
+      unique: true,
+      trim: true,
+      required: true,
+    },
+    eventId: {
+      type: mongoose.SchemaTypes.ObjectId,
+      ref: "Event",
+      required: true,
+    },
+    customer: {
+      type: {
+        name: {
+          type: String,
+          trim: true,
+        },
+        email: {
+          type: String,
+          trim: true,
+        },
+        phone: {
+          type: String,
+          trim: true,
+        },
+      },
+      required: true,
+      _id: false,
+    },
+    currency: {
+      type: String,
+      default: null,
+    },
+    totalAmount: {
+      type: Number,
+      default: 0,
+    },
+    totalBookingFee: {
+      type: Number,
+      default: 0,
+    },
+    tickets: {
+      type: [eventBookingTicketSchema],
+      default: [],
+    },
+    payment: {
+      type: {
+        method: {
+          type: String,
+          required: true,
+        },
+        status: {
+          type: String,
+          enum: Object.values(EventBookingPaymentStatusEnum),
+          default: EventBookingPaymentStatusEnum.PENDING,
+        },
+      },
+      required: true,
+      _id: false,
+    },
+    sessionId: {
+      type: String,
+      default: null,
+    },
+    paymentIntentId: {
+      type: String,
+      default: null,
+    },
+    expiredAt: {
+      type: Date,
+      required: true,
+    },
+    userId: {
+      type: mongoose.SchemaTypes.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    isAdminBooking: {
+      type: Boolean,
+      default: false,
+    },
+    isDeleted: { type: Boolean, default: false },
+    deletedAt: { type: Date, default: null },
+  },
+  {
+    timestamps: true,
+    collection: "eventBookings",
+  }
+);
+
+eventBookingSchema.plugin(toJSON);
+eventBookingSchema.plugin(paginate);
+
+const eventBookingModel = mongoose.model<IEventBooking, IEventBookingModel>(
+  "EventBooking",
+  eventBookingSchema
+);
+
+type HydratedEventBooking = HydratedDocument<IEventBooking & ITimestamps>;
+
+export { eventBookingModel, type HydratedEventBooking };

@@ -1,0 +1,8 @@
+export enum ContentScopeEnum {
+  CORE = "CORE",
+  TRAVEL = "TRAVEL",
+  CONSULT = "CONSULT",
+  EVENT = "EVENT",
+  TAXATION = "TAXATION",
+  KIRTAN_SAANJH = "KIRTAN_SAANJH",
+}
