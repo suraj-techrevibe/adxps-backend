@@ -90,6 +90,7 @@ const inviteUser = catchAsync(
     const actor = req.user as HydratedUser | undefined;
     const user = await userService.inviteUser({
       ...req.body,
+      createdBy: (req.user as HydratedUser)?.id,
       inviterName: actor?.name ?? "An ADXPS administrator",
       // Identity always comes from authentication, never the request body.
       inviterId: actor?.id,
@@ -107,6 +108,33 @@ const inviteUser = catchAsync(
     });
   }
 );
+
+const getMyClients = catchAsync(async (req: express.Request, res: express.Response) => {
+  const agent = req.user as HydratedUser;
+  const result = await userService.queryUsers(
+    { createdBy: agent.id, role: "USER" },
+    filterObject(req.query, ["sortBy", "limit", "page"]),
+  );
+  res.status(httpStatus.OK).send(result);
+});
+
+const inviteMyClient = catchAsync(async (req: express.Request, res: express.Response) => {
+  const agent = req.user as HydratedUser;
+  const user = await userService.inviteUser({
+    ...req.body,
+    role: "USER",
+    isAgent: false,
+    createdBy: agent.id,
+    inviterName: agent.name,
+  });
+  res.status(httpStatus.CREATED).send({ message: "Client invitation sent successfully", user });
+});
+
+const getClientActivities = catchAsync(async (req: express.Request, res: express.Response) => {
+  const agent = req.user as HydratedUser;
+  const result = await userService.getClientActivities(agent.id.toString(), req.params.clientId as string);
+  res.status(httpStatus.OK).send(result);
+});
 
 const resendUserInvitation = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -289,4 +317,7 @@ export {
   updateAddress,
   deleteAddress,
   setDefaultAddress
+  ,getMyClients
+  ,inviteMyClient
+  ,getClientActivities
 };

@@ -43,6 +43,9 @@ const inviteUser = z
       email: z.string().email("Email is invalid"),
       phone: z.string().min(10, "Phone number must be at least 10 digits"),
       role: z.string().min(1, "Role is required"),
+      // Optional hint from the client; the service still derives the real
+      // value from the assigned role when it is absent.
+      isAgent: z.boolean().optional(),
       // The invite form sends an empty string when no module was picked (non-agent roles).
       // Coerce it to undefined so nativeEnum only ever sees a real module value.
       moduleId: z
@@ -86,6 +89,18 @@ const inviteUser = z
 
 type InviteUserRequest = z.infer<typeof inviteUser>;
 
+const agentInviteClient = z.object({
+  body: z.object({
+    name: z.string().trim().min(2),
+    email: z.string().email(),
+    phone: z.string().min(10),
+  }),
+});
+
+const getClientActivities = z.object({
+  params: z.object({ clientId: z.string().refine((val) => mongoose.isValidObjectId(val)) }),
+});
+
 const getUserById = z.object({
   params: z.object({
     userId: z.string().refine(
@@ -114,6 +129,7 @@ const updateUserRoleById = z.object({
   }),
   body: z.object({
     role: z.string().min(1, "Role is required"),
+    isAgent: z.boolean().optional(),
   }),
 });
 
@@ -197,6 +213,8 @@ export {
   type GetUsersRequest,
   inviteUser,
   type InviteUserRequest,
+  agentInviteClient,
+  getClientActivities,
   getUserById,
   type GetUserByIdRequest,
   updateUserRoleById,

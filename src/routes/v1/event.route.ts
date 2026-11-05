@@ -2,6 +2,7 @@ import express from "express";
 
 import {
   authenticate,
+  authenticateEvent,
   optionalAuthenticate,
   validate,
 } from "../../middlewares";
@@ -14,15 +15,21 @@ const router = express.Router();
 router
   .route("/")
   .get(
-    authenticate(UserRightEnum.GET_EVENTS),
+    authenticateEvent("EVENT_VIEW", UserRightEnum.GET_EVENTS, false, true),
     validate(eventValidation.getEvents),
     eventController.getEvents
   )
   .post(
-    authenticate(UserRightEnum.MANAGE_EVENTS),
+    authenticateEvent("EVENT_EDIT", UserRightEnum.MANAGE_EVENTS, true),
     validate(eventValidation.createEvent),
     eventController.createEvent
   );
+
+router.get(
+  "/teams",
+  authenticateEvent("EVENT_VIEW", UserRightEnum.GET_EVENTS, false, true),
+  eventController.getEventTeams,
+);
 
 router
   .route("/public")
@@ -77,13 +84,15 @@ router
     eventController.createCustomPriceCheckout
   );
 
-router.route("/public/tickets/:ticketToken").get(eventController.getPublicTicket);
+router
+  .route("/public/tickets/:ticketToken")
+  .get(eventController.getPublicTicket);
 
 // Event Gallery Image CRUD
 router
   .route("/gallery")
   .get(
-    authenticate(UserRightEnum.GET_EVENTS),
+    authenticateEvent("EVENT_VIEW", UserRightEnum.GET_EVENTS),
     validate(eventValidation.getEventGalleryImages),
     eventController.getEventGalleryImages
   )
@@ -125,7 +134,7 @@ router
 router
   .route("/bookings")
   .get(
-    authenticate(UserRightEnum.GET_EVENT_BOOKINGS),
+    authenticateEvent("EVENT_VIEW_BOOKINGS", UserRightEnum.GET_EVENT_BOOKINGS, false, true),
     validate(eventValidation.getEventBookings),
     eventController.getEventBookings
   );
@@ -170,17 +179,19 @@ router
 router
   .route("/:eventId")
   .get(
-    authenticate(UserRightEnum.GET_EVENTS),
+    authenticateEvent("EVENT_VIEW", UserRightEnum.GET_EVENTS),
     validate(eventValidation.getEventById),
     eventController.getEventById
   )
   .patch(
-    authenticate(UserRightEnum.MANAGE_EVENTS),
+    // Editing is a write operation: keep upstream's event-scoped gate but
+    // require MANAGE_EVENTS rather than the read-only GET_EVENTS.
+    authenticateEvent("EVENT_EDIT", UserRightEnum.MANAGE_EVENTS),
     validate(eventValidation.updateEventById),
     eventController.updateEventById
   )
   .delete(
-    authenticate(UserRightEnum.MANAGE_EVENTS),
+    authenticateEvent("EVENT_ARCHIVE", UserRightEnum.MANAGE_EVENTS),
     validate(eventValidation.deleteEventById),
     eventController.deleteEvent
   );
@@ -188,7 +199,7 @@ router
 router
   .route("/:eventId/status")
   .patch(
-    authenticate(UserRightEnum.MANAGE_EVENTS),
+    authenticateEvent("EVENT_EDIT", UserRightEnum.MANAGE_EVENTS),
     validate(eventValidation.changeEventStatusById),
     eventController.changeEventStatusById
   );
@@ -196,7 +207,7 @@ router
 router
   .route("/:eventId/submit-review")
   .patch(
-    authenticate(UserRightEnum.MANAGE_EVENTS),
+    authenticateEvent("EVENT_SUBMIT_REVIEW", UserRightEnum.MANAGE_EVENTS),
     eventController.submitEventForReview
   );
 
@@ -225,16 +236,30 @@ router
 router
   .route("/:eventId/book")
   .post(
-    authenticate(UserRightEnum.MANAGE_EVENT_BOOKINGS),
+    authenticateEvent(
+      "EVENT_MANAGE_GUESTS",
+      UserRightEnum.MANAGE_EVENT_BOOKINGS
+    ),
     validate(eventValidation.createEventBookingByAdmin),
     eventController.createEventBookingByAdmin
   );
 
 // Event User Management
 router
+  .route("/:eventId/access")
+  .get(
+    authenticateEvent("EVENT_VIEW", UserRightEnum.GET_EVENTS),
+    validate(eventValidation.getEventById),
+    eventController.getEventAccess
+  );
+
+router
   .route("/:eventId/invite-guest")
   .post(
-    authenticate(UserRightEnum.MANAGE_EVENT_BOOKINGS),
+    authenticateEvent(
+      "EVENT_MANAGE_GUESTS",
+      UserRightEnum.MANAGE_EVENT_BOOKINGS
+    ),
     validate(eventValidation.inviteGuest),
     eventController.inviteGuestToEvent
   );
@@ -242,20 +267,28 @@ router
 router
   .route("/:eventId/management-users")
   .get(
-    authenticate(UserRightEnum.VIEW_EVENT_USERS),
+    authenticateEvent("EVENT_VIEW", UserRightEnum.VIEW_EVENT_USERS),
     validate(eventValidation.getEventManagementUsers),
     eventController.getEventManagementUsers
   )
   .post(
-    authenticate(UserRightEnum.ASSIGN_EVENT_USERS),
+    authenticateEvent("EVENT_MANAGE_MEMBERS", UserRightEnum.ASSIGN_EVENT_USERS),
     validate(eventValidation.assignUserToEvent),
     eventController.assignUserToEvent
   );
 
 router
+  .route("/:eventId/management-users/invite")
+  .post(
+    authenticateEvent("EVENT_MANAGE_MEMBERS", UserRightEnum.ASSIGN_EVENT_USERS),
+    validate(eventValidation.inviteUserToEvent),
+    eventController.inviteUserToEvent
+  );
+
+router
   .route("/:eventId/management-users/:userId")
   .delete(
-    authenticate(UserRightEnum.ASSIGN_EVENT_USERS),
+    authenticateEvent("EVENT_MANAGE_MEMBERS", UserRightEnum.ASSIGN_EVENT_USERS),
     validate(eventValidation.removeUserFromEvent),
     eventController.removeUserFromEvent
   );

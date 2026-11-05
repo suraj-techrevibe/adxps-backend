@@ -4,6 +4,7 @@ import { Strategy as JwtStrategy, type VerifiedCallback } from "passport-jwt";
 import { TokenEnum } from "../lib/enums";
 import { userService, roleService, agentSessionService } from "../services";
 import { config } from "../constants/config";
+import { normalizeEventPermissions } from "../constants/eventRbac";
 
 function extractCookie(req: express.Request) {
   if (req && req.cookies && req.cookies.access_token) {
@@ -33,7 +34,7 @@ async function jwtVerify(payload: any, done: VerifiedCallback) {
     const userWithModules = user.toJSON();
     (userWithModules as any).authorizedModules = dbRole ? dbRole.modules : [];
     (userWithModules as any).authorizedPermissions = dbRole
-      ? dbRole.permissions
+      ? normalizeEventPermissions(dbRole.permissions)
       : [];
     (userWithModules as any).sid = payload.sid;
 

@@ -115,9 +115,9 @@ const getEvents = catchAsync(
     }
 
     if (filters.isFree !== undefined) {
-      const isFreeValues = (
-        Array.isArray(filters.isFree) ? filters.isFree : [filters.isFree]
-      );
+      const isFreeValues = Array.isArray(filters.isFree)
+        ? filters.isFree
+        : [filters.isFree];
 
       if (isFreeValues.length) {
         andQueries.push({ isFree: { $in: isFreeValues } });
@@ -164,8 +164,17 @@ const getEvents = catchAsync(
     }
 
     const user = req.user as HydratedUser | undefined;
-    if (user?.role === UserRoleEnum.ORGANISER) {
-      andQueries.push({ createdBy: user.id });
+    if (
+      user &&
+      ![
+        UserRoleEnum.ADMIN,
+        UserRoleEnum.SUPER_ADMIN,
+        UserRoleEnum.EVENT_ADMIN,
+      ].includes(user.role as UserRoleEnum)
+    ) {
+      andQueries.push({
+        $or: [{ createdBy: user.id }, { "managementUsers.userId": user.id }],
+      });
     }
 
     const filterQueries =
@@ -176,9 +185,20 @@ const getEvents = catchAsync(
   }
 );
 
+const getEventTeams = catchAsync(async (req: express.Request, res: express.Response) => {
+  const user = req.user as HydratedUser;
+  const teams = await eventService.getAccessibleEventTeams(
+    user.id.toString(),
+    (req as any).eventAccessibleIds,
+  );
+  res.status(httpStatus.OK).send({ results: teams, totalResults: teams.length });
+});
+
 const getEventById = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const eventDoc = await eventService.getEventById(req.params.eventId as string);
+    const eventDoc = await eventService.getEventById(
+      req.params.eventId as string
+    );
 
     if (!eventDoc) {
       throw new ApiError(httpStatus.NOT_FOUND, "No event found");
@@ -190,21 +210,28 @@ const getEventById = catchAsync(
 
 const getPublicTicket = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const payload = await decodeToken(req.params.ticketToken as string, config.jwt.secrets.eventTicket);
+    const payload = await decodeToken(
+      req.params.ticketToken as string,
+      config.jwt.secrets.eventTicket
+    );
     const bookingId = typeof payload === "string" ? payload : payload.sub;
-    if (!bookingId) throw new ApiError(httpStatus.UNAUTHORIZED, "Invalid ticket link");
+    if (!bookingId)
+      throw new ApiError(httpStatus.UNAUTHORIZED, "Invalid ticket link");
 
     const ticketData = await eventService.getPublicTicketByBookingId(bookingId);
-    if (!ticketData) throw new ApiError(httpStatus.NOT_FOUND, "Ticket not found");
+    if (!ticketData)
+      throw new ApiError(httpStatus.NOT_FOUND, "Ticket not found");
 
     const { booking, event } = ticketData;
-    const tickets = await Promise.all(booking.tickets.map(async (ticket) => ({
-      id: ticket.id,
-      variant: ticket.variant,
-      price: ticket.price,
-      status: ticket.status,
-      qrUrl: await qrService.getQrUrlFromCloud(ticket.id),
-    })));
+    const tickets = await Promise.all(
+      booking.tickets.map(async (ticket) => ({
+        id: ticket.id,
+        variant: ticket.variant,
+        price: ticket.price,
+        status: ticket.status,
+        qrUrl: await qrService.getQrUrlFromCloud(ticket.id),
+      }))
+    );
 
     res.status(httpStatus.OK).send({
       booking: {
@@ -279,14 +306,18 @@ const submitEventForReview = catchAsync(
 
 const approveEvent = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const eventDoc = await eventService.approveEvent(req.params.eventId as string);
+    const eventDoc = await eventService.approveEvent(
+      req.params.eventId as string
+    );
     res.status(httpStatus.OK).send(eventDoc);
   }
 );
 
 const rejectEvent = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const eventDoc = await eventService.rejectEvent(req.params.eventId as string);
+    const eventDoc = await eventService.rejectEvent(
+      req.params.eventId as string
+    );
     res.status(httpStatus.OK).send(eventDoc);
   }
 );
@@ -300,10 +331,11 @@ const getPublicEvents = catchAsync(
       "date",
       "dateFrom",
       "dateTo",
-      "states",
+       "states",
       "isFeatured",
       "status",
       "month",
+      "priceSort",
     ]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
@@ -394,19 +426,25 @@ const getPublicEvents = catchAsync(
       andQueries.push({ isEOM: true });
     }
 
-    if (typeof filters.isFeatured === "boolean") {
-      andQueries.push({ isFeatured: filters.isFeatured });
-    }
+     if (typeof filters.isFeatured === "boolean") {
+       andQueries.push({ isFeatured: filters.isFeatured });
+     }
 
-    const filterQueries =
-      andQueries.length > 1 ? { $and: andQueries } : andQueries[0];
+     const filterQueries =
+       andQueries.length > 1 ? { $and: andQueries } : andQueries[0];
 
-    let result;
-    if (filters.month) {
-      result = await eventService.queryEOMEvents(filterQueries, options);
-    } else {
-      result = await eventService.queryEvents(filterQueries, options);
-    }
+     let result;
+     if (filters.month) {
+       result = await eventService.queryEOMEvents(filterQueries, options);
+     } else if (filters.priceSort) {
+       result = await eventService.queryEventsSortedByPrice(
+         filterQueries,
+         options,
+         filters.priceSort
+       );
+     } else {
+       result = await eventService.queryEvents(filterQueries, options);
+     }
 
     res.status(httpStatus.OK).send(result);
   }
@@ -414,7 +452,9 @@ const getPublicEvents = catchAsync(
 
 const getPublicEventBySlug = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const eventDoc = await eventService.getEventBySlug(req.params.eventSlug as string);
+    const eventDoc = await eventService.getEventBySlug(
+      req.params.eventSlug as string
+    );
 
     if (!eventDoc) {
       throw new ApiError(
@@ -435,7 +475,9 @@ const checkoutEventTickets = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const tickets: eventValidation.CheckoutEventTicketsRequest["body"]["tickets"] =
       req.body.tickets;
-    const eventDoc = await eventService.getEventBySlug(req.params.eventSlug as string);
+    const eventDoc = await eventService.getEventBySlug(
+      req.params.eventSlug as string
+    );
 
     if (!eventDoc) {
       throw new ApiError(
@@ -566,7 +608,9 @@ const checkoutEventTickets = catchAsync(
 
 const reserveFreeEvent = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const eventDoc = await eventService.getEventBySlug(req.params.eventSlug as string);
+    const eventDoc = await eventService.getEventBySlug(
+      req.params.eventSlug as string
+    );
 
     if (!eventDoc) {
       throw new ApiError(
@@ -579,7 +623,9 @@ const reserveFreeEvent = catchAsync(
       throw new ApiError(httpStatus.FORBIDDEN, "Event is not published");
     }
 
-    const ticket = eventDoc.tickets.find((t) => t.variant === req.body.ticketVariant);
+    const ticket = eventDoc.tickets.find(
+      (t) => t.variant === req.body.ticketVariant
+    );
     if (!eventDoc.isFree && (!ticket || ticket.price !== 0)) {
       throw new ApiError(httpStatus.FORBIDDEN, "Event is not free");
     }
@@ -613,7 +659,10 @@ const reserveFreeEvent = catchAsync(
       req.body,
       (req.user as HydratedUser | null)?.id ?? null
     );
-    dispatchDomainEmail("event-booking-confirmation", { eventDoc, eventBookingDoc });
+    dispatchDomainEmail("event-booking-confirmation", {
+      eventDoc,
+      eventBookingDoc,
+    });
 
     res.status(httpStatus.CREATED).send(eventBookingDoc);
   }
@@ -658,7 +707,13 @@ const inviteGuestToEvent = catchAsync(
 
 const getEventBookings = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const filters = filterObject(req.query, ["keywords", "eventId", "ticketVariant", "fiscalYear", "isFree"]);
+    const filters = filterObject(req.query, [
+      "keywords",
+      "eventId",
+      "ticketVariant",
+      "fiscalYear",
+      "isFree",
+    ]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
     const andQueries: any[] = [];
@@ -734,11 +789,25 @@ const getEventBookings = catchAsync(
     }
 
     const bookingUser = req.user as HydratedUser | undefined;
-    if (bookingUser?.role === UserRoleEnum.ORGANISER) {
-      const organiserEventIds = await eventModel
-        .find({ createdBy: bookingUser.id })
-        .distinct("_id");
-      andQueries.push({ eventId: { $in: organiserEventIds.map((id) => id.toString()) } });
+    if (
+      bookingUser &&
+      ![
+        UserRoleEnum.ADMIN,
+        UserRoleEnum.SUPER_ADMIN,
+        UserRoleEnum.EVENT_ADMIN,
+      ].includes(bookingUser.role as UserRoleEnum)
+    ) {
+      const organiserEventIds = (req as any).eventAccessibleIds ?? (await eventModel
+        .find({
+          $or: [
+            { createdBy: bookingUser.id },
+            { "managementUsers.userId": bookingUser.id },
+          ],
+        })
+        .distinct("_id"));
+      andQueries.push({
+        eventId: { $in: organiserEventIds.map((id: { toString: () => string }) => id.toString()) },
+      });
     }
 
     // Agents only ever see bookings made by their own clients.
@@ -859,8 +928,21 @@ const verifyEventTicketById = catchAsync(
 
 const getEventManagementUsers = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const eventDoc = await eventService.getEventManagementUsers(req.params.eventId as string);
+    const eventDoc = await eventService.getEventManagementUsers(
+      req.params.eventId as string
+    );
     res.status(httpStatus.OK).send(eventDoc);
+  }
+);
+
+const getEventAccess = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const user = req.user as HydratedUser;
+    const access = await eventService.getEventAccess(
+      req.params.eventId as string,
+      user.id
+    );
+    res.status(httpStatus.OK).send(access);
   }
 );
 
@@ -872,7 +954,25 @@ const assignUserToEvent = catchAsync(
       userId,
       role
     );
-    res.status(httpStatus.OK).send(eventDoc.managementUsers.find(m => m.userId.toString() === userId));
+    res
+      .status(httpStatus.OK)
+      .send(
+        eventDoc.managementUsers.find((m) => m.userId.toString() === userId)
+      );
+  }
+);
+
+const inviteUserToEvent = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const { email, role } = req.body;
+    const eventDoc = await eventService.inviteUserToEvent(
+      req.params.eventId as string,
+      email,
+      role
+    );
+    res
+      .status(httpStatus.OK)
+      .send(eventDoc.managementUsers[eventDoc.managementUsers.length - 1]);
   }
 );
 
@@ -906,7 +1006,10 @@ const getEventGalleryImages = catchAsync(
     if (typeof filters.isActive === "boolean") {
       galleryFilter.isActive = filters.isActive;
     }
-    const result = await eventService.queryEventGalleryImages(galleryFilter, options);
+    const result = await eventService.queryEventGalleryImages(
+      galleryFilter,
+      options
+    );
     res.status(httpStatus.OK).send(result);
   }
 );
@@ -947,7 +1050,9 @@ const reorderEventGalleryImages = catchAsync(
 
 const deleteEventGalleryImageById = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    await eventService.deleteEventGalleryImageById(req.params.imageId as string);
+    await eventService.deleteEventGalleryImageById(
+      req.params.imageId as string
+    );
     res.status(httpStatus.NO_CONTENT).send();
   }
 );
@@ -988,9 +1093,16 @@ const getContactMessages = catchAsync(
     }
 
     const filterQueries =
-      andQueries.length > 0 ? (andQueries.length > 1 ? { $and: andQueries } : andQueries[0]) : {};
+      andQueries.length > 0
+        ? andQueries.length > 1
+          ? { $and: andQueries }
+          : andQueries[0]
+        : {};
 
-    const result = await eventService.getContactMessages(filterQueries, options);
+    const result = await eventService.getContactMessages(
+      filterQueries,
+      options
+    );
     res.status(httpStatus.OK).send(result);
   }
 );
@@ -1032,26 +1144,47 @@ const customPriceCallbackSuccess = catchAsync(
     const sessionId = req.query.session_id as string;
 
     if (!sessionId) {
-      return res.redirect(`${config.clientDomains.event}/custom-checkout/cancel`);
+      return res.redirect(
+        `${config.clientDomains.event}/custom-checkout/cancel`
+      );
     }
 
     try {
-      const checkoutSession = await stripeService.retrieveCheckoutSessionById("event", sessionId);
+      const checkoutSession = await stripeService.retrieveCheckoutSessionById(
+        "event",
+        sessionId
+      );
 
       if (!checkoutSession) {
-        return res.redirect(`${config.clientDomains.event}/custom-checkout/cancel`);
+        return res.redirect(
+          `${config.clientDomains.event}/custom-checkout/cancel`
+        );
       }
 
       if (checkoutSession.payment_status === "paid") {
         const paymentIntentId = checkoutSession.payment_intent as string;
-        const paymentIntent = await stripeService.retrievePaymentIntent("event", paymentIntentId);
-        const { eventDoc, eventBookingDoc } = await eventService.createCustomPriceBooking(paymentIntent, checkoutSession);
-        dispatchDomainEmail("event-booking-confirmation", { eventDoc, eventBookingDoc });
+        const paymentIntent = await stripeService.retrievePaymentIntent(
+          "event",
+          paymentIntentId
+        );
+        const { eventDoc, eventBookingDoc } =
+          await eventService.createCustomPriceBooking(
+            paymentIntent,
+            checkoutSession
+          );
+        dispatchDomainEmail("event-booking-confirmation", {
+          eventDoc,
+          eventBookingDoc,
+        });
       }
 
-      return res.redirect(`${config.clientDomains.event}/custom-checkout/success`);
+      return res.redirect(
+        `${config.clientDomains.event}/custom-checkout/success`
+      );
     } catch {
-      return res.redirect(`${config.clientDomains.event}/custom-checkout/success`);
+      return res.redirect(
+        `${config.clientDomains.event}/custom-checkout/success`
+      );
     }
   }
 );
@@ -1064,7 +1197,9 @@ const customPriceCallbackCancel = catchAsync(
 
 const deleteEvent = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const eventDoc = await eventService.getEventById(req.params.eventId as string);
+    const eventDoc = await eventService.getEventById(
+      req.params.eventId as string
+    );
     if (!eventDoc) {
       throw new ApiError(httpStatus.NOT_FOUND, "No event found");
     }
@@ -1075,14 +1210,18 @@ const deleteEvent = catchAsync(
 
 const deleteEventBooking = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    await eventService.deleteEventBookingById(req.params.eventBookingId as string);
+    await eventService.deleteEventBookingById(
+      req.params.eventBookingId as string
+    );
     res.status(httpStatus.NO_CONTENT).send();
   }
 );
 
 const deleteContactMessage = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    await eventService.deleteEventContactMessageById(req.params.contactMessageId as string);
+    await eventService.deleteEventContactMessageById(
+      req.params.contactMessageId as string
+    );
     res.status(httpStatus.NO_CONTENT).send();
   }
 );
@@ -1090,6 +1229,7 @@ const deleteContactMessage = catchAsync(
 export {
   createEvent,
   getEvents,
+  getEventTeams,
   getEventById,
   getPublicTicket,
   updateEventById,
@@ -1107,7 +1247,9 @@ export {
   changeEventTicketStatusById,
   verifyEventTicketById,
   getEventManagementUsers,
+  getEventAccess,
   assignUserToEvent,
+  inviteUserToEvent,
   removeUserFromEvent,
   addEventGalleryImage,
   getEventGalleryImages,

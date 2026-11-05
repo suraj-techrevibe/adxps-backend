@@ -3,6 +3,7 @@ import mongoose, { HydratedDocument } from "mongoose";
 
 import { paginate, toJSON } from "../plugins";
 import { EventCategoryEnum, EventStatusEnum } from "../lib/enums";
+import { eventRoles } from "../constants/eventRbac";
 import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 
 interface IEventVenue {
@@ -387,7 +388,7 @@ const eventSchema = new mongoose.Schema<IEvent>(
           },
           role: {
             type: String,
-            enum: ["organizer", "planner", "coordinator", "manager"],
+            enum: Object.values(eventRoles),
             required: true,
           },
           assignedAt: {
