@@ -126,7 +126,7 @@ async function inviteUser(payload: {
 
   await assertAssignableRole(payload.role);
 
-  const isAgent = payload.role.endsWith("_AGENT");
+  const isAgent = isAgentRole(payload.role);
 
   // Broker linkage: when an agent invites someone, that user becomes their
   // client (`users.agentId`). Admin invites leave it null. The link survives

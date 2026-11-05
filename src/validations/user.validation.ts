@@ -2,6 +2,7 @@ import { z } from "zod";
 import mongoose from "mongoose";
 
 import { ModuleEnum } from "../models/user.model";
+import { isAgentRole } from "../services/agent.service";
 
 // Invitation fields are validated here so admin-created accounts follow the same API contract.
 const getUsers = z.object({
@@ -61,7 +62,7 @@ const inviteUser = z
     const inviterRole = String(
       (data.user as { role?: string } | null | undefined)?.role ?? ""
     );
-    const inviterIsAgent = inviterRole.endsWith("_AGENT");
+    const inviterIsAgent = isAgentRole(inviterRole);
     const SYSTEM_ROLES = ["SUPER_ADMIN", "ORGANISER"];
 
     if (inviterIsAgent) {

@@ -8,10 +8,10 @@ import { UserRightEnum, UserRoleEnum } from "../lib/enums";
  *
  * Role naming conventions (role `name` is a natural key stored on `users.role`):
  * - Treat `name` as an immutable machine slug; display text belongs in `label`.
- * - Custom roles may use any slug, but agent behaviour keys off the `_AGENT`
- *   suffix (agent directory, `agentStatus`/`moduleId` on invite, own-activity
- *   views) and module inference reads the `EVENT` / `TRAVEL` / `CONSULT` /
- *   `TAXATION` prefix.
+ * - The generic agent role is `AGENT`, but agent behaviour keys off the
+ *   shared `/(?:^|_)AGENT$/` test (agent directory, `agentStatus` on invite,
+ *   own-activity views), so custom `*_AGENT` slugs and module prefixes
+ *   (`EVENT` / `TRAVEL` / `CONSULT` / `TAXATION`) keep working.
  */
 
 /**
@@ -284,17 +284,11 @@ const allRoles: Record<UserRoleEnum, string[]> = {
     UserRightEnum.MANAGE_CONTACT_SUBMISSIONS,
   ],
 
-  // Module Agent Roles
-  // Agent roles are read-only scoped views: they keep the GET_* rights that
+  // Generic agent role
+  // Agents are read-only scoped views: they keep the GET_* rights that
   // back their client booking pages, and nothing else. Controllers limit every
   // GET to rows whose `userId` is one of the agent's clients (clientScope).
-  [UserRoleEnum.EVENT_AGENT]: [...agentDefaultRights],
-
-  [UserRoleEnum.TRAVEL_AGENT]: [...agentDefaultRights],
-
-  [UserRoleEnum.CONSULT_AGENT]: [...agentDefaultRights],
-
-  [UserRoleEnum.TAXATION_AGENT]: [...agentDefaultRights],
+  [UserRoleEnum.AGENT]: [...agentDefaultRights],
 
   [UserRoleEnum.ORGANISER]: [
     UserRightEnum.GET_EVENTS,

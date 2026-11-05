@@ -6,7 +6,9 @@ import { AgentStatusEnum } from "../lib/enums";
 import * as agentActivityService from "./agentActivity.service";
 import * as agentSessionService from "./agentSession.service";
 
-const AGENT_ROLE_PATTERN = /_AGENT$/;
+// Matches the generic `AGENT` role as well as any legacy/custom `*_AGENT`
+// slug (e.g. EVENT_AGENT) that has not been migrated yet.
+const AGENT_ROLE_PATTERN = /(?:^|_)AGENT$/;
 
 function isAgentRole(role?: string | null) {
   return Boolean(role && AGENT_ROLE_PATTERN.test(role));

@@ -4,6 +4,7 @@ import httpStatus from "http-status";
 
 import { HydratedUser, roleModel } from "../models";
 import { ApiError } from "../utils/apiError";
+import { isAgentRole } from "../services/agent.service";
 import { roleRights } from "../constants/roles";
 import { eventModel } from "../models/event.model";
 import {
@@ -164,7 +165,11 @@ const requireAgent = (
   _res: express.Response,
   next: express.NextFunction
 ) => {
-  if (!(req.user as HydratedUser | undefined)?.isAgent) {
+  const actor = req.user as HydratedUser | undefined;
+  // Agents are identified by their role (AGENT / legacy *_AGENT slugs); the
+  // stored `isAgent` flag is kept for accounts granted agent access without
+  // a role change.
+  if (!actor?.isAgent && !isAgentRole(actor?.role)) {
     return next(new ApiError(httpStatus.FORBIDDEN, "Agent access required"));
   }
   next();

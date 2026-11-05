@@ -14,15 +14,7 @@ import {
   AgentActivityActionEnum,
   AgentActivityCategoryEnum,
   AgentStatusEnum,
-  UserRightEnum,
 } from "../lib/enums";
-
-const MODULE_PERMISSION_MAP: Array<[UserRightEnum, string]> = [
-  [UserRightEnum.VIEW_EVENT_AGENTS, "EVENTS"],
-  [UserRightEnum.VIEW_TRAVEL_AGENTS, "TRAVEL"],
-  [UserRightEnum.VIEW_CONSULT_AGENTS, "CONSULT"],
-  [UserRightEnum.VIEW_TAXATION_AGENTS, "TAXATION"],
-];
 
 function getActor(req: express.Request) {
   const actor = req.user as HydratedUser | undefined;
@@ -32,36 +24,13 @@ function getActor(req: express.Request) {
   return actor;
 }
 
-function getActorPermissions(req: express.Request) {
-  return ((req.user as any)?.authorizedPermissions ?? []) as string[];
-}
-
-function resolveModuleScope(req: express.Request) {
-  const permissions = getActorPermissions(req);
-  if (permissions.includes(UserRightEnum.VIEW_AGENTS)) return undefined;
-  return MODULE_PERMISSION_MAP.find(([permission]) =>
-    permissions.includes(permission)
-  )?.[1];
-}
-
-function assertAgentInScope(
-  req: express.Request,
-  agent: { moduleId?: string | null }
-) {
-  const scope = resolveModuleScope(req);
-  if (scope && agent.moduleId !== scope) {
-    throw new ApiError(httpStatus.FORBIDDEN, "Access denied");
-  }
-}
-
 const getAgents = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const query = req.query as Record<string, string | undefined>;
-    const scope = resolveModuleScope(req);
 
     const result = await agentService.queryAgents({
       search: query.search,
-      moduleId: scope ?? query.moduleId,
+      moduleId: query.moduleId,
       agentStatus: query.agentStatus as AgentStatusEnum | undefined,
       page: Math.max(1, Number(query.page ?? 1)),
       limit: Math.min(100, Math.max(1, Number(query.limit ?? 25))),
@@ -81,7 +50,6 @@ const getAgentSummary = catchAsync(
 const getAgentById = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const agent = await agentService.getAgentById(req.params.agentId as string);
-    assertAgentInScope(req, agent);
 
     const overview = await agentService.getAgentOverview(agent.id);
     res.status(httpStatus.OK).send(overview);
@@ -91,7 +59,6 @@ const getAgentById = catchAsync(
 const updateAgentStatus = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const agent = await agentService.getAgentById(req.params.agentId as string);
-    assertAgentInScope(req, agent);
 
     const updated = await agentService.updateAgentStatus(
       agent.id,
@@ -104,7 +71,6 @@ const updateAgentStatus = catchAsync(
 const getAgentActivities = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const agent = await agentService.getAgentById(req.params.agentId as string);
-    assertAgentInScope(req, agent);
 
     const query = req.query as Record<string, string | undefined>;
     const result = await agentActivityService.getTimeline(agent.id, {
@@ -123,7 +89,6 @@ const getAgentActivities = catchAsync(
 const getAgentSessions = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const agent = await agentService.getAgentById(req.params.agentId as string);
-    assertAgentInScope(req, agent);
 
     const query = req.query as Record<string, string | undefined>;
     const result = await agentSessionService.querySessions({
