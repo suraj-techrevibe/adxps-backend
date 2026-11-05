@@ -1,0 +1,8 @@
+export enum AgentActivityCategoryEnum {
+  ACCOUNT = "ACCOUNT",
+  CUSTOMER = "CUSTOMER",
+  LEAD = "LEAD",
+  TRANSACTION = "TRANSACTION",
+  PLATFORM = "PLATFORM",
+  WORKFLOW = "WORKFLOW",
+}

@@ -11,6 +11,10 @@ import { HydratedUser } from "../models";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
+import {
+  canAccessClientRecord,
+  clientScopeFilter,
+} from "../utils/clientScope";
 
 const createConsultAppointmentBooking = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -82,6 +86,11 @@ const getConsultAppointmentBookings = catchAsync(
       delete filters.fiscalYear;
     }
 
+    const clientScope = await clientScopeFilter(req);
+    if (clientScope) {
+      filters.userId = clientScope.userId;
+    }
+
     const result = await consultService.queryConsultAppointmentBookings(
       filters,
       options
@@ -98,6 +107,12 @@ const getConsultAppointmentBookingById = catchAsync(
       );
 
     if (!consultAppointmentBookingDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
+    }
+
+    if (
+      !(await canAccessClientRecord(req, consultAppointmentBookingDoc.userId))
+    ) {
       throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
     }
 
@@ -199,6 +214,11 @@ const getConsultInstructorBookings = catchAsync(
       delete filters.fiscalYear;
     }
 
+    const clientScope = await clientScopeFilter(req);
+    if (clientScope) {
+      filters.userId = clientScope.userId;
+    }
+
     const result = await consultService.queryConsultInstructorBookings(
       filters,
       options
@@ -215,6 +235,12 @@ const getConsultInstructorBookingById = catchAsync(
       );
 
     if (!consultInstructorBookingDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
+    }
+
+    if (
+      !(await canAccessClientRecord(req, consultInstructorBookingDoc.userId))
+    ) {
       throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
     }
 

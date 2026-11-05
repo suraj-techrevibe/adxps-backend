@@ -11,11 +11,13 @@ function generateToken(
   sub: string,
   type: TokenEnum,
   expiredAt: string | number | Date,
-  secret: string
+  secret: string,
+  sessionId?: string
 ) {
   const payload = {
     sub,
     type,
+    ...(sessionId ? { sid: sessionId } : {}),
     iat: getUnixTime(new Date()),
     exp: getUnixTime(expiredAt),
   };
@@ -39,7 +41,7 @@ async function saveToken(
   return tokenDoc;
 }
 
-async function generateAuthTokens(userId: string) {
+async function generateAuthTokens(userId: string, sessionId?: string) {
   const accessTokenExpires = addMinutes(
     new Date(),
     config.jwt.accessExpirationMinutes
@@ -48,7 +50,8 @@ async function generateAuthTokens(userId: string) {
     userId,
     TokenEnum.ACCESS,
     accessTokenExpires,
-    config.jwt.secrets.auth
+    config.jwt.secrets.auth,
+    sessionId
   );
 
   const refreshTokenExpires = addDays(
@@ -59,7 +62,8 @@ async function generateAuthTokens(userId: string) {
     userId,
     TokenEnum.REFRESH,
     refreshTokenExpires,
-    config.jwt.secrets.auth
+    config.jwt.secrets.auth,
+    sessionId
   );
 
   await saveToken(TokenEnum.REFRESH, refreshToken, userId, refreshTokenExpires);

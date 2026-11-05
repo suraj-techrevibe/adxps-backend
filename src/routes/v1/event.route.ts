@@ -175,7 +175,7 @@ router
     eventController.getEventById
   )
   .patch(
-    authenticate(UserRightEnum.GET_EVENTS),
+    authenticate(UserRightEnum.MANAGE_EVENTS),
     validate(eventValidation.updateEventById),
     eventController.updateEventById
   )

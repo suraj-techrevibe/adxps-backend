@@ -172,6 +172,7 @@ const eventBookingSchema = new mongoose.Schema<IEventBooking>(
 
 eventBookingSchema.plugin(toJSON);
 eventBookingSchema.plugin(paginate);
+eventBookingSchema.index({ userId: 1, createdAt: -1 });
 
 const eventBookingModel = mongoose.model<IEventBooking, IEventBookingModel>(
   "EventBooking",

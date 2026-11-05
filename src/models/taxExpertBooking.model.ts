@@ -166,6 +166,7 @@ const taxExpertBookingSchema = new mongoose.Schema<ITaxExpertBooking>(
 
 taxExpertBookingSchema.plugin(toJSON);
 taxExpertBookingSchema.plugin(paginate);
+taxExpertBookingSchema.index({ userId: 1, createdAt: -1 });
 
 const taxExpertBookingModel = mongoose.model<
   ITaxExpertBooking,

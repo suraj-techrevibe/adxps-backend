@@ -23,6 +23,8 @@ import kirtanSaanjhRoute from "./kirtanSaanjh.route";
 import siteContentRoute from "./siteContent.route";
 import queueRoute from "./queue.route";
 import auditActivityRoute from "./auditActivity.route";
+import agentRoute from "./agent.route";
+import agentActivityRoute from "./agentActivity.route";
 
 const router = express.Router();
 
@@ -118,6 +120,14 @@ const routes = [
   {
     path: "/audit-activities",
     route: auditActivityRoute,
+  },
+  {
+    path: "/agents",
+    route: agentRoute,
+  },
+  {
+    path: "/agent-activities",
+    route: agentActivityRoute,
   },
 ];
 

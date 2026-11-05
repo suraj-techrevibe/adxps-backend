@@ -75,6 +75,7 @@ const kirtanSaanjhPartnerSchema = new mongoose.Schema<IKirtanSaanjhPartner>(
 
 kirtanSaanjhPartnerSchema.plugin(toJSON);
 kirtanSaanjhPartnerSchema.plugin(paginate);
+kirtanSaanjhPartnerSchema.index({ userId: 1, createdAt: -1 });
 
 const kirtanSaanjhPartnerModel = mongoose.model<
   IKirtanSaanjhPartner,

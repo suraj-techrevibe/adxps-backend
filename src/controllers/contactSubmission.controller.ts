@@ -5,6 +5,10 @@ import { HydratedUser } from "../models";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
+import {
+  canAccessClientRecord,
+  clientScopeFilter,
+} from "../utils/clientScope";
 import { contactSubmissionService } from "../services";
 
 const createContactSubmission = catchAsync(
@@ -82,6 +86,11 @@ const getContactSubmissions = catchAsync(
       delete filters.fiscalYear;
     }
 
+    const clientScope = await clientScopeFilter(req);
+    if (clientScope) {
+      filters.userId = clientScope.userId;
+    }
+
     const result = await contactSubmissionService.queryContactSubmissions(
       filters,
       options
@@ -97,6 +106,10 @@ const getContactSubmissionById = catchAsync(
     );
 
     if (!doc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No contact submission found");
+    }
+
+    if (!(await canAccessClientRecord(req, doc.userId))) {
       throw new ApiError(httpStatus.NOT_FOUND, "No contact submission found");
     }
 

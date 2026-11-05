@@ -2,6 +2,7 @@ import Stripe from "stripe";
 import express from "express";
 import { isBefore } from "date-fns";
 import httpStatus from "http-status";
+import { randomUUID } from "crypto";
 
 import { HydratedUser } from "../models";
 import { config } from "../constants/config";
@@ -9,12 +10,53 @@ import { ApiError } from "../utils/apiError";
 import { eventValidation } from "../validations";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
-import { EventStatusEnum, StripePaymentActionEnum, UserRoleEnum } from "../lib/enums";
+import {
+  canAccessClientRecord,
+  clientScopeFilter,
+  isClientScoped,
+} from "../utils/clientScope";
+import {
+  AgentActivityActionEnum,
+  AgentActivityCategoryEnum,
+  EventBookingPaymentStatusEnum,
+  EventBookingTicketStatusEnum,
+  EventStatusEnum,
+  StripePaymentActionEnum,
+  UserRoleEnum,
+} from "../lib/enums";
 import { eventModel } from "../models/event.model";
 import { dispatchDomainEmail } from "../queues/queues";
-import { eventService, stripeService } from "../services";
+import { agentActivityService, agentService, eventService, stripeService } from "../services";
 import { decodeToken } from "../services/token.service";
 import * as qrService from "../services/qr.service";
+
+function recordAgentBookingActivity(
+  req: express.Request,
+  action: AgentActivityActionEnum,
+  entityType: string,
+  entityId: string,
+  description: string,
+  metadata?: Record<string, unknown>
+) {
+  const actor = req.user as HydratedUser | undefined;
+  if (!actor || !agentService.isAgentRole(actor.role)) return;
+
+  const requestId =
+    (req.headers["x-request-id"] as string | undefined) ?? randomUUID();
+
+  agentActivityService.recordSafe({
+    agent: actor.id,
+    actor: actor.id,
+    actorRole: actor.role,
+    category: AgentActivityCategoryEnum.TRANSACTION,
+    action,
+    entityType,
+    entityId,
+    description,
+    metadata,
+    dedupeKey: `${action}:${entityType}:${entityId}:${actor.id}:${requestId}`,
+  });
+}
 
 const createEvent = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -585,6 +627,19 @@ const createEventBookingByAdmin = catchAsync(
       req.body
     );
 
+    recordAgentBookingActivity(
+      req,
+      AgentActivityActionEnum.BOOKING_CREATED,
+      "EVENT_BOOKING",
+      eventBookingInfo.id,
+      `Created event booking ${eventBookingInfo.referenceNumber}`,
+      {
+        eventId: req.params.eventId,
+        totalAmount: eventBookingInfo.totalAmount,
+        currency: eventBookingInfo.currency,
+      }
+    );
+
     res.status(httpStatus.CREATED).send(eventBookingInfo);
   }
 );
@@ -686,6 +741,12 @@ const getEventBookings = catchAsync(
       andQueries.push({ eventId: { $in: organiserEventIds.map((id) => id.toString()) } });
     }
 
+    // Agents only ever see bookings made by their own clients.
+    const clientScope = await clientScopeFilter(req);
+    if (clientScope) {
+      andQueries.push(clientScope);
+    }
+
     const filterQueries =
       andQueries.length > 1 ? { $and: andQueries } : andQueries[0];
 
@@ -709,6 +770,11 @@ const getEventBookingById = catchAsync(
       throw new ApiError(httpStatus.NOT_FOUND, "No event booking found");
     }
 
+    // Agents may only open bookings belonging to their own clients.
+    if (!(await canAccessClientRecord(req, eventBookingDoc.userId))) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No event booking found");
+    }
+
     res.status(httpStatus.OK).send(eventBookingDoc);
   }
 );
@@ -724,6 +790,26 @@ const changeEventBookingPaymentById = catchAsync(
       throw new ApiError(httpStatus.NOT_FOUND, "No event ticket found");
     }
 
+    const paymentCompleted =
+      req.body?.status === EventBookingPaymentStatusEnum.PAID ||
+      eventBookingDoc.payment?.status === EventBookingPaymentStatusEnum.PAID;
+
+    recordAgentBookingActivity(
+      req,
+      paymentCompleted
+        ? AgentActivityActionEnum.BOOKING_PAYMENT_COMPLETED
+        : AgentActivityActionEnum.BOOKING_UPDATED,
+      "EVENT_BOOKING",
+      eventBookingDoc.id,
+      paymentCompleted
+        ? `Recorded payment for booking ${eventBookingDoc.referenceNumber}`
+        : `Updated payment for booking ${eventBookingDoc.referenceNumber}`,
+      {
+        paymentStatus: eventBookingDoc.payment?.status,
+        paymentMethod: eventBookingDoc.payment?.method,
+      }
+    );
+
     res.status(httpStatus.OK).send(eventBookingDoc);
   }
 );
@@ -738,6 +824,25 @@ const changeEventTicketStatusById = catchAsync(
     if (!eventBookingDoc) {
       throw new ApiError(httpStatus.NOT_FOUND, "No event ticket found");
     }
+
+    const isCancellation =
+      req.body?.status === EventBookingTicketStatusEnum.CANCELLED;
+
+    recordAgentBookingActivity(
+      req,
+      isCancellation
+        ? AgentActivityActionEnum.BOOKING_CANCELLED
+        : AgentActivityActionEnum.BOOKING_UPDATED,
+      "EVENT_BOOKING",
+      eventBookingDoc.id,
+      isCancellation
+        ? `Cancelled ticket on booking ${eventBookingDoc.referenceNumber}`
+        : `Updated ticket status on booking ${eventBookingDoc.referenceNumber}`,
+      {
+        ticketId: req.params.eventTicketId,
+        ticketStatus: req.body?.status,
+      }
+    );
 
     res.status(httpStatus.OK).send(eventBookingDoc);
   }
@@ -860,6 +965,11 @@ const createContactMessage = catchAsync(
 
 const getContactMessages = catchAsync(
   async (req: express.Request, res: express.Response) => {
+    // Contact messages have no userId, so they can never be client-scoped.
+    if (isClientScoped(req)) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Access denied");
+    }
+
     const filters = filterObject(req.query, ["keywords"]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 

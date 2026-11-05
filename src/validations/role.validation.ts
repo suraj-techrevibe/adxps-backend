@@ -6,6 +6,7 @@ import { ModuleEnum } from "../models";
 const createRole = z.object({
   body: z.object({
     name: z.string().min(2, "Name must be at least 2 characters"),
+    label: z.string().trim().optional(),
     description: z.string().optional(),
     permissions: z.array(z.nativeEnum(UserRightEnum)).optional().default([]),
     modules: z.array(z.nativeEnum(ModuleEnum)).optional().default([]),
@@ -22,6 +23,7 @@ const updateRole = z.object({
   }),
   body: z.object({
     name: z.string().min(2, "Name must be at least 2 characters").optional(),
+    label: z.string().trim().optional(),
     description: z.string().optional(),
     permissions: z.array(z.nativeEnum(UserRightEnum)).optional(),
     modules: z.array(z.nativeEnum(ModuleEnum)).optional(),

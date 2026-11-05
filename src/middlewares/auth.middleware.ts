@@ -4,14 +4,14 @@ import httpStatus from "http-status";
 
 import { HydratedUser, roleModel } from "../models";
 import { ApiError } from "../utils/apiError";
-import { roleRights } from "../constants/roles";
 
 const verifyCallback =
   (
     req: express.Request,
     resolve: (value?: unknown) => void,
     reject: (reason: any) => void,
-    requiredRights: string[]
+    requiredRights: string[],
+    requireAll = true
   ) =>
   async (
     err: any,
@@ -38,22 +38,27 @@ const verifyCallback =
     }
 
     if (requiredRights.length) {
-      let userRights: string[] = [];
+      // The `roles` collection is the single source of truth for permissions.
+      // constants/roles.ts only feeds the seed script; a missing or soft-deleted
+      // role means the account has no rights (rather than silently falling back).
       const dbRole = await roleModel.findOne({ name: user.role, isDeleted: { $ne: true } });
-      
-      if (dbRole) {
-        userRights = dbRole.permissions;
-      } else {
-        userRights = roleRights.get(user.role) ?? [];
-      }
+      const userRights: string[] = dbRole?.permissions ?? [];
 
-      const hasRequiredRights = requiredRights.every((requiredRight) =>
-        userRights.includes(requiredRight)
-      );
+      const hasRequiredRights = requireAll
+        ? requiredRights.every((requiredRight) =>
+            userRights.includes(requiredRight)
+          )
+        : requiredRights.some((requiredRight) =>
+            userRights.includes(requiredRight)
+          );
 
       if (!hasRequiredRights) {
         return reject(new ApiError(httpStatus.FORBIDDEN, "Access denied"));
       }
+
+      // Expose the caller's rights so controllers can scope rows they return
+      // (e.g. an agent holding only VIEW_OWN_CLIENTS sees just their clients).
+      (req as express.Request & { authRights?: string[] }).authRights = userRights;
     }
 
     req.user = user;
@@ -98,6 +103,24 @@ const authenticate =
       .catch((err: unknown) => next(err));
   };
 
+const authenticateAny =
+  (...requiredRights: string[]) =>
+  async (
+    req: express.Request,
+    res: express.Response,
+    next: express.NextFunction
+  ) => {
+    return new Promise((resolve, reject) => {
+      passport.authenticate(
+        "jwt",
+        { session: false },
+        verifyCallback(req, resolve, reject, requiredRights, false)
+      )(req, res, next);
+    })
+      .then(() => next())
+      .catch((err: unknown) => next(err));
+  };
+
 const optionalAuthenticate =
   () =>
   async (
@@ -116,4 +139,13 @@ const optionalAuthenticate =
       .catch((err: unknown) => next(err));
   };
 
-export { authenticate, optionalAuthenticate };
+/** Rights the authenticated caller holds (populated by authenticate/authenticateAny). */
+function getAuthRights(req: express.Request): string[] {
+  return (req as express.Request & { authRights?: string[] }).authRights ?? [];
+}
+
+function hasAuthRight(req: express.Request, right: string): boolean {
+  return getAuthRights(req).includes(right);
+}
+
+export { authenticate, authenticateAny, optionalAuthenticate, getAuthRights, hasAuthRight };

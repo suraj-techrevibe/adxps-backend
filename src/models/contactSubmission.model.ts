@@ -126,6 +126,7 @@ const contactSubmissionSchema = new mongoose.Schema<IContactSubmission>(
 
 contactSubmissionSchema.plugin(toJSON);
 contactSubmissionSchema.plugin(paginate);
+contactSubmissionSchema.index({ userId: 1, createdAt: -1 });
 
 const contactSubmissionModel = mongoose.model<
   IContactSubmission,
