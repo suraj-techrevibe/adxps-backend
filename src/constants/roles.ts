@@ -91,6 +91,8 @@ const allRoles: Record<UserRoleEnum, string[]> = {
     UserRightEnum.MANAGE_KIRTAN_SAANJH_DONATIONS,
     UserRightEnum.GET_KIRTAN_SAANJH_COMMUNITY_UPDATES,
     UserRightEnum.MANAGE_KIRTAN_SAANJH_COMMUNITY_UPDATES,
+    UserRightEnum.GET_KIRTAN_SAANJH_CONTENT,
+    UserRightEnum.MANAGE_KIRTAN_SAANJH_CONTENT,
 
     UserRightEnum.GET_SITE_CONTENT,
     UserRightEnum.MANAGE_SITE_CONTENT,
@@ -181,6 +183,8 @@ const allRoles: Record<UserRoleEnum, string[]> = {
     UserRightEnum.MANAGE_KIRTAN_SAANJH_DONATIONS,
     UserRightEnum.GET_KIRTAN_SAANJH_COMMUNITY_UPDATES,
     UserRightEnum.MANAGE_KIRTAN_SAANJH_COMMUNITY_UPDATES,
+    UserRightEnum.GET_KIRTAN_SAANJH_CONTENT,
+    UserRightEnum.MANAGE_KIRTAN_SAANJH_CONTENT,
 
     UserRightEnum.GET_SITE_CONTENT,
     UserRightEnum.MANAGE_SITE_CONTENT,
