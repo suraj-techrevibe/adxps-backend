@@ -184,7 +184,9 @@ router
     eventController.getEventById
   )
   .patch(
-    authenticateEvent("EVENT_EDIT", UserRightEnum.GET_EVENTS),
+    // Editing is a write operation: keep upstream's event-scoped gate but
+    // require MANAGE_EVENTS rather than the read-only GET_EVENTS.
+    authenticateEvent("EVENT_EDIT", UserRightEnum.MANAGE_EVENTS),
     validate(eventValidation.updateEventById),
     eventController.updateEventById
   )

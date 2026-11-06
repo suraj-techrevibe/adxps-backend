@@ -19,7 +19,8 @@ const dispatchGeneralInquiry = catchAsync(
       dispatchDomainEmail("inquiry", { type: "general", data: req.body }),
       contactSubmissionService.createContactSubmission(
         { ...req.body, module: ContactModuleEnum.CORE },
-        null
+        // Attribution comes from auth (optionalAuthenticate), never the body.
+        (req.user as { id?: string } | null)?.id ?? null
       ),
     ]);
     res.status(httpStatus.CREATED).send({

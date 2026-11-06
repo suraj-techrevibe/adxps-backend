@@ -1,11 +1,23 @@
 import express from "express";
 import httpStatus from "http-status";
+import { randomUUID } from "crypto";
 
 import { catchAsync } from "../utils/catchAsync";
 import { cookieOptions } from "../constants/cookieOptions";
 import { dispatchAuthEmail } from "../queues/queues";
-import { authService, tokenService, userService } from "../services";
+import {
+  agentActivityService,
+  agentService,
+  agentSessionService,
+  authService,
+  tokenService,
+  userService,
+} from "../services";
 import { ApiError } from "../utils/apiError";
+import {
+  AgentActivityActionEnum,
+  AgentActivityCategoryEnum,
+} from "../lib/enums";
 
 const signupUser = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -37,7 +49,38 @@ const verifyAccount = catchAsync(
 const loginUser = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const user = await authService.loginUser(req.body);
-    const tokens = await tokenService.generateAuthTokens(user.id);
+
+    const isAgent = agentService.isAgentRole(user.role);
+    const sessionId = isAgent ? randomUUID() : undefined;
+
+    if (isAgent && sessionId) {
+      try {
+        await agentSessionService.start({
+          agentId: user.id,
+          sessionId,
+          ip: req.ip,
+          userAgent: req.headers["user-agent"],
+        });
+      } catch {
+        // Session tracking must not block authentication.
+      }
+
+      agentActivityService.recordSafe({
+        agent: user.id,
+        actor: user.id,
+        actorRole: user.role,
+        category: AgentActivityCategoryEnum.ACCOUNT,
+        action: AgentActivityActionEnum.LOGIN,
+        description: "Agent logged in",
+        metadata: {
+          ip: req.ip,
+          userAgent: req.headers["user-agent"],
+        },
+        dedupeKey: `session:${sessionId}:login`,
+      });
+    }
+
+    const tokens = await tokenService.generateAuthTokens(user.id, sessionId);
 
     res.cookie("access_token", tokens.access.token, cookieOptions);
     res.cookie("refresh_token", tokens.refresh.token, cookieOptions);

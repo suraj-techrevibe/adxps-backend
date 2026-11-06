@@ -1,6 +1,6 @@
 import express from "express";
 
-import { validate } from "../../middlewares";
+import { optionalAuthenticate, validate } from "../../middlewares";
 import { inquiryController } from "../../controllers";
 import { inquiryValidation } from "../../validations";
 
@@ -9,6 +9,8 @@ const router = express.Router();
 router
   .route("/")
   .post(
+    // Optional: a logged-in client's inquiry is attributed to their agent.
+    optionalAuthenticate(),
     validate(inquiryValidation.dispatchGeneralInquiry),
     inquiryController.dispatchGeneralInquiry
   );

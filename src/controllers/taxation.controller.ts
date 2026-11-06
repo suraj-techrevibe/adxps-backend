@@ -5,6 +5,10 @@ import { HydratedUser } from "../models";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
+import {
+  canAccessClientRecord,
+  clientScopeFilter,
+} from "../utils/clientScope";
 import { taxationService } from "../services";
 import { dispatchDomainEmail, dispatchGoogleSheetUpdate } from "../queues/queues";
 
@@ -72,6 +76,11 @@ const getTaxFilings = catchAsync(
       delete filters.fiscalYear;
     }
 
+    const clientScope = await clientScopeFilter(req);
+    if (clientScope) {
+      filters.userId = clientScope.userId;
+    }
+
     const result = await taxationService.queryTaxFilings(filters, options);
     res.status(httpStatus.OK).send(result);
   }
@@ -84,6 +93,10 @@ const getTaxFilingById = catchAsync(
     );
 
     if (!taxFilingDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No tax filing found");
+    }
+
+    if (!(await canAccessClientRecord(req, taxFilingDoc.userId))) {
       throw new ApiError(httpStatus.NOT_FOUND, "No tax filing found");
     }
 
@@ -211,6 +224,11 @@ const getTaxExpertBookings = catchAsync(
       delete filters.fiscalYear;
     }
 
+    const clientScope = await clientScopeFilter(req);
+    if (clientScope) {
+      filters.userId = clientScope.userId;
+    }
+
     const result = await taxationService.queryTaxExpertBookings(
       filters,
       options
@@ -226,6 +244,10 @@ const getTaxExpertBookingById = catchAsync(
     );
 
     if (!taxExpertBookingDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
+    }
+
+    if (!(await canAccessClientRecord(req, taxExpertBookingDoc.userId))) {
       throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
     }
 

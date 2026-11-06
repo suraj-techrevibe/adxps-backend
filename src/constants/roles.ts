@@ -1,10 +1,45 @@
 import { UserRightEnum, UserRoleEnum } from "../lib/enums";
 
+const agentDefaultRights: UserRightEnum[] = [
+  UserRightEnum.INVITE_CLIENTS,
+  UserRightEnum.VIEW_OWN_CLIENTS,
+  UserRightEnum.VIEW_OWN_AGENT_ACTIVITIES,
+  UserRightEnum.VIEW_OWN_AGENT_SESSIONS,
+  UserRightEnum.GET_EVENT_BOOKINGS,
+  UserRightEnum.GET_TRAVEL_FLIGHT_BOOKINGS,
+  UserRightEnum.GET_TRAVEL_PACKAGE_BOOKINGS,
+  UserRightEnum.GET_CONSULT_APPOINTMENT_BOOKINGS,
+  UserRightEnum.GET_CONSULT_INSTRUCTOR_BOOKINGS,
+  UserRightEnum.GET_TAX_FILINGS,
+  UserRightEnum.GET_TAX_EXPERT_BOOKINGS,
+  UserRightEnum.GET_LOAN_INQUIRIES,
+  UserRightEnum.GET_CONTACT_SUBMISSIONS,
+  UserRightEnum.GET_CURRENCIES,
+];
+
 const allRoles: Record<UserRoleEnum, string[]> = {
   [UserRoleEnum.USER]: [],
 
   [UserRoleEnum.ADMIN]: [
     UserRightEnum.VIEW_AUDIT_ACTIVITIES,
+    UserRightEnum.CREATE_AGENTS,
+    UserRightEnum.MANAGE_AGENTS,
+    UserRightEnum.VIEW_AGENTS,
+    UserRightEnum.DELETE_AGENTS,
+    UserRightEnum.VIEW_AGENT_ACTIVITIES,
+    UserRightEnum.VIEW_AGENT_SESSIONS,
+    UserRightEnum.CREATE_EVENT_AGENTS,
+    UserRightEnum.MANAGE_EVENT_AGENTS,
+    UserRightEnum.VIEW_EVENT_AGENTS,
+    UserRightEnum.CREATE_TRAVEL_AGENTS,
+    UserRightEnum.MANAGE_TRAVEL_AGENTS,
+    UserRightEnum.VIEW_TRAVEL_AGENTS,
+    UserRightEnum.CREATE_CONSULT_AGENTS,
+    UserRightEnum.MANAGE_CONSULT_AGENTS,
+    UserRightEnum.VIEW_CONSULT_AGENTS,
+    UserRightEnum.CREATE_TAXATION_AGENTS,
+    UserRightEnum.MANAGE_TAXATION_AGENTS,
+    UserRightEnum.VIEW_TAXATION_AGENTS,
     UserRightEnum.GET_TAX_FILINGS,
     UserRightEnum.MANAGE_TAX_FILINGS,
     UserRightEnum.GET_TAX_EXPERT_BOOKINGS,
@@ -56,6 +91,8 @@ const allRoles: Record<UserRoleEnum, string[]> = {
     UserRightEnum.MANAGE_KIRTAN_SAANJH_DONATIONS,
     UserRightEnum.GET_KIRTAN_SAANJH_COMMUNITY_UPDATES,
     UserRightEnum.MANAGE_KIRTAN_SAANJH_COMMUNITY_UPDATES,
+    UserRightEnum.GET_KIRTAN_SAANJH_CONTENT,
+    UserRightEnum.MANAGE_KIRTAN_SAANJH_CONTENT,
 
     UserRightEnum.GET_SITE_CONTENT,
     UserRightEnum.MANAGE_SITE_CONTENT,
@@ -63,6 +100,25 @@ const allRoles: Record<UserRoleEnum, string[]> = {
 
   [UserRoleEnum.SUPER_ADMIN]: [
     UserRightEnum.VIEW_AUDIT_ACTIVITIES,
+    UserRightEnum.CREATE_AGENTS,
+    UserRightEnum.MANAGE_AGENTS,
+    UserRightEnum.VIEW_AGENTS,
+    UserRightEnum.DELETE_AGENTS,
+    UserRightEnum.VIEW_HIERARCHY_ANALYTICS,
+    UserRightEnum.VIEW_AGENT_ACTIVITIES,
+    UserRightEnum.VIEW_AGENT_SESSIONS,
+    UserRightEnum.CREATE_EVENT_AGENTS,
+    UserRightEnum.MANAGE_EVENT_AGENTS,
+    UserRightEnum.VIEW_EVENT_AGENTS,
+    UserRightEnum.CREATE_TRAVEL_AGENTS,
+    UserRightEnum.MANAGE_TRAVEL_AGENTS,
+    UserRightEnum.VIEW_TRAVEL_AGENTS,
+    UserRightEnum.CREATE_CONSULT_AGENTS,
+    UserRightEnum.MANAGE_CONSULT_AGENTS,
+    UserRightEnum.VIEW_CONSULT_AGENTS,
+    UserRightEnum.CREATE_TAXATION_AGENTS,
+    UserRightEnum.MANAGE_TAXATION_AGENTS,
+    UserRightEnum.VIEW_TAXATION_AGENTS,
     UserRightEnum.GET_USERS,
     UserRightEnum.MANAGE_USERS,
     UserRightEnum.CREATE_AGENTS,
@@ -127,6 +183,8 @@ const allRoles: Record<UserRoleEnum, string[]> = {
     UserRightEnum.MANAGE_KIRTAN_SAANJH_DONATIONS,
     UserRightEnum.GET_KIRTAN_SAANJH_COMMUNITY_UPDATES,
     UserRightEnum.MANAGE_KIRTAN_SAANJH_COMMUNITY_UPDATES,
+    UserRightEnum.GET_KIRTAN_SAANJH_CONTENT,
+    UserRightEnum.MANAGE_KIRTAN_SAANJH_CONTENT,
 
     UserRightEnum.GET_SITE_CONTENT,
     UserRightEnum.MANAGE_SITE_CONTENT,
@@ -141,6 +199,11 @@ const allRoles: Record<UserRoleEnum, string[]> = {
     UserRightEnum.VIEW_AGENTS,
     UserRightEnum.DELETE_AGENTS,
     UserRightEnum.VIEW_HIERARCHY_ANALYTICS,
+    UserRightEnum.CREATE_EVENT_AGENTS,
+    UserRightEnum.MANAGE_EVENT_AGENTS,
+    UserRightEnum.VIEW_EVENT_AGENTS,
+    UserRightEnum.VIEW_AGENT_ACTIVITIES,
+    UserRightEnum.VIEW_AGENT_SESSIONS,
     UserRightEnum.GET_EVENTS,
     UserRightEnum.MANAGE_EVENTS,
     UserRightEnum.GET_EVENT_BOOKINGS,
@@ -153,6 +216,11 @@ const allRoles: Record<UserRoleEnum, string[]> = {
   [UserRoleEnum.TRAVEL_ADMIN]: [
     UserRightEnum.GET_USERS,
     UserRightEnum.MANAGE_USERS,
+    UserRightEnum.CREATE_TRAVEL_AGENTS,
+    UserRightEnum.MANAGE_TRAVEL_AGENTS,
+    UserRightEnum.VIEW_TRAVEL_AGENTS,
+    UserRightEnum.VIEW_AGENT_ACTIVITIES,
+    UserRightEnum.VIEW_AGENT_SESSIONS,
     UserRightEnum.GET_TRAVEL_FLIGHT_BOOKINGS,
     UserRightEnum.MANAGE_TRAVEL_FLIGHT_BOOKINGS,
     UserRightEnum.GET_TRAVEL_FLIGHT_DEALS,
@@ -166,6 +234,11 @@ const allRoles: Record<UserRoleEnum, string[]> = {
   [UserRoleEnum.CONSULT_ADMIN]: [
     UserRightEnum.GET_USERS,
     UserRightEnum.MANAGE_USERS,
+    UserRightEnum.CREATE_CONSULT_AGENTS,
+    UserRightEnum.MANAGE_CONSULT_AGENTS,
+    UserRightEnum.VIEW_CONSULT_AGENTS,
+    UserRightEnum.VIEW_AGENT_ACTIVITIES,
+    UserRightEnum.VIEW_AGENT_SESSIONS,
     UserRightEnum.GET_CONSULT_APPOINTMENT_BOOKINGS,
     UserRightEnum.MANAGE_CONSULT_APPOINTMENT_BOOKINGS,
     UserRightEnum.GET_CONSULT_INSTRUCTOR_BOOKINGS,
@@ -177,6 +250,11 @@ const allRoles: Record<UserRoleEnum, string[]> = {
   [UserRoleEnum.TAXATION_ADMIN]: [
     UserRightEnum.GET_USERS,
     UserRightEnum.MANAGE_USERS,
+    UserRightEnum.CREATE_TAXATION_AGENTS,
+    UserRightEnum.MANAGE_TAXATION_AGENTS,
+    UserRightEnum.VIEW_TAXATION_AGENTS,
+    UserRightEnum.VIEW_AGENT_ACTIVITIES,
+    UserRightEnum.VIEW_AGENT_SESSIONS,
     UserRightEnum.GET_TAX_FILINGS,
     UserRightEnum.MANAGE_TAX_FILINGS,
     UserRightEnum.GET_TAX_EXPERT_BOOKINGS,
@@ -188,6 +266,12 @@ const allRoles: Record<UserRoleEnum, string[]> = {
     UserRightEnum.GET_CONTACT_SUBMISSIONS,
     UserRightEnum.MANAGE_CONTACT_SUBMISSIONS,
   ],
+
+  // Generic agent role
+  // Agents are read-only scoped views: they keep the GET_* rights that
+  // back their client booking pages, and nothing else. Controllers limit every
+  // GET to rows whose `userId` is one of the agent's clients (clientScope).
+  [UserRoleEnum.AGENT]: [...agentDefaultRights],
 
   [UserRoleEnum.ORGANISER]: [
     UserRightEnum.GET_EVENTS,

@@ -6,6 +6,7 @@ import { ITimestamps } from "../lib/types";
 
 export interface IRole {
   name: string;
+  label?: string;
   description?: string;
   permissions: UserRightEnum[];
   modules: ModuleEnum[];
@@ -20,11 +21,18 @@ export interface IRoleModel extends mongoose.Model<IRole & ITimestamps> {
 
 const roleSchema = new mongoose.Schema<IRole>(
   {
+    // Machine slug and natural key for `users.role`. Treat as immutable —
+    // human-readable renaming belongs in `label`.
     name: {
       type: String,
       required: true,
       unique: true,
       trim: true,
+    },
+    label: {
+      type: String,
+      trim: true,
+      default: "",
     },
     description: {
       type: String,

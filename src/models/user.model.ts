@@ -5,6 +5,7 @@ import { roles } from "../constants/roles";
 import { paginate, toJSON } from "../plugins";
 import { IPaginateOptions, ITimestamps, PaginatedData } from "../lib/types";
 import { UserRoleEnum } from "../lib/enums/userRole.enum";
+import { AgentStatusEnum } from "../lib/enums/agentStatus.enum";
 
 interface IUserLoyaltyPoints {
   available: number;
@@ -44,6 +45,9 @@ interface IUser {
   phone: string;
   password: string;
   role: string;
+  agentStatus?: AgentStatusEnum;
+  managedBy?: mongoose.Types.ObjectId | null;
+  agentId?: mongoose.Types.ObjectId | null;
   avatar: string;
   isEmailVerified: boolean;
   isPhoneVerified: boolean;
@@ -138,6 +142,21 @@ const userSchema = new mongoose.Schema<IUser>(
     role: {
       type: String,
       default: "USER",
+    },
+    agentStatus: {
+      type: String,
+      enum: Object.values(AgentStatusEnum),
+      default: AgentStatusEnum.ACTIVE,
+    },
+    managedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    agentId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
     },
     avatar: {
       type: String,

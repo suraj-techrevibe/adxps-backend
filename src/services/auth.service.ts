@@ -1,6 +1,9 @@
 import httpStatus from "http-status";
 
 import {
+  AgentActivityActionEnum,
+  AgentActivityCategoryEnum,
+  AgentSessionEndReasonEnum,
   LoyaltyTransactionSourceEnum,
   OtpEnum,
   TokenEnum,
@@ -13,6 +16,8 @@ import { authValidation } from "../validations";
 import * as tokenService from "./token.service";
 import { dispatchAuthEmail } from "../queues/queues";
 import * as loyaltyService from "./loyalty.service";
+import * as agentActivityService from "./agentActivity.service";
+import * as agentSessionService from "./agentSession.service";
 
 async function signupUser(payload: authValidation.SignupUserRequest["body"]) {
   const { referralCode, ...signupPayload } = payload;
@@ -219,6 +224,12 @@ async function refreshToken(token: string) {
     config.jwt.secrets.auth
   );
 
+  const payload = (await tokenService.decodeToken(
+    token,
+    config.jwt.secrets.auth
+  )) as { sid?: string };
+  const sessionId = payload?.sid;
+
   const user = await userService.getUserById(refreshTokenDoc.user.toString());
 
   if (!user) {
@@ -229,7 +240,12 @@ async function refreshToken(token: string) {
   }
 
   await refreshTokenDoc.deleteOne();
-  return await tokenService.generateAuthTokens(user.id);
+
+  if (sessionId) {
+    void agentSessionService.touch(sessionId, true);
+  }
+
+  return await tokenService.generateAuthTokens(user.id, sessionId);
 }
 
 async function logoutUser(token: string) {
@@ -238,6 +254,12 @@ async function logoutUser(token: string) {
     token,
     config.jwt.secrets.auth
   );
+
+  const payload = (await tokenService.decodeToken(
+    token,
+    config.jwt.secrets.auth
+  )) as { sid?: string };
+  const sessionId = payload?.sid;
 
   const user = await userService.getUserById(refreshTokenDoc.user.toString());
 
@@ -248,7 +270,28 @@ async function logoutUser(token: string) {
     );
   }
 
-  return await refreshTokenDoc.deleteOne();
+  const result = await refreshTokenDoc.deleteOne();
+
+  if (sessionId) {
+    const session = await agentSessionService
+      .end(sessionId, AgentSessionEndReasonEnum.LOGOUT)
+      .catch(() => null);
+
+    if (session) {
+      const agentId = session.agent.toString();
+      agentActivityService.recordSafe({
+        agent: agentId,
+        actor: user.id,
+        actorRole: user.role,
+        category: AgentActivityCategoryEnum.ACCOUNT,
+        action: AgentActivityActionEnum.LOGOUT,
+        description: "Agent logged out",
+        dedupeKey: `session:${sessionId}:logout`,
+      });
+    }
+  }
+
+  return result;
 }
 
 export {

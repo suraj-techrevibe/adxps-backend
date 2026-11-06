@@ -3,21 +3,30 @@ import express from "express";
 import { UserRightEnum } from "../../lib/enums";
 import { userController } from "../../controllers";
 import { userValidation } from "../../validations";
-import { authenticate, validate, upload, requireAgent } from "../../middlewares";
+import {
+  authenticate,
+  authenticateAny,
+  validate,
+  upload,
+  requireAgent,
+} from "../../middlewares";
 
 const router = express.Router();
 
 router
   .route("/")
   .get(
-    authenticate(UserRightEnum.GET_USERS),
+    // Agents hold VIEW_OWN_CLIENTS instead of GET_USERS; the controller scopes
+    // their results to users they own.
+    authenticateAny(UserRightEnum.GET_USERS, UserRightEnum.VIEW_OWN_CLIENTS),
     validate(userValidation.getUsers),
     userController.getUsers
   );
 
 router.post(
   "/invite",
-  authenticate(UserRightEnum.MANAGE_USERS),
+  // Agents invite their own clients (INVITE_CLIENTS); admins keep MANAGE_USERS.
+  authenticateAny(UserRightEnum.MANAGE_USERS, UserRightEnum.INVITE_CLIENTS),
   validate(userValidation.inviteUser),
   userController.inviteUser
 );
@@ -72,7 +81,7 @@ router.get(
 router
   .route("/:userId")
   .get(
-    authenticate(UserRightEnum.GET_USERS),
+    authenticateAny(UserRightEnum.GET_USERS, UserRightEnum.VIEW_OWN_CLIENTS),
     validate(userValidation.getUserById),
     userController.getUserById
   );

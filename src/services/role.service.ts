@@ -1,5 +1,5 @@
 import httpStatus from "http-status";
-import { roleModel } from "../models";
+import { roleModel, userModel } from "../models";
 import { ApiError } from "../utils/apiError";
 import { IRole } from "../models/role.model";
 
@@ -27,11 +27,32 @@ const getRoleByName = async (name: string) => {
 const updateRoleById = async (roleId: string, updateBody: Partial<IRole>) => {
   const role = await getRoleById(roleId);
   if (!role) throw new ApiError(httpStatus.NOT_FOUND, "Role not found");
-  if (updateBody.name && (await roleModel.findOne({ name: updateBody.name, _id: { $ne: roleId } }))) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Role name already exists");
+
+  const previousName = role.name;
+  const requestedName = updateBody.name;
+  const isRename = Boolean(requestedName && requestedName !== previousName);
+
+  if (isRename && requestedName) {
+    // `name` is the natural key stored on every user document — static roles
+    // must never change it, custom roles may but must cascade to `users.role`.
+    if (role.isStatic) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "System roles cannot be renamed. Update the display label instead."
+      );
+    }
+    if (await roleModel.findOne({ name: requestedName, _id: { $ne: roleId } })) {
+      throw new ApiError(httpStatus.BAD_REQUEST, "Role name already exists");
+    }
   }
+
   Object.assign(role, updateBody);
   await role.save();
+
+  if (isRename && requestedName) {
+    await userModel.updateMany({ role: previousName }, { role: requestedName });
+  }
+
   return role;
 };
 

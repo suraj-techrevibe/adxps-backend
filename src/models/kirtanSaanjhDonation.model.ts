@@ -79,7 +79,7 @@ const kirtanSaanjhDonationSchema = new mongoose.Schema<IKirtanSaanjhDonation>(
 
 kirtanSaanjhDonationSchema.plugin(toJSON);
 kirtanSaanjhDonationSchema.plugin(paginate);
-
+kirtanSaanjhDonationSchema.index({ userId: 1, createdAt: -1 });
 kirtanSaanjhDonationSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 const kirtanSaanjhDonationModel = mongoose.model<

@@ -10,6 +10,11 @@ import { eventValidation } from "../validations";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
 import {
+  canAccessClientRecord,
+  clientScopeFilter,
+  isClientScoped,
+} from "../utils/clientScope";
+import {
   EventStatusEnum,
   StripePaymentActionEnum,
   UserRoleEnum,
@@ -759,6 +764,12 @@ const getEventBookings = catchAsync(
       });
     }
 
+    // Agents only ever see bookings made by their own clients.
+    const clientScope = await clientScopeFilter(req);
+    if (clientScope) {
+      andQueries.push(clientScope);
+    }
+
     const filterQueries =
       andQueries.length > 1 ? { $and: andQueries } : andQueries[0];
 
@@ -779,6 +790,11 @@ const getEventBookingById = catchAsync(
     );
 
     if (!eventBookingDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No event booking found");
+    }
+
+    // Agents may only open bookings belonging to their own clients.
+    if (!(await canAccessClientRecord(req, eventBookingDoc.userId))) {
       throw new ApiError(httpStatus.NOT_FOUND, "No event booking found");
     }
 
@@ -969,6 +985,11 @@ const createContactMessage = catchAsync(
 
 const getContactMessages = catchAsync(
   async (req: express.Request, res: express.Response) => {
+    // Contact messages have no userId, so they can never be client-scoped.
+    if (isClientScoped(req)) {
+      throw new ApiError(httpStatus.FORBIDDEN, "Access denied");
+    }
+
     const filters = filterObject(req.query, ["keywords"]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 

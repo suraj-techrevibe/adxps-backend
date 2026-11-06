@@ -28,4 +28,6 @@ export * from "./kirtanSaanjhContent.model";
 export * from "./kirtanSaanjhUpdate.model";
 export * from "./siteContent.model";
 export * from "./auditActivity.model";
+export * from "./agentActivity.model";
+export * from "./agentSession.model";
 

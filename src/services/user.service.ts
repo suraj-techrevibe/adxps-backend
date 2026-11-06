@@ -3,13 +3,26 @@ import httpStatus from "http-status";
 import { customAlphabet } from "nanoid";
 import slugify from "slugify";
 
-import { userModel, eventBookingModel, travelFlightBookingModel, travelPackageBookingModel, consultAppointmentBookingModel, consultInstructorBookingModel, taxFilingModel, taxExpertBookingModel, loanInquiryModel } from "../models";
+import {
+  roleModel,
+  userModel,
+  eventBookingModel,
+  travelFlightBookingModel,
+  travelPackageBookingModel,
+  consultAppointmentBookingModel,
+  consultInstructorBookingModel,
+  taxFilingModel,
+  taxExpertBookingModel,
+  loanInquiryModel,
+} from "../models";
 import { ApiError } from "../utils/apiError";
 import { authValidation } from "../validations";
 import { UpdateUserPayload } from "../lib/types";
 import { UserRoleEnum } from "../lib/enums/userRole.enum";
+import { AgentStatusEnum } from "../lib/enums/agentStatus.enum";
 import { OtpEnum } from "../lib/enums/otp.enum";
 import { uploadFile, deleteFile } from "./cloudinary.service";
+import { isAgentRole } from "./agent.service";
 import { cloudinary } from "../utils/cloudinary";
 import { generateSecurePassword } from "../utils/password";
 import * as otpService from "./otp.service";
@@ -80,18 +93,48 @@ async function createOrganiserUser(payload: {
   });
 }
 
+/**
+ * `users.role` is a natural key against `roles.name`. Before assigning it we must
+ * prove the role exists (and is not soft-deleted), otherwise the account would have
+ * no permission source and silently fail every authorize() check.
+ */
+async function assertAssignableRole(role: string) {
+  const dbRole = await roleModel.findOne({ name: role, isDeleted: { $ne: true } });
+  if (!dbRole) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Selected role does not exist");
+  }
+  return dbRole;
+}
+
 async function inviteUser(payload: {
   name: string;
   email: string;
   phone: string;
   role: string;
   inviterName: string;
+  /** Authenticated actor's id (from `req.user`, never the request body). */
+  inviterId?: string;
   createdBy?: mongoose.Types.ObjectId | string | null;
   isAgent?: boolean;
 }) {
   const email = payload.email.trim().toLowerCase();
   if (await userModel.isEmailTaken(email)) {
     throw new ApiError(httpStatus.CONFLICT, "An account already exists for this email");
+  }
+
+  await assertAssignableRole(payload.role);
+
+  const isAgent = isAgentRole(payload.role);
+
+  // Broker linkage: when an agent invites someone, that user becomes their
+  // client (`users.agentId`). Admin invites leave it null. The link survives
+  // the set-password flow, which only touches password/verification fields.
+  let agentId: mongoose.Types.ObjectId | null = null;
+  if (payload.inviterId && !isAgent) {
+    const inviter = await userModel.findById(payload.inviterId).select("role");
+    if (inviter && isAgentRole(inviter.role)) {
+      agentId = inviter._id;
+    }
   }
 
   const user = await userModel.create({
@@ -102,8 +145,12 @@ async function inviteUser(payload: {
     role: payload.role,
     isEmailVerified: false,
     referralCode: await generateUniqueReferralCode(payload.name),
+    ...(agentId ? { agentId } : {}),
+    // New agents start pending; an admin activates them from the agents screen.
+    ...(isAgent ? { agentStatus: AgentStatusEnum.PENDING } : {}),
     createdBy: payload.createdBy ?? null,
-    isAgent: payload.isAgent ?? false,
+    // Prefer the client's hint, else derive it from the assigned role.
+    isAgent: payload.isAgent ?? isAgent,
   });
 
   const otpDoc = await otpService.generateResetPasswordOtp(user.id);
@@ -512,6 +559,7 @@ async function deleteUserById(userId: string) {
 
 export {
   createUser,
+  assertAssignableRole,
   inviteUser,
   resendUserInvitation,
   revokeUserInvitation,

@@ -5,6 +5,10 @@ import { HydratedUser } from "../models";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
+import {
+  canAccessClientRecord,
+  clientScopeFilter,
+} from "../utils/clientScope";
 import { loanInquiryService } from "../services";
 import { dispatchGoogleSheetUpdate } from "../queues/queues";
 
@@ -99,6 +103,11 @@ const getLoanInquiries = catchAsync(
       delete filters.fiscalYear;
     }
 
+    const clientScope = await clientScopeFilter(req);
+    if (clientScope) {
+      filters.userId = clientScope.userId;
+    }
+
     const result = await loanInquiryService.queryLoanInquiries(
       filters,
       options
@@ -114,6 +123,10 @@ const getLoanInquiryById = catchAsync(
     );
 
     if (!loanInquiryDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No loan inquiry found");
+    }
+
+    if (!(await canAccessClientRecord(req, loanInquiryDoc.userId))) {
       throw new ApiError(httpStatus.NOT_FOUND, "No loan inquiry found");
     }
 

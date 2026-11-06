@@ -30,4 +30,8 @@ export * as kirtanSaanjhContentService from "./kirtanSaanjhContent.service";
 export * as kirtanSaanjhUpdateService from "./kirtanSaanjhUpdate.service";
 export * as siteContentService from "./siteContent.service";
 export * as auditActivityService from "./auditActivity.service";
+export * as agentService from "./agent.service";
+export * as agentActivityService from "./agentActivity.service";
+export * as agentSessionService from "./agentSession.service";
+export * as clientActivityService from "./clientActivity.service";
 

@@ -12,6 +12,10 @@ import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
 import { FlightDealStatusEnum } from "../lib/enums";
 import { filterObject } from "../utils/filterObject";
+import {
+  canAccessClientRecord,
+  clientScopeFilter,
+} from "../utils/clientScope";
 
 const createTravelFlightBooking = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -79,6 +83,11 @@ const getTravelFlightBookings = catchAsync(
       delete filters.fiscalYear;
     }
 
+    const clientScope = await clientScopeFilter(req);
+    if (clientScope) {
+      filters.userId = clientScope.userId;
+    }
+
     const result = await travelService.queryTravelFlightBookings(
       filters,
       options
@@ -95,6 +104,10 @@ const getTravelFlightBookingById = catchAsync(
       );
 
     if (!travelFlightBookingDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
+    }
+
+    if (!(await canAccessClientRecord(req, travelFlightBookingDoc.userId))) {
       throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
     }
 
@@ -192,6 +205,11 @@ const getTravelPackageBookings = catchAsync(
       delete filters.fiscalYear;
     }
 
+    const clientScope = await clientScopeFilter(req);
+    if (clientScope) {
+      filters.userId = clientScope.userId;
+    }
+
     const result = await travelService.queryTravelPackageBookings(
       filters,
       options
@@ -208,6 +226,10 @@ const getTravelPackageBookingById = catchAsync(
       );
 
     if (!travelPackageBookingDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
+    }
+
+    if (!(await canAccessClientRecord(req, travelPackageBookingDoc.userId))) {
       throw new ApiError(httpStatus.NOT_FOUND, "No booking found");
     }
 

@@ -1,16 +1,56 @@
 import express from "express";
 import httpStatus from "http-status";
+import { randomUUID } from "crypto";
 
-import { userService } from "../services";
+import { agentActivityService, agentService, userService } from "../services";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
 import { HydratedUser } from "../models";
+import { hasAuthRight } from "../middlewares";
+import {
+  AgentActivityActionEnum,
+  AgentActivityCategoryEnum,
+  UserRightEnum,
+} from "../lib/enums";
+
+function recordAgentUserActivity(
+  req: express.Request,
+  action: AgentActivityActionEnum,
+  entityId: string,
+  description: string,
+  metadata?: Record<string, unknown>
+) {
+  const actor = req.user as HydratedUser | undefined;
+  if (!actor || !agentService.isAgentRole(actor.role)) return;
+
+  const requestId =
+    (req.headers["x-request-id"] as string | undefined) ?? randomUUID();
+
+  agentActivityService.recordSafe({
+    agent: actor.id,
+    actor: actor.id,
+    actorRole: actor.role,
+    category: AgentActivityCategoryEnum.PLATFORM,
+    action,
+    entityType: "USER",
+    entityId,
+    description,
+    metadata,
+    dedupeKey: `${action}:USER:${entityId}:${actor.id}:${requestId}`,
+  });
+}
 
 const getUsers = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const filter = filterObject(req.query, ["role", "search", "fiscalYear"]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+
+    // Callers without GET_USERS (agents holding only VIEW_OWN_CLIENTS) only
+    // ever see the users they own.
+    if (!hasAuthRight(req, UserRightEnum.GET_USERS)) {
+      filter.agentId = (req.user as HydratedUser)?.id;
+    }
 
     if (filter.fiscalYear) {
       const fiscalYearsList = Array.isArray(filter.fiscalYear)
@@ -47,11 +87,21 @@ const getUsers = catchAsync(
 
 const inviteUser = catchAsync(
   async (req: express.Request, res: express.Response) => {
+    const actor = req.user as HydratedUser | undefined;
     const user = await userService.inviteUser({
       ...req.body,
       createdBy: (req.user as HydratedUser)?.id,
-      inviterName: (req.user as HydratedUser)?.name ?? "An ADXPS administrator",
+      inviterName: actor?.name ?? "An ADXPS administrator",
+      // Identity always comes from authentication, never the request body.
+      inviterId: actor?.id,
     });
+    recordAgentUserActivity(
+      req,
+      AgentActivityActionEnum.RECORD_CREATED,
+      user.id,
+      `Invited ${user.role} ${user.name}`,
+      { role: user.role }
+    );
     res.status(httpStatus.CREATED).send({
       message: "Invitation sent successfully",
       user,
@@ -116,6 +166,12 @@ const updateMyProfile = catchAsync(
     }
 
     const user = await userService.updateUserById((req.user as HydratedUser)?.id?.toString(), req.body);
+    recordAgentUserActivity(
+      req,
+      AgentActivityActionEnum.RECORD_UPDATED,
+      user.id,
+      "Updated own profile"
+    );
     res.status(httpStatus.OK).send({ message: "Profile updated successfully", user });
   }
 );
@@ -128,17 +184,34 @@ const getUserById = catchAsync(
       throw new ApiError(httpStatus.NOT_FOUND, "No user found");
     }
 
+    // Agents without GET_USERS may only open their own clients.
+    if (
+      !hasAuthRight(req, UserRightEnum.GET_USERS) &&
+      user.agentId?.toString() !== (req.user as HydratedUser)?.id?.toString()
+    ) {
+      throw new ApiError(httpStatus.NOT_FOUND, "No user found");
+    }
+
     res.status(httpStatus.OK).send(user);
   }
 );
 
 const updateUserRoleById = catchAsync(
   async (req: express.Request, res: express.Response) => {
+    await userService.assertAssignableRole(req.body.role as string);
     const user = await userService.updateUserById(req.params.userId as string, req.body);
 
     if (!user) {
       throw new ApiError(httpStatus.NOT_FOUND, "No user found");
     }
+
+    recordAgentUserActivity(
+      req,
+      AgentActivityActionEnum.RECORD_UPDATED,
+      user.id,
+      `Updated user ${user.name}`,
+      { role: user.role }
+    );
 
     res.status(httpStatus.OK).send(user);
   }

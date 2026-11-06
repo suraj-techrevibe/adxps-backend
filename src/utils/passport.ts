@@ -2,7 +2,12 @@ import express from "express";
 import { Strategy as JwtStrategy, type VerifiedCallback } from "passport-jwt";
 
 import { TokenEnum } from "../lib/enums";
-import { userService, roleService } from "../services";
+import {
+  userService,
+  roleService,
+  agentSessionService,
+  agentService,
+} from "../services";
 import { config } from "../constants/config";
 import { normalizeEventPermissions } from "../constants/eventRbac";
 
@@ -31,11 +36,29 @@ async function jwtVerify(payload: any, done: VerifiedCallback) {
 
     // Fetch authorized modules for the user's role
     const dbRole = await roleService.getRoleByName(user.role);
+    // Only ACTIVE agents keep their rights: PENDING (not yet activated),
+    // INACTIVE (suspended) and TERMINATED (off-boarded) agents are locked out
+    // of the admin portal while remaining ordinary platform users elsewhere.
+    const agentLocked = agentService.isAgentLocked(
+      user.role,
+      user.agentStatus ?? null
+    );
     const userWithModules = user.toJSON();
-    (userWithModules as any).authorizedModules = dbRole ? dbRole.modules : [];
-    (userWithModules as any).authorizedPermissions = dbRole
-      ? normalizeEventPermissions(dbRole.permissions)
-      : [];
+    (userWithModules as any).authorizedModules = agentLocked
+      ? []
+      : dbRole
+        ? dbRole.modules
+        : [];
+    (userWithModules as any).authorizedPermissions = agentLocked
+      ? []
+      : dbRole
+        ? normalizeEventPermissions(dbRole.permissions)
+        : [];
+    (userWithModules as any).sid = payload.sid;
+
+    if (payload.sid) {
+      void agentSessionService.touch(payload.sid);
+    }
 
     done(null, userWithModules);
   } catch (error) {

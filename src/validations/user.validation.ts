@@ -1,6 +1,8 @@
 import { z } from "zod";
 import mongoose from "mongoose";
 
+import { isAgentRole } from "../services/agent.service";
+
 // Invitation fields are validated here so admin-created accounts follow the same API contract.
 const getUsers = z.object({
   query: z.object({
@@ -34,18 +36,50 @@ const getUsers = z.object({
 
 type GetUsersRequest = z.infer<typeof getUsers>;
 
-const inviteUser = z.object({
-  body: z.object({
-    name: z.string().trim().min(2, "Name must be at least 2 characters"),
-    email: z.string().email("Email is invalid"),
-    phone: z.string().min(10, "Phone number must be at least 10 digits"),
-    role: z.string().min(1, "Role is required").refine(
-      (role) => !["USER", "SUPER_ADMIN", "ORGANISER"].includes(role),
-      { message: "Select a non-system administration role" }
-    ),
-    isAgent: z.boolean().optional(),
-  }),
-});
+const inviteUser = z
+  .object({
+    body: z.object({
+      name: z.string().trim().min(2, "Name must be at least 2 characters"),
+      email: z.string().email("Email is invalid"),
+      phone: z.string().min(10, "Phone number must be at least 10 digits"),
+      role: z.string().min(1, "Role is required"),
+      // Optional hint from the client; the service still derives the real
+      // value from the assigned role when it is absent.
+      isAgent: z.boolean().optional(),
+    }),
+    // Populated from `req` by the authenticate* middleware — never from the
+    // body. Read only here to decide which roles this inviter may assign.
+    user: z.any().optional(),
+  })
+  .superRefine((data, ctx) => {
+    const inviterRole = String(
+      (data.user as { role?: string } | null | undefined)?.role ?? ""
+    );
+    const inviterIsAgent = isAgentRole(inviterRole);
+    const SYSTEM_ROLES = ["SUPER_ADMIN", "ORGANISER"];
+
+    if (inviterIsAgent) {
+      // Agents are view-only brokers: they invite their own clients, and a
+      // client is a plain platform user. Anything else would let an agent
+      // mint staff or fellow agents.
+      if (data.body.role !== "USER") {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["body", "role"],
+          message: "Agents can only invite clients",
+        });
+      }
+      return;
+    }
+
+    if (["USER", ...SYSTEM_ROLES].includes(data.body.role)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["body", "role"],
+        message: "Select a non-system administration role",
+      });
+    }
+  });
 
 type InviteUserRequest = z.infer<typeof inviteUser>;
 
