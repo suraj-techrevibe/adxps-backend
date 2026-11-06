@@ -284,15 +284,6 @@ async function logoutUser(token: string) {
         actor: user.id,
         actorRole: user.role,
         category: AgentActivityCategoryEnum.ACCOUNT,
-        action: AgentActivityActionEnum.SESSION_ENDED,
-        description: "Agent session ended",
-        dedupeKey: `session:${sessionId}:ended`,
-      });
-      agentActivityService.recordSafe({
-        agent: agentId,
-        actor: user.id,
-        actorRole: user.role,
-        category: AgentActivityCategoryEnum.ACCOUNT,
         action: AgentActivityActionEnum.LOGOUT,
         description: "Agent logged out",
         dedupeKey: `session:${sessionId}:logout`,

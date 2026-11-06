@@ -20,7 +20,6 @@ import { authValidation } from "../validations";
 import { UpdateUserPayload } from "../lib/types";
 import { UserRoleEnum } from "../lib/enums/userRole.enum";
 import { AgentStatusEnum } from "../lib/enums/agentStatus.enum";
-import { ModuleEnum } from "../models/user.model";
 import { OtpEnum } from "../lib/enums/otp.enum";
 import { uploadFile, deleteFile } from "./cloudinary.service";
 import { isAgentRole } from "./agent.service";
@@ -112,7 +111,6 @@ async function inviteUser(payload: {
   email: string;
   phone: string;
   role: string;
-  moduleId?: ModuleEnum;
   inviterName: string;
   /** Authenticated actor's id (from `req.user`, never the request body). */
   inviterId?: string;
@@ -138,15 +136,6 @@ async function inviteUser(payload: {
       agentId = inviter._id;
     }
   }
-  const inferredModule = payload.role.startsWith("EVENT")
-    ? ModuleEnum.EVENTS
-    : payload.role.startsWith("TRAVEL")
-      ? ModuleEnum.TRAVEL
-      : payload.role.startsWith("CONSULT")
-        ? ModuleEnum.CONSULT
-        : payload.role.startsWith("TAXATION")
-          ? ModuleEnum.TAXATION
-          : null;
 
   const user = await userModel.create({
     name: payload.name,
@@ -157,12 +146,8 @@ async function inviteUser(payload: {
     isEmailVerified: false,
     referralCode: await generateUniqueReferralCode(payload.name),
     ...(agentId ? { agentId } : {}),
-    ...(isAgent
-      ? {
-          agentStatus: AgentStatusEnum.PENDING,
-          moduleId: payload.moduleId ?? inferredModule,
-        }
-      : {}),
+    // New agents start pending; an admin activates them from the agents screen.
+    ...(isAgent ? { agentStatus: AgentStatusEnum.PENDING } : {}),
     createdBy: payload.createdBy ?? null,
     // Prefer the client's hint, else derive it from the assigned role.
     isAgent: payload.isAgent ?? isAgent,

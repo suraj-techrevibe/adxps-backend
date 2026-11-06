@@ -70,21 +70,12 @@ const loginUser = catchAsync(
         actor: user.id,
         actorRole: user.role,
         category: AgentActivityCategoryEnum.ACCOUNT,
-        action: AgentActivityActionEnum.SESSION_STARTED,
-        description: "Agent session started",
+        action: AgentActivityActionEnum.LOGIN,
+        description: "Agent logged in",
         metadata: {
           ip: req.ip,
           userAgent: req.headers["user-agent"],
         },
-        dedupeKey: `session:${sessionId}:started`,
-      });
-      agentActivityService.recordSafe({
-        agent: user.id,
-        actor: user.id,
-        actorRole: user.role,
-        category: AgentActivityCategoryEnum.ACCOUNT,
-        action: AgentActivityActionEnum.LOGIN,
-        description: "Agent logged in",
         dedupeKey: `session:${sessionId}:login`,
       });
     }

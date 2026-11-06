@@ -94,6 +94,24 @@ async function end(sessionId: string, reason: AgentSessionEndReasonEnum) {
   return session;
 }
 
+/**
+ * Close every open session of an agent (used when an account is suspended or
+ * terminated so the "active sessions" counters never ghost a signed-out user).
+ */
+async function endAllForAgent(
+  agentId: string,
+  reason: AgentSessionEndReasonEnum
+) {
+  const openSessions = await agentSessionModel.find({
+    agent: agentId,
+    logoutAt: null,
+  });
+  await Promise.all(
+    openSessions.map((session) => end(session.sessionId, reason))
+  );
+  return openSessions.length;
+}
+
 async function getSessionBySessionId(sessionId: string) {
   if (!sessionId) return null;
   return agentSessionModel.findOne({ sessionId });
@@ -153,6 +171,7 @@ export {
   start,
   touch,
   end,
+  endAllForAgent,
   getSessionBySessionId,
   querySessions,
   getActiveSessions,

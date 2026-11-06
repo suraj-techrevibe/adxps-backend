@@ -2,7 +2,12 @@ import httpStatus from "http-status";
 
 import { userModel } from "../models";
 import { ApiError } from "../utils/apiError";
-import { AgentStatusEnum } from "../lib/enums";
+import {
+  AgentSessionEndReasonEnum,
+  AgentStatusEnum,
+  TokenEnum,
+} from "../lib/enums";
+import * as tokenService from "./token.service";
 import * as agentActivityService from "./agentActivity.service";
 import * as agentSessionService from "./agentSession.service";
 
@@ -14,9 +19,20 @@ function isAgentRole(role?: string | null) {
   return Boolean(role && AGENT_ROLE_PATTERN.test(role));
 }
 
+/**
+ * A non-ACTIVE agent (PENDING / INACTIVE / TERMINATED) is locked out of the
+ * agent portal: zero rights everywhere. A missing `agentStatus` (documents
+ * from before the field existed) counts as active so valid agents are never
+ * locked out by absent data.
+ */
+function isAgentLocked(role?: string | null, agentStatus?: string | null) {
+  return (
+    isAgentRole(role) && Boolean(agentStatus) && agentStatus !== AgentStatusEnum.ACTIVE
+  );
+}
+
 async function queryAgents(options: {
   search?: string;
-  moduleId?: string;
   agentStatus?: AgentStatusEnum;
   page: number;
   limit: number;
@@ -26,7 +42,6 @@ async function queryAgents(options: {
     isDeleted: { $ne: true },
   };
 
-  if (options.moduleId) filter.moduleId = options.moduleId;
   if (options.agentStatus) filter.agentStatus = options.agentStatus;
   if (options.search) {
     const searchRegex = new RegExp(options.search, "i");
@@ -41,7 +56,7 @@ async function queryAgents(options: {
     page: options.page,
     limit: options.limit,
     sortBy: "createdAt:desc",
-    select: "name email phone role agentStatus moduleId managedBy avatar isEmailVerified createdAt updatedAt",
+    select: "name email phone role agentStatus managedBy avatar isEmailVerified createdAt updatedAt",
   } as any);
 }
 
@@ -60,6 +75,22 @@ async function updateAgentStatus(agentId: string, agentStatus: AgentStatusEnum) 
   const agent = await getAgentById(agentId);
   agent.agentStatus = agentStatus;
   await agent.save();
+
+  // Leaving ACTIVE (suspended / terminated / reverted to pending) is an
+  // off-boarding event: kill every live credential immediately so the agent
+  // cannot keep using an already-issued session. Re-activation simply
+  // requires a fresh login.
+  if (agentStatus !== AgentStatusEnum.ACTIVE) {
+    await Promise.all([
+      tokenService.deleteTokensByUserId(TokenEnum.REFRESH, agent.id),
+      tokenService.deleteTokensByUserId(TokenEnum.ACCESS, agent.id),
+      agentSessionService.endAllForAgent(
+        agent.id,
+        AgentSessionEndReasonEnum.REVOKED
+      ),
+    ]);
+  }
+
   return agent;
 }
 
@@ -128,6 +159,7 @@ async function getAgentDirectorySummary() {
 
 export {
   isAgentRole,
+  isAgentLocked,
   queryAgents,
   getAgentById,
   updateAgentStatus,

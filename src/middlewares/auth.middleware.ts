@@ -4,7 +4,7 @@ import httpStatus from "http-status";
 
 import { HydratedUser, roleModel } from "../models";
 import { ApiError } from "../utils/apiError";
-import { isAgentRole } from "../services/agent.service";
+import { isAgentRole, isAgentLocked } from "../services/agent.service";
 import { roleRights } from "../constants/roles";
 import { eventModel } from "../models/event.model";
 import {
@@ -52,9 +52,14 @@ const verifyCallback =
       // Upstream's normalizeEventPermissions still runs so legacy permission
       // names stored in the DB resolve to their current values.
       const dbRole = await roleModel.findOne({ name: user.role, isDeleted: { $ne: true } });
-      const userRights: string[] = dbRole
-        ? normalizeEventPermissions(dbRole.permissions)
-        : [];
+      // Non-ACTIVE agents (PENDING / INACTIVE / TERMINATED) are stripped of
+      // every right here — the single point where route guards read rights —
+      // so they are locked out of the agent portal regardless of role.
+      const userRights: string[] = isAgentLocked(user.role, user.agentStatus)
+        ? []
+        : dbRole
+          ? normalizeEventPermissions(dbRole.permissions)
+          : [];
 
       const hasRequiredRights = requireAll
         ? requiredRights.every((requiredRight) =>
@@ -172,6 +177,14 @@ const requireAgent = (
   if (!actor?.isAgent && !isAgentRole(actor?.role)) {
     return next(new ApiError(httpStatus.FORBIDDEN, "Agent access required"));
   }
+  // Non-ACTIVE agents (PENDING / INACTIVE / TERMINATED) are locked out of
+  // the agent portal even on routes that are gated by this check alone
+  // rather than by a permission.
+  if (isAgentLocked(actor?.role, actor?.agentStatus ?? null)) {
+    return next(
+      new ApiError(httpStatus.FORBIDDEN, "Agent account is not active")
+    );
+  }
   next();
 };
 
@@ -197,6 +210,14 @@ const authenticateEvent =
               new ApiError(httpStatus.UNAUTHORIZED, "Please authenticate")
             );
 
+          // Non-ACTIVE agents (PENDING / INACTIVE / TERMINATED) hold no
+          // rights at all — reject before any event scoping work.
+          if (isAgentLocked(user.role, user.agentStatus)) {
+            return reject(
+              new ApiError(httpStatus.FORBIDDEN, "Agent account is not active")
+            );
+          }
+
           const dbRole = await roleModel.findOne({
             name: user.role,
             isDeleted: { $ne: true },
@@ -217,19 +238,22 @@ const authenticateEvent =
                 new ApiError(httpStatus.FORBIDDEN, "Organiser access required")
               );
             if (allowEventMembersWithoutEvent && user.role !== "ORGANISER") {
+              // `req.user` is the toJSON() payload, which exposes `id`
+              // (the plugin replaces `_id` with `id`), never `_id`.
+              const userId = user.id;
               const eventDocs = await eventModel
                 .find({
                 $or: [
-                  { createdBy: user._id },
-                  { "managementUsers.userId": user._id },
+                  { createdBy: userId },
+                  { "managementUsers.userId": userId },
                 ],
                 })
                 .select("createdBy managementUsers");
               const accessibleEventIds = eventDocs
                 .filter((event) => {
-                  if (event.createdBy?.toString() === user._id.toString()) return true;
+                  if (event.createdBy?.toString() === userId) return true;
                   const membership = event.managementUsers.find(
-                    (member) => member.userId.toString() === user._id.toString(),
+                    (member) => member.userId.toString() === userId,
                   );
                   return Boolean(membership && eventRoleHasPermission(membership.role, permission));
                 })
@@ -256,7 +280,8 @@ const authenticateEvent =
             return reject(
               new ApiError(httpStatus.NOT_FOUND, "Event not found")
             );
-          const userId = user._id.toString();
+          // `req.user` is the toJSON() payload: use `id`, not `_id`.
+          const userId = user.id;
           const isOwner = event.createdBy?.toString() === userId;
           const membership = event.managementUsers.find(
             (member) => member.userId.toString() === userId

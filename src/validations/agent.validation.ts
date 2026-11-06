@@ -1,7 +1,6 @@
 import { z } from "zod";
 import mongoose from "mongoose";
 
-import { ModuleEnum } from "../models/user.model";
 import {
   AgentActivityActionEnum,
   AgentActivityCategoryEnum,
@@ -22,7 +21,6 @@ const paginationQuery = {
 const getAgents = z.object({
   query: z.object({
     search: z.string().trim().optional(),
-    moduleId: z.nativeEnum(ModuleEnum).optional(),
     agentStatus: z.nativeEnum(AgentStatusEnum).optional(),
     ...paginationQuery,
   }),

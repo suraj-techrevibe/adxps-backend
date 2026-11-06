@@ -46,7 +46,6 @@ interface IUser {
   password: string;
   role: string;
   agentStatus?: AgentStatusEnum;
-  moduleId?: ModuleEnum | null;
   managedBy?: mongoose.Types.ObjectId | null;
   agentId?: mongoose.Types.ObjectId | null;
   avatar: string;
@@ -148,11 +147,6 @@ const userSchema = new mongoose.Schema<IUser>(
       type: String,
       enum: Object.values(AgentStatusEnum),
       default: AgentStatusEnum.ACTIVE,
-    },
-    moduleId: {
-      type: String,
-      enum: [...Object.values(ModuleEnum), null],
-      default: null,
     },
     managedBy: {
       type: mongoose.Schema.Types.ObjectId,

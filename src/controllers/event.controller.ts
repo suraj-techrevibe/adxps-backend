@@ -2,7 +2,6 @@ import Stripe from "stripe";
 import express from "express";
 import { isBefore } from "date-fns";
 import httpStatus from "http-status";
-import { randomUUID } from "crypto";
 
 import { HydratedUser } from "../models";
 import { config } from "../constants/config";
@@ -16,47 +15,15 @@ import {
   isClientScoped,
 } from "../utils/clientScope";
 import {
-  AgentActivityActionEnum,
-  AgentActivityCategoryEnum,
-  EventBookingPaymentStatusEnum,
-  EventBookingTicketStatusEnum,
   EventStatusEnum,
   StripePaymentActionEnum,
   UserRoleEnum,
 } from "../lib/enums";
 import { eventModel } from "../models/event.model";
 import { dispatchDomainEmail } from "../queues/queues";
-import { agentActivityService, agentService, eventService, stripeService } from "../services";
+import { eventService, stripeService } from "../services";
 import { decodeToken } from "../services/token.service";
 import * as qrService from "../services/qr.service";
-
-function recordAgentBookingActivity(
-  req: express.Request,
-  action: AgentActivityActionEnum,
-  entityType: string,
-  entityId: string,
-  description: string,
-  metadata?: Record<string, unknown>
-) {
-  const actor = req.user as HydratedUser | undefined;
-  if (!actor || !agentService.isAgentRole(actor.role)) return;
-
-  const requestId =
-    (req.headers["x-request-id"] as string | undefined) ?? randomUUID();
-
-  agentActivityService.recordSafe({
-    agent: actor.id,
-    actor: actor.id,
-    actorRole: actor.role,
-    category: AgentActivityCategoryEnum.TRANSACTION,
-    action,
-    entityType,
-    entityId,
-    description,
-    metadata,
-    dedupeKey: `${action}:${entityType}:${entityId}:${actor.id}:${requestId}`,
-  });
-}
 
 const createEvent = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -676,19 +643,6 @@ const createEventBookingByAdmin = catchAsync(
       req.body
     );
 
-    recordAgentBookingActivity(
-      req,
-      AgentActivityActionEnum.BOOKING_CREATED,
-      "EVENT_BOOKING",
-      eventBookingInfo.id,
-      `Created event booking ${eventBookingInfo.referenceNumber}`,
-      {
-        eventId: req.params.eventId,
-        totalAmount: eventBookingInfo.totalAmount,
-        currency: eventBookingInfo.currency,
-      }
-    );
-
     res.status(httpStatus.CREATED).send(eventBookingInfo);
   }
 );
@@ -859,26 +813,6 @@ const changeEventBookingPaymentById = catchAsync(
       throw new ApiError(httpStatus.NOT_FOUND, "No event ticket found");
     }
 
-    const paymentCompleted =
-      req.body?.status === EventBookingPaymentStatusEnum.PAID ||
-      eventBookingDoc.payment?.status === EventBookingPaymentStatusEnum.PAID;
-
-    recordAgentBookingActivity(
-      req,
-      paymentCompleted
-        ? AgentActivityActionEnum.BOOKING_PAYMENT_COMPLETED
-        : AgentActivityActionEnum.BOOKING_UPDATED,
-      "EVENT_BOOKING",
-      eventBookingDoc.id,
-      paymentCompleted
-        ? `Recorded payment for booking ${eventBookingDoc.referenceNumber}`
-        : `Updated payment for booking ${eventBookingDoc.referenceNumber}`,
-      {
-        paymentStatus: eventBookingDoc.payment?.status,
-        paymentMethod: eventBookingDoc.payment?.method,
-      }
-    );
-
     res.status(httpStatus.OK).send(eventBookingDoc);
   }
 );
@@ -893,25 +827,6 @@ const changeEventTicketStatusById = catchAsync(
     if (!eventBookingDoc) {
       throw new ApiError(httpStatus.NOT_FOUND, "No event ticket found");
     }
-
-    const isCancellation =
-      req.body?.status === EventBookingTicketStatusEnum.CANCELLED;
-
-    recordAgentBookingActivity(
-      req,
-      isCancellation
-        ? AgentActivityActionEnum.BOOKING_CANCELLED
-        : AgentActivityActionEnum.BOOKING_UPDATED,
-      "EVENT_BOOKING",
-      eventBookingDoc.id,
-      isCancellation
-        ? `Cancelled ticket on booking ${eventBookingDoc.referenceNumber}`
-        : `Updated ticket status on booking ${eventBookingDoc.referenceNumber}`,
-      {
-        ticketId: req.params.eventTicketId,
-        ticketStatus: req.body?.status,
-      }
-    );
 
     res.status(httpStatus.OK).send(eventBookingDoc);
   }

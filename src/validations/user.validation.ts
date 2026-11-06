@@ -1,7 +1,6 @@
 import { z } from "zod";
 import mongoose from "mongoose";
 
-import { ModuleEnum } from "../models/user.model";
 import { isAgentRole } from "../services/agent.service";
 
 // Invitation fields are validated here so admin-created accounts follow the same API contract.
@@ -47,12 +46,6 @@ const inviteUser = z
       // Optional hint from the client; the service still derives the real
       // value from the assigned role when it is absent.
       isAgent: z.boolean().optional(),
-      // The invite form sends an empty string when no module was picked (non-agent roles).
-      // Coerce it to undefined so nativeEnum only ever sees a real module value.
-      moduleId: z
-        .union([z.nativeEnum(ModuleEnum), z.literal("")])
-        .optional()
-        .transform((value) => (value === "" ? undefined : value)),
     }),
     // Populated from `req` by the authenticate* middleware — never from the
     // body. Read only here to decide which roles this inviter may assign.

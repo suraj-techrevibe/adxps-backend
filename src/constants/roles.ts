@@ -1,26 +1,5 @@
 import { UserRightEnum, UserRoleEnum } from "../lib/enums";
 
-/**
- * Seed input for the `roles` collection (see scripts/seed-roles.ts).
- *
- * The database is the single source of truth for permissions at runtime —
- * `auth.middleware` reads only `roles.permissions`, never this map.
- *
- * Role naming conventions (role `name` is a natural key stored on `users.role`):
- * - Treat `name` as an immutable machine slug; display text belongs in `label`.
- * - The generic agent role is `AGENT`, but agent behaviour keys off the
- *   shared `/(?:^|_)AGENT$/` test (agent directory, `agentStatus` on invite,
- *   own-activity views), so custom `*_AGENT` slugs and module prefixes
- *   (`EVENT` / `TRAVEL` / `CONSULT` / `TAXATION`) keep working.
- */
-
-/**
- * Platform-wide baseline every agent role receives. Agents are brokers across
- * the whole ADXPS platform, not workers of a single module: they can invite
- * clients, read what those clients can touch in any module, and track their
- * own work. `GET_USERS` is deliberately absent — agents list users only
- * through VIEW_OWN_CLIENTS, which the controller scopes to their own clients.
- */
 const agentDefaultRights: UserRightEnum[] = [
   UserRightEnum.INVITE_CLIENTS,
   UserRightEnum.VIEW_OWN_CLIENTS,
