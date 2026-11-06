@@ -2,7 +2,7 @@ import { Router } from "express";
 
 import { agentController } from "../../controllers";
 import { UserRightEnum } from "../../lib/enums";
-import { authenticate, authenticateAny, validate } from "../../middlewares";
+import { authenticate, authenticateAny, requireAgent, validate } from "../../middlewares";
 import { agentValidation } from "../../validations";
 
 const router = Router();
@@ -42,6 +42,7 @@ router.get(
 router.get(
   "/me/activities",
   authenticate(UserRightEnum.VIEW_OWN_AGENT_ACTIVITIES),
+  requireAgent,
   validate(agentValidation.getAgentActivitiesQuery),
   agentController.getMyActivities
 );
@@ -49,6 +50,7 @@ router.get(
 router.get(
   "/me/sessions",
   authenticate(UserRightEnum.VIEW_OWN_AGENT_SESSIONS),
+  requireAgent,
   validate(agentValidation.getMySessions),
   agentController.getMySessions
 );
@@ -64,12 +66,14 @@ router.get(
     UserRightEnum.VIEW_OWN_CLIENTS,
     UserRightEnum.VIEW_OWN_AGENT_ACTIVITIES
   ),
+  requireAgent,
   agentController.getMySummary
 );
 
 router.get(
   "/me/clients",
   authenticate(UserRightEnum.VIEW_OWN_CLIENTS),
+  requireAgent,
   validate(agentValidation.getMyClients),
   agentController.getMyClients
 );
@@ -77,6 +81,7 @@ router.get(
 router.get(
   "/me/clients/:clientId",
   authenticate(UserRightEnum.VIEW_OWN_CLIENTS),
+  requireAgent,
   validate(agentValidation.getMyClient),
   agentController.getMyClient
 );
@@ -84,6 +89,7 @@ router.get(
 router.get(
   "/me/client-activity",
   authenticate(UserRightEnum.VIEW_OWN_CLIENTS),
+  requireAgent,
   validate(agentValidation.getMyClientActivity),
   agentController.getMyClientActivity
 );
