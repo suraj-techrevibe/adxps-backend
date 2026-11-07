@@ -24,7 +24,12 @@ async function upsertContent(
   const doc = await kirtanSaanjhContentModel.findOneAndUpdate(
     { section: sectionId },
     {
-      $set: { data, section: sectionId },
+      $set: {
+        data,
+        section: sectionId,
+        isDeleted: false,
+        deletedAt: null,
+      },
       $setOnInsert: { isDeleted: false },
     },
     { upsert: true, new: true }
