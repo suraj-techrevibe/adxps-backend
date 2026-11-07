@@ -30,7 +30,6 @@ async function upsertContent(
         isDeleted: false,
         deletedAt: null,
       },
-      $setOnInsert: { isDeleted: false },
     },
     { upsert: true, new: true }
   );
