@@ -125,6 +125,10 @@ router
   );
 
 router
+  .route("/donations/raised")
+  .get(kirtanSaanjhDonationController.getKirtanSaanjhTotalRaised);
+
+router
   .route("/donations/:donationId")
   .get(
     authenticate(UserRightEnum.GET_KIRTAN_SAANJH_DONATIONS),
@@ -136,10 +140,6 @@ router
     validate(kirtanSaanjhDonationValidation.deleteKirtanSaanjhDonationById),
     kirtanSaanjhDonationController.deleteKirtanSaanjhDonationById
   );
-
-router
-  .route("/donations/raised")
-  .get(kirtanSaanjhDonationController.getKirtanSaanjhTotalRaised);
 
 // Community update routes
 router
