@@ -49,6 +49,7 @@ export interface EventAnalyticsResponse {
   totalBookings: number;
   paidBookings: number;
   totalRevenue: number;
+  netRevenue: number;
   revenueByStatus: RevenueByStatusItem[];
   bookingsByDay: BookingsByDayItem[];
   latestEvents: LatestEventItem[];

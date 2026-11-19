@@ -67,11 +67,13 @@ export const getEventAnalytics = catchAsync(async (req: Request, res: Response) 
         _id: null,
         paidBookings: { $sum: 1 },
         totalRevenue: { $sum: { $ifNull: ["$totalAmount", 0] } },
+        netRevenue: { $sum: { $ifNull: ["$netAmount", 0] } },
       },
     },
   ]);
   const paidBookings = revenueKpis[0]?.paidBookings ?? 0;
   const totalRevenue = revenueKpis[0]?.totalRevenue ?? 0;
+  const netRevenue = revenueKpis[0]?.netRevenue ?? 0;
 
   // Revenue by status: booking counts retain all statuses, revenue is paid only, scoped to selected event when set
   const revenueByStatus = await eventBookingModel.aggregate([
@@ -251,6 +253,7 @@ export const getEventAnalytics = catchAsync(async (req: Request, res: Response) 
     totalBookings,
     paidBookings,
     totalRevenue,
+    netRevenue,
     revenueByStatus: revenueByStatus.map((item) => ({
       status: item._id as string,
       count: item.count as number,
