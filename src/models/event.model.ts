@@ -85,6 +85,7 @@ interface IEvent {
   allowCustomPrice: boolean;
   customPriceAmounts: number[];
   customPriceNote?: string;
+  platformFeePercent: number;
   isDeleted?: boolean;
   deletedAt?: Date;
 }
@@ -403,6 +404,12 @@ const eventSchema = new mongoose.Schema<IEvent>(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       default: null,
+    },
+    platformFeePercent: {
+      type: Number,
+      min: 0,
+      max: 100,
+      default: 5,
     },
     isDeleted: { type: Boolean, default: false },
     deletedAt: { type: Date, default: null },

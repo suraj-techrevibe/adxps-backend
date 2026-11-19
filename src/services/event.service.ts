@@ -35,6 +35,7 @@ import { config } from "../constants/config";
 import { eventBookingPaymentStatusTransitions } from "../constants/eventBookingPaymentStatusTransitions";
 import { eventBookingTicketStatusTransitions } from "../constants/eventBookingTicketStatusTransitions";
 import { eventContactMessageModel } from "../models/eventContactMessage.model";
+import { calculateEventNetAmount } from "../helpers/calculateEventNetAmount";
 import {
   eventPermissions,
   eventRolePermissions,
@@ -579,6 +580,10 @@ async function buyEventTickets(
     }
 
     const refNum = await getEventBookingRef();
+    const amountBreakdown = calculateEventNetAmount(
+      paymentIntent.amount / 100,
+      eventDoc.platformFeePercent
+    );
 
     const payload: EventBookingCreatePayload = {
       referenceNumber: refNum,
@@ -591,6 +596,7 @@ async function buyEventTickets(
       currency: paymentIntent.currency.toUpperCase(),
       totalAmount: paymentIntent.amount / 100,
       totalBookingFee: totalBookingFee / 100,
+      ...amountBreakdown,
       tickets: ticketPayloads,
       payment: {
         method: paymentIntent.payment_method_types[0].toUpperCase(),
@@ -955,7 +961,77 @@ async function queryEventBookings(
   options: Record<string, any> = {}
 ) {
   filter.isDeleted = { $ne: true };
-  return await eventBookingModel.paginate(filter, options);
+  const paginated = await eventBookingModel.paginate(filter, options);
+  await Promise.all(
+    paginated.results.map(async (booking) => {
+      if (
+        booking.payment.method === "CARD" &&
+        booking.totalAmount > 0 &&
+        booking.netAmount <= 0
+      ) {
+        const event = await eventModel.findById(booking.eventId).select(
+          "platformFeePercent"
+        );
+        Object.assign(
+          booking,
+          calculateEventNetAmount(booking.totalAmount, event?.platformFeePercent)
+        );
+      }
+    })
+  );
+  return paginated;
+}
+
+async function getEventBookingChargeStats(filter: Record<string, any> = {}) {
+  const paidCardCondition = {
+    "payment.status": EventBookingPaymentStatusEnum.PAID,
+    "payment.method": "CARD",
+  };
+  const activeCondition = { isDeleted: { $ne: true } };
+  const paidCardFilter = {
+    $and: [
+      ...(Object.keys(filter).length ? [filter] : []),
+      activeCondition,
+      paidCardCondition,
+    ],
+  };
+  const bookings = await eventBookingModel.find(paidCardFilter).lean();
+  const eventIds = [...new Set(bookings.map((booking) => booking.eventId.toString()))];
+  const events = await eventModel
+    .find({ _id: { $in: eventIds } })
+    .select("platformFeePercent")
+    .lean();
+  const platformFeeByEventId = new Map(
+    events.map((event) => [event._id.toString(), event.platformFeePercent])
+  );
+
+  return bookings.reduce(
+    (stats, booking) => {
+      const breakdown =
+        booking.netAmount > 0
+          ? booking
+          : calculateEventNetAmount(
+              booking.totalAmount,
+              platformFeeByEventId.get(booking.eventId.toString())
+            );
+
+      stats.transactionCount += 1;
+      stats.grossAmount += breakdown.grossAmount;
+      stats.stripeProcessingFee += breakdown.stripeProcessingFee;
+      stats.gstAmount += breakdown.gstAmount;
+      stats.platformFeeAmount += breakdown.platformFeeAmount;
+      stats.netAmount += breakdown.netAmount;
+      return stats;
+    },
+    {
+      transactionCount: 0,
+      grossAmount: 0,
+      stripeProcessingFee: 0,
+      gstAmount: 0,
+      platformFeeAmount: 0,
+      netAmount: 0,
+    }
+  );
 }
 
 async function countEventBookingTickets(filter: Record<string, any> = {}) {
@@ -1009,7 +1085,22 @@ async function countEventBookingTickets(filter: Record<string, any> = {}) {
 }
 
 async function getEventBookingById(id: string) {
-  return await eventBookingModel.findById(id).populate("userId");
+  const booking = await eventBookingModel.findById(id).populate("userId");
+  if (
+    booking &&
+    booking.payment.method === "CARD" &&
+    booking.totalAmount > 0 &&
+    booking.netAmount <= 0
+  ) {
+    const event = await eventModel.findById(booking.eventId).select(
+      "platformFeePercent"
+    );
+    Object.assign(
+      booking,
+      calculateEventNetAmount(booking.totalAmount, event?.platformFeePercent)
+    );
+  }
+  return booking;
 }
 
 async function getPublicTicketByBookingId(id: string) {
@@ -1748,6 +1839,10 @@ async function createCustomPriceBooking(
   try {
     const uniqueId = "TKT_" + crypto.randomUUID().replace(/-/g, "").trim();
     const refNum = await getEventBookingRef();
+    const amountBreakdown = calculateEventNetAmount(
+      amount,
+      eventDoc.platformFeePercent
+    );
 
     const ticketPayload = {
       id: uniqueId,
@@ -1767,6 +1862,7 @@ async function createCustomPriceBooking(
       currency: currency.toUpperCase(),
       totalAmount: amount,
       totalBookingFee: 0,
+      ...amountBreakdown,
       tickets: [ticketPayload],
       payment: {
         method: "CARD",
@@ -1849,6 +1945,7 @@ export {
   createEventBookingByAdmin,
   inviteGuestToEvent,
   queryEventBookings,
+  getEventBookingChargeStats,
   countEventBookingTickets,
   getEventBookingById,
   getPublicTicketByBookingId,

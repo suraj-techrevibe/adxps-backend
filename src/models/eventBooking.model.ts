@@ -25,6 +25,12 @@ interface IEventBooking {
   currency: string | null;
   totalAmount: number;
   totalBookingFee: number;
+  grossAmount: number;
+  stripeProcessingFee: number;
+  gstAmount: number;
+  platformFeePercent: number;
+  platformFeeAmount: number;
+  netAmount: number;
   tickets: IEventBookingTicket[];
   payment: {
     method: string;
@@ -121,6 +127,12 @@ const eventBookingSchema = new mongoose.Schema<IEventBooking>(
       type: Number,
       default: 0,
     },
+    grossAmount: { type: Number, default: 0 },
+    stripeProcessingFee: { type: Number, default: 0 },
+    gstAmount: { type: Number, default: 0 },
+    platformFeePercent: { type: Number, default: 5 },
+    platformFeeAmount: { type: Number, default: 0 },
+    netAmount: { type: Number, default: 0 },
     tickets: {
       type: [eventBookingTicketSchema],
       default: [],

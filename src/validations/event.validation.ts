@@ -420,6 +420,11 @@ const createEvent = z.object({
           invalid_type_error: "Custom price note must be string",
         })
         .optional(),
+      platformFeePercent: z
+        .number({ invalid_type_error: "Platform fee must be number" })
+        .min(0)
+        .max(100)
+        .optional(),
     })
     .superRefine((values, ctx) => {
       const seen = new Map<string, number>();
@@ -1015,6 +1020,11 @@ const updateEventById = z.object({
         .string({
           invalid_type_error: "Custom price note must be string",
         })
+        .optional(),
+      platformFeePercent: z
+        .number({ invalid_type_error: "Platform fee must be number" })
+        .min(0)
+        .max(100)
         .optional(),
     })
     .superRefine((values, ctx) => {

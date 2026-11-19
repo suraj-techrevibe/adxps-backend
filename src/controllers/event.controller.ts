@@ -775,11 +775,12 @@ const getEventBookings = catchAsync(
 
     options.populate = "userId";
 
-    const [result, ticketStatusCounts] = await Promise.all([
+    const [result, ticketStatusCounts, chargeStats] = await Promise.all([
       eventService.queryEventBookings(filterQueries, options),
       eventService.countEventBookingTickets(filterQueries),
+      eventService.getEventBookingChargeStats(filterQueries),
     ]);
-    res.status(httpStatus.OK).send({ ...result, ticketStatusCounts });
+    res.status(httpStatus.OK).send({ ...result, ticketStatusCounts, chargeStats });
   }
 );
 
