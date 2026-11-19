@@ -88,6 +88,17 @@ const getUsers = catchAsync(
 const inviteUser = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const actor = req.user as HydratedUser | undefined;
+    // CREATE_*_AGENTS is narrower than MANAGE_USERS: callers using it may
+    // only create an agent account, never an arbitrary staff role.
+    if (
+      !hasAuthRight(req, UserRightEnum.MANAGE_USERS) &&
+      !agentService.isAgentRole(req.body.role)
+    ) {
+      throw new ApiError(
+        httpStatus.FORBIDDEN,
+        "Create-agent permission only allows agent roles",
+      );
+    }
     const user = await userService.inviteUser({
       ...req.body,
       createdBy: (req.user as HydratedUser)?.id,

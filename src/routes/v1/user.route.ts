@@ -25,8 +25,17 @@ router
 
 router.post(
   "/invite",
-  // Agents invite their own clients (INVITE_CLIENTS); admins keep MANAGE_USERS.
-  authenticateAny(UserRightEnum.MANAGE_USERS, UserRightEnum.INVITE_CLIENTS),
+  // Agents invite their own clients; callers with a create-agent right may
+  // invite agent accounts without needing the broader MANAGE_USERS right.
+  authenticateAny(
+    UserRightEnum.MANAGE_USERS,
+    UserRightEnum.INVITE_CLIENTS,
+    UserRightEnum.CREATE_AGENTS,
+    UserRightEnum.CREATE_EVENT_AGENTS,
+    UserRightEnum.CREATE_TRAVEL_AGENTS,
+    UserRightEnum.CREATE_CONSULT_AGENTS,
+    UserRightEnum.CREATE_TAXATION_AGENTS,
+  ),
   validate(userValidation.inviteUser),
   userController.inviteUser
 );
