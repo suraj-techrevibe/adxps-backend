@@ -177,6 +177,26 @@ router
   );
 
 router
+  .route("/contact-messages")
+  .post(
+    validate(eventValidation.CreateContactMessageSchema),
+    eventController.createContactMessage
+  )
+  .get(
+    authenticate(UserRightEnum.GET_EVENT_BOOKINGS),
+    validate(eventValidation.getContactMessages),
+    eventController.getContactMessages
+  );
+
+router
+  .route("/contact-messages/:contactMessageId")
+  .delete(
+    authenticate(UserRightEnum.MANAGE_EVENT_CONTACT_MESSAGES),
+    validate(eventValidation.deleteEventContactMessageById),
+    eventController.deleteContactMessage
+  );
+
+router
   .route("/:eventId")
   .get(
     authenticateEvent("EVENT_VIEW", UserRightEnum.GET_EVENTS),
@@ -291,26 +311,6 @@ router
     authenticateEvent("EVENT_MANAGE_MEMBERS", UserRightEnum.ASSIGN_EVENT_USERS),
     validate(eventValidation.removeUserFromEvent),
     eventController.removeUserFromEvent
-  );
-
-router
-  .route("/contact-messages")
-  .post(
-    validate(eventValidation.CreateContactMessageSchema),
-    eventController.createContactMessage
-  )
-  .get(
-    authenticate(UserRightEnum.GET_EVENT_BOOKINGS),
-    validate(eventValidation.getContactMessages),
-    eventController.getContactMessages
-  );
-
-router
-  .route("/contact-messages/:contactMessageId")
-  .delete(
-    authenticate(UserRightEnum.MANAGE_EVENT_CONTACT_MESSAGES),
-    validate(eventValidation.deleteEventContactMessageById),
-    eventController.deleteContactMessage
   );
 
 export default router;
