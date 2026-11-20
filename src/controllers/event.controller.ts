@@ -380,7 +380,9 @@ const getPublicEvents = catchAsync(
       andQueries.push({
         "schedule.occurrences.0.start": { $gte: new Date() },
       });
-      options.sortBy = "isFeatured:desc,schedule.occurrences.0.start:asc";
+      options.sortBy =
+        options.sortBy ||
+        "isEOM:desc,isFeatured:desc,schedule.occurrences.0.start:asc";
     }
 
     if (filters.status === "past") {
