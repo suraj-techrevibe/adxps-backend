@@ -64,15 +64,16 @@ const DURATION_MAP: Record<string, number> = {
 async function getTotalRaised(duration?: string): Promise<{ totalRaised: number; raised30Days: number }> {
   const days = DURATION_MAP[duration || "30d"] ?? 30;
   const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  const raisedAmount = { $ifNull: ["$payment.amount", "$amount"] };
 
   const [allTimeResult, recentResult] = await Promise.all([
     kirtanSaanjhDonationModel.aggregate([
       { $match: { "payment.status": BookingPaymentStatusEnum.PAID, isDeleted: { $ne: true } } },
-      { $group: { _id: null, total: { $sum: "$payment.amount" } } },
+      { $group: { _id: null, total: { $sum: raisedAmount } } },
     ]),
     kirtanSaanjhDonationModel.aggregate([
-      { $match: { "payment.status": BookingPaymentStatusEnum.PAID, isDeleted: { $ne: true }, createdAt: { $gte: cutoff } } },
-      { $group: { _id: null, total: { $sum: "$payment.amount" } } },
+      { $match: { "payment.status": BookingPaymentStatusEnum.PAID, isDeleted: { $ne: true }, "payment.paidAt": { $gte: cutoff } } },
+      { $group: { _id: null, total: { $sum: raisedAmount } } },
     ]),
   ]);
 
