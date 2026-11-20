@@ -5,6 +5,7 @@ import { logger } from "../utils/logger";
 import { stripeService } from "../services";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
+import { StripePaymentActionEnum } from "../lib/enums";
 
 import { dispatchStripeEvent } from "../queues/queues";
 
@@ -32,6 +33,30 @@ const handleStripeWebhook = catchAsync(
           appName,
           data: paymentIntent,
         });
+        break;
+      }
+
+      case "checkout.session.completed": {
+        const checkoutSession = event.data.object;
+        const paymentIntentId = checkoutSession.payment_intent;
+        const isKirtanContribution =
+          appName === "kirtan" &&
+          checkoutSession.metadata?.action ===
+            StripePaymentActionEnum.DONATE_KIRTAN_SAA_NJH &&
+          checkoutSession.payment_status === "paid" &&
+          typeof paymentIntentId === "string";
+
+        if (isKirtanContribution) {
+          const paymentIntent = await stripeService.retrievePaymentIntent(
+            appName,
+            paymentIntentId
+          );
+          await dispatchStripeEvent({
+            type: "payment-succeeded",
+            appName,
+            data: paymentIntent,
+          });
+        }
         break;
       }
 
