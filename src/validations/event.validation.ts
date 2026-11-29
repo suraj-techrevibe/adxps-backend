@@ -1480,6 +1480,8 @@ const getEventBookings = z.object({
         ),
       ])
       .optional(),
+    paymentStatus: z.string().optional(),
+    ticketStatus: z.string().optional(),
   }),
 });
 

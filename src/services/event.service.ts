@@ -1143,6 +1143,24 @@ async function countEventBookingTickets(filter: Record<string, any> = {}) {
   return counts;
 }
 
+async function countEventBookingPayments(filter: Record<string, any> = {}) {
+  const rows = await eventBookingModel.aggregate([
+    { $match: { ...filter, isDeleted: { $ne: true } } },
+    { $group: { _id: "$payment.status", count: { $sum: 1 } } },
+  ]);
+
+  const counts: Record<string, number> = {};
+  for (const status of Object.values(EventBookingPaymentStatusEnum)) {
+    counts[status] = 0;
+  }
+  for (const row of rows) {
+    if (row._id && row._id in counts) {
+      counts[row._id] = row.count;
+    }
+  }
+  return counts;
+}
+
 async function getEventBookingById(id: string) {
   const booking = await eventBookingModel.findById(id).populate("userId");
   if (
@@ -2013,6 +2031,7 @@ export {
   queryEventBookings,
   getEventBookingChargeStats,
   countEventBookingTickets,
+  countEventBookingPayments,
   getEventBookingById,
   getPublicTicketByBookingId,
   changeEventBookingPaymentById,

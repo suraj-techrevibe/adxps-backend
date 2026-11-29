@@ -710,6 +710,8 @@ const getEventBookings = catchAsync(
       "ticketVariant",
       "fiscalYear",
       "isFree",
+      "paymentStatus",
+      "ticketStatus",
     ]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
@@ -785,6 +787,14 @@ const getEventBookings = catchAsync(
       }
     }
 
+    if (filters.paymentStatus) {
+      andQueries.push({ "payment.status": filters.paymentStatus });
+    }
+
+    if (filters.ticketStatus) {
+      andQueries.push({ "tickets.status": filters.ticketStatus });
+    }
+
     const bookingUser = req.user as HydratedUser | undefined;
     if (
       bookingUser &&
@@ -824,14 +834,21 @@ const getEventBookings = catchAsync(
 
     options.populate = "userId";
 
-    const [result, ticketStatusCounts, chargeStats] = await Promise.all([
-      eventService.queryEventBookings(filterQueries, options),
-      eventService.countEventBookingTickets(filterQueries),
-      eventService.getEventBookingChargeStats(filterQueries),
-    ]);
+    const [result, ticketStatusCounts, chargeStats, paymentStatusCounts] =
+      await Promise.all([
+        eventService.queryEventBookings(filterQueries, options),
+        eventService.countEventBookingTickets(filterQueries),
+        eventService.getEventBookingChargeStats(filterQueries),
+        eventService.countEventBookingPayments(filterQueries),
+      ]);
     res
       .status(httpStatus.OK)
-      .send({ ...result, ticketStatusCounts, chargeStats });
+      .send({
+        ...result,
+        ticketStatusCounts,
+        chargeStats,
+        paymentStatusCounts,
+      });
   }
 );
 
