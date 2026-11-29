@@ -21,16 +21,20 @@ async function getPromotionById(id: string) {
   });
 }
 
-async function queryPromotions(filter: Record<string, any>, options: Record<string, any> = {}) {
+async function queryPromotions(
+  filter: Record<string, any>,
+  options: Record<string, any> = {}
+) {
   filter.isDeleted = { $ne: true };
-  if (filter.code) filter.code = { $regex: normalizeCode(filter.code), $options: "i" };
+  if (filter.code)
+    filter.code = { $regex: normalizeCode(filter.code), $options: "i" };
   return eventPromotionModel.paginate(filter, options);
 }
 
 async function createPromotion(
   eventId: string,
   payload: eventPromotionValidation.CreatePromotionRequest["body"],
-  user: { id: string; role: string },
+  user: { id: string; role: string }
 ) {
   const event = await eventModel.findById(eventId);
   if (!event) throw new ApiError(httpStatus.NOT_FOUND, "Event not found");
@@ -41,19 +45,48 @@ async function createPromotion(
     code,
     isDeleted: { $ne: true },
   });
-  if (exists) throw new ApiError(httpStatus.CONFLICT, "Promotion code already exists for this event");
+  if (exists)
+    throw new ApiError(
+      httpStatus.CONFLICT,
+      "Promotion code already exists for this event"
+    );
 
-  if (payload.discountType === EventPromotionDiscountTypeEnum.PERCENTAGE && payload.discountValue > 100) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Percentage discount cannot exceed 100");
+  if (
+    payload.discountType === EventPromotionDiscountTypeEnum.PERCENTAGE &&
+    payload.discountValue > 100
+  ) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Percentage discount cannot exceed 100"
+    );
   }
-  if (payload.type === EventPromotionTypeEnum.VOUCHER && payload.discountType !== EventPromotionDiscountTypeEnum.STORED_VALUE) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Vouchers must use stored value discount type");
+  if (
+    payload.type === EventPromotionTypeEnum.VOUCHER &&
+    payload.discountType !== EventPromotionDiscountTypeEnum.STORED_VALUE
+  ) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Vouchers must use stored value discount type"
+    );
   }
-  if (payload.type !== EventPromotionTypeEnum.VOUCHER && payload.discountType === EventPromotionDiscountTypeEnum.STORED_VALUE) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Stored value discounts must be vouchers");
+  if (
+    payload.type !== EventPromotionTypeEnum.VOUCHER &&
+    payload.discountType === EventPromotionDiscountTypeEnum.STORED_VALUE
+  ) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Stored value discounts must be vouchers"
+    );
   }
-  if (payload.validFrom && payload.validUntil && new Date(payload.validUntil) <= new Date(payload.validFrom)) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Valid until must be after valid from");
+  if (
+    payload.validFrom &&
+    payload.validUntil &&
+    new Date(payload.validUntil) <= new Date(payload.validFrom)
+  ) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Valid until must be after valid from"
+    );
   }
 
   return eventPromotionModel.create({
@@ -61,8 +94,14 @@ async function createPromotion(
     eventId,
     code,
     type: payload.type ?? EventPromotionTypeEnum.PROMO_CODE,
-    initialBalance: payload.discountType === EventPromotionDiscountTypeEnum.STORED_VALUE ? payload.discountValue : null,
-    balance: payload.discountType === EventPromotionDiscountTypeEnum.STORED_VALUE ? payload.discountValue : null,
+    initialBalance:
+      payload.discountType === EventPromotionDiscountTypeEnum.STORED_VALUE
+        ? payload.discountValue
+        : null,
+    balance:
+      payload.discountType === EventPromotionDiscountTypeEnum.STORED_VALUE
+        ? payload.discountValue
+        : null,
     status: payload.status ?? EventPromotionStatusEnum.DRAFT,
     eligibleTicketVariants: payload.eligibleTicketVariants ?? [],
     minimumOrderAmount: payload.minimumOrderAmount ?? 0,
@@ -79,20 +118,31 @@ async function createPromotion(
 
 async function updatePromotion(id: string, payload: Record<string, any>) {
   const promotion = await getPromotionById(id);
-  if (!promotion) throw new ApiError(httpStatus.NOT_FOUND, "Promotion not found");
+  if (!promotion)
+    throw new ApiError(httpStatus.NOT_FOUND, "Promotion not found");
   if (payload.code) payload.code = normalizeCode(payload.code);
   if (payload.validFrom) payload.validFrom = new Date(payload.validFrom);
   if (payload.validUntil) payload.validUntil = new Date(payload.validUntil);
-  if (payload.discountType === EventPromotionDiscountTypeEnum.PERCENTAGE && payload.discountValue > 100) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Percentage discount cannot exceed 100");
+  if (
+    payload.discountType === EventPromotionDiscountTypeEnum.PERCENTAGE &&
+    payload.discountValue > 100
+  ) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Percentage discount cannot exceed 100"
+    );
   }
   Object.assign(promotion, payload);
   return promotion.save();
 }
 
-async function changePromotionStatus(id: string, status: EventPromotionStatusEnum) {
+async function changePromotionStatus(
+  id: string,
+  status: EventPromotionStatusEnum
+) {
   const promotion = await getPromotionById(id);
-  if (!promotion) throw new ApiError(httpStatus.NOT_FOUND, "Promotion not found");
+  if (!promotion)
+    throw new ApiError(httpStatus.NOT_FOUND, "Promotion not found");
   promotion.status = status;
   return promotion.save();
 }
@@ -101,14 +151,15 @@ async function calculatePromotion(
   eventId: string,
   code: string,
   tickets: TicketSelection[],
-  userId?: string,
+  userId?: string
 ) {
   const promotion = await eventPromotionModel.findOne({
     eventId,
     code: normalizeCode(code),
     isDeleted: { $ne: true },
   });
-  if (!promotion) throw new ApiError(httpStatus.BAD_REQUEST, "Invalid promotion code");
+  if (!promotion)
+    throw new ApiError(httpStatus.BAD_REQUEST, "Invalid promotion code");
   const now = new Date();
   if (promotion.status !== EventPromotionStatusEnum.ACTIVE) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Promotion is not active");
@@ -119,8 +170,14 @@ async function calculatePromotion(
   if (promotion.validUntil && now > promotion.validUntil) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Promotion has expired");
   }
-  if (promotion.usageLimit !== null && promotion.usedCount >= promotion.usageLimit) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Promotion usage limit has been reached");
+  if (
+    promotion.usageLimit !== null &&
+    promotion.usedCount >= promotion.usageLimit
+  ) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Promotion usage limit has been reached"
+    );
   }
   if (promotion.perCustomerLimit !== null && userId) {
     const customerRedemptions = await eventBookingModel.countDocuments({
@@ -131,7 +188,10 @@ async function calculatePromotion(
       isDeleted: { $ne: true },
     });
     if (customerRedemptions >= promotion.perCustomerLimit) {
-      throw new ApiError(httpStatus.BAD_REQUEST, "You have reached the promotion limit");
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "You have reached the promotion limit"
+      );
     }
   }
 
@@ -141,25 +201,44 @@ async function calculatePromotion(
   let subtotal = 0;
   let eligibleSubtotal = 0;
   for (const item of tickets) {
-    const ticket = event.tickets.find((candidate) => candidate.variant === item.variant);
-    if (!ticket) throw new ApiError(httpStatus.BAD_REQUEST, `Ticket variant not found: ${item.variant}`);
+    const ticket = event.tickets.find(
+      (candidate) => candidate.variant === item.variant
+    );
+    if (!ticket)
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        `Ticket variant not found: ${item.variant}`
+      );
     const amount = ticket.price * item.quantity;
     subtotal += amount;
-    if (!promotion.eligibleTicketVariants.length || promotion.eligibleTicketVariants.includes(item.variant)) {
+    if (
+      !promotion.eligibleTicketVariants.length ||
+      promotion.eligibleTicketVariants.includes(item.variant)
+    ) {
       eligibleSubtotal += amount;
     }
   }
   if (eligibleSubtotal < promotion.minimumOrderAmount) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Minimum order amount for promotion has not been met");
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Minimum order amount for promotion has not been met"
+    );
   }
 
-  let discountAmount = promotion.discountType === EventPromotionDiscountTypeEnum.PERCENTAGE
-    ? eligibleSubtotal * (promotion.discountValue / 100)
-    : promotion.discountType === EventPromotionDiscountTypeEnum.STORED_VALUE
-      ? Math.min(promotion.balance ?? 0, eligibleSubtotal)
-      : Math.min(promotion.discountValue, eligibleSubtotal);
-  if (promotion.discountType === EventPromotionDiscountTypeEnum.STORED_VALUE && (promotion.balance ?? 0) <= 0) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Voucher has no remaining balance");
+  let discountAmount =
+    promotion.discountType === EventPromotionDiscountTypeEnum.PERCENTAGE
+      ? eligibleSubtotal * (promotion.discountValue / 100)
+      : promotion.discountType === EventPromotionDiscountTypeEnum.STORED_VALUE
+        ? Math.min(promotion.balance ?? 0, eligibleSubtotal)
+        : Math.min(promotion.discountValue, eligibleSubtotal);
+  if (
+    promotion.discountType === EventPromotionDiscountTypeEnum.STORED_VALUE &&
+    (promotion.balance ?? 0) <= 0
+  ) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Voucher has no remaining balance"
+    );
   }
   if (promotion.maximumDiscountAmount !== null) {
     discountAmount = Math.min(discountAmount, promotion.maximumDiscountAmount);
@@ -173,32 +252,51 @@ async function calculatePromotion(
   };
 }
 
-async function reservePromotionUsage(id: string, amount: number, session: mongoose.ClientSession) {
+async function reservePromotionUsage(
+  id: string,
+  amount: number,
+  session: mongoose.ClientSession
+) {
   const existing = await eventPromotionModel.findById(id).session(session);
-  if (!existing) throw new ApiError(httpStatus.BAD_REQUEST, "Promotion is no longer available");
+  if (!existing)
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Promotion is no longer available"
+    );
   const increment: Record<string, number> = { usedCount: 1 };
   if (existing.discountType === EventPromotionDiscountTypeEnum.STORED_VALUE) {
     increment.balance = -amount;
   }
   const query: Record<string, any> = {
-      _id: id,
-      status: EventPromotionStatusEnum.ACTIVE,
-      isDeleted: { $ne: true },
-      $or: [{ usageLimit: null }, { $expr: { $lt: ["$usedCount", "$usageLimit"] } }],
-    };
+    _id: id,
+    status: EventPromotionStatusEnum.ACTIVE,
+    isDeleted: { $ne: true },
+    $or: [
+      { usageLimit: null },
+      { $expr: { $lt: ["$usedCount", "$usageLimit"] } },
+    ],
+  };
   if (existing.discountType === EventPromotionDiscountTypeEnum.STORED_VALUE) {
     query.$expr = { $gte: ["$balance", amount] };
   }
   const promotion = await eventPromotionModel.findOneAndUpdate(
     query,
     { $inc: increment },
-    { new: true, session },
+    { new: true, session }
   );
-  if (!promotion) throw new ApiError(httpStatus.BAD_REQUEST, "Promotion is no longer available");
+  if (!promotion)
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Promotion is no longer available"
+    );
   return promotion;
 }
 
-async function releasePromotionUsage(id: string, amount: number, session: mongoose.ClientSession) {
+async function releasePromotionUsage(
+  id: string,
+  amount: number,
+  session: mongoose.ClientSession
+) {
   const promotion = await eventPromotionModel.findById(id).session(session);
   if (!promotion) return null;
   const increment: Record<string, number> = { usedCount: -1 };
@@ -208,7 +306,7 @@ async function releasePromotionUsage(id: string, amount: number, session: mongoo
   return eventPromotionModel.findOneAndUpdate(
     { _id: id, usedCount: { $gt: 0 } },
     { $inc: increment },
-    { new: true, session },
+    { new: true, session }
   );
 }
 
@@ -222,27 +320,36 @@ async function getPromotionAnalytics(filter: Record<string, any> = {}) {
   const [summary, byPromotion] = await Promise.all([
     eventBookingModel.aggregate([
       { $match: match },
-      { $group: {
-        _id: null,
-        redemptions: { $sum: 1 },
-        grossSubtotal: { $sum: "$subtotalAmount" },
-        discountAmount: { $sum: "$discountAmount" },
-        netRevenue: { $sum: "$totalAmount" },
-      } },
+      {
+        $group: {
+          _id: null,
+          redemptions: { $sum: 1 },
+          grossSubtotal: { $sum: "$subtotalAmount" },
+          discountAmount: { $sum: "$discountAmount" },
+          netRevenue: { $sum: "$totalAmount" },
+        },
+      },
     ]),
     eventBookingModel.aggregate([
       { $match: match },
-      { $group: {
-        _id: { promotionId: "$promotionId", code: "$promotionCode" },
-        redemptions: { $sum: 1 },
-        discountAmount: { $sum: "$discountAmount" },
-        netRevenue: { $sum: "$totalAmount" },
-      } },
+      {
+        $group: {
+          _id: { promotionId: "$promotionId", code: "$promotionCode" },
+          redemptions: { $sum: 1 },
+          discountAmount: { $sum: "$discountAmount" },
+          netRevenue: { $sum: "$totalAmount" },
+        },
+      },
       { $sort: { redemptions: -1 } },
     ]),
   ]);
   return {
-    summary: summary[0] ?? { redemptions: 0, grossSubtotal: 0, discountAmount: 0, netRevenue: 0 },
+    summary: summary[0] ?? {
+      redemptions: 0,
+      grossSubtotal: 0,
+      discountAmount: 0,
+      netRevenue: 0,
+    },
     byPromotion,
   };
 }

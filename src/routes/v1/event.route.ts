@@ -28,7 +28,7 @@ router
 router.get(
   "/teams",
   authenticateEvent("EVENT_VIEW", UserRightEnum.GET_EVENTS, false, true),
-  eventController.getEventTeams,
+  eventController.getEventTeams
 );
 
 router
@@ -64,20 +64,20 @@ router.post(
   "/public/:eventSlug/promotions/validate",
   optionalAuthenticate(),
   validate(eventPromotionValidation.validatePromotion),
-  eventPromotionController.validatePromotion,
+  eventPromotionController.validatePromotion
 );
 
 router.get(
   "/promotions",
   authenticateEvent("EVENT_VIEW", UserRightEnum.GET_EVENTS, false, true),
   validate(eventPromotionValidation.listPromotions),
-  eventPromotionController.listPromotions,
+  eventPromotionController.listPromotions
 );
 
 router.get(
   "/promotions/analytics",
   authenticateEvent("EVENT_VIEW", UserRightEnum.GET_EVENTS, false, true),
-  eventPromotionController.getPromotionAnalytics,
+  eventPromotionController.getPromotionAnalytics
 );
 
 router
@@ -85,7 +85,7 @@ router
   .post(
     authenticateEvent("EVENT_EDIT", UserRightEnum.MANAGE_EVENTS),
     validate(eventPromotionValidation.createPromotion),
-    eventPromotionController.createPromotion,
+    eventPromotionController.createPromotion
   );
 
 router
@@ -93,19 +93,19 @@ router
   .get(
     authenticateEvent("EVENT_VIEW", UserRightEnum.GET_EVENTS),
     validate(eventPromotionValidation.getPromotion),
-    eventPromotionController.getPromotion,
+    eventPromotionController.getPromotion
   )
   .patch(
     authenticateEvent("EVENT_EDIT", UserRightEnum.MANAGE_EVENTS),
     validate(eventPromotionValidation.updatePromotion),
-    eventPromotionController.updatePromotion,
+    eventPromotionController.updatePromotion
   );
 
 router.patch(
   "/:eventId/promotions/:promotionId/status",
   authenticateEvent("EVENT_EDIT", UserRightEnum.MANAGE_EVENTS),
   validate(eventPromotionValidation.changePromotionStatus),
-  eventPromotionController.changePromotionStatus,
+  eventPromotionController.changePromotionStatus
 );
 
 router
@@ -182,7 +182,12 @@ router
 router
   .route("/bookings")
   .get(
-    authenticateEvent("EVENT_VIEW_BOOKINGS", UserRightEnum.GET_EVENT_BOOKINGS, false, true),
+    authenticateEvent(
+      "EVENT_VIEW_BOOKINGS",
+      UserRightEnum.GET_EVENT_BOOKINGS,
+      false,
+      true
+    ),
     validate(eventValidation.getEventBookings),
     eventController.getEventBookings
   );

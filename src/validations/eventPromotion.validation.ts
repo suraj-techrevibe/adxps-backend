@@ -30,10 +30,12 @@ const promotionBody = z.object({
 const listPromotions = z.object({
   query: z.object({
     eventId: objectId.optional(),
-    status: z.union([
-      z.nativeEnum(EventPromotionStatusEnum),
-      z.array(z.nativeEnum(EventPromotionStatusEnum)),
-    ]).optional(),
+    status: z
+      .union([
+        z.nativeEnum(EventPromotionStatusEnum),
+        z.array(z.nativeEnum(EventPromotionStatusEnum)),
+      ])
+      .optional(),
     type: z.nativeEnum(EventPromotionTypeEnum).optional(),
     code: z.string().optional(),
     limit: z.coerce.number().int().positive().optional(),
@@ -64,10 +66,14 @@ const validatePromotion = z.object({
   params: z.object({ eventSlug: z.string().trim().min(1) }),
   body: z.object({
     code: z.string().trim().min(1),
-    tickets: z.array(z.object({
-      variant: z.string().trim().min(1),
-      quantity: z.number().int().positive(),
-    })).min(1),
+    tickets: z
+      .array(
+        z.object({
+          variant: z.string().trim().min(1),
+          quantity: z.number().int().positive(),
+        })
+      )
+      .min(1),
   }),
 });
 

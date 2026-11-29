@@ -33,8 +33,9 @@ interface IEventPromotion {
   deletedAt?: Date | null;
 }
 
-interface IEventPromotionModel
-  extends mongoose.Model<IEventPromotion & ITimestamps> {
+interface IEventPromotionModel extends mongoose.Model<
+  IEventPromotion & ITimestamps
+> {
   paginate: (
     filter: any,
     options: IPaginateOptions
@@ -57,7 +58,12 @@ const eventPromotionSchema = new mongoose.Schema<IEventPromotion>(
       default: EventPromotionTypeEnum.PROMO_CODE,
     },
     code: { type: String, required: true, trim: true, uppercase: true },
-    recipientEmail: { type: String, default: null, lowercase: true, trim: true },
+    recipientEmail: {
+      type: String,
+      default: null,
+      lowercase: true,
+      trim: true,
+    },
     discountType: {
       type: String,
       enum: Object.values(EventPromotionDiscountTypeEnum),
@@ -89,7 +95,7 @@ const eventPromotionSchema = new mongoose.Schema<IEventPromotion>(
     isDeleted: { type: Boolean, default: false },
     deletedAt: { type: Date, default: null },
   },
-  { timestamps: true, collection: "eventPromotions" },
+  { timestamps: true, collection: "eventPromotions" }
 );
 
 eventPromotionSchema.index({ code: 1, eventId: 1 }, { unique: true });

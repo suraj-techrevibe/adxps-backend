@@ -49,8 +49,9 @@ interface IEventBooking {
   deletedAt?: Date;
 }
 
-interface IEventBookingModel
-  extends mongoose.Model<IEventBooking & ITimestamps> {
+interface IEventBookingModel extends mongoose.Model<
+  IEventBooking & ITimestamps
+> {
   paginate: (
     filter: any,
     options: IPaginateOptions

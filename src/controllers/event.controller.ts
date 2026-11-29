@@ -21,7 +21,11 @@ import {
 } from "../lib/enums";
 import { eventModel } from "../models/event.model";
 import { dispatchDomainEmail } from "../queues/queues";
-import { eventPromotionService, eventService, stripeService } from "../services";
+import {
+  eventPromotionService,
+  eventService,
+  stripeService,
+} from "../services";
 import { decodeToken } from "../services/token.service";
 import * as qrService from "../services/qr.service";
 
@@ -152,14 +156,18 @@ const getEvents = catchAsync(
   }
 );
 
-const getEventTeams = catchAsync(async (req: express.Request, res: express.Response) => {
-  const user = req.user as HydratedUser;
-  const teams = await eventService.getAccessibleEventTeams(
-    user.id.toString(),
-    (req as any).eventAccessibleIds,
-  );
-  res.status(httpStatus.OK).send({ results: teams, totalResults: teams.length });
-});
+const getEventTeams = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const user = req.user as HydratedUser;
+    const teams = await eventService.getAccessibleEventTeams(
+      user.id.toString(),
+      (req as any).eventAccessibleIds
+    );
+    res
+      .status(httpStatus.OK)
+      .send({ results: teams, totalResults: teams.length });
+  }
+);
 
 const getEventById = catchAsync(
   async (req: express.Request, res: express.Response) => {
@@ -298,7 +306,7 @@ const getPublicEvents = catchAsync(
       "date",
       "dateFrom",
       "dateTo",
-       "states",
+      "states",
       "isFeatured",
       "status",
       "month",
@@ -395,25 +403,25 @@ const getPublicEvents = catchAsync(
       andQueries.push({ isEOM: true });
     }
 
-     if (typeof filters.isFeatured === "boolean") {
-       andQueries.push({ isFeatured: filters.isFeatured });
-     }
+    if (typeof filters.isFeatured === "boolean") {
+      andQueries.push({ isFeatured: filters.isFeatured });
+    }
 
-     const filterQueries =
-       andQueries.length > 1 ? { $and: andQueries } : andQueries[0];
+    const filterQueries =
+      andQueries.length > 1 ? { $and: andQueries } : andQueries[0];
 
-     let result;
-     if (filters.month) {
-       result = await eventService.queryEOMEvents(filterQueries, options);
-     } else if (filters.priceSort) {
-       result = await eventService.queryEventsSortedByPrice(
-         filterQueries,
-         options,
-         filters.priceSort
-       );
-     } else {
-       result = await eventService.queryEvents(filterQueries, options);
-     }
+    let result;
+    if (filters.month) {
+      result = await eventService.queryEOMEvents(filterQueries, options);
+    } else if (filters.priceSort) {
+      result = await eventService.queryEventsSortedByPrice(
+        filterQueries,
+        options,
+        filters.priceSort
+      );
+    } else {
+      result = await eventService.queryEvents(filterQueries, options);
+    }
 
     res.status(httpStatus.OK).send(result);
   }
@@ -442,7 +450,8 @@ const getPublicEventBySlug = catchAsync(
 
 const checkoutEventTickets = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const tickets: eventValidation.CheckoutEventTicketsRequest["body"]["tickets"] = req.body.tickets;
+    const tickets: eventValidation.CheckoutEventTicketsRequest["body"]["tickets"] =
+      req.body.tickets;
     const promoCode = req.body.promoCode as string | undefined;
     const eventDoc = await eventService.getEventBySlug(
       req.params.eventSlug as string
@@ -500,7 +509,12 @@ const checkoutEventTickets = catchAsync(
 
     const customer = req.user as HydratedUser | null;
     const promotion = promoCode
-      ? await eventPromotionService.calculatePromotion(eventDoc.id.toString(), promoCode, tickets, customer?.id)
+      ? await eventPromotionService.calculatePromotion(
+          eventDoc.id.toString(),
+          promoCode,
+          tickets,
+          customer?.id
+        )
       : null;
     const lineItems: Array<Stripe.Checkout.SessionCreateParams.LineItem> = [];
     let totalBookingFee = 0;
@@ -526,15 +540,19 @@ const checkoutEventTickets = catchAsync(
       totalBookingFee += ticket.bookingFee * item.quantity;
 
       const ticketSubtotal = ticket.price * item.quantity;
-      const eligible = !promotion ||
+      const eligible =
+        !promotion ||
         !promotion.promotion.eligibleTicketVariants.length ||
         promotion.promotion.eligibleTicketVariants.includes(ticket.variant);
-      const itemDiscount = promotion && eligible && promotion.eligibleSubtotal > 0
-        ? (ticketSubtotal / promotion.eligibleSubtotal) * promotion.discountAmount
-        : 0;
+      const itemDiscount =
+        promotion && eligible && promotion.eligibleSubtotal > 0
+          ? (ticketSubtotal / promotion.eligibleSubtotal) *
+            promotion.discountAmount
+          : 0;
       const unitPrice = Math.max(
         0,
-        Math.round(((ticketSubtotal - itemDiscount) / item.quantity) * 100) / 100,
+        Math.round(((ticketSubtotal - itemDiscount) / item.quantity) * 100) /
+          100
       );
       allocatedDiscount += itemDiscount;
 
@@ -776,16 +794,22 @@ const getEventBookings = catchAsync(
         UserRoleEnum.EVENT_ADMIN,
       ].includes(bookingUser.role as UserRoleEnum)
     ) {
-      const organiserEventIds = (req as any).eventAccessibleIds ?? (await eventModel
-        .find({
-          $or: [
-            { createdBy: bookingUser.id },
-            { "managementUsers.userId": bookingUser.id },
-          ],
-        })
-        .distinct("_id"));
+      const organiserEventIds =
+        (req as any).eventAccessibleIds ??
+        (await eventModel
+          .find({
+            $or: [
+              { createdBy: bookingUser.id },
+              { "managementUsers.userId": bookingUser.id },
+            ],
+          })
+          .distinct("_id"));
       andQueries.push({
-        eventId: { $in: organiserEventIds.map((id: { toString: () => string }) => id.toString()) },
+        eventId: {
+          $in: organiserEventIds.map((id: { toString: () => string }) =>
+            id.toString()
+          ),
+        },
       });
     }
 
@@ -805,7 +829,9 @@ const getEventBookings = catchAsync(
       eventService.countEventBookingTickets(filterQueries),
       eventService.getEventBookingChargeStats(filterQueries),
     ]);
-    res.status(httpStatus.OK).send({ ...result, ticketStatusCounts, chargeStats });
+    res
+      .status(httpStatus.OK)
+      .send({ ...result, ticketStatusCounts, chargeStats });
   }
 );
 

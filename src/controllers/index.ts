@@ -27,4 +27,3 @@ export * as kirtanSaanjhUpdateController from "./kirtanSaanjhUpdate.controller";
 export * as siteContentController from "./siteContent.controller";
 export * as auditActivityController from "./auditActivity.controller";
 export * as agentController from "./agent.controller";
-

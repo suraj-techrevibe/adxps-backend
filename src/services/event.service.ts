@@ -116,7 +116,10 @@ async function queryEvents(
   return await eventModel.paginate(filter, options);
 }
 
-async function getAccessibleEventTeams(userId: string, accessibleEventIds?: mongoose.Types.ObjectId[]) {
+async function getAccessibleEventTeams(
+  userId: string,
+  accessibleEventIds?: mongoose.Types.ObjectId[]
+) {
   const userObjectId = new mongoose.Types.ObjectId(userId);
   const privilegedRoles = ["ADMIN", "SUPER_ADMIN", "EVENT_ADMIN"];
   const filter: Record<string, any> = { isDeleted: { $ne: true } };
@@ -125,7 +128,10 @@ async function getAccessibleEventTeams(userId: string, accessibleEventIds?: mong
   } else {
     const user = await userModel.findById(userObjectId).select("role").lean();
     if (!privilegedRoles.includes(user?.role ?? "")) {
-      filter.$or = [{ createdBy: userObjectId }, { "managementUsers.userId": userObjectId }];
+      filter.$or = [
+        { createdBy: userObjectId },
+        { "managementUsers.userId": userObjectId },
+      ];
     }
   }
 
@@ -138,19 +144,42 @@ async function getAccessibleEventTeams(userId: string, accessibleEventIds?: mong
   const members = new Map<string, any>();
   for (const event of events as any[]) {
     const assignments = [...(event.managementUsers ?? [])];
-    if (event.createdBy && !assignments.some((member) => member.userId?._id?.toString() === event.createdBy._id?.toString())) {
-      assignments.unshift({ userId: event.createdBy, role: "EVENT_OWNER", assignedAt: event.createdAt });
+    if (
+      event.createdBy &&
+      !assignments.some(
+        (member) =>
+          member.userId?._id?.toString() === event.createdBy._id?.toString()
+      )
+    ) {
+      assignments.unshift({
+        userId: event.createdBy,
+        role: "EVENT_OWNER",
+        assignedAt: event.createdAt,
+      });
     }
     for (const assignment of assignments) {
       const member = assignment.userId;
       if (!member?._id) continue;
       const key = member._id.toString();
-      const current = members.get(key) ?? { userId: key, name: member.name, email: member.email, avatar: member.avatar ?? "", events: [] };
-      current.events.push({ eventId: event._id.toString(), eventTitle: event.title, role: assignment.role, assignedAt: assignment.assignedAt });
+      const current = members.get(key) ?? {
+        userId: key,
+        name: member.name,
+        email: member.email,
+        avatar: member.avatar ?? "",
+        events: [],
+      };
+      current.events.push({
+        eventId: event._id.toString(),
+        eventTitle: event.title,
+        role: assignment.role,
+        assignedAt: assignment.assignedAt,
+      });
       members.set(key, current);
     }
   }
-  return Array.from(members.values()).sort((a, b) => a.name.localeCompare(b.name));
+  return Array.from(members.values()).sort((a, b) =>
+    a.name.localeCompare(b.name)
+  );
 }
 
 async function queryEOMEvents(
@@ -248,8 +277,7 @@ async function queryEventsSortedByPrice(
   options: Record<string, any> = {},
   priceSort: "asc" | "desc" = "asc"
 ) {
-  const limit =
-    options.limit && options.limit > 0 ? Number(options.limit) : 6;
+  const limit = options.limit && options.limit > 0 ? Number(options.limit) : 6;
   const page = options.page && options.page > 0 ? Number(options.page) : 1;
   const skip = (page - 1) * limit;
   const direction = priceSort === "desc" ? -1 : 1;
@@ -506,7 +534,9 @@ async function buyEventTickets(
       .findOne({ sessionId: checkoutSession.id })
       .session(mongoClientSession);
     if (existingBooking) {
-      const existingEvent = await getEventById(existingBooking.eventId.toString());
+      const existingEvent = await getEventById(
+        existingBooking.eventId.toString()
+      );
       await mongoClientSession.commitTransaction();
       return { eventDoc: existingEvent!, eventBookingDoc: existingBooking };
     }
@@ -605,7 +635,9 @@ async function buyEventTickets(
       },
       currency: paymentIntent.currency.toUpperCase(),
       totalAmount: paymentIntent.amount / 100,
-      subtotalAmount: Number(checkoutSession.metadata?.subtotalAmount ?? paymentIntent.amount / 100),
+      subtotalAmount: Number(
+        checkoutSession.metadata?.subtotalAmount ?? paymentIntent.amount / 100
+      ),
       discountAmount: Number(checkoutSession.metadata?.discountAmount ?? 0),
       promotionId: checkoutSession.metadata?.promotionId ?? null,
       promotionCode: checkoutSession.metadata?.promotionCode ?? null,
@@ -636,7 +668,7 @@ async function buyEventTickets(
       await eventPromotionService.reservePromotionUsage(
         checkoutSession.metadata.promotionId,
         Number(checkoutSession.metadata.discountAmount ?? 0),
-        mongoClientSession,
+        mongoClientSession
       );
     }
 
@@ -991,12 +1023,15 @@ async function queryEventBookings(
         booking.totalAmount > 0 &&
         booking.netAmount <= 0
       ) {
-        const event = await eventModel.findById(booking.eventId).select(
-          "platformFeePercent"
-        );
+        const event = await eventModel
+          .findById(booking.eventId)
+          .select("platformFeePercent");
         Object.assign(
           booking,
-          calculateEventNetAmount(booking.totalAmount, event?.platformFeePercent)
+          calculateEventNetAmount(
+            booking.totalAmount,
+            event?.platformFeePercent
+          )
         );
       }
     })
@@ -1018,7 +1053,9 @@ async function getEventBookingChargeStats(filter: Record<string, any> = {}) {
     ],
   };
   const bookings = await eventBookingModel.find(paidCardFilter).lean();
-  const eventIds = [...new Set(bookings.map((booking) => booking.eventId.toString()))];
+  const eventIds = [
+    ...new Set(bookings.map((booking) => booking.eventId.toString())),
+  ];
   const events = await eventModel
     .find({ _id: { $in: eventIds } })
     .select("platformFeePercent")
@@ -1114,9 +1151,9 @@ async function getEventBookingById(id: string) {
     booking.totalAmount > 0 &&
     booking.netAmount <= 0
   ) {
-    const event = await eventModel.findById(booking.eventId).select(
-      "platformFeePercent"
-    );
+    const event = await eventModel
+      .findById(booking.eventId)
+      .select("platformFeePercent");
     Object.assign(
       booking,
       calculateEventNetAmount(booking.totalAmount, event?.platformFeePercent)
@@ -1213,7 +1250,7 @@ async function changeEventBookingPaymentById(
             await eventPromotionService.releasePromotionUsage(
               eventBookingDoc.promotionId.toString(),
               eventBookingDoc.discountAmount,
-              mongoClientSession,
+              mongoClientSession
             );
           }
         }
@@ -1955,10 +1992,10 @@ async function getContactMessages(
 
 export {
   createEvent,
-   queryEvents,
+  queryEvents,
   getAccessibleEventTeams,
-   queryEventsSortedByPrice,
-   queryEOMEvents,
+  queryEventsSortedByPrice,
+  queryEOMEvents,
   getEventBySlug,
   getEventById,
   updateEventById,
