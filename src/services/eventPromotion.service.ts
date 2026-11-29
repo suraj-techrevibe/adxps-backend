@@ -23,7 +23,7 @@ async function getPromotionById(id: string) {
 
 async function queryPromotions(filter: Record<string, any>, options: Record<string, any> = {}) {
   filter.isDeleted = { $ne: true };
-  if (filter.code) filter.code = normalizeCode(filter.code);
+  if (filter.code) filter.code = { $regex: normalizeCode(filter.code), $options: "i" };
   return eventPromotionModel.paginate(filter, options);
 }
 
