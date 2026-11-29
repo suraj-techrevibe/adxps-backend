@@ -1239,6 +1239,7 @@ const checkoutEventTickets = z.object({
     eventSlug: z.string(),
   }),
   body: z.object({
+    promoCode: z.string().trim().min(1).max(40).optional(),
     tickets: z
       .array(
         z.object({

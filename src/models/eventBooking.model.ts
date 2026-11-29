@@ -24,6 +24,10 @@ interface IEventBooking {
   };
   currency: string | null;
   totalAmount: number;
+  subtotalAmount: number;
+  discountAmount: number;
+  promotionId: mongoose.Types.ObjectId | null;
+  promotionCode: string | null;
   totalBookingFee: number;
   grossAmount: number;
   stripeProcessingFee: number;
@@ -123,6 +127,14 @@ const eventBookingSchema = new mongoose.Schema<IEventBooking>(
       type: Number,
       default: 0,
     },
+    subtotalAmount: { type: Number, default: 0 },
+    discountAmount: { type: Number, default: 0 },
+    promotionId: {
+      type: mongoose.SchemaTypes.ObjectId,
+      ref: "EventPromotion",
+      default: null,
+    },
+    promotionCode: { type: String, default: null },
     totalBookingFee: {
       type: Number,
       default: 0,

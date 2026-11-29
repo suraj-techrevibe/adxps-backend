@@ -21,7 +21,7 @@ import {
 } from "../lib/enums";
 import { eventModel } from "../models/event.model";
 import { dispatchDomainEmail } from "../queues/queues";
-import { eventService, stripeService } from "../services";
+import { eventPromotionService, eventService, stripeService } from "../services";
 import { decodeToken } from "../services/token.service";
 import * as qrService from "../services/qr.service";
 
@@ -442,8 +442,8 @@ const getPublicEventBySlug = catchAsync(
 
 const checkoutEventTickets = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const tickets: eventValidation.CheckoutEventTicketsRequest["body"]["tickets"] =
-      req.body.tickets;
+    const tickets: eventValidation.CheckoutEventTicketsRequest["body"]["tickets"] = req.body.tickets;
+    const promoCode = req.body.promoCode as string | undefined;
     const eventDoc = await eventService.getEventBySlug(
       req.params.eventSlug as string
     );
@@ -498,8 +498,13 @@ const checkoutEventTickets = catchAsync(
       throw new ApiError(httpStatus.FORBIDDEN, "Event has already ended");
     }
 
+    const customer = req.user as HydratedUser | null;
+    const promotion = promoCode
+      ? await eventPromotionService.calculatePromotion(eventDoc.id.toString(), promoCode, tickets, customer?.id)
+      : null;
     const lineItems: Array<Stripe.Checkout.SessionCreateParams.LineItem> = [];
     let totalBookingFee = 0;
+    let allocatedDiscount = 0;
 
     for (const item of tickets) {
       const ticket = eventDoc.tickets.find((t) => t.variant === item.variant);
@@ -520,6 +525,19 @@ const checkoutEventTickets = catchAsync(
 
       totalBookingFee += ticket.bookingFee * item.quantity;
 
+      const ticketSubtotal = ticket.price * item.quantity;
+      const eligible = !promotion ||
+        !promotion.promotion.eligibleTicketVariants.length ||
+        promotion.promotion.eligibleTicketVariants.includes(ticket.variant);
+      const itemDiscount = promotion && eligible && promotion.eligibleSubtotal > 0
+        ? (ticketSubtotal / promotion.eligibleSubtotal) * promotion.discountAmount
+        : 0;
+      const unitPrice = Math.max(
+        0,
+        Math.round(((ticketSubtotal - itemDiscount) / item.quantity) * 100) / 100,
+      );
+      allocatedDiscount += itemDiscount;
+
       lineItems.push({
         price_data: {
           currency: eventDoc.currency.toLowerCase(),
@@ -530,7 +548,7 @@ const checkoutEventTickets = catchAsync(
               ticketVariant: ticket.variant,
             },
           },
-          unit_amount: Math.floor(ticket.price * 100),
+          unit_amount: Math.floor(unitPrice * 100),
         },
         quantity: item.quantity,
       });
@@ -551,8 +569,6 @@ const checkoutEventTickets = catchAsync(
       quantity: 1,
     });
 
-    const customer = req.user as HydratedUser | null;
-
     const metadata: Record<string, string> = {
       eventId: eventDoc.id.toString(),
       action: StripePaymentActionEnum.BUY_EVENT_TICKET,
@@ -560,6 +576,13 @@ const checkoutEventTickets = catchAsync(
 
     if (customer) {
       metadata.userId = customer.id;
+    }
+    if (promotion) {
+      metadata.promotionId = promotion.promotion.id.toString();
+      metadata.promotionCode = promotion.promotion.code;
+      metadata.subtotalAmount = promotion.subtotal.toString();
+      metadata.discountAmount = promotion.discountAmount.toString();
+      metadata.allocatedDiscount = allocatedDiscount.toString();
     }
 
     const session = await stripeService.createCheckoutSession(

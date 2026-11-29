@@ -14,6 +14,7 @@ export * as careerController from "./career.controller";
 export * as loyaltyController from "./loyalty.controller";
 export * as referralController from "./referral.controller";
 export * as voucherController from "./voucher.controller";
+export * as eventPromotionController from "./eventPromotion.controller";
 export * as analyticsController from "./analytics.controller";
 export * as organizerRequestController from "./organizerRequest.controller";
 export * as loanInquiryController from "./loanInquiry.controller";

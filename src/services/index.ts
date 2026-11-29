@@ -19,6 +19,7 @@ export * as careerService from "./career.service";
 export * as loyaltyService from "./loyalty.service";
 export * as referralService from "./referral.service";
 export * as voucherService from "./voucher.service";
+export * as eventPromotionService from "./eventPromotion.service";
 export * as roleService from "./role.service";
 export * as organizerRequestService from "./organizerRequest.service";
 export * as loanInquiryService from "./loanInquiry.service";

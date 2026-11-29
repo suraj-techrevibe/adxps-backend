@@ -14,6 +14,10 @@ export type EventBookingCreatePayload = {
   };
   currency: string;
   totalAmount: number;
+  subtotalAmount?: number;
+  discountAmount?: number;
+  promotionId?: string | null;
+  promotionCode?: string | null;
   totalBookingFee: number;
   tickets: Array<{
     id: string;

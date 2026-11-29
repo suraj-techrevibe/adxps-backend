@@ -7,8 +7,8 @@ import {
   validate,
 } from "../../middlewares";
 import { UserRightEnum } from "../../lib/enums";
-import { eventController } from "../../controllers";
-import { eventValidation } from "../../validations";
+import { eventController, eventPromotionController } from "../../controllers";
+import { eventPromotionValidation, eventValidation } from "../../validations";
 
 const router = express.Router();
 
@@ -59,6 +59,54 @@ router
     validate(eventValidation.checkoutEventTickets),
     eventController.checkoutEventTickets
   );
+
+router.post(
+  "/public/:eventSlug/promotions/validate",
+  optionalAuthenticate(),
+  validate(eventPromotionValidation.validatePromotion),
+  eventPromotionController.validatePromotion,
+);
+
+router.get(
+  "/promotions",
+  authenticateEvent("EVENT_VIEW", UserRightEnum.GET_EVENTS, false, true),
+  validate(eventPromotionValidation.listPromotions),
+  eventPromotionController.listPromotions,
+);
+
+router.get(
+  "/promotions/analytics",
+  authenticateEvent("EVENT_VIEW", UserRightEnum.GET_EVENTS, false, true),
+  eventPromotionController.getPromotionAnalytics,
+);
+
+router
+  .route("/:eventId/promotions")
+  .post(
+    authenticateEvent("EVENT_EDIT", UserRightEnum.MANAGE_EVENTS),
+    validate(eventPromotionValidation.createPromotion),
+    eventPromotionController.createPromotion,
+  );
+
+router
+  .route("/:eventId/promotions/:promotionId")
+  .get(
+    authenticateEvent("EVENT_VIEW", UserRightEnum.GET_EVENTS),
+    validate(eventPromotionValidation.getPromotion),
+    eventPromotionController.getPromotion,
+  )
+  .patch(
+    authenticateEvent("EVENT_EDIT", UserRightEnum.MANAGE_EVENTS),
+    validate(eventPromotionValidation.updatePromotion),
+    eventPromotionController.updatePromotion,
+  );
+
+router.patch(
+  "/:eventId/promotions/:promotionId/status",
+  authenticateEvent("EVENT_EDIT", UserRightEnum.MANAGE_EVENTS),
+  validate(eventPromotionValidation.changePromotionStatus),
+  eventPromotionController.changePromotionStatus,
+);
 
 router
   .route("/public/:eventSlug/free-reserve")

@@ -31,6 +31,7 @@ import { eventValidation } from "../validations";
 import { dispatchDomainEmail } from "../queues/queues";
 import * as loyaltyService from "./loyalty.service";
 import * as stripeService from "./stripe.service";
+import * as eventPromotionService from "./eventPromotion.service";
 import { config } from "../constants/config";
 import { eventBookingPaymentStatusTransitions } from "../constants/eventBookingPaymentStatusTransitions";
 import { eventBookingTicketStatusTransitions } from "../constants/eventBookingTicketStatusTransitions";
@@ -501,6 +502,15 @@ async function buyEventTickets(
   mongoClientSession.startTransaction();
 
   try {
+    const existingBooking = await eventBookingModel
+      .findOne({ sessionId: checkoutSession.id })
+      .session(mongoClientSession);
+    if (existingBooking) {
+      const existingEvent = await getEventById(existingBooking.eventId.toString());
+      await mongoClientSession.commitTransaction();
+      return { eventDoc: existingEvent!, eventBookingDoc: existingBooking };
+    }
+
     const eventDoc = await getEventById(
       checkoutSession.metadata?.eventId ?? ""
     );
@@ -595,6 +605,10 @@ async function buyEventTickets(
       },
       currency: paymentIntent.currency.toUpperCase(),
       totalAmount: paymentIntent.amount / 100,
+      subtotalAmount: Number(checkoutSession.metadata?.subtotalAmount ?? paymentIntent.amount / 100),
+      discountAmount: Number(checkoutSession.metadata?.discountAmount ?? 0),
+      promotionId: checkoutSession.metadata?.promotionId ?? null,
+      promotionCode: checkoutSession.metadata?.promotionCode ?? null,
       totalBookingFee: totalBookingFee / 100,
       ...amountBreakdown,
       tickets: ticketPayloads,
@@ -617,6 +631,14 @@ async function buyEventTickets(
     });
     const eventBookingDoc = eventBookingDocs[0];
     await updateEventTicketSales(eventBookingDoc, mongoClientSession);
+
+    if (checkoutSession.metadata?.promotionId) {
+      await eventPromotionService.reservePromotionUsage(
+        checkoutSession.metadata.promotionId,
+        Number(checkoutSession.metadata.discountAmount ?? 0),
+        mongoClientSession,
+      );
+    }
 
     if (eventBookingDoc.userId) {
       await Promise.all(
@@ -1185,6 +1207,13 @@ async function changeEventBookingPaymentById(
                   mongoClientSession
                 )
               )
+            );
+          }
+          if (eventBookingDoc.promotionId) {
+            await eventPromotionService.releasePromotionUsage(
+              eventBookingDoc.promotionId.toString(),
+              eventBookingDoc.discountAmount,
+              mongoClientSession,
             );
           }
         }
