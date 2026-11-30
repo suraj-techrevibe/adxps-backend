@@ -187,14 +187,16 @@ async function removeSource(
 
 async function sync(document: KnowledgeDocument) {
   if (!configured()) return;
-  await removeSource(document.sourceType, document.id);
-  if (!document.published) return;
+  if (!document.published) {
+    await removeSource(document.sourceType, document.id);
+    return;
+  }
 
   const documentChunks = chunks(document.content);
   const points = [];
   for (const [index, content] of documentChunks.entries()) {
     const vector = await embed(content);
-    await ensureCollection(vector.length);
+    if (index === 0) await ensureCollection(vector.length);
     points.push({
       id: pointId(document.sourceType, document.id, index),
       vector,
@@ -211,6 +213,8 @@ async function sync(document: KnowledgeDocument) {
       },
     });
   }
+
+  await removeSource(document.sourceType, document.id);
 
   await qdrantRequest(
     `/collections/${encodeURIComponent(config.ai.qdrant.collection!)}/points?wait=true`,
