@@ -27,9 +27,13 @@ Optional Qdrant authentication uses `QDRANT_API_KEY`.
 Run from the backend repository after MongoDB, Ollama, and Qdrant are reachable:
 
 ```bash
+ollama pull nomic-embed-text
 pnpm run seed:faqs
 pnpm run index:ai-knowledge
 ```
+
+The pulled model name must match `OLLAMA_EMBEDDING_MODEL`. The default setup uses
+`nomic-embed-text`; chat models such as `llama3.2:3b` are not embedding models.
 
 `seed:faqs` is an upsert keyed by module scope and the original FAQ ID. It does not delete existing records. `index:ai-knowledge` indexes all published, non-deleted policy and FAQ records and can be safely rerun.
 
