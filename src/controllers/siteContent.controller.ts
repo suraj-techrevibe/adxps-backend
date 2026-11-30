@@ -4,7 +4,7 @@ import sanitizeHtml from "sanitize-html";
 
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
-import { siteContentService } from "../services";
+import { aiKnowledgeService, siteContentService } from "../services";
 
 const sanitizedPolicyOptions: sanitizeHtml.IOptions = {
   allowedTags: [
@@ -85,21 +85,31 @@ const get = catchAsync(async (req: express.Request, res: express.Response) => {
   res.status(httpStatus.OK).send(doc);
 });
 
-const upsert = catchAsync(async (req: express.Request, res: express.Response) => {
-  const { scope, type } = req.params as { scope: string; type: string };
-  const doc = await siteContentService.upsertContent(scope as any, type as any, {
-    ...req.body,
-  });
-  res.status(httpStatus.OK).send(doc);
-});
+const upsert = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const { scope, type } = req.params as { scope: string; type: string };
+    const doc = await siteContentService.upsertContent(
+      scope as any,
+      type as any,
+      {
+        ...req.body,
+      }
+    );
+    await aiKnowledgeService.syncSiteContent(doc);
+    res.status(httpStatus.OK).send(doc);
+  }
+);
 
-const remove = catchAsync(async (req: express.Request, res: express.Response) => {
-  const { scope, type } = req.params as { scope: string; type: string };
-  const doc = await siteContentService.softDeleteByScopeAndType(
-    scope as any,
-    type as any
-  );
-  res.status(httpStatus.OK).send(doc);
-});
+const remove = catchAsync(
+  async (req: express.Request, res: express.Response) => {
+    const { scope, type } = req.params as { scope: string; type: string };
+    const doc = await siteContentService.softDeleteByScopeAndType(
+      scope as any,
+      type as any
+    );
+    await aiKnowledgeService.removeSiteContent(doc);
+    res.status(httpStatus.OK).send(doc);
+  }
+);
 
 export { getPublicContent, list, get, upsert, remove };

@@ -1,0 +1,267 @@
+import crypto from "node:crypto";
+
+import { config } from "../constants/config";
+import { faqModel, siteContentModel } from "../models";
+import { logger } from "../utils/logger";
+
+type KnowledgeDocument = {
+  id: string;
+  title: string;
+  content: string;
+  scope: string;
+  sourceType: "SITE_CONTENT" | "FAQ";
+  url: string;
+  published: boolean;
+};
+
+function configured() {
+  return Boolean(
+    config.ai.ollama.baseUrl &&
+    config.ai.ollama.embeddingModel &&
+    config.ai.qdrant.url &&
+    config.ai.qdrant.collection
+  );
+}
+
+function qdrantUrl(path: string) {
+  return `${config.ai.qdrant.url!.replace(/\/$/, "")}${path}`;
+}
+
+function pointId(sourceType: string, id: string, index: number) {
+  const digest = crypto
+    .createHash("md5")
+    .update(`${sourceType}:${id}:${index}`)
+    .digest("hex");
+  return `${digest.slice(0, 8)}-${digest.slice(8, 12)}-${digest.slice(12, 16)}-${digest.slice(16, 20)}-${digest.slice(20)}`;
+}
+
+function plainText(value: string) {
+  return value
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function publicUrl(scope: string, slug: string) {
+  const domains: Record<string, string | undefined> = {
+    CORE: config.clientDomains.core,
+    TRAVEL: config.clientDomains.travel,
+    CONSULT: config.clientDomains.consult,
+    EVENT: config.clientDomains.event,
+    TAXATION: config.clientDomains.tax,
+    KIRTAN_SAANJH: config.clientDomains.kirtan,
+  };
+  return `${domains[scope] ?? ""}/${slug.replace(/^\//, "")}`;
+}
+
+function chunks(value: string, maxLength = 1800) {
+  const text = plainText(value);
+  const result: string[] = [];
+  for (let start = 0; start < text.length; start += maxLength) {
+    result.push(text.slice(start, start + maxLength));
+  }
+  return result.length ? result : [text];
+}
+
+async function embed(input: string) {
+  const response = await fetch(
+    `${config.ai.ollama.baseUrl!.replace(/\/$/, "")}/api/embed`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: config.ai.ollama.embeddingModel, input }),
+      signal: AbortSignal.timeout(config.ai.ollama.timeoutMs),
+    }
+  );
+  if (!response.ok)
+    throw new Error(`Embedding request failed: ${response.status}`);
+  const data = (await response.json()) as { embeddings?: number[][] };
+  const vector = data.embeddings?.[0];
+  if (!vector?.length)
+    throw new Error("Embedding response did not contain a vector");
+  return vector;
+}
+
+async function qdrantRequest(path: string, init: RequestInit) {
+  const response = await fetch(qdrantUrl(path), {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...(config.ai.qdrant.apiKey
+        ? { "api-key": config.ai.qdrant.apiKey }
+        : {}),
+      ...(init.headers ?? {}),
+    },
+    signal: AbortSignal.timeout(config.ai.qdrant.timeoutMs),
+  });
+  if (!response.ok)
+    throw new Error(`Qdrant request failed: ${response.status}`);
+  return response;
+}
+
+async function ensureCollection(vectorSize: number) {
+  const response = await fetch(
+    qdrantUrl(
+      `/collections/${encodeURIComponent(config.ai.qdrant.collection!)}`
+    ),
+    {
+      headers: config.ai.qdrant.apiKey
+        ? { "api-key": config.ai.qdrant.apiKey }
+        : undefined,
+      signal: AbortSignal.timeout(config.ai.qdrant.timeoutMs),
+    }
+  );
+  if (response.ok) return;
+  if (response.status !== 404)
+    throw new Error(`Qdrant collection check failed: ${response.status}`);
+  await qdrantRequest(
+    `/collections/${encodeURIComponent(config.ai.qdrant.collection!)}`,
+    {
+      method: "PUT",
+      body: JSON.stringify({
+        vectors: { size: vectorSize, distance: "Cosine" },
+      }),
+    }
+  );
+}
+
+async function removeSource(
+  sourceType: KnowledgeDocument["sourceType"],
+  id: string
+) {
+  if (!configured()) return;
+  const response = await fetch(
+    qdrantUrl(
+      `/collections/${encodeURIComponent(config.ai.qdrant.collection!)}/points/delete?wait=true`
+    ),
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(config.ai.qdrant.apiKey
+          ? { "api-key": config.ai.qdrant.apiKey }
+          : {}),
+      },
+      body: JSON.stringify({
+        filter: {
+          must: [
+            { key: "sourceType", match: { value: sourceType } },
+            { key: "sourceId", match: { value: id } },
+          ],
+        },
+      }),
+      signal: AbortSignal.timeout(config.ai.qdrant.timeoutMs),
+    }
+  );
+  if (!response.ok && response.status !== 404) {
+    throw new Error(`Qdrant source removal failed: ${response.status}`);
+  }
+}
+
+async function sync(document: KnowledgeDocument) {
+  if (!configured()) return;
+  await removeSource(document.sourceType, document.id);
+  if (!document.published) return;
+
+  const documentChunks = chunks(document.content);
+  const points = [];
+  for (const [index, content] of documentChunks.entries()) {
+    const vector = await embed(content);
+    await ensureCollection(vector.length);
+    points.push({
+      id: pointId(document.sourceType, document.id, index),
+      vector,
+      payload: {
+        title: document.title,
+        content,
+        url: document.url,
+        visibility: "public",
+        published: true,
+        sourceType: document.sourceType,
+        sourceId: document.id,
+        scope: document.scope,
+        chunkIndex: index,
+      },
+    });
+  }
+
+  await qdrantRequest(
+    `/collections/${encodeURIComponent(config.ai.qdrant.collection!)}/points?wait=true`,
+    {
+      method: "PUT",
+      body: JSON.stringify({ points }),
+    }
+  );
+}
+
+async function safelySync(document: KnowledgeDocument) {
+  try {
+    await sync(document);
+  } catch (error) {
+    logger.error(
+      `AI knowledge sync failed for ${document.sourceType}/${document.id}: ${String(error)}`
+    );
+  }
+}
+
+function siteContentDocument(doc: any): KnowledgeDocument {
+  return {
+    id: String(doc._id ?? doc.id),
+    title: doc.title,
+    content: doc.body,
+    scope: doc.scope,
+    sourceType: "SITE_CONTENT",
+    url: publicUrl(doc.scope, doc.slug),
+    published: doc.isPublished === true && doc.isDeleted !== true,
+  };
+}
+
+function faqDocument(doc: any): KnowledgeDocument {
+  return {
+    id: String(doc._id ?? doc.id),
+    title: `FAQ: ${doc.question}`,
+    content: `Question: ${doc.question}\nAnswer: ${doc.answer}`,
+    scope: doc.scope,
+    sourceType: "FAQ",
+    url: `${publicUrl(doc.scope, "")}#faqs`,
+    published: doc.isPublished === true && doc.isDeleted !== true,
+  };
+}
+
+async function syncSiteContent(doc: any) {
+  await safelySync(siteContentDocument(doc));
+}
+
+async function removeSiteContent(doc: any) {
+  await safelySync({ ...siteContentDocument(doc), published: false });
+}
+
+async function syncFaq(doc: any) {
+  await safelySync(faqDocument(doc));
+}
+
+async function removeFaq(doc: any) {
+  await safelySync({ ...faqDocument(doc), published: false });
+}
+
+async function reindexPublishedKnowledge() {
+  const [siteContents, faqs] = await Promise.all([
+    siteContentModel
+      .find({ isPublished: true, isDeleted: { $ne: true } })
+      .lean(),
+    faqModel.find({ isPublished: true, isDeleted: { $ne: true } }).lean(),
+  ]);
+  for (const document of siteContents) await syncSiteContent(document);
+  for (const faq of faqs) await syncFaq(faq);
+  return { siteContents: siteContents.length, faqs: faqs.length };
+}
+
+export {
+  syncSiteContent,
+  removeSiteContent,
+  syncFaq,
+  removeFaq,
+  reindexPublishedKnowledge,
+};

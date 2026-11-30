@@ -35,4 +35,6 @@ export * as agentActivityService from "./agentActivity.service";
 export * as agentSessionService from "./agentSession.service";
 export * as clientActivityService from "./clientActivity.service";
 export * as aiChatService from "./aiChat.service";
+export * as faqService from "./faq.service";
+export * as aiKnowledgeService from "./aiKnowledge.service";
 
