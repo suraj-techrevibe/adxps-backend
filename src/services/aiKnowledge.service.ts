@@ -65,16 +65,29 @@ function chunks(value: string, maxLength = 1800) {
   return result.length ? result : [text];
 }
 
+function networkError(label: string, url: string, error: unknown) {
+  const cause = (error as { cause?: { code?: string; message?: string } })
+    ?.cause;
+  const detail =
+    cause?.code ?? cause?.message ?? (error as Error)?.message ?? String(error);
+  return new Error(`${label} request failed at ${url}: ${detail}`, {
+    cause: error,
+  });
+}
+
 async function embed(input: string) {
-  const response = await fetch(
-    `${config.ai.ollama.baseUrl!.replace(/\/$/, "")}/api/embed`,
-    {
+  const url = `${config.ai.ollama.baseUrl!.replace(/\/$/, "")}/api/embed`;
+  let response: Response;
+  try {
+    response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ model: config.ai.ollama.embeddingModel, input }),
       signal: AbortSignal.timeout(config.ai.ollama.timeoutMs),
-    }
-  );
+    });
+  } catch (error) {
+    throw networkError("Ollama embedding", url, error);
+  }
   if (!response.ok)
     throw new Error(`Embedding request failed: ${response.status}`);
   const data = (await response.json()) as { embeddings?: number[][] };
@@ -85,34 +98,43 @@ async function embed(input: string) {
 }
 
 async function qdrantRequest(path: string, init: RequestInit) {
-  const response = await fetch(qdrantUrl(path), {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(config.ai.qdrant.apiKey
-        ? { "api-key": config.ai.qdrant.apiKey }
-        : {}),
-      ...(init.headers ?? {}),
-    },
-    signal: AbortSignal.timeout(config.ai.qdrant.timeoutMs),
-  });
+  const url = qdrantUrl(path);
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        ...(config.ai.qdrant.apiKey
+          ? { "api-key": config.ai.qdrant.apiKey }
+          : {}),
+        ...(init.headers ?? {}),
+      },
+      signal: AbortSignal.timeout(config.ai.qdrant.timeoutMs),
+    });
+  } catch (error) {
+    throw networkError("Qdrant", url, error);
+  }
   if (!response.ok)
     throw new Error(`Qdrant request failed: ${response.status}`);
   return response;
 }
 
 async function ensureCollection(vectorSize: number) {
-  const response = await fetch(
-    qdrantUrl(
-      `/collections/${encodeURIComponent(config.ai.qdrant.collection!)}`
-    ),
-    {
+  const url = qdrantUrl(
+    `/collections/${encodeURIComponent(config.ai.qdrant.collection!)}`
+  );
+  let response: Response;
+  try {
+    response = await fetch(url, {
       headers: config.ai.qdrant.apiKey
         ? { "api-key": config.ai.qdrant.apiKey }
         : undefined,
       signal: AbortSignal.timeout(config.ai.qdrant.timeoutMs),
-    }
-  );
+    });
+  } catch (error) {
+    throw networkError("Qdrant collection check", url, error);
+  }
   if (response.ok) return;
   if (response.status !== 404)
     throw new Error(`Qdrant collection check failed: ${response.status}`);
@@ -132,11 +154,12 @@ async function removeSource(
   id: string
 ) {
   if (!configured()) return;
-  const response = await fetch(
-    qdrantUrl(
-      `/collections/${encodeURIComponent(config.ai.qdrant.collection!)}/points/delete?wait=true`
-    ),
-    {
+  const url = qdrantUrl(
+    `/collections/${encodeURIComponent(config.ai.qdrant.collection!)}/points/delete?wait=true`
+  );
+  let response: Response;
+  try {
+    response = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -153,8 +176,10 @@ async function removeSource(
         },
       }),
       signal: AbortSignal.timeout(config.ai.qdrant.timeoutMs),
-    }
-  );
+    });
+  } catch (error) {
+    throw networkError("Qdrant source removal", url, error);
+  }
   if (!response.ok && response.status !== 404) {
     throw new Error(`Qdrant source removal failed: ${response.status}`);
   }
@@ -253,8 +278,30 @@ async function reindexPublishedKnowledge() {
       .lean(),
     faqModel.find({ isPublished: true, isDeleted: { $ne: true } }).lean(),
   ]);
-  for (const document of siteContents) await syncSiteContent(document);
-  for (const faq of faqs) await syncFaq(faq);
+  const failures: string[] = [];
+  for (const document of siteContents) {
+    try {
+      await sync(siteContentDocument(document));
+    } catch (error) {
+      const message = `SITE_CONTENT/${document._id}: ${String(error)}`;
+      failures.push(message);
+      logger.error(`AI knowledge reindex failed: ${message}`);
+    }
+  }
+  for (const faq of faqs) {
+    try {
+      await sync(faqDocument(faq));
+    } catch (error) {
+      const message = `FAQ/${faq._id}: ${String(error)}`;
+      failures.push(message);
+      logger.error(`AI knowledge reindex failed: ${message}`);
+    }
+  }
+  if (failures.length) {
+    throw new Error(
+      `AI knowledge reindex failed for ${failures.length} documents. First failure: ${failures[0]}`
+    );
+  }
   return { siteContents: siteContents.length, faqs: faqs.length };
 }
 
