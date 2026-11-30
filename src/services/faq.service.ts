@@ -12,7 +12,7 @@ async function queryFaqs(
 }
 
 async function getPublishedFaqs(scope?: ContentScopeEnum) {
-  return faqModel
+  const faqs = await faqModel
     .find({
       ...(scope ? { scope } : {}),
       isPublished: true,
@@ -20,6 +20,11 @@ async function getPublishedFaqs(scope?: ContentScopeEnum) {
     })
     .sort({ sortOrder: 1, createdAt: 1 })
     .lean();
+  return faqs.map((faq) => ({
+    ...faq,
+    id: faq._id.toString(),
+    _id: undefined,
+  }));
 }
 
 async function getFaqById(id: string) {
