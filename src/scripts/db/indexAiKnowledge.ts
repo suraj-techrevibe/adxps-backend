@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 import { config } from "../../constants/config";
-import { aiKnowledgeService } from "../../services";
+import * as aiKnowledgeService from "../../services/aiKnowledge.service";
 
 async function indexAiKnowledge() {
   await mongoose.connect(config.mongoose.url);
