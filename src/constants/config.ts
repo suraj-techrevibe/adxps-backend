@@ -86,6 +86,21 @@ export const envVarsSchema = z.object({
   TELEGRAM_BOT_TOKEN: z.string(),
   TRAVEL_TELEGRAM_GROUP_ID: z.string(),
   CONSULT_TELEGRAM_GROUP_ID: z.string(),
+  GROQ_API_KEY: z.string().optional(),
+  GROQ_MODEL: z.string().optional(),
+  GROQ_REQUEST_TIMEOUT_MS: z.coerce.number().default(8000),
+  OLLAMA_BASE_URL: z.string().optional(),
+  OLLAMA_CHAT_MODEL: z.string().optional(),
+  OLLAMA_EMBEDDING_MODEL: z.string().optional(),
+  OLLAMA_REQUEST_TIMEOUT_MS: z.coerce.number().default(15000),
+  QDRANT_URL: z.string().optional(),
+  QDRANT_API_KEY: z.string().optional(),
+  QDRANT_COLLECTION: z.string().default("adxps-public-knowledge"),
+  QDRANT_REQUEST_TIMEOUT_MS: z.coerce.number().default(5000),
+  AI_MAX_RETRIEVED_DOCUMENTS: z.coerce.number().default(5),
+  AI_MIN_RELEVANCE_SCORE: z.coerce.number().default(0.45),
+  AI_MAX_TOKENS: z.coerce.number().default(700),
+  AI_TEMPERATURE: z.coerce.number().default(0.2),
 });
 
 const { data: envVars, error, success } = envVarsSchema.safeParse(process.env);
@@ -186,6 +201,29 @@ export const config = {
   },
   serverDomain:
     envVars.SERVER_DOMAIN || `http://localhost:${envVars.PORT}`,
+  ai: {
+    groq: {
+      apiKey: envVars.GROQ_API_KEY,
+      model: envVars.GROQ_MODEL,
+      timeoutMs: envVars.GROQ_REQUEST_TIMEOUT_MS,
+    },
+    ollama: {
+      baseUrl: envVars.OLLAMA_BASE_URL,
+      chatModel: envVars.OLLAMA_CHAT_MODEL,
+      embeddingModel: envVars.OLLAMA_EMBEDDING_MODEL,
+      timeoutMs: envVars.OLLAMA_REQUEST_TIMEOUT_MS,
+    },
+    qdrant: {
+      url: envVars.QDRANT_URL,
+      apiKey: envVars.QDRANT_API_KEY,
+      collection: envVars.QDRANT_COLLECTION,
+      timeoutMs: envVars.QDRANT_REQUEST_TIMEOUT_MS,
+    },
+    maxRetrievedDocuments: envVars.AI_MAX_RETRIEVED_DOCUMENTS,
+    minRelevanceScore: envVars.AI_MIN_RELEVANCE_SCORE,
+    maxTokens: envVars.AI_MAX_TOKENS,
+    temperature: envVars.AI_TEMPERATURE,
+  },
   emails: {
     auth: {
       from: envVars.AUTH_EMAIL_FROM,

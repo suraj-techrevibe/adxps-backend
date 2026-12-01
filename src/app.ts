@@ -90,6 +90,7 @@ const limitedPaths = [
   "/v1/kirtan-saanjh/sections",
   "/v1/kirtan-saanjh/community-updates",
   "/v1/site-content/public/:scope/:type",
+  "/v1/ai/chat",
 ];
 
 limitedPaths.forEach((path) => {

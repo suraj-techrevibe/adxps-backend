@@ -21,3 +21,4 @@ export * as kirtanSaanjhContentValidation from "./kirtanSaanjhContent.validation
 export * as kirtanSaanjhUpdateValidation from "./kirtanSaanjhUpdate.validation";
 export * as siteContentValidation from "./siteContent.validation";
 export * as agentValidation from "./agent.validation";
+export * as faqValidation from "./faq.validation";

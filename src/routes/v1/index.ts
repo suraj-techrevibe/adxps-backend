@@ -25,6 +25,8 @@ import queueRoute from "./queue.route";
 import auditActivityRoute from "./auditActivity.route";
 import agentRoute from "./agent.route";
 import agentActivityRoute from "./agentActivity.route";
+import aiChatRoute from "./aiChat.route";
+import faqRoute from "./faq.route";
 
 const router = express.Router();
 
@@ -128,6 +130,14 @@ const routes = [
   {
     path: "/agent-activities",
     route: agentActivityRoute,
+  },
+  {
+    path: "/ai",
+    route: aiChatRoute,
+  },
+  {
+    path: "/faqs",
+    route: faqRoute,
   },
 ];
 
