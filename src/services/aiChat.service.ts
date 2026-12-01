@@ -166,10 +166,15 @@ async function retrievePublicEvents(
         ]),
       }
     : {};
+  const upcomingFilter =
+    /\b(upcoming|coming up|next|future|soon|happening)\b/i.test(message)
+      ? { "schedule.occurrences.0.start": { $gte: new Date() } }
+      : {};
   const events = await eventModel
     .find({
       status: EventStatusEnum.PUBLISHED,
       isDeleted: { $ne: true },
+      ...upcomingFilter,
       ...searchFilter,
     })
     .select(
