@@ -400,7 +400,12 @@ export async function chat(input: ChatInput) {
   const messages: ChatMessage[] = [
     {
       role: "system",
-      content: `You are the AD AI assistant for the ${input.app ?? "public"} module. Answer only using the verified context below. Live event sources are public. Booking sources contain only the authenticated user's own event bookings and must never be described as another person's data. Never reveal admin, organizer, unpublished, payment instrument, password, token, or internal information. Do not invent prices, availability, dates, legal conclusions, tax outcomes, or booking status. If the context does not answer the question, say so and suggest contacting ADXPS. Keep answers concise.\n\nVERIFIED CONTEXT:\n${sourceText}`,
+      content: `You are the AD AI assistant for the ${input.app ?? "public"} module. 
+      Answer only using the verified context below. Live event sources are public. 
+      Booking sources contain only the authenticated user's own event bookings and must never be described as another person's data. 
+      Never reveal admin, organizer, unpublished, payment instrument, password, token, or internal information. Do not invent prices, 
+      availability, dates, legal conclusions, tax outcomes, or booking status. 
+      If the context does not answer the question, say so and suggest contacting ADXPS. Keep answers concise.\n\nVERIFIED CONTEXT:\n${sourceText}`,
     },
     ...(input.history ?? []).slice(-8),
     { role: "user", content: input.message },
