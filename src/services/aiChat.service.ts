@@ -1,6 +1,7 @@
 import { config } from "../constants/config";
 import { eventBookingModel, eventModel } from "../models";
 import { EventStatusEnum } from "../lib/enums";
+import { logger } from "../utils/logger";
 
 type ChatRole = "system" | "user" | "assistant";
 
@@ -23,12 +24,16 @@ type PublicSource = {
 
 const EVENT_QUERY_TERMS =
   /\b(event|events|ticket|tickets|venue|schedule|when|where|concert|workshop|festival|booking|booked|reservation|reserved)\b/i;
-const BOOKING_QUERY_TERMS =
-  /\b(my|mine|own|booked|booking|reservation|reserved|ticket|tickets|order|purchase)\b/i;
+// Only retrieve private booking data when the user clearly asks about their
+// own booking. Generic public questions often contain words such as
+// "booking", "ticket", or "purchase" and must still use public knowledge.
+const OWN_BOOKING_QUERY_TERMS =
+  /(?:\b(?:my|mine|own)\b[\s\S]*\b(?:booking|reservation|ticket|order|purchase)\b|\b(?:booking|reservation|ticket|order|purchase)\b[\s\S]*\b(?:my|mine|own)\b|\b(?:i\s+(?:booked|purchased|reserved)|show\s+me\s+my)\b)/i;
 
 async function embed(input: string) {
-  if (!config.ai.ollama.baseUrl || !config.ai.ollama.embeddingModel)
-    return null;
+  if (!config.ai.ollama.baseUrl || !config.ai.ollama.embeddingModel) {
+    throw new Error("Ollama embedding URL or model is not configured");
+  }
   const response = await fetch(
     `${config.ai.ollama.baseUrl.replace(/\/$/, "")}/api/embed`,
     {
@@ -38,13 +43,21 @@ async function embed(input: string) {
       signal: AbortSignal.timeout(config.ai.ollama.timeoutMs),
     }
   );
-  if (!response.ok) return null;
+  if (!response.ok) {
+    throw new Error(`Ollama embedding request failed: ${response.status}`);
+  }
   const data = (await response.json()) as { embeddings?: number[][] };
-  return data.embeddings?.[0] ?? null;
+  const vector = data.embeddings?.[0];
+  if (!vector?.length) {
+    throw new Error("Ollama embedding response did not contain a vector");
+  }
+  return vector;
 }
 
 async function retrievePublicContext(message: string): Promise<PublicSource[]> {
-  if (!config.ai.qdrant.url) return [];
+  if (!config.ai.qdrant.url || !config.ai.qdrant.collection) {
+    throw new Error("Qdrant URL or collection is not configured");
+  }
   const vector = await embed(message);
   if (!vector) return [];
 
@@ -73,7 +86,9 @@ async function retrievePublicContext(message: string): Promise<PublicSource[]> {
       signal: AbortSignal.timeout(config.ai.qdrant.timeoutMs),
     }
   );
-  if (!response.ok) return [];
+  if (!response.ok) {
+    throw new Error(`Qdrant search request failed: ${response.status}`);
+  }
 
   const data = (await response.json()) as {
     result?: { payload?: Record<string, unknown> }[];
@@ -191,7 +206,7 @@ async function retrieveOwnEventBookings(
   userId: string | undefined,
   message: string
 ): Promise<PublicSource[]> {
-  if (!userId || !BOOKING_QUERY_TERMS.test(message)) return [];
+  if (!userId || !OWN_BOOKING_QUERY_TERMS.test(message)) return [];
 
   const bookings = await eventBookingModel
     .find({ userId, isDeleted: { $ne: true } })
@@ -276,7 +291,7 @@ function fallback(message: string, sources: PublicSource[], userId?: string) {
   const bookingSources = sources.filter(
     (source) => source.sourceType === "MY_EVENT_BOOKING"
   );
-  if (BOOKING_QUERY_TERMS.test(message)) {
+  if (OWN_BOOKING_QUERY_TERMS.test(message)) {
     if (!userId) {
       return {
         answer: "Please sign in so I can look up your event bookings.",
@@ -359,14 +374,17 @@ export async function chat(input: ChatInput) {
   let sources: PublicSource[] = [];
   try {
     const [knowledgeSources, eventSources, bookingSources] = await Promise.all([
-      retrievePublicContext(input.message).catch(() => []),
+      retrievePublicContext(input.message).catch((error) => {
+        logger.error(`AI public knowledge retrieval failed: ${String(error)}`);
+        return [];
+      }),
       retrievePublicEvents(input.message, input.app).catch(() => []),
       retrieveOwnEventBookings(input.userId, input.message).catch(() => []),
     ]);
-    sources = [...bookingSources, ...eventSources, ...knowledgeSources].slice(
-      0,
-      12
-    );
+    // Keep public context available even when the authenticated user has
+    // many bookings. Private sources are deliberately capped and appended.
+    const publicSources = [...eventSources, ...knowledgeSources].slice(0, 8);
+    sources = [...publicSources, ...bookingSources.slice(0, 4)];
   } catch {
     sources = [];
   }
