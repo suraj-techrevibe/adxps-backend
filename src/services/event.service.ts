@@ -703,7 +703,9 @@ async function buyEventTickets(
         ? error.statusCode
         : httpStatus.BAD_REQUEST;
 
-    logger.error(errorMessage);
+    logger.error(
+      `${errorMessage}: ${error instanceof Error ? error.stack || error.message : String(error)}`
+    );
     throw new ApiError(errorStatusCode, errorMessage);
   } finally {
     mongoClientSession.endSession();
@@ -838,7 +840,9 @@ async function createEventBookingByAdmin(
         ? error.statusCode
         : httpStatus.BAD_REQUEST;
 
-    logger.error(errorMessage);
+    logger.error(
+      `${errorMessage}: ${error instanceof Error ? error.stack || error.message : String(error)}`
+    );
     throw new ApiError(errorStatusCode, errorMessage);
   } finally {
     mongoClientSession.endSession();
@@ -917,7 +921,9 @@ async function reserveFreeEvent(
         ? error.statusCode
         : httpStatus.BAD_REQUEST;
 
-    logger.error(errorMessage);
+    logger.error(
+      `${errorMessage}: ${error instanceof Error ? error.stack || error.message : String(error)}`
+    );
     throw new ApiError(errorStatusCode, errorMessage);
   } finally {
     mongoClientSession.endSession();
@@ -1301,7 +1307,9 @@ async function changeEventBookingPaymentById(
         ? error.statusCode
         : httpStatus.BAD_REQUEST;
 
-    logger.error(errorMessage);
+    logger.error(
+      `${errorMessage}: ${error instanceof Error ? error.stack || error.message : String(error)}`
+    );
     throw new ApiError(errorStatusCode, errorMessage);
   } finally {
     mongoClientSession.endSession();
@@ -1379,7 +1387,9 @@ async function changeEventTicketStatusById(
         ? error.statusCode
         : httpStatus.BAD_REQUEST;
 
-    logger.error(errorMessage);
+    logger.error(
+      `${errorMessage}: ${error instanceof Error ? error.stack || error.message : String(error)}`
+    );
     throw new ApiError(errorStatusCode, errorMessage);
   } finally {
     mongoClientSession.endSession();
