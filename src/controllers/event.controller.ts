@@ -297,6 +297,17 @@ const rejectEvent = catchAsync(
   }
 );
 
+function isOccurrenceHappeningNow(
+  occurrences: Array<{ start: Date | string; end: Date | string }>,
+  now: Date
+) {
+  const nowMs = now.getTime();
+  return occurrences.some(
+    ({ start, end }) =>
+      new Date(start).getTime() <= nowMs && new Date(end).getTime() >= nowMs
+  );
+}
+
 const getPublicEvents = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const filters = filterObject(req.query, [
@@ -313,6 +324,7 @@ const getPublicEvents = catchAsync(
       "priceSort",
     ]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
+    const now = new Date();
 
     const andQueries: any[] = [{ status: EventStatusEnum.PUBLISHED }];
 
@@ -386,7 +398,21 @@ const getPublicEvents = catchAsync(
 
     if (filters.status === "upcoming") {
       andQueries.push({
-        "schedule.occurrences.0.start": { $gte: new Date() },
+        $or: [
+          {
+            "schedule.occurrences": {
+              $elemMatch: { start: { $gte: now } },
+            },
+          },
+          {
+            "schedule.occurrences": {
+              $elemMatch: {
+                start: { $lte: now },
+                end: { $gte: now },
+              },
+            },
+          },
+        ],
       });
       options.sortBy =
         options.sortBy ||
@@ -395,7 +421,9 @@ const getPublicEvents = catchAsync(
 
     if (filters.status === "past") {
       andQueries.push({
-        "schedule.occurrences.0.start": { $lt: new Date() },
+        $expr: {
+          $lt: [{ $max: "$schedule.occurrences.end" }, now],
+        },
       });
     }
 
@@ -422,6 +450,18 @@ const getPublicEvents = catchAsync(
     } else {
       result = await eventService.queryEvents(filterQueries, options);
     }
+
+    result.results = result.results.map((event: any) => {
+      const eventData =
+        typeof event.toJSON === "function" ? event.toJSON() : event;
+      return {
+        ...eventData,
+        isHappeningNow: isOccurrenceHappeningNow(
+          eventData.schedule?.occurrences ?? [],
+          now
+        ),
+      };
+    });
 
     res.status(httpStatus.OK).send(result);
   }
