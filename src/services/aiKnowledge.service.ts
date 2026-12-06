@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 
 import { config } from "../constants/config";
+import { SiteContentTypeEnum } from "../lib/enums";
 import { faqModel, siteContentModel } from "../models";
 import { logger } from "../utils/logger";
 
@@ -260,10 +261,12 @@ function faqDocument(doc: any): KnowledgeDocument {
 }
 
 async function syncSiteContent(doc: any) {
+  if (doc.type === SiteContentTypeEnum.CHATBOT_ICON) return;
   await safelySync(siteContentDocument(doc));
 }
 
 async function removeSiteContent(doc: any) {
+  if (doc.type === SiteContentTypeEnum.CHATBOT_ICON) return;
   await safelySync({ ...siteContentDocument(doc), published: false });
 }
 
@@ -278,7 +281,11 @@ async function removeFaq(doc: any) {
 async function reindexPublishedKnowledge() {
   const [siteContents, faqs] = await Promise.all([
     siteContentModel
-      .find({ isPublished: true, isDeleted: { $ne: true } })
+      .find({
+        type: { $ne: SiteContentTypeEnum.CHATBOT_ICON },
+        isPublished: true,
+        isDeleted: { $ne: true },
+      })
       .lean(),
     faqModel.find({ isPublished: true, isDeleted: { $ne: true } }).lean(),
   ]);

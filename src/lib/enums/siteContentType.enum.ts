@@ -1,4 +1,5 @@
 export enum SiteContentTypeEnum {
   TERMS_OF_SERVICE = "TERMS_OF_SERVICE",
   PRIVACY_POLICY = "PRIVACY_POLICY",
+  CHATBOT_ICON = "CHATBOT_ICON",
 }
