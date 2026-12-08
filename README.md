@@ -71,7 +71,9 @@ pnpm run validate
 ```
 
 This runs linting, TypeScript checks, and the integration tests. `pnpm run build`
-runs the same validation automatically before compiling the application.
+runs the same validation automatically before compiling the application. The
+deployment workflow validates once, then runs `npm run build:compile` on the
+server to avoid repeating checks after validation has passed.
 
 ## Stripe
 

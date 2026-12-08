@@ -5,7 +5,8 @@
   "main": "./src",
   "scripts": {
     "prebuild": "npm run validate",
-    "build": "rimraf dist && tsc && npm run copy:templates",
+    "build": "npm run build:compile",
+    "build:compile": "rimraf dist && tsc && npm run copy:templates",
     "copy:templates": "cp -r src/templates dist/templates",
     "start:dev": "nodemon",
     "start:prod": "pm2 start ecosystem.config.json --no-daemon",

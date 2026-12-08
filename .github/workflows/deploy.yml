@@ -43,19 +43,12 @@ jobs:
       - name: Test
         run: npm test
 
-  deploy:
-    needs: validate
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
       - name: Install sshpass
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: sudo apt-get update && sudo apt-get install -y sshpass
 
       - name: Deploy via SSH
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           sshpass -p "${{ secrets.SSH_PASSWORD }}" \
           ssh -o StrictHostKeyChecking=no \
@@ -74,7 +67,7 @@ jobs:
             npm install
 
             echo "🏗️ Building project..."
-            npm run build
+            npm run build:compile
 
             echo "🔄 Restarting PM2..."
 
