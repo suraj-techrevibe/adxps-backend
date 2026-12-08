@@ -62,6 +62,17 @@ then,
 pnpm run start:prod
 ```
 
+## Validation
+
+Run the local checks before opening a pull request:
+
+```bash
+pnpm run validate
+```
+
+This runs linting, TypeScript checks, and the integration tests. `pnpm run build`
+runs the same validation automatically before compiling the application.
+
 ## Stripe
 
 ### How to test event booking locally

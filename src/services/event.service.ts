@@ -44,6 +44,28 @@ import {
   isEventRoleKey,
 } from "../constants/eventRbac";
 
+type PaidTicketPaymentIntent = Pick<
+  Stripe.PaymentIntent,
+  "id" | "amount" | "currency" | "payment_method_types"
+>;
+
+type PaidTicketCheckoutLineItem = {
+  description?: string | null;
+  quantity?: number | null;
+  price?: { unit_amount?: number | null } | null;
+};
+
+type PaidTicketCheckoutSession = Pick<
+  Stripe.Checkout.Session,
+  "id" | "metadata"
+> & {
+  customer_details: Pick<
+    NonNullable<Stripe.Checkout.Session["customer_details"]>,
+    "name" | "email" | "phone"
+  > | null;
+  line_items?: { data: PaidTicketCheckoutLineItem[] } | null;
+};
+
 async function generateUniqueSlug(title: string): Promise<string> {
   const base = slugify(title, {
     lower: true,
@@ -523,8 +545,8 @@ async function getEventBookingRef(): Promise<string> {
 }
 
 async function buyEventTickets(
-  paymentIntent: Stripe.PaymentIntent,
-  checkoutSession: Stripe.Checkout.Session
+  paymentIntent: PaidTicketPaymentIntent,
+  checkoutSession: PaidTicketCheckoutSession
 ) {
   const mongoClientSession = await mongoose.startSession();
   mongoClientSession.startTransaction();

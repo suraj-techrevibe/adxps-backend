@@ -13,4 +13,3 @@ credentials.json
 credentials.prod.json
 
 pnpm-lock.yaml
-package-lock.json

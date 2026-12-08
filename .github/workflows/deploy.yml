@@ -6,10 +6,44 @@ on:
       - main
     paths-ignore:
       - "**/*.md"
-      - ".github/**"
+  pull_request:
+    branches:
+      - main
+    paths-ignore:
+      - "**/*.md"
+
+permissions:
+  contents: read
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
   deploy:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
@@ -30,8 +64,9 @@ jobs:
 
             cd /root/adxps-backend
 
-            echo "📥 Pulling latest code..."
-            git pull origin main
+            echo "📥 Checking out the validated commit..."
+            git fetch origin main
+            git checkout --detach "${{ github.sha }}"
 
             echo "📦 Installing dependencies..."
             npm install
