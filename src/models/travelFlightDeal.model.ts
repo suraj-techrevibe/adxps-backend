@@ -104,6 +104,7 @@ const travelFlightDealSchema = new mongoose.Schema<ITravelFlightDeal>(
   }
 );
 
+travelFlightDealSchema.index({ status: 1, travelType: 1, ticketCategory: 1, createdAt: -1 });
 travelFlightDealSchema.plugin(toJSON);
 travelFlightDealSchema.plugin(paginate);
 

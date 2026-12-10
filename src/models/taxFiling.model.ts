@@ -366,6 +366,7 @@ const taxFilingSchema = new mongoose.Schema<ITaxFiling>(
 
 taxFilingSchema.plugin(toJSON);
 taxFilingSchema.plugin(paginate);
+taxFilingSchema.index({ createdAt: -1 });
 taxFilingSchema.index({ userId: 1, createdAt: -1 });
 
 const taxFilingModel = mongoose.model<ITaxFiling, ITaxFilingModel>(

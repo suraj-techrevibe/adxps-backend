@@ -316,6 +316,11 @@ userSchema.index(
     },
   }
 );
+userSchema.index({ createdAt: -1 });
+userSchema.index({ role: 1, createdAt: -1 });
+userSchema.index({ agentStatus: 1, createdAt: -1 });
+userSchema.index({ agentId: 1, createdAt: -1 });
+userSchema.index({ createdBy: 1, role: 1, createdAt: -1 });
 
 userSchema.plugin(toJSON);
 userSchema.plugin(paginate);

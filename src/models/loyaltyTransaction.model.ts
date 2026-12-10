@@ -79,6 +79,9 @@ const loyaltyTransactionSchema = new mongoose.Schema<ILoyaltyTransaction>(
 //   }
 // );
 
+loyaltyTransactionSchema.index({ createdAt: -1 });
+loyaltyTransactionSchema.index({ userId: 1, createdAt: -1 });
+loyaltyTransactionSchema.index({ source: 1, createdAt: -1 });
 loyaltyTransactionSchema.plugin(toJSON);
 loyaltyTransactionSchema.plugin(paginate);
 

@@ -67,6 +67,7 @@ const roleSchema = new mongoose.Schema<IRole>(
   }
 );
 
+roleSchema.index({ createdAt: -1 });
 roleSchema.plugin(toJSON);
 roleSchema.plugin(paginate);
 

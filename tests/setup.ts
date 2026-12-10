@@ -95,6 +95,11 @@ let mongo: MongoMemoryReplSet | undefined;
 beforeAll(async () => {
   mongo = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
   await mongoose.connect(mongo.getUri(), { dbName: "adxps-test" });
+  // Model index creation is asynchronous after connect. Waiting here keeps
+  // test transactions from racing collection-level index locks.
+  await Promise.all(
+    Object.values(mongoose.models).map((model) => model.init())
+  );
 });
 
 beforeEach(async () => {

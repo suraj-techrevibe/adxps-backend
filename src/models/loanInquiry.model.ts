@@ -113,7 +113,9 @@ const loanInquirySchema = new mongoose.Schema<ILoanInquiry>(
 
 loanInquirySchema.plugin(toJSON);
 loanInquirySchema.plugin(paginate);
+loanInquirySchema.index({ createdAt: -1 });
 loanInquirySchema.index({ userId: 1, createdAt: -1 });
+loanInquirySchema.index({ "workflow.status": 1, createdAt: -1 });
 
 const loanInquiryModel = mongoose.model<ILoanInquiry, ILoanInquiryModel>(
   "LoanInquiry",

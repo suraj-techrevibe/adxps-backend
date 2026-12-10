@@ -68,6 +68,9 @@ const voucherSchema = new mongoose.Schema<IVoucher>(
   }
 );
 
+voucherSchema.index({ createdAt: -1 });
+voucherSchema.index({ userId: 1, status: 1, createdAt: -1 });
+voucherSchema.index({ status: 1, createdAt: -1 });
 voucherSchema.plugin(toJSON);
 voucherSchema.plugin(paginate);
 

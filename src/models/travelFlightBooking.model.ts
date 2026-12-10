@@ -278,6 +278,7 @@ const travelFlightBookingSchema = new mongoose.Schema<ITravelFlightBooking>(
 
 travelFlightBookingSchema.plugin(toJSON);
 travelFlightBookingSchema.plugin(paginate);
+travelFlightBookingSchema.index({ createdAt: -1 });
 travelFlightBookingSchema.index({ userId: 1, createdAt: -1 });
 
 const travelFlightBookingModel = mongoose.model<

@@ -297,10 +297,18 @@ async function queryUsers(
   return users;
 }
 
-async function getClientActivities(agentId: string, clientId: string) {
+async function getClientActivities(
+  agentId: string,
+  clientId: string,
+  options: { page?: number; limit?: number } = {}
+) {
   const client = await userModel.findOne({ _id: clientId, createdBy: agentId, isDeleted: { $ne: true } }).select("name email");
   if (!client) throw new ApiError(httpStatus.NOT_FOUND, "Client not found");
   const userId = new mongoose.Types.ObjectId(clientId);
+  const page = Math.max(1, options.page ?? 1);
+  const limit = Math.min(100, Math.max(1, options.limit ?? 25));
+  const skip = (page - 1) * limit;
+  const fetchCount = skip + limit;
   const sources: Array<{ model: any; type: string; title: string }> = [
     { model: eventBookingModel, type: "EVENT_BOOKING", title: "Event booking" },
     { model: travelFlightBookingModel, type: "FLIGHT_BOOKING", title: "Travel ticket" },
@@ -311,12 +319,33 @@ async function getClientActivities(agentId: string, clientId: string) {
     { model: taxExpertBookingModel, type: "TAX_EXPERT_BOOKING", title: "Tax expert booking" },
     { model: loanInquiryModel, type: "LOAN_INQUIRY", title: "Loan inquiry" },
   ];
-  const records = await Promise.all(sources.map(async ({ model, type, title }) => {
-    const rows = await model.find({ userId }).sort({ createdAt: -1 }).lean();
-    return rows.map((row: any) => ({ id: row._id.toString(), type, title, referenceNumber: row.referenceNumber ?? null, status: row.status ?? row.workflow?.status ?? row.payment?.status ?? "Submitted", createdAt: row.createdAt }));
-  }));
-  const activities = records.flat().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  return { client, activities, total: activities.length };
+  const [records, counts] = await Promise.all([
+    Promise.all(sources.map(async ({ model, type, title }) => {
+      const rows = await model
+        .find({ userId, isDeleted: { $ne: true } })
+        .sort({ createdAt: -1 })
+        .limit(fetchCount)
+        .lean();
+      return rows.map((row: any) => ({ id: row._id.toString(), type, title, referenceNumber: row.referenceNumber ?? null, status: row.status ?? row.workflow?.status ?? row.payment?.status ?? "Submitted", createdAt: row.createdAt }));
+    })),
+    Promise.all(sources.map(({ model }) =>
+      model.countDocuments({ userId, isDeleted: { $ne: true } })
+    )),
+  ]);
+  const totalResults = counts.reduce((sum, count) => sum + count, 0);
+  const activities = records
+    .flat()
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(skip, skip + limit);
+  return {
+    client,
+    activities,
+    total: totalResults,
+    totalResults,
+    totalPages: Math.ceil(totalResults / limit),
+    page,
+    limit,
+  };
 }
 
 // Avatar management methods

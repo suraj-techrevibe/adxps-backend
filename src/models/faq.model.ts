@@ -42,9 +42,10 @@ const faqSchema = new mongoose.Schema<IFAQ>(
 
 faqSchema.index(
   { scope: 1, legacyId: 1, isDeleted: 1 },
-  { unique: true, partialFilterExpression: { isDeleted: { $ne: true } } }
+  { unique: true, partialFilterExpression: { isDeleted: false } }
 );
 faqSchema.index({ scope: 1, sortOrder: 1, isPublished: 1 });
+faqSchema.index({ isPublished: 1, sortOrder: 1, createdAt: 1 });
 faqSchema.plugin(toJSON);
 faqSchema.plugin(paginate);
 

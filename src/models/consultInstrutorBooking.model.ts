@@ -193,6 +193,7 @@ const consultInstructorBookingSchema =
 
 consultInstructorBookingSchema.plugin(toJSON);
 consultInstructorBookingSchema.plugin(paginate);
+consultInstructorBookingSchema.index({ createdAt: -1 });
 consultInstructorBookingSchema.index({ userId: 1, createdAt: -1 });
 
 const consultInstructorBookingModel = mongoose.model<

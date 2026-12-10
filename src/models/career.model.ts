@@ -149,6 +149,8 @@ const careerSchema = new mongoose.Schema<ICareer>(
   }
 );
 
+careerSchema.index({ createdAt: -1 });
+careerSchema.index({ status: 1, department: 1, createdAt: -1 });
 careerSchema.plugin(toJSON);
 careerSchema.plugin(paginate);
 

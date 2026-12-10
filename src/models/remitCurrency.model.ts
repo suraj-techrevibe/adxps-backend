@@ -102,6 +102,7 @@ const remitCurrencySchema = new mongoose.Schema<IRemitCurrency>(
   }
 );
 
+remitCurrencySchema.index({ createdAt: -1 });
 remitCurrencySchema.plugin(toJSON);
 remitCurrencySchema.plugin(paginate);
 

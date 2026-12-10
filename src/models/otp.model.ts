@@ -39,6 +39,9 @@ const otpSchema = new mongoose.Schema<IOtp>(
   }
 );
 
+otpSchema.index({ user: 1, type: 1, createdAt: -1 });
+otpSchema.index({ expiredAt: 1 }, { expireAfterSeconds: 0 });
+
 const otpModel = mongoose.model<IOtp, IOtpModel>("OTP", otpSchema);
 
 type HydratedOtp = HydratedDocument<IOtp & ITimestamps>;

@@ -68,6 +68,7 @@ const contactMessageSchema = new mongoose.Schema<IContactMessage>(
     }
 );
 
+contactMessageSchema.index({ createdAt: -1 });
 contactMessageSchema.plugin(toJSON);
 contactMessageSchema.plugin(paginate);
 

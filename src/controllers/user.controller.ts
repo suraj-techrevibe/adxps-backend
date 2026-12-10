@@ -143,7 +143,14 @@ const inviteMyClient = catchAsync(async (req: express.Request, res: express.Resp
 
 const getClientActivities = catchAsync(async (req: express.Request, res: express.Response) => {
   const agent = req.user as HydratedUser;
-  const result = await userService.getClientActivities(agent.id.toString(), req.params.clientId as string);
+  const result = await userService.getClientActivities(
+    agent.id.toString(),
+    req.params.clientId as string,
+    {
+      page: Number(req.query.page ?? 1),
+      limit: Number(req.query.limit ?? 25),
+    }
+  );
   res.status(httpStatus.OK).send(result);
 });
 

@@ -59,6 +59,7 @@ const agentSessionSchema = new mongoose.Schema<IAgentSession>(
 
 agentSessionSchema.index({ agent: 1, loginAt: -1 });
 agentSessionSchema.index({ lastSeenAt: -1 });
+agentSessionSchema.index({ agent: 1, logoutAt: 1, lastSeenAt: -1 });
 agentSessionSchema.plugin(toJSON);
 agentSessionSchema.plugin(paginate);
 

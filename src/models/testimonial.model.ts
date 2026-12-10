@@ -77,6 +77,9 @@ const testimonialSchema = new mongoose.Schema<ITestimonial>(
   }
 );
 
+testimonialSchema.index({ createdAt: -1 });
+testimonialSchema.index({ status: 1, order: 1, createdAt: -1 });
+testimonialSchema.index({ siteScopes: 1, status: 1, order: 1 });
 testimonialSchema.plugin(toJSON);
 testimonialSchema.plugin(paginate);
 

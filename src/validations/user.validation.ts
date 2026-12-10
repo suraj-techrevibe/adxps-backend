@@ -93,6 +93,10 @@ const agentInviteClient = z.object({
 
 const getClientActivities = z.object({
   params: z.object({ clientId: z.string().refine((val) => mongoose.isValidObjectId(val)) }),
+  query: z.object({
+    page: z.coerce.number().int().positive().optional(),
+    limit: z.coerce.number().int().positive().max(100).optional(),
+  }),
 });
 
 const getUserById = z.object({

@@ -100,6 +100,7 @@ const eventPromotionSchema = new mongoose.Schema<IEventPromotion>(
 
 eventPromotionSchema.index({ code: 1, eventId: 1 }, { unique: true });
 eventPromotionSchema.index({ eventId: 1, status: 1, validUntil: 1 });
+eventPromotionSchema.index({ eventId: 1, createdAt: -1 });
 eventPromotionSchema.plugin(toJSON);
 eventPromotionSchema.plugin(paginate);
 

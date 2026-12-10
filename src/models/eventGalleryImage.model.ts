@@ -45,6 +45,7 @@ const eventGalleryImageSchema = new mongoose.Schema<IEventGalleryImage>(
   }
 );
 
+eventGalleryImageSchema.index({ isActive: 1, rank: 1, createdAt: 1 });
 eventGalleryImageSchema.plugin(toJSON);
 eventGalleryImageSchema.plugin(paginate);
 

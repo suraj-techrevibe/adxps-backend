@@ -178,6 +178,7 @@ const consultAppointmentBookingSchema =
 
 consultAppointmentBookingSchema.plugin(toJSON);
 consultAppointmentBookingSchema.plugin(paginate);
+consultAppointmentBookingSchema.index({ createdAt: -1 });
 consultAppointmentBookingSchema.index({ userId: 1, createdAt: -1 });
 
 const consultAppointmentBookingModel = mongoose.model<

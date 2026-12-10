@@ -69,7 +69,9 @@ const kirtanSaanjhVolunteerSchema = new mongoose.Schema<IKirtanSaanjhVolunteer>(
 
 kirtanSaanjhVolunteerSchema.plugin(toJSON);
 kirtanSaanjhVolunteerSchema.plugin(paginate);
+kirtanSaanjhVolunteerSchema.index({ createdAt: -1 });
 kirtanSaanjhVolunteerSchema.index({ userId: 1, createdAt: -1 });
+kirtanSaanjhVolunteerSchema.index({ "workflow.status": 1, createdAt: -1 });
 
 const kirtanSaanjhVolunteerModel = mongoose.model<
   IKirtanSaanjhVolunteer,

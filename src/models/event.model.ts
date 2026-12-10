@@ -420,6 +420,11 @@ const eventSchema = new mongoose.Schema<IEvent>(
   }
 );
 
+eventSchema.index({ createdAt: -1 });
+eventSchema.index({ status: 1, createdAt: -1 });
+eventSchema.index({ createdBy: 1, createdAt: -1 });
+eventSchema.index({ "managementUsers.userId": 1, createdAt: -1 });
+eventSchema.index({ "schedule.occurrences.start": 1 });
 eventSchema.plugin(toJSON);
 eventSchema.plugin(paginate);
 

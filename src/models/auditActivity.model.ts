@@ -49,6 +49,8 @@ const auditActivitySchema = new mongoose.Schema<IAuditActivity>(
 
 auditActivitySchema.index({ createdAt: -1 });
 auditActivitySchema.index({ actor: 1, createdAt: -1 });
+auditActivitySchema.index({ module: 1, createdAt: -1 });
+auditActivitySchema.index({ outcome: 1, createdAt: -1 });
 auditActivitySchema.plugin(toJSON);
 auditActivitySchema.plugin(paginate);
 

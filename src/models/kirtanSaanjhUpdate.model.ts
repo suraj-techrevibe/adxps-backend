@@ -45,6 +45,7 @@ const kirtanSaanjhUpdateSchema = new mongoose.Schema<IKirtanSaanjhUpdate>(
   { timestamps: true, collection: "kirtanSaanjhUpdates" }
 );
 
+kirtanSaanjhUpdateSchema.index({ status: 1, order: 1 });
 kirtanSaanjhUpdateSchema.plugin(toJSON);
 kirtanSaanjhUpdateSchema.plugin(paginate);
 

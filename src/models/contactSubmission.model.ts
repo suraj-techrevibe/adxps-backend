@@ -126,7 +126,9 @@ const contactSubmissionSchema = new mongoose.Schema<IContactSubmission>(
 
 contactSubmissionSchema.plugin(toJSON);
 contactSubmissionSchema.plugin(paginate);
+contactSubmissionSchema.index({ createdAt: -1 });
 contactSubmissionSchema.index({ userId: 1, createdAt: -1 });
+contactSubmissionSchema.index({ "workflow.status": 1, createdAt: -1 });
 
 const contactSubmissionModel = mongoose.model<
   IContactSubmission,

@@ -56,6 +56,8 @@ const organizerRequestSchema = new mongoose.Schema<IOrganizerRequest>(
   }
 );
 
+organizerRequestSchema.index({ createdAt: -1 });
+organizerRequestSchema.index({ status: 1, createdAt: -1 });
 organizerRequestSchema.plugin(toJSON);
 organizerRequestSchema.plugin(paginate);
 

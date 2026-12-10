@@ -51,8 +51,9 @@ const siteContentSchema = new mongoose.Schema<ISiteContent>(
 
 siteContentSchema.index(
   { scope: 1, type: 1, isDeleted: 1 },
-  { unique: true, partialFilterExpression: { isDeleted: { $ne: true } } }
+  { unique: true, partialFilterExpression: { isDeleted: false } }
 );
+siteContentSchema.index({ scope: 1, isPublished: 1, createdAt: -1 });
 
 siteContentSchema.plugin(toJSON);
 siteContentSchema.plugin(paginate);

@@ -203,7 +203,11 @@ const eventBookingSchema = new mongoose.Schema<IEventBooking>(
 
 eventBookingSchema.plugin(toJSON);
 eventBookingSchema.plugin(paginate);
+eventBookingSchema.index({ createdAt: -1 });
 eventBookingSchema.index({ userId: 1, createdAt: -1 });
+eventBookingSchema.index({ eventId: 1, createdAt: -1 });
+eventBookingSchema.index({ "payment.status": 1, createdAt: -1 });
+eventBookingSchema.index({ eventId: 1, "payment.status": 1, createdAt: -1 });
 eventBookingSchema.index(
   { sessionId: 1 },
   { unique: true, partialFilterExpression: { sessionId: { $type: "string" } } }
