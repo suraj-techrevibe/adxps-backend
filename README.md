@@ -98,7 +98,8 @@ server to avoid repeating checks after validation has passed.
 
 ### Reconcile Stripe event payments
 
-Run `pnpm run reconcile:stripe` to compare successful payments from the event
-Stripe account with event bookings in MongoDB. The script reports missing
-bookings, duplicate bookings, and amount/currency mismatches as JSON and exits
-with a non-zero status when it finds discrepancies.
+Run `pnpm run reconcile:stripe` from a source checkout, or
+`npm run reconcile:stripe:prod` from the active compiled release, to compare
+successful Stripe event payments with bookings in MongoDB. The script reports
+missing bookings, duplicates, and amount or currency mismatches as JSON and
+exits with a non-zero status when it finds discrepancies.
