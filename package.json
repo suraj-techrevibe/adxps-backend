@@ -1,6 +1,7 @@
 {
   "name": "adxps-backend",
   "version": "0.0.1",
+  "packageManager": "pnpm@10.29.3",
   "description": "Restful API Node Server for ADXPS using Express & Typescript",
   "main": "./src",
   "scripts": {

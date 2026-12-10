@@ -3,7 +3,7 @@ Restful API Node Server for ADXPS using Express & Typescript
 
 ## Prerequisites
 - Node.js >= 20
-- pnpm >= 10.4.1
+- pnpm 10.29.3 (pinned by `packageManager`)
 
 ## Getting Started
 
@@ -17,7 +17,7 @@ cd adxps-backend
 ### 2. Install dependencies
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 ```
 
 ### 3. Environment Configuration
@@ -76,9 +76,28 @@ pnpm run validate
 ```
 
 This runs linting, TypeScript checks, and the integration tests. `pnpm run build`
-runs the same validation automatically before compiling the application. The
-deployment workflow validates once, then runs `npm run build:compile` on the
-server to avoid repeating checks after validation has passed.
+runs the same validation automatically before compiling the application.
+
+## Production deployment
+
+GitHub Actions builds the backend and packages its production dependencies.
+The VPS installs no packages during deployment. It needs Linux x64, Node.js 20,
+PM2, Bash, curl, and flock, with the existing backend environment file at
+`/root/adxps-backend/.env` and optional Google credentials in the same directory.
+
+Configure these backend repository secrets before using the workflow:
+
+- `SSH_HOST`, `SSH_USER`, and `SSH_PORT` (defaults to 22).
+- `SSH_PRIVATE_KEY` contains the dedicated deployment key. Install the
+  corresponding public key in the VPS deploy user's `authorized_keys`.
+- `SSH_KNOWN_HOSTS` contains the VPS host key from a trusted source such as
+  the VPS console. Use `[hostname]:port` in the entry for a non-default port.
+
+Set the optional repository variable `BACKEND_HEALTH_PORT` when the API port
+differs from 8080. The workflow checks both PM2 processes and the local health
+endpoint before saving the release. A failed release restarts the previous
+version and checks its health. The existing checkout serves as the initial
+rollback target if it already runs the backend.
 
 ## Stripe
 

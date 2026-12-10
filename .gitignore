@@ -12,4 +12,4 @@ temp
 credentials.json
 credentials.prod.json
 
-pnpm-lock.yaml
+.deploy/
