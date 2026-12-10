@@ -9,6 +9,7 @@ vi.mock("../src/services/stripe.service", async (importOriginal) => {
     ...actual,
     constructWebhookEvent: vi.fn(),
     createCheckoutSession: vi.fn(),
+    retrievePaymentIntent: vi.fn(),
   };
 });
 
@@ -274,6 +275,8 @@ describe("event checkout and booking", () => {
     const updatedEvent = await eventModel.findById(event.id);
 
     expect(first.eventBookingDoc.id).toBe(second.eventBookingDoc.id);
+    expect(first.created).toBe(true);
+    expect(second.created).toBe(false);
     expect(await eventBookingModel.countDocuments()).toBe(1);
     expect(booking?.payment.status).toBe(EventBookingPaymentStatusEnum.PAID);
     expect(booking?.tickets).toHaveLength(2);
@@ -286,6 +289,9 @@ describe("Stripe webhook handling", () => {
     ["payment_intent.succeeded", "payment-succeeded"],
     ["payment_intent.payment_failed", "payment-failed"],
     ["checkout.session.expired", "session-expired"],
+    ["charge.refunded", "charge-refunded"],
+    ["charge.dispute.created", "dispute-updated"],
+    ["charge.dispute.closed", "dispute-updated"],
   ] as const)("queues a %s event for processing", async (type, queuedType) => {
     const stripeEvent = {
       id: "evt_test",
@@ -306,8 +312,144 @@ describe("Stripe webhook handling", () => {
     expect(dispatchStripeEvent).toHaveBeenCalledWith({
       type: queuedType,
       appName: "event",
+      eventId: stripeEvent.id,
       data: stripeEvent.data.object,
     });
+  });
+
+  it("queues paid checkout completion with its event id", async () => {
+    const paymentIntent = {
+      id: "pi_checkout_completed",
+    } as Awaited<ReturnType<typeof stripeService.retrievePaymentIntent>>;
+    vi.mocked(stripeService.retrievePaymentIntent).mockResolvedValue(
+      paymentIntent
+    );
+    vi.mocked(stripeService.constructWebhookEvent).mockResolvedValue({
+      id: "evt_checkout_completed",
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          payment_status: "paid",
+          payment_intent: paymentIntent.id,
+        },
+      },
+    } as Stripe.Event);
+
+    const response = await request(app)
+      .post("/v1/stripe/webhook/event")
+      .set("stripe-signature", "test-signature")
+      .set("Content-Type", "application/json")
+      .send(Buffer.from("{}"));
+
+    expect(response.status).toBe(200);
+    expect(dispatchStripeEvent).toHaveBeenCalledWith({
+      type: "payment-succeeded",
+      appName: "event",
+      eventId: "evt_checkout_completed",
+      data: paymentIntent,
+    });
+  });
+
+  it("records partial refunds and applies full refunds idempotently", async () => {
+    const event = await createPublishedEvent();
+    const paymentIntent: Parameters<typeof eventService.buyEventTickets>[0] = {
+      id: "pi_refund_booking",
+      amount: 10_660,
+      currency: "aud",
+      payment_method_types: ["card"],
+    };
+    const checkoutSession: Parameters<typeof eventService.buyEventTickets>[1] =
+      {
+        id: "cs_refund_booking",
+        metadata: {
+          eventId: event.id,
+          action: StripePaymentActionEnum.BUY_EVENT_TICKET,
+        },
+        customer_details: {
+          name: "Refund Buyer",
+          email: "refund@example.com",
+          phone: "+14155552671",
+        },
+        line_items: {
+          data: [
+            {
+              description:
+                "General Admission - ticket for Test Live Music Event",
+              quantity: 2,
+              price: { unit_amount: 5000 },
+            },
+            {
+              description: "Booking Fee (10% GST Included) - processing",
+              quantity: 1,
+              price: { unit_amount: 660 },
+            },
+          ],
+        },
+      };
+    await eventService.buyEventTickets(paymentIntent, checkoutSession);
+
+    await stripeService.handleDisputeUpdated("event", {
+      id: "dp_test_dispute",
+      payment_intent: paymentIntent.id,
+      charge: "ch_disputed_payment",
+      status: "under_review",
+    } as Stripe.Dispute);
+    const disputedBooking = await eventBookingModel.findOne({
+      paymentIntentId: paymentIntent.id,
+    });
+    expect(disputedBooking?.payment.status).toBe(
+      EventBookingPaymentStatusEnum.PAID
+    );
+    expect(disputedBooking?.payment.disputeStatus).toBe("under_review");
+
+    await stripeService.handleChargeRefunded("event", {
+      id: "ch_partial_refund",
+      amount_refunded: 300,
+      refunded: false,
+      payment_intent: paymentIntent.id,
+    } as Stripe.Charge);
+    const beforeFullRefund = await eventBookingModel.findOne({
+      paymentIntentId: paymentIntent.id,
+    });
+    expect(beforeFullRefund?.payment.status).toBe(
+      EventBookingPaymentStatusEnum.PAID
+    );
+    expect(beforeFullRefund?.payment.refundedAmount).toBe(3);
+
+    const refundCharge = {
+      id: "ch_full_refund",
+      amount_refunded: 10_660,
+      refunded: true,
+      payment_intent: paymentIntent.id,
+    } as Stripe.Charge;
+    await stripeService.handleChargeRefunded("event", refundCharge);
+    await stripeService.handleChargeRefunded("event", refundCharge);
+
+    const refundedBooking = await eventBookingModel.findOne({
+      paymentIntentId: paymentIntent.id,
+    });
+    expect(refundedBooking?.payment.status).toBe(
+      EventBookingPaymentStatusEnum.REFUNDED
+    );
+    expect(refundedBooking?.payment.refundedAmount).toBe(106.6);
+    expect(refundedBooking?.tickets.map((ticket) => ticket.status)).toEqual([
+      "REFUNDED",
+      "REFUNDED",
+    ]);
+
+    await stripeService.handleDisputeUpdated("event", {
+      id: "dp_test_dispute",
+      payment_intent: paymentIntent.id,
+      charge: "ch_disputed_payment",
+      status: "lost",
+    } as Stripe.Dispute);
+    const lostDisputeBooking = await eventBookingModel.findOne({
+      paymentIntentId: paymentIntent.id,
+    });
+    expect(lostDisputeBooking?.payment.status).toBe(
+      EventBookingPaymentStatusEnum.REFUNDED
+    );
+    expect(lostDisputeBooking?.payment.disputeStatus).toBe("lost");
   });
 
   it("rejects webhook requests with an invalid Stripe signature", async () => {

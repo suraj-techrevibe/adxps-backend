@@ -5,8 +5,6 @@ import { logger } from "../utils/logger";
 import { stripeService } from "../services";
 import { ApiError } from "../utils/apiError";
 import { catchAsync } from "../utils/catchAsync";
-import { StripePaymentActionEnum } from "../lib/enums";
-
 import { dispatchStripeEvent } from "../queues/queues";
 
 const handleStripeWebhook = catchAsync(
@@ -31,6 +29,7 @@ const handleStripeWebhook = catchAsync(
         await dispatchStripeEvent({
           type: "payment-succeeded",
           appName,
+          eventId: event.id,
           data: paymentIntent,
         });
         break;
@@ -39,14 +38,12 @@ const handleStripeWebhook = catchAsync(
       case "checkout.session.completed": {
         const checkoutSession = event.data.object;
         const paymentIntentId = checkoutSession.payment_intent;
-        const isKirtanContribution =
-          appName === "kirtan" &&
-          checkoutSession.metadata?.action ===
-            StripePaymentActionEnum.DONATE_KIRTAN_SAA_NJH &&
+        if (
           checkoutSession.payment_status === "paid" &&
-          typeof paymentIntentId === "string";
-
-        if (isKirtanContribution) {
+          paymentIntentId !== null &&
+          (typeof paymentIntentId === "string" ||
+            typeof paymentIntentId === "object")
+        ) {
           const paymentIntent = await stripeService.retrievePaymentIntent(
             appName,
             paymentIntentId
@@ -54,6 +51,7 @@ const handleStripeWebhook = catchAsync(
           await dispatchStripeEvent({
             type: "payment-succeeded",
             appName,
+            eventId: event.id,
             data: paymentIntent,
           });
         }
@@ -65,6 +63,7 @@ const handleStripeWebhook = catchAsync(
         await dispatchStripeEvent({
           type: "session-expired",
           appName,
+          eventId: event.id,
           data: checkoutSession,
         });
         break;
@@ -75,7 +74,34 @@ const handleStripeWebhook = catchAsync(
         await dispatchStripeEvent({
           type: "payment-failed",
           appName,
+          eventId: event.id,
           data: paymentIntent,
+        });
+        break;
+      }
+
+      case "charge.refunded": {
+        const charge = event.data.object;
+        await dispatchStripeEvent({
+          type: "charge-refunded",
+          appName,
+          eventId: event.id,
+          data: charge,
+        });
+        break;
+      }
+
+      case "charge.dispute.created":
+      case "charge.dispute.updated":
+      case "charge.dispute.closed":
+      case "charge.dispute.funds_withdrawn":
+      case "charge.dispute.funds_reinstated": {
+        const dispute = event.data.object;
+        await dispatchStripeEvent({
+          type: "dispute-updated",
+          appName,
+          eventId: event.id,
+          data: dispute,
         });
         break;
       }

@@ -40,18 +40,41 @@ async function markDonationPaid(
   }
 
   if (contribution.payment.status === BookingPaymentStatusEnum.PAID) {
-    return contribution;
+    return { contribution, wasAlreadyPaid: true };
   }
 
-  contribution.payment.status = BookingPaymentStatusEnum.PAID;
-  contribution.payment.amount = amountReceived / 100;
-  contribution.payment.currency = currency.toUpperCase();
-  contribution.payment.paidAt = new Date();
-  contribution.stripePaymentIntentId = stripePaymentIntentId;
-  contribution.expiresAt = undefined;
-  await contribution.save();
+  const updatedContribution = await kirtanSaanjhDonationModel.findOneAndUpdate(
+    {
+      _id: contribution._id,
+      "payment.status": { $ne: BookingPaymentStatusEnum.PAID },
+    },
+    {
+      $set: {
+        "payment.status": BookingPaymentStatusEnum.PAID,
+        "payment.amount": amountReceived / 100,
+        "payment.currency": currency.toUpperCase(),
+        "payment.paidAt": new Date(),
+        stripePaymentIntentId,
+      },
+      $unset: { expiresAt: 1 },
+    },
+    { new: true }
+  );
 
-  return contribution;
+  if (!updatedContribution) {
+    const alreadyPaidContribution = await kirtanSaanjhDonationModel.findById(
+      contribution._id
+    );
+    if (alreadyPaidContribution) {
+      return { contribution: alreadyPaidContribution, wasAlreadyPaid: true };
+    }
+    throw new ApiError(
+      httpStatus.NOT_FOUND,
+      "No contribution found for this session"
+    );
+  }
+
+  return { contribution: updatedContribution, wasAlreadyPaid: false };
 }
 
 const DURATION_MAP: Record<string, number> = {

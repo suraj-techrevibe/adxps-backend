@@ -544,6 +544,15 @@ async function getEventBookingRef(): Promise<string> {
   );
 }
 
+function isDuplicateKeyError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === 11000
+  );
+}
+
 async function buyEventTickets(
   paymentIntent: PaidTicketPaymentIntent,
   checkoutSession: PaidTicketCheckoutSession
@@ -560,7 +569,11 @@ async function buyEventTickets(
         existingBooking.eventId.toString()
       );
       await mongoClientSession.commitTransaction();
-      return { eventDoc: existingEvent!, eventBookingDoc: existingBooking };
+      return {
+        eventDoc: existingEvent!,
+        eventBookingDoc: existingBooking,
+        created: false,
+      };
     }
 
     const eventDoc = await getEventById(
@@ -712,9 +725,31 @@ async function buyEventTickets(
     return {
       eventDoc,
       eventBookingDoc: eventBookingDocs[0],
+      created: true,
     };
   } catch (error) {
     await mongoClientSession.abortTransaction();
+
+    if (isDuplicateKeyError(error)) {
+      const existingBooking = await eventBookingModel.findOne({
+        $or: [
+          { sessionId: checkoutSession.id },
+          { paymentIntentId: paymentIntent.id },
+        ],
+      });
+      if (existingBooking) {
+        const existingEvent = await getEventById(
+          existingBooking.eventId.toString()
+        );
+        if (existingEvent) {
+          return {
+            eventDoc: existingEvent,
+            eventBookingDoc: existingBooking,
+            created: false,
+          };
+        }
+      }
+    }
 
     const errorMessage =
       error instanceof ApiError && error.message
@@ -1273,32 +1308,34 @@ async function changeEventBookingPaymentById(
             );
           }
         }
+      }
 
-        if (
-          eventBookingDoc.payment.status === EventBookingPaymentStatusEnum.PAID
-        ) {
-          resolvedPayload["tickets.$[].status"] =
-            EventBookingTicketStatusEnum.REFUNDED;
+      if (
+        (payload.status === EventBookingPaymentStatusEnum.FAILED ||
+          payload.status === EventBookingPaymentStatusEnum.REFUNDED) &&
+        eventBookingDoc.payment.status === EventBookingPaymentStatusEnum.PAID
+      ) {
+        resolvedPayload["tickets.$[].status"] =
+          EventBookingTicketStatusEnum.REFUNDED;
 
-          if (eventBookingDoc.userId && !eventBookingDoc.isAdminBooking) {
-            await Promise.all(
-              eventBookingDoc.tickets.map((ticket) =>
-                loyaltyService.refundLoyaltyPoints(
-                  eventBookingDoc.userId?.id.toString() ?? "",
-                  LoyaltyTransactionSourceEnum.EVENT_BOOKING,
-                  ticket.id,
-                  mongoClientSession
-                )
+        if (eventBookingDoc.userId && !eventBookingDoc.isAdminBooking) {
+          await Promise.all(
+            eventBookingDoc.tickets.map((ticket) =>
+              loyaltyService.refundLoyaltyPoints(
+                eventBookingDoc.userId?.id.toString() ?? "",
+                LoyaltyTransactionSourceEnum.EVENT_BOOKING,
+                ticket.id,
+                mongoClientSession
               )
-            );
-          }
-          if (eventBookingDoc.promotionId) {
-            await eventPromotionService.releasePromotionUsage(
-              eventBookingDoc.promotionId.toString(),
-              eventBookingDoc.discountAmount,
-              mongoClientSession
-            );
-          }
+            )
+          );
+        }
+        if (eventBookingDoc.promotionId) {
+          await eventPromotionService.releasePromotionUsage(
+            eventBookingDoc.promotionId.toString(),
+            eventBookingDoc.discountAmount,
+            mongoClientSession
+          );
         }
       }
 
@@ -1336,6 +1373,71 @@ async function changeEventBookingPaymentById(
   } finally {
     mongoClientSession.endSession();
   }
+}
+
+async function updateEventBookingPaymentStatusByPaymentIntentId(
+  paymentIntentId: string,
+  status: EventBookingPaymentStatusEnum
+) {
+  const booking = await eventBookingModel.findOne({ paymentIntentId });
+  if (!booking) {
+    logger.warn(`No event booking found for payment intent ${paymentIntentId}`);
+    return null;
+  }
+
+  if (booking.payment.status === status) return booking;
+
+  return changeEventBookingPaymentById(booking.id, { status });
+}
+
+async function updateEventBookingRefund(
+  paymentIntentId: string,
+  refundedAmount: number,
+  isFullyRefunded: boolean
+) {
+  const booking = await eventBookingModel.findOneAndUpdate(
+    { paymentIntentId },
+    { $max: { "payment.refundedAmount": refundedAmount } },
+    { new: true }
+  );
+
+  if (!booking) {
+    logger.warn(
+      `No event booking found for refunded payment ${paymentIntentId}`
+    );
+    return null;
+  }
+
+  if (!isFullyRefunded) return booking;
+
+  return updateEventBookingPaymentStatusByPaymentIntentId(
+    paymentIntentId,
+    EventBookingPaymentStatusEnum.REFUNDED
+  );
+}
+
+async function updateEventBookingDispute(
+  paymentIntentId: string,
+  disputeId: string,
+  disputeStatus: string
+) {
+  const booking = await eventBookingModel.findOneAndUpdate(
+    { paymentIntentId },
+    {
+      $set: {
+        "payment.disputeId": disputeId,
+        "payment.disputeStatus": disputeStatus,
+      },
+    },
+    { new: true }
+  );
+
+  if (!booking) {
+    logger.warn(
+      `No event booking found for disputed payment ${paymentIntentId}`
+    );
+  }
+  return booking;
 }
 
 async function changeEventTicketStatusById(
@@ -1920,7 +2022,11 @@ async function createCustomPriceBooking(
   });
   if (existingBooking) {
     const eventDoc = await getEventById(existingBooking.eventId.toString());
-    return { eventDoc: eventDoc!, eventBookingDoc: existingBooking };
+    return {
+      eventDoc: eventDoc!,
+      eventBookingDoc: existingBooking,
+      created: false,
+    };
   }
 
   const metadata = checkoutSession.metadata || {};
@@ -2007,9 +2113,29 @@ async function createCustomPriceBooking(
     }
 
     await mongoClientSession.commitTransaction();
-    return { eventDoc, eventBookingDoc };
+    return { eventDoc, eventBookingDoc, created: true };
   } catch (error) {
     await mongoClientSession.abortTransaction();
+    if (isDuplicateKeyError(error)) {
+      const existingBooking = await eventBookingModel.findOne({
+        $or: [
+          { sessionId: checkoutSession.id },
+          { paymentIntentId: paymentIntent.id },
+        ],
+      });
+      if (existingBooking) {
+        const existingEvent = await getEventById(
+          existingBooking.eventId.toString()
+        );
+        if (existingEvent) {
+          return {
+            eventDoc: existingEvent,
+            eventBookingDoc: existingBooking,
+            created: false,
+          };
+        }
+      }
+    }
     throw error;
   } finally {
     mongoClientSession.endSession();
@@ -2067,6 +2193,9 @@ export {
   getEventBookingById,
   getPublicTicketByBookingId,
   changeEventBookingPaymentById,
+  updateEventBookingPaymentStatusByPaymentIntentId,
+  updateEventBookingRefund,
+  updateEventBookingDispute,
   changeEventTicketStatusById,
   verifyEventTicketById,
   assignUserToEvent,

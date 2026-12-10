@@ -39,6 +39,9 @@ interface IEventBooking {
   payment: {
     method: string;
     status: EventBookingPaymentStatusEnum;
+    disputeId?: string | null;
+    disputeStatus?: string | null;
+    refundedAmount?: number;
   };
   sessionId: string | null;
   paymentIntentId: string | null;
@@ -161,6 +164,9 @@ const eventBookingSchema = new mongoose.Schema<IEventBooking>(
           enum: Object.values(EventBookingPaymentStatusEnum),
           default: EventBookingPaymentStatusEnum.PENDING,
         },
+        disputeId: { type: String, default: null },
+        disputeStatus: { type: String, default: null },
+        refundedAmount: { type: Number, default: 0 },
       },
       required: true,
       _id: false,
@@ -198,6 +204,17 @@ const eventBookingSchema = new mongoose.Schema<IEventBooking>(
 eventBookingSchema.plugin(toJSON);
 eventBookingSchema.plugin(paginate);
 eventBookingSchema.index({ userId: 1, createdAt: -1 });
+eventBookingSchema.index(
+  { sessionId: 1 },
+  { unique: true, partialFilterExpression: { sessionId: { $type: "string" } } }
+);
+eventBookingSchema.index(
+  { paymentIntentId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { paymentIntentId: { $type: "string" } },
+  }
+);
 
 const eventBookingModel = mongoose.model<IEventBooking, IEventBookingModel>(
   "EventBooking",

@@ -90,3 +90,10 @@ server to avoid repeating checks after validation has passed.
     ```
 
 3. Paste the generated secret key in .env as STRIPE_WEBHOOK_SECRET
+
+### Reconcile Stripe event payments
+
+Run `pnpm run reconcile:stripe` to compare successful payments from the event
+Stripe account with event bookings in MongoDB. The script reports missing
+bookings, duplicate bookings, and amount/currency mismatches as JSON and exits
+with a non-zero status when it finds discrepancies.

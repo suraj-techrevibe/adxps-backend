@@ -20,6 +20,7 @@
     "script": "ts-node ./src/scripts/index.ts",
     "seed:faqs": "ts-node ./src/scripts/db/seedFaqs.ts",
     "index:ai-knowledge": "ts-node ./src/scripts/db/indexAiKnowledge.ts",
+    "reconcile:stripe": "ts-node ./src/scripts/reconcileStripeEventBookings.ts",
     "install:chrome": "puppeteer browsers install chrome"
   },
   "repository": {

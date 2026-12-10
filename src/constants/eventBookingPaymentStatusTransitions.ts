@@ -12,9 +12,13 @@ const eventBookingPaymentStatusTransitions: Record<
   [EventBookingPaymentStatusEnum.PAID]: [
     EventBookingPaymentStatusEnum.PAID,
     EventBookingPaymentStatusEnum.FAILED,
+    EventBookingPaymentStatusEnum.REFUNDED,
   ],
   [EventBookingPaymentStatusEnum.FAILED]: [
     EventBookingPaymentStatusEnum.FAILED,
+  ],
+  [EventBookingPaymentStatusEnum.REFUNDED]: [
+    EventBookingPaymentStatusEnum.REFUNDED,
   ],
 };
 

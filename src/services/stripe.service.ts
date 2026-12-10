@@ -8,7 +8,7 @@ import * as eventService from "./event.service";
 import * as kirtanSaanjhDonationService from "./kirtanSaanjhDonation.service";
 import { dispatchDomainEmail, dispatchGoogleSheetUpdate } from "../queues/queues";
 import { taxFilingModel } from "../models";
-import { StripePaymentActionEnum, BookingPaymentStatusEnum } from "../lib/enums";
+import { StripePaymentActionEnum, BookingPaymentStatusEnum, EventBookingPaymentStatusEnum } from "../lib/enums";
 
 class StripeManager {
   private clients: Map<string, Stripe> = new Map();
@@ -93,6 +93,21 @@ async function retrievePaymentIntent(
   return await stripe.paymentIntents.retrieve(paymentIntentId);
 }
 
+async function listSuccessfulPaymentIntents(appName: string) {
+  const stripe = stripeManager.getClient(appName);
+  const paymentIntents: Stripe.PaymentIntent[] = [];
+
+  for await (const paymentIntent of stripe.paymentIntents.list({
+    limit: 100,
+  })) {
+    if (paymentIntent.status === "succeeded") {
+      paymentIntents.push(paymentIntent);
+    }
+  }
+
+  return paymentIntents;
+}
+
 async function retrieveCheckoutSessions(appName: string, paymentIntentId: string) {
   const stripe = stripeManager.getClient(appName);
   return await stripe.checkout.sessions.list({
@@ -134,22 +149,25 @@ async function handlePaymentIntentSucceeded(
         throw new ApiError(httpStatus.NOT_FOUND, "Session not found");
       }
 
-      const { eventDoc, eventBookingDoc } = await eventService.buyEventTickets(
-        paymentIntent,
-        checkoutSession
-      );
+      const { eventDoc, eventBookingDoc, created } =
+        await eventService.buyEventTickets(paymentIntent, checkoutSession);
 
-      dispatchDomainEmail("event-booking-confirmation", { eventDoc, eventBookingDoc });
+      if (created) {
+        dispatchDomainEmail("event-booking-confirmation", { eventDoc, eventBookingDoc });
+      }
       break;
     }
 
     case StripePaymentActionEnum.CUSTOM_PRICE_TICKET: {
-      const { eventDoc, eventBookingDoc } = await eventService.createCustomPriceBooking(
-        paymentIntent,
-        checkoutSession
-      );
+      const { eventDoc, eventBookingDoc, created } =
+        await eventService.createCustomPriceBooking(
+          paymentIntent,
+          checkoutSession
+        );
 
-      dispatchDomainEmail("event-booking-confirmation", { eventDoc, eventBookingDoc });
+      if (created) {
+        dispatchDomainEmail("event-booking-confirmation", { eventDoc, eventBookingDoc });
+      }
       break;
     }
 
@@ -161,23 +179,31 @@ async function handlePaymentIntentSucceeded(
         break;
       }
 
-      const filing = await taxFilingModel.findById(filingId);
+      const filing = await taxFilingModel.findOneAndUpdate(
+        {
+          _id: filingId,
+          "payment.status": { $ne: BookingPaymentStatusEnum.PAID },
+        },
+        {
+          $set: {
+            "payment.status": BookingPaymentStatusEnum.PAID,
+            "payment.amount": paymentIntent.amount_received / 100,
+            "payment.currency": paymentIntent.currency?.toUpperCase(),
+            "payment.paidAt": new Date(),
+          },
+        },
+        { new: true }
+      );
       if (!filing) {
-        logger.error(`Tax filing not found: ${filingId}`);
-        break;
-      }
+        const existingFiling = await taxFilingModel.findById(filingId);
+        if (!existingFiling) {
+          logger.error(`Tax filing not found: ${filingId}`);
+          break;
+        }
 
-      if (filing.payment.status === BookingPaymentStatusEnum.PAID) {
         logger.info(`Tax filing ${filingId} already paid`);
         break;
       }
-
-      filing.payment.status = BookingPaymentStatusEnum.PAID;
-      filing.payment.amount =
-        paymentIntent.amount_received / 100;
-      filing.payment.currency = paymentIntent.currency?.toUpperCase();
-      filing.payment.paidAt = new Date();
-      await filing.save();
 
       dispatchGoogleSheetUpdate({ sheet: "tax-filing", data: filing });
       dispatchDomainEmail("tax-filing-confirmation", filing);
@@ -185,12 +211,13 @@ async function handlePaymentIntentSucceeded(
     }
 
     case StripePaymentActionEnum.DONATE_KIRTAN_SAA_NJH: {
-      const donationDoc = await kirtanSaanjhDonationService.markDonationPaid(
-        checkoutSession?.id ?? paymentIntent.metadata?.sessionId,
-        paymentIntent.id,
-        paymentIntent.amount_received,
-        paymentIntent.currency
-      );
+      const { contribution: donationDoc, wasAlreadyPaid } =
+        await kirtanSaanjhDonationService.markDonationPaid(
+          checkoutSession?.id ?? paymentIntent.metadata?.sessionId,
+          paymentIntent.id,
+          paymentIntent.amount_received,
+          paymentIntent.currency
+        );
 
       if (checkoutSession?.customer_details) {
         const { name, email } = checkoutSession.customer_details;
@@ -205,12 +232,31 @@ async function handlePaymentIntentSucceeded(
         }
       }
 
-      dispatchDomainEmail("kirtan-contribution-receipt", donationDoc);
+      if (!wasAlreadyPaid) {
+        dispatchDomainEmail("kirtan-contribution-receipt", donationDoc);
+      }
       break;
     }
 
     default:
       logger.error("Unhandled payment action:", action);
+  }
+}
+
+async function markTaxFilingFailed(filingId: string, context: string) {
+  const result = await taxFilingModel.updateOne(
+    {
+      _id: filingId,
+      "payment.status": { $ne: BookingPaymentStatusEnum.PAID },
+    },
+    { $set: { "payment.status": BookingPaymentStatusEnum.FAILED } }
+  );
+
+  if (
+    result.matchedCount === 0 &&
+    !(await taxFilingModel.exists({ _id: filingId }))
+  ) {
+    logger.error(`Tax filing not found for ${context}: ${filingId}`);
   }
 }
 
@@ -224,18 +270,7 @@ async function handleCheckoutSessionExpired(
     return;
   }
 
-  const filing = await taxFilingModel.findById(filingId);
-  if (!filing) {
-    logger.error(`Tax filing not found for expired session: ${filingId}`);
-    return;
-  }
-
-  if (filing.payment.status === BookingPaymentStatusEnum.PAID) {
-    return;
-  }
-
-  filing.payment.status = BookingPaymentStatusEnum.FAILED;
-  await filing.save();
+  await markTaxFilingFailed(filingId, "expired session");
 }
 
 async function handlePaymentFailed(
@@ -255,18 +290,64 @@ async function handlePaymentFailed(
     return;
   }
 
-  const filing = await taxFilingModel.findById(filingId);
-  if (!filing) {
-    logger.error(`Tax filing not found for failed payment: ${filingId}`);
+  await markTaxFilingFailed(filingId, "failed payment");
+}
+
+async function handleChargeRefunded(_appName: string, charge: Stripe.Charge) {
+  if (!charge.payment_intent) {
+    logger.warn(`No payment intent found for refunded charge ${charge.id}`);
     return;
   }
 
-  if (filing.payment.status === BookingPaymentStatusEnum.PAID) {
+  const paymentIntentId =
+    typeof charge.payment_intent === "string"
+      ? charge.payment_intent
+      : charge.payment_intent.id;
+
+  await eventService.updateEventBookingRefund(
+    paymentIntentId,
+    charge.amount_refunded / 100,
+    charge.refunded
+  );
+
+  if (!charge.refunded) {
+    logger.info(
+      `Partial refund recorded for charge ${charge.id}; booking remains active`
+    );
+  }
+}
+
+async function handleDisputeUpdated(appName: string, dispute: Stripe.Dispute) {
+  let paymentIntent = dispute.payment_intent;
+  if (!paymentIntent) {
+    const charge =
+      typeof dispute.charge === "string"
+        ? await stripeManager
+            .getClient(appName)
+            .charges.retrieve(dispute.charge)
+        : dispute.charge;
+    paymentIntent = charge.payment_intent;
+  }
+
+  if (!paymentIntent) {
+    logger.warn(`No payment intent found for Stripe dispute ${dispute.id}`);
     return;
   }
 
-  filing.payment.status = BookingPaymentStatusEnum.FAILED;
-  await filing.save();
+  const paymentIntentId =
+    typeof paymentIntent === "string" ? paymentIntent : paymentIntent.id;
+  await eventService.updateEventBookingDispute(
+    paymentIntentId,
+    dispute.id,
+    dispute.status
+  );
+
+  if (dispute.status === "lost") {
+    await eventService.updateEventBookingPaymentStatusByPaymentIntentId(
+      paymentIntentId,
+      EventBookingPaymentStatusEnum.REFUNDED
+    );
+  }
 }
 
 export {
@@ -275,9 +356,12 @@ export {
   retrieveCheckoutSessions,
   retrieveCheckoutSessionById,
   retrievePaymentIntent,
+  listSuccessfulPaymentIntents,
   retrieveProductById,
   listLineItems,
   handlePaymentIntentSucceeded,
   handleCheckoutSessionExpired,
   handlePaymentFailed,
+  handleChargeRefunded,
+  handleDisputeUpdated,
 };

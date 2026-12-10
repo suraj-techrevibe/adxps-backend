@@ -37,6 +37,18 @@ export function startStripeWorker(): void {
           data.checkoutSession as Stripe.Checkout.Session
         );
         break;
+      case "handle-charge-refunded":
+        await stripeService.handleChargeRefunded(
+          data.appName,
+          data.charge as Stripe.Charge
+        );
+        break;
+      case "handle-dispute-updated":
+        await stripeService.handleDisputeUpdated(
+          data.appName,
+          data.dispute as Stripe.Dispute
+        );
+        break;
       default:
         logger.warn(`Unknown stripe job: ${name}`);
     }
@@ -44,20 +56,38 @@ export function startStripeWorker(): void {
 }
 
 export async function dispatchStripeEvent(payload: {
-  type: "payment-succeeded" | "payment-failed" | "session-expired";
+  type:
+    | "payment-succeeded"
+    | "payment-failed"
+    | "session-expired"
+    | "charge-refunded"
+    | "dispute-updated";
   appName: string;
+  eventId: string;
   data: unknown;
 }): Promise<void> {
   const jobMap: Record<string, string> = {
     "payment-succeeded": "handle-payment-succeeded",
     "payment-failed": "handle-payment-failed",
     "session-expired": "handle-session-expired",
+    "charge-refunded": "handle-charge-refunded",
+    "dispute-updated": "handle-dispute-updated",
   };
-  await addJob(getQueue(), jobMap[payload.type], {
-    appName: payload.appName,
-    [payload.type === "session-expired" ? "checkoutSession" : "paymentIntent"]:
-      payload.data,
-  });
+  const dataKey =
+    payload.type === "session-expired"
+      ? "checkoutSession"
+      : payload.type === "charge-refunded"
+        ? "charge"
+        : payload.type === "dispute-updated"
+          ? "dispute"
+          : "paymentIntent";
+
+  await addJob(
+    getQueue(),
+    jobMap[payload.type],
+    { appName: payload.appName, [dataKey]: payload.data },
+    { jobId: payload.eventId }
+  );
 }
 
 export { getQueue as getStripeQueue };
