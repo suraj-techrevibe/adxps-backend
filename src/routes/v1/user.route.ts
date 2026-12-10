@@ -7,9 +7,10 @@ import {
   authenticate,
   authenticateAny,
   validate,
-  upload,
+  uploadImage,
   requireAgent,
 } from "../../middlewares";
+import { createRateLimiter } from "../../middlewares/rateLimit.middleware";
 
 const router = express.Router();
 
@@ -114,8 +115,9 @@ router
 router
   .route("/me/avatar")
   .post(
+    createRateLimiter(10, 15),
     authenticate(),
-    upload.single("avatar"),
+    uploadImage("avatar"),
     userController.uploadAvatar
   )
   .delete(

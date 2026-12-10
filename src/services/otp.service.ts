@@ -6,6 +6,7 @@ import { otpModel } from "../models";
 import { ApiError } from "../utils/apiError";
 import { config } from "../constants/config";
 import { OtpEnum } from "../lib/enums/otp.enum";
+import { reserveAuthAttempt } from "./authAttempts.service";
 
 function generateOtpCode(): string {
   const otpCode = otpGenerator.generate(6, {
@@ -53,13 +54,14 @@ async function generateResetPasswordOtp(userId: string) {
 }
 
 async function verifyOtp(type: OtpEnum, code: string, userId: string) {
-  const [otpDoc] = await otpModel
-    .find({
+  const clearAttempts = await reserveAuthAttempt(userId, "otpAttempts");
+  const otpDoc = await otpModel
+    .findOne({
       type,
       user: userId,
     })
-    .sort({ createdAt: -1 })
-    .limit(1);
+    .sort({ createdAt: -1, _id: -1 })
+    .lean();
 
   if (!otpDoc) {
     throw new ApiError(httpStatus.NOT_FOUND, "OTP not found");
@@ -73,6 +75,7 @@ async function verifyOtp(type: OtpEnum, code: string, userId: string) {
     throw new ApiError(httpStatus.UNAUTHORIZED, "OTP already expired");
   }
 
+  await clearAttempts();
   return otpDoc;
 }
 

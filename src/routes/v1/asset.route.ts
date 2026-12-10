@@ -1,21 +1,22 @@
 import express from "express";
 
-import { upload, uploadImages, validate } from "../../middlewares";
+import { uploadImage, uploadImages, validate } from "../../middlewares";
 import { assetController } from "../../controllers";
 import { assetValidation } from "../../validations";
+import { createRateLimiter, defaultLimiter } from "../../middlewares/rateLimit.middleware";
 
 const router = express.Router();
 
 router
   .route("/upload")
-  .post(upload.single("file"), assetController.uploadSingleAsset);
+  .post(createRateLimiter(20, 15), uploadImage("file"), assetController.uploadSingleAsset);
 
 router
   .route("/upload-multiple")
-  .post(uploadImages, assetController.uploadMultipleAssets);
+  .post(createRateLimiter(10, 15), uploadImages, assetController.uploadMultipleAssets);
 
 router
   .route("/delete")
-  .post(validate(assetValidation.deleteAsset), assetController.deleteAsset);
+  .post(defaultLimiter, validate(assetValidation.deleteAsset), assetController.deleteAsset);
 
 export default router;

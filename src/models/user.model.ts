@@ -39,11 +39,18 @@ interface IEmergencyContact {
   relation: string;
 }
 
+interface IAuthAttempts {
+  count: number;
+  expiresAt: Date;
+}
+
 interface IUser {
   name: string;
   email: string;
   phone: string;
   password: string;
+  loginAttempts?: IAuthAttempts;
+  otpAttempts?: IAuthAttempts;
   role: string;
   agentStatus?: AgentStatusEnum;
   managedBy?: mongoose.Types.ObjectId | null;
@@ -114,6 +121,11 @@ const userLoyaltyPointsSchema = new mongoose.Schema<IUserLoyaltyPoints>(
   }
 );
 
+const authAttemptsSchema = new mongoose.Schema<IAuthAttempts>(
+  { count: Number, expiresAt: Date },
+  { _id: false }
+);
+
 const userSchema = new mongoose.Schema<IUser>(
   {
     name: {
@@ -139,6 +151,8 @@ const userSchema = new mongoose.Schema<IUser>(
       trim: true,
       private: true,
     },
+    loginAttempts: { type: authAttemptsSchema, select: false, private: true },
+    otpAttempts: { type: authAttemptsSchema, select: false, private: true },
     role: {
       type: String,
       default: "USER",

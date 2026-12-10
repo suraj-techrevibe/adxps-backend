@@ -20,6 +20,7 @@ import {
   kirtanSaanjhContentValidation,
   kirtanSaanjhUpdateValidation,
 } from "../../validations";
+import { createRateLimiter } from "../../middlewares/rateLimit.middleware";
 
 const router = express.Router();
 
@@ -109,6 +110,7 @@ router
 router
   .route("/donations/checkout")
   .post(
+    createRateLimiter(10, 15),
     optionalAuthenticate(),
     validate(
       kirtanSaanjhDonationValidation.createKirtanSaanjhDonationCheckout

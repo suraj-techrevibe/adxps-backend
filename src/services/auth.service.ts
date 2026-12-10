@@ -18,6 +18,7 @@ import { dispatchAuthEmail } from "../queues/queues";
 import * as loyaltyService from "./loyalty.service";
 import * as agentActivityService from "./agentActivity.service";
 import * as agentSessionService from "./agentSession.service";
+import { reserveAuthAttempt } from "./authAttempts.service";
 
 async function signupUser(payload: authValidation.SignupUserRequest["body"]) {
   const { referralCode, ...signupPayload } = payload;
@@ -122,9 +123,15 @@ async function verifyAccount(
 async function loginUser(payload: authValidation.LoginUserRequest["body"]) {
   const user = await userService.getUserByEmail(payload.email);
 
-  if (!user || !(await user.isPasswordMatch(payload.password))) {
+  if (!user) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Incorrect credentials");
   }
+
+  const clearAttempts = await reserveAuthAttempt(user._id, "loginAttempts");
+  if (!(await user.isPasswordMatch(payload.password))) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Incorrect credentials");
+  }
+  await clearAttempts();
 
   if (!user.isEmailVerified) {
     throw new ApiError(httpStatus.FORBIDDEN, "Account not verified");

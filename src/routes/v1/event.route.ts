@@ -9,6 +9,7 @@ import {
 import { UserRightEnum } from "../../lib/enums";
 import { eventController, eventPromotionController } from "../../controllers";
 import { eventPromotionValidation, eventValidation } from "../../validations";
+import { createRateLimiter, defaultLimiter } from "../../middlewares/rateLimit.middleware";
 
 const router = express.Router();
 
@@ -34,6 +35,7 @@ router.get(
 router
   .route("/public")
   .get(
+    defaultLimiter,
     validate(eventValidation.getPublicEvents),
     eventController.getPublicEvents
   );
@@ -41,6 +43,7 @@ router
 router
   .route("/public/gallery")
   .get(
+    defaultLimiter,
     validate(eventValidation.getPublicEventGalleryImages),
     eventController.getPublicEventGalleryImages
   );
@@ -48,6 +51,7 @@ router
 router
   .route("/public/:eventSlug")
   .get(
+    defaultLimiter,
     validate(eventValidation.getPublicEventBySlug),
     eventController.getPublicEventBySlug
   );
@@ -55,6 +59,7 @@ router
 router
   .route("/public/:eventSlug/checkout")
   .post(
+    createRateLimiter(10, 15),
     optionalAuthenticate(),
     validate(eventValidation.checkoutEventTickets),
     eventController.checkoutEventTickets
@@ -62,6 +67,7 @@ router
 
 router.post(
   "/public/:eventSlug/promotions/validate",
+  defaultLimiter,
   optionalAuthenticate(),
   validate(eventPromotionValidation.validatePromotion),
   eventPromotionController.validatePromotion
@@ -111,6 +117,7 @@ router.patch(
 router
   .route("/public/:eventSlug/free-reserve")
   .post(
+    createRateLimiter(10, 15),
     optionalAuthenticate(),
     validate(eventValidation.reserveFreeEvent),
     eventController.reserveFreeEvent
@@ -118,15 +125,16 @@ router
 
 router
   .route("/public/callback/success")
-  .get(eventController.customPriceCallbackSuccess);
+  .get(defaultLimiter, eventController.customPriceCallbackSuccess);
 
 router
   .route("/public/callback/cancel")
-  .get(eventController.customPriceCallbackCancel);
+  .get(defaultLimiter, eventController.customPriceCallbackCancel);
 
 router
   .route("/public/:eventSlug/custom-checkout")
   .post(
+    createRateLimiter(10, 15),
     optionalAuthenticate(),
     validate(eventValidation.createCustomPriceCheckout),
     eventController.createCustomPriceCheckout
@@ -134,7 +142,7 @@ router
 
 router
   .route("/public/tickets/:ticketToken")
-  .get(eventController.getPublicTicket);
+  .get(defaultLimiter, eventController.getPublicTicket);
 
 // Event Gallery Image CRUD
 router

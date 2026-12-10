@@ -9,6 +9,7 @@ import { UserRightEnum } from "../../lib/enums";
 import { taxationController } from "../../controllers";
 import { taxationValidation } from "../../validations";
 import loanInquiryRoute from "./loanInquiry.route";
+import { createRateLimiter } from "../../middlewares/rateLimit.middleware";
 
 const router = express.Router();
 
@@ -36,6 +37,7 @@ router
 router
   .route("/filings/:filingId/checkout")
   .post(
+    createRateLimiter(10, 15),
     optionalAuthenticate(),
     validate(taxationValidation.createTaxFilingCheckout),
     taxationController.createTaxFilingCheckout

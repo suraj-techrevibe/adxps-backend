@@ -5,7 +5,6 @@ import httpStatus from "http-status";
 import compression from "compression";
 import cookieParser from "cookie-parser";
 import cors, { type CorsOptions } from "cors";
-import { rateLimit } from "express-rate-limit";
 
 import {
   morgan,
@@ -21,6 +20,7 @@ import { config } from "./constants/config";
 import { ApiError } from "./utils/apiError";
 import { jwtStrategy } from "./utils/passport";
 import stripeRoute from "./routes/v1/stripe.route";
+import { defaultLimiter } from "./middlewares/rateLimit.middleware";
 
 const app = express();
 
@@ -58,19 +58,8 @@ app.use(passport.initialize());
 passport.use("jwt", jwtStrategy);
 app.use(auditMiddleware);
 
-const defaultLimiter = rateLimit({
-  windowMs: config.rateLimit.intervalMinutes * 60 * 1000,
-  limit: config.rateLimit.maxRequests,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    message: "Too many requests, please try again later",
-  },
-});
-
 const limitedPaths = [
   "/v1/health",
-  "/v1/assets",
   "/v1/inquiry",
   "/v1/taxation/tax-filing",
   "/v1/taxation/expert-booking",
@@ -79,14 +68,8 @@ const limitedPaths = [
   "/v1/travel/contact",
   "/v1/consult/appointment-booking",
   "/v1/consult/instructor-booking",
-  "/v1/auth",
-  "/v1/events/public/",
-  "/v1/events/public/:eventSlug",
-  "/v1/events/public/:eventSlug/checkout",
-  "/v1/events/public/:eventSlug/custom-checkout",
   "/v1/kirtan-saanjh/volunteers",
   "/v1/kirtan-saanjh/partners",
-  "/v1/kirtan-saanjh/donations/checkout",
   "/v1/kirtan-saanjh/sections",
   "/v1/kirtan-saanjh/community-updates",
   "/v1/site-content/public/:scope/:type",
