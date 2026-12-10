@@ -5,6 +5,7 @@ import { customAlphabet } from "nanoid";
 
 import { HydratedUser } from "../models";
 import { ApiError } from "../utils/apiError";
+import { logger } from "../utils/logger";
 import * as loyaltyService from "./loyalty.service";
 import { voucherModel } from "../models/voucher.model";
 import { loyaltyPointConfig } from "../constants/loyaltyPointConfig";
@@ -50,7 +51,7 @@ async function convertLoyaltyPointsToVoucher(
     return voucherDoc;
   } catch (error) {
     await mongoClientSession.abortTransaction();
-    console.log(error);
+    logger.error("Voucher points conversion failed: %s", error);
     throw new ApiError(
       httpStatus.FORBIDDEN,
       "Failed to convert points to voucher"

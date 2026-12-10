@@ -5,6 +5,21 @@
         "script": "dist/index.js",
         "instances": 1,
         "autorestart": true,
+        "exp_backoff_restart_delay": 1000,
+        "kill_timeout": 30000,
+        "watch": false,
+        "time": true,
+        "env": {
+          "NODE_ENV": "production"
+        }
+      },
+      {
+        "name": "adxps-worker",
+        "script": "dist/worker.js",
+        "instances": 1,
+        "autorestart": true,
+        "exp_backoff_restart_delay": 1000,
+        "kill_timeout": 30000,
         "watch": false,
         "time": true,
         "env": {

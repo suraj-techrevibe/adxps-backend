@@ -1,4 +1,4 @@
-import { Redis } from "ioredis";
+import { Command, Redis } from "ioredis";
 import { config } from "../constants/config";
 import { logger } from "../utils/logger";
 
@@ -14,7 +14,6 @@ export const QUEUES = {
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
 
 let connection: Redis | null = null;
-let connectionPromise: Promise<void> | null = null;
 
 export function getConnection(): Redis {
   if (!connection) {
@@ -29,25 +28,25 @@ export function getConnection(): Redis {
     );
     logger.info(`Connecting to Redis at ${maskedUrl}`);
 
-    connectionPromise = new Promise<void>((resolve, reject) => {
-      connection!.on("ready", () => {
-        logger.info("Connected to Redis");
-        resolve();
-      });
-      connection!.on("error", (err) => {
-        logger.error("Redis connection error:", err);
-        reject(err);
-      });
-    });
+    connection.on("ready", () => logger.info("Connected to Redis"));
+    connection.on("error", (error) =>
+      logger.error("Redis connection error: %s", error.message)
+    );
   }
   return connection;
+}
+
+export async function pingRedis(timeoutMs: number): Promise<boolean> {
+  if (connection?.status !== "ready") return false;
+  const command = new Command("ping");
+  command.setTimeout(timeoutMs);
+  return (await connection.sendCommand(command)) === "PONG";
 }
 
 export async function closeConnection(): Promise<void> {
   if (connection) {
     await connection.quit();
     connection = null;
-    connectionPromise = null;
     logger.info("Redis connection closed");
   }
 }

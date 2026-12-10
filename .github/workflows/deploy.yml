@@ -55,6 +55,8 @@ jobs:
           -p ${{ secrets.SSH_PORT }} \
           ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} << 'EOF'
 
+            set -eu
+
             echo "🚀 Starting deployment..."
 
             cd /root/adxps-backend
@@ -71,13 +73,21 @@ jobs:
 
             echo "🔄 Restarting PM2..."
 
-            if pm2 describe adxps-api > /dev/null
-            then
-              pm2 restart adxps-api
-            else
-              pm2 start npm --name "adxps-api" -- run start:prod
+            # Older deployments registered npm as the API script. Replace
+            # that entry once so PM2 supervises the API directly.
+            if pm2 describe adxps-api > /dev/null 2>&1; then
+              api_script=$(pm2 jlist | node -e '
+                const processes = JSON.parse(require("fs").readFileSync(0, "utf8"));
+                const api = processes.find((process) => process.name === "adxps-api");
+                if (!api?.pm2_env.pm_exec_path) process.exit(1);
+                console.log(api.pm2_env.pm_exec_path);
+              ')
+              if [ "$api_script" != "$PWD/dist/index.js" ]; then
+                pm2 delete adxps-api
+              fi
             fi
 
+            pm2 startOrRestart ecosystem.config.json --update-env
             pm2 save
 
             echo "✅ Deployment completed"

@@ -16,6 +16,7 @@ import {
   loanInquiryModel,
 } from "../models";
 import { ApiError } from "../utils/apiError";
+import { logger } from "../utils/logger";
 import { authValidation } from "../validations";
 import { UpdateUserPayload } from "../lib/types";
 import { UserRoleEnum } from "../lib/enums/userRole.enum";
@@ -380,7 +381,7 @@ async function uploadAvatar(userId: string, file: Express.Multer.File) {
             });
           });
         } catch (deleteError) {
-          console.warn(`Failed to delete old avatar for user ${userId}:`, deleteError);
+          logger.warn("Failed to delete old avatar for user %s: %s", userId, deleteError);
           // Don't throw error for failed deletion of old avatar, just log it
         }
       }
@@ -418,7 +419,7 @@ async function uploadAvatar(userId: string, file: Express.Multer.File) {
     }
 
     // Log the full error for debugging
-    console.error(`Avatar upload failed for user ${userId}:`, error);
+    logger.error("Avatar upload failed for user %s: %s", userId, error);
 
     // Provide a user-friendly generic error message
     throw new ApiError(httpStatus.INTERNAL_SERVER_ERROR, "Failed to upload avatar. Please try again or contact support if the problem persists.");
@@ -465,7 +466,7 @@ async function deleteAvatar(userId: string) {
     }
 
     // Log the full error for debugging
-    console.error(`Avatar deletion failed for user ${userId}:`, error);
+    logger.error("Avatar deletion failed for user %s: %s", userId, error);
 
     // Provide a user-friendly generic error message
     throw new ApiError(httpStatus.INTERNAL_SERVER_ERROR, "Failed to delete avatar. Please try again or contact support if the problem persists.");

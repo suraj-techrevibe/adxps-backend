@@ -5,26 +5,18 @@ import { config } from "../constants/config";
 import type { Mailbox } from "./senders";
 
 const adminTransport = nodemailer.createTransport(config.smtp);
-
-adminTransport
-  .verify()
-  .then(() => logger.info("Connected to admin email server (admin@adxps.com.au)"))
-  .catch(() =>
-    logger.error(
-      "Unable to connect to admin email server. Make sure you have configured the SMTP options in .env"
-    )
-  );
-
 const eventsTransport = nodemailer.createTransport(config.eventsSmtp);
 
-eventsTransport
-  .verify()
-  .then(() => logger.info("Connected to events email server (events@adxps.com.au)"))
-  .catch(() =>
-    logger.error(
-      "Unable to connect to events email server. Make sure you have configured the EVENTS_SMTP options in .env"
-    )
-  );
+export function verifyMailTransports() {
+  for (const [mailbox, transporter] of [
+    ["admin", adminTransport],
+    ["events", eventsTransport],
+  ] as const) {
+    void transporter.verify()
+      .then(() => logger.info("Connected to %s email server", mailbox))
+      .catch(() => logger.error("Unable to connect to %s email server. Check the SMTP configuration.", mailbox));
+  }
+}
 
 export function getTransport(mailbox: Mailbox): nodemailer.Transporter {
   switch (mailbox) {

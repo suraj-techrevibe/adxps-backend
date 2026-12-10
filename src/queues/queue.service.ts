@@ -3,6 +3,7 @@ import { getConnection, QueueName, defaultJobOptions } from "./index";
 import { logger } from "../utils/logger";
 
 let connectionErrorShown = false;
+const workers: Worker[] = [];
 
 export function createQueue(name: QueueName): Queue {
   const queue = new Queue(name, {
@@ -53,7 +54,12 @@ export function createWorker(
     }
   });
 
+  workers.push(worker);
   return worker;
+}
+
+export async function closeWorkers() {
+  await Promise.all(workers.map((worker) => worker.close()));
 }
 
 export async function addJob<T>(

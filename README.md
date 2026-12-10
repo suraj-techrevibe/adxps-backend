@@ -50,6 +50,8 @@ This project relies on environment variables and Google Cloud credentials to fun
 pnpm start:dev
 ```
 
+Run `pnpm start:worker:dev` in a second terminal to process background jobs.
+
 #### 2. Production Mode
 
 First build the app using the following command
@@ -61,6 +63,9 @@ then,
 ```bash
 pnpm run start:prod
 ```
+
+PM2 supervises `adxps-api` and `adxps-worker` separately. `GET /v1/health`
+returns HTTP 503 if MongoDB or Redis fails its check.
 
 ## Validation
 
