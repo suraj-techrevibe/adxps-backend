@@ -38,7 +38,7 @@ export function getConnection(): Redis {
 
 export async function pingRedis(timeoutMs: number): Promise<boolean> {
   if (connection?.status !== "ready") return false;
-  const command = new Command("ping");
+  const command = new Command("ping", [], { replyEncoding: "utf8" });
   command.setTimeout(timeoutMs);
   return (await connection.sendCommand(command)) === "PONG";
 }
