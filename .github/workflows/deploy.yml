@@ -92,12 +92,12 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
           SSH_USER: ${{ secrets.SSH_USER }}
-          HEALTH_PORT: ${{ vars.BACKEND_HEALTH_PORT || '8080' }}
+          HEALTH_PORT: ${{ vars.BACKEND_HEALTH_PORT }}
         run: |
           set -euo pipefail
           : "${SSH_PRIVATE_KEY:?Missing SSH_PRIVATE_KEY}" "${SSH_KNOWN_HOSTS:?Missing SSH_KNOWN_HOSTS}"
           : "${SSH_HOST:?Missing SSH_HOST}" "${SSH_USER:?Missing SSH_USER}"
-          [[ "${SSH_PORT:-22}" =~ ^[0-9]+$ && "$HEALTH_PORT" =~ ^[0-9]+$ ]]
+          [[ "${SSH_PORT:-22}" =~ ^[0-9]+$ && "$HEALTH_PORT" =~ ^[0-9]{0,5}$ ]]
           [[ "$SSH_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && "$SSH_USER" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_-]*$ ]]
           umask 077
           ssh_dir="$(mktemp -d)"

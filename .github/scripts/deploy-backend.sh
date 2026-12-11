@@ -3,9 +3,8 @@ set -euo pipefail
 umask 077
 
 release_id="$1"
-health_port="$2"
+health_port="${2:-}"
 [[ "$release_id" =~ ^[0-9a-f]{40}-[0-9]+-[0-9]+$ ]]
-[[ "$health_port" =~ ^[0-9]{1,5}$ ]] && (( 10#$health_port > 0 && 10#$health_port <= 65535 ))
 
 root="$(cd "${BACKEND_DEPLOY_ROOT:-/root/adxps-backend}" && pwd -P)"
 deploy="$root/.deploy"
@@ -46,10 +45,13 @@ start_apps() {
 }
 
 check_health() {
-  local expected_dir="$1" expected_apps="$2" attempt consecutive=0
+  local expected_dir="$1" expected_apps="$2" attempt consecutive=0 http_status
+  local health_body="$incoming/health-response.json"
+  echo "Checking /v1/health on port $health_port and PM2 status for $expected_apps."
   for ((attempt=1; attempt<=20; attempt++)); do
-    if [[ "$(curl --silent --fail --output /dev/null --write-out '%{http_code}' --max-time 4 \
-      "http://127.0.0.1:$health_port/v1/health")" == 200 ]] &&
+    http_status="$(curl --silent --output "$health_body" --write-out '%{http_code}' --max-time 4 \
+      "http://127.0.0.1:$health_port/v1/health")" || http_status=000
+    if [[ "$http_status" == 200 ]] &&
       pm2 jlist | node -e '
         const fs = require("node:fs");
         const path = require("node:path");
@@ -57,7 +59,7 @@ check_health() {
         const [dir, names] = process.argv.slice(1);
         const healthy = names.split(",").every((name) =>
           processes.some(({ name: actual, pm2_env: env }) =>
-            actual === name && env.status === "online" &&
+            actual === name && env.status === "online" && env.pm_cwd &&
             path.resolve(env.pm_cwd) === dir
           )
         );
@@ -70,6 +72,26 @@ check_health() {
     fi
     sleep 3
   done
+  echo "Health check timed out. GET /v1/health on port $health_port returned HTTP $http_status (000 means no response)." >&2
+  if [[ "$http_status" == 503 && -f "$health_body" ]]; then
+    node -e '
+      try {
+        const { checks = {} } = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"));
+        for (const dependency of ["mongo", "redis"]) {
+          if (["up", "down"].includes(checks[dependency])) console.error(dependency + ": " + checks[dependency]);
+        }
+      } catch {}
+    ' "$health_body" || true
+  fi
+  pm2 jlist | node -e '
+    const apps = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+    const [dir, names] = process.argv.slice(1);
+    for (const name of names.split(",")) {
+      const env = apps.find((app) => app.name === name)?.pm2_env;
+      const cwd = env?.pm_cwd === dir ? "matches release" : "does not match release";
+      console.error(name + ": " + (env?.status ?? "missing") + ", cwd " + cwd + ", restarts " + (env?.restart_time ?? 0));
+    }
+  ' "$expected_dir" "$expected_apps" || true
   return 1
 }
 
@@ -98,7 +120,7 @@ cleanup() {
     rm -rf -- "$release" || true
   fi
   rm -f -- "$incoming/backend-release.tar.gz" "$incoming/deploy-backend.sh" \
-    "$incoming/current-link" "$incoming/previous-link" || true
+    "$incoming/current-link" "$incoming/previous-link" "$incoming/health-response.json" || true
   rmdir -- "$incoming" 2>/dev/null || true
   exit "$status"
 }
@@ -151,12 +173,28 @@ if ! bundled_node_version="$("$release/runtime/node" -p 'process.versions.node')
   echo "The bundled Node.js runtime ($release_node) could not start on this VPS or did not match the release metadata." >&2
   exit 1
 fi
+if [[ -z "$health_port" ]]; then
+  health_port="$("$release/runtime/node" -e '
+    const fs = require("node:fs");
+    const [dotenv, file] = process.argv.slice(1);
+    const port = process.env.PORT ?? require(dotenv).parse(fs.readFileSync(file)).PORT;
+    if (port !== undefined) process.stdout.write(port.trim());
+  ' "$release/node_modules/dotenv" "$root/.env")"
+fi
+if ! [[ "$health_port" =~ ^[0-9]{1,5}$ ]] || (( 10#$health_port < 1 || 10#$health_port > 65535 )); then
+  echo "No valid health port. Set PORT on the VPS or BACKEND_HEALTH_PORT in GitHub Actions." >&2
+  exit 1
+fi
 node -e '
   const fs = require("node:fs");
   const path = require("node:path");
   const dir = process.argv[1];
   const config = JSON.parse(fs.readFileSync(path.join(dir, "ecosystem.config.json"), "utf8"));
-  for (const app of config.apps) app.interpreter = path.join(dir, "runtime", "node");
+  for (const app of config.apps) {
+    app.cwd = dir;
+    app.exec_mode = "fork";
+    app.interpreter = path.join(dir, "runtime", "node");
+  }
   fs.writeFileSync(path.join(dir, "ecosystem.release.config.json"), JSON.stringify(config));
 ' "$release"
 ln -s -- "$root/.env" "$release/.env"

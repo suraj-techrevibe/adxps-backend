@@ -95,8 +95,8 @@ Configure these backend repository secrets before using the workflow:
 - `SSH_KNOWN_HOSTS` contains the VPS host key from a trusted source such as
   the VPS console. Use `[hostname]:port` in the entry for a non-default port.
 
-Set the optional repository variable `BACKEND_HEALTH_PORT` when the API port
-differs from 8080. The workflow checks both PM2 processes and the local health
+The health check uses the API's `PORT` on the VPS. Set the optional repository
+variable `BACKEND_HEALTH_PORT` to override it. The workflow checks both PM2 processes and the local health
 endpoint before saving the release. A failed release restarts the previous
 version and checks its health. The existing checkout serves as the initial
 rollback target if it already runs the backend.

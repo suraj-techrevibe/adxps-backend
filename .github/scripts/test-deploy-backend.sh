@@ -9,7 +9,9 @@ export BACKEND_DEPLOY_ROOT="$temp/backend"
 export MOCK_STATE="$temp/pm2.json"
 export PATH="$temp/bin:$PATH"
 mkdir -p "$BACKEND_DEPLOY_ROOT/dist" "$temp/bin" "$temp/artifact/dist" "$temp/artifact/node_modules" "$temp/artifact/runtime"
-touch "$BACKEND_DEPLOY_ROOT/.env" "$temp/artifact/dist/index.js" "$temp/artifact/dist/worker.js"
+printf 'PORT="8181"\n' > "$BACKEND_DEPLOY_ROOT/.env"
+touch "$temp/artifact/dist/index.js" "$temp/artifact/dist/worker.js"
+cp -R "$(node -p 'require("node:path").dirname(require.resolve("dotenv/package.json"))')" "$temp/artifact/node_modules/dotenv"
 cp "$scripts/../../ecosystem.config.json" "$BACKEND_DEPLOY_ROOT/"
 cp "$BACKEND_DEPLOY_ROOT/ecosystem.config.json" "$temp/artifact/"
 printf '#!/bin/sh\nexec "%s" "$@"\n' "$(node -p 'process.execPath')" > "$temp/artifact/runtime/node"
@@ -32,6 +34,7 @@ if (action === "start" && only === "--only") {
       status: "online",
       pm_cwd: process.cwd(),
       exec_interpreter: config.apps.find((app) => app.name === name).interpreter,
+      exec_mode: config.apps.find((app) => app.name === name).exec_mode,
     },
   }));
 } else if (action === "delete") {
@@ -45,11 +48,15 @@ MOCK
 cat > "$temp/bin/curl" <<'MOCK'
 #!/usr/bin/env node
 const fs = require("node:fs");
+const args = process.argv.slice(2);
+if (args.at(-1) !== "http://127.0.0.1:" + (process.env.MOCK_HEALTH_PORT || "8080") + "/v1/health") process.exit(7);
 const apps = JSON.parse(fs.readFileSync(process.env.MOCK_STATE));
 const api = apps.find(({ name }) => name === "adxps-api");
 const unhealthy = !api || fs.existsSync(api.pm2_env.pm_cwd + "/unhealthy");
 process.stdout.write(unhealthy ? "503" : "200");
-process.exitCode = unhealthy ? 22 : 0;
+fs.writeFileSync(args[args.indexOf("--output") + 1], JSON.stringify({
+  checks: { mongo: "up", redis: unhealthy ? "down" : "up" },
+}));
 MOCK
 
 printf '#!/bin/sh\nexit 0\n' > "$temp/bin/sleep"
@@ -92,16 +99,17 @@ fi
 rm "$temp/artifact/unhealthy"
 
 prepare "$first"
-bash "$scripts/deploy-backend.sh" "$first" 8080
+MOCK_HEALTH_PORT=8181 bash "$scripts/deploy-backend.sh" "$first"
 [[ "$(readlink "$deploy/current")" == "$deploy/releases/$first" ]]
 [[ "$(readlink "$deploy/previous")" == "$BACKEND_DEPLOY_ROOT" ]]
 
 touch "$temp/artifact/unhealthy"
 prepare "$second"
-if bash "$scripts/deploy-backend.sh" "$second" 8080; then
+if failed_release_log="$(bash "$scripts/deploy-backend.sh" "$second" 8080 2>&1)"; then
   echo "Expected deployment failure and rollback" >&2
   exit 1
 fi
+[[ "$failed_release_log" == *"HTTP 503"* && "$failed_release_log" == *"redis: down"* ]]
 [[ "$(readlink "$deploy/current")" == "$deploy/releases/$first" ]]
 [[ ! -e "$deploy/releases/$second" ]]
 pm2 jlist | node -e '
@@ -110,6 +118,7 @@ pm2 jlist | node -e '
   assert.deepEqual(apps.map((app) => app.name), ["adxps-api", "adxps-worker"]);
   assert.ok(apps.every((app) => app.pm2_env.pm_cwd === process.argv[1]));
   assert.ok(apps.every((app) => app.pm2_env.exec_interpreter === process.argv[1] + "/runtime/node"));
+  assert.ok(apps.every((app) => app.pm2_env.exec_mode === "fork"));
 ' "$deploy/releases/$first"
 
 rm "$temp/artifact/unhealthy"
