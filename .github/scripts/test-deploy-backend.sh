@@ -8,11 +8,13 @@ trap 'rm -rf -- "$temp"' EXIT
 export BACKEND_DEPLOY_ROOT="$temp/backend"
 export MOCK_STATE="$temp/pm2.json"
 export PATH="$temp/bin:$PATH"
-mkdir -p "$BACKEND_DEPLOY_ROOT/dist" "$temp/bin" "$temp/artifact/dist" "$temp/artifact/node_modules"
+mkdir -p "$BACKEND_DEPLOY_ROOT/dist" "$temp/bin" "$temp/artifact/dist" "$temp/artifact/node_modules" "$temp/artifact/runtime"
 touch "$BACKEND_DEPLOY_ROOT/.env" "$temp/artifact/dist/index.js" "$temp/artifact/dist/worker.js"
 cp "$scripts/../../ecosystem.config.json" "$BACKEND_DEPLOY_ROOT/"
 cp "$BACKEND_DEPLOY_ROOT/ecosystem.config.json" "$temp/artifact/"
-node -p '[process.platform, process.arch, process.versions.node.split(".")[0]].join(" ")' > "$temp/artifact/runtime.txt"
+printf '#!/bin/sh\nexec "%s" "$@"\n' "$(node -p 'process.execPath')" > "$temp/artifact/runtime/node"
+chmod +x "$temp/artifact/runtime/node"
+node -p '[process.platform, process.arch, process.versions.node].join(" ")' > "$temp/artifact/runtime.txt"
 
 cat > "$temp/bin/pm2" <<'MOCK'
 #!/usr/bin/env node
@@ -23,9 +25,14 @@ let apps = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : [];
 if (action === "describe") process.exit(apps.some((app) => app.name === name) ? 0 : 1);
 if (action === "jlist") { console.log(JSON.stringify(apps)); process.exit(0); }
 if (action === "start" && only === "--only") {
+  const config = JSON.parse(fs.readFileSync(name, "utf8"));
   apps = names.split(",").map((name) => ({
     name,
-    pm2_env: { status: "online", pm_cwd: process.cwd() },
+    pm2_env: {
+      status: "online",
+      pm_cwd: process.cwd(),
+      exec_interpreter: config.apps.find((app) => app.name === name).interpreter,
+    },
   }));
 } else if (action === "delete") {
   apps = apps.filter((app) => app.name !== name);
@@ -66,6 +73,7 @@ failed_first="$(printf '%040d' 1)-1-0"
 second="$(printf '%040d' 2)-2-1"
 stale="$(printf '%040d' 3)-1-2"
 third="$(printf '%040d' 4)-3-1"
+wrong_platform="$(printf '%040d' 5)-4-1"
 deploy="$BACKEND_DEPLOY_ROOT/.deploy"
 
 (cd "$BACKEND_DEPLOY_ROOT" && pm2 start ecosystem.config.json --only adxps-api)
@@ -101,6 +109,7 @@ pm2 jlist | node -e '
   const apps = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
   assert.deepEqual(apps.map((app) => app.name), ["adxps-api", "adxps-worker"]);
   assert.ok(apps.every((app) => app.pm2_env.pm_cwd === process.argv[1]));
+  assert.ok(apps.every((app) => app.pm2_env.exec_interpreter === process.argv[1] + "/runtime/node"));
 ' "$deploy/releases/$first"
 
 rm "$temp/artifact/unhealthy"
@@ -111,4 +120,13 @@ bash "$scripts/deploy-backend.sh" "$stale" 8080
 [[ "$(readlink "$deploy/current")" == "$deploy/releases/$third" ]]
 [[ "$(readlink "$deploy/previous")" == "$deploy/releases/$first" ]]
 [[ ! -e "$deploy/releases/$stale" ]]
-echo "Deployment activation, rollback, and stale release checks passed."
+
+printf 'unsupported-platform unsupported-arch 20.0.0\n' > "$temp/artifact/runtime.txt"
+prepare "$wrong_platform"
+if bash "$scripts/deploy-backend.sh" "$wrong_platform" 8080; then
+  echo "Expected incompatible release to fail" >&2
+  exit 1
+fi
+[[ "$(readlink "$deploy/current")" == "$deploy/releases/$third" ]]
+[[ ! -e "$deploy/releases/$wrong_platform" ]]
+echo "Deployment activation, rollback, stale release, and platform checks passed."

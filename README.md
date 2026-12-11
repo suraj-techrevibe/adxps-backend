@@ -80,10 +80,12 @@ runs the same validation automatically before compiling the application.
 
 ## Production deployment
 
-GitHub Actions builds the backend and packages its production dependencies.
-The VPS installs no packages during deployment. It needs Linux x64, Node.js 20,
-PM2, Bash, curl, and flock, with the existing backend environment file at
-`/root/adxps-backend/.env` and optional Google credentials in the same directory.
+GitHub Actions builds the backend and packages its production dependencies and
+Node.js runtime. The VPS installs no packages during deployment. It needs Linux
+x64, a system Node.js installation that can run PM2, Bash, curl, and flock.
+The API and worker use the Node.js version shipped in each release. Keep the
+backend environment file at `/root/adxps-backend/.env` and optional Google
+credentials in the same directory.
 
 Configure these backend repository secrets before using the workflow:
 

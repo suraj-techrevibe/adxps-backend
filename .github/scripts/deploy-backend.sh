@@ -38,7 +38,11 @@ stop_apps() {
 }
 
 start_apps() {
-  (cd "$1" && pm2 start ecosystem.config.json --only "$2" --update-env)
+  local config="ecosystem.config.json"
+  if [[ -f "$1/ecosystem.release.config.json" ]]; then
+    config="ecosystem.release.config.json"
+  fi
+  (cd "$1" && pm2 start "$config" --only "$2" --update-env)
 }
 
 check_health() {
@@ -136,11 +140,25 @@ created_release=true
 tar -xzf "$incoming/backend-release.tar.gz" --no-same-owner -C "$release"
 [[ -f "$release/dist/index.js" && -f "$release/dist/worker.js" &&
   -f "$release/ecosystem.config.json" && -d "$release/node_modules" ]]
-runtime="$(node -p '[process.platform, process.arch, process.versions.node.split(".")[0]].join(" ")')"
-if [[ "$(<"$release/runtime.txt")" != "$runtime" ]]; then
-  echo "Runtime mismatch. The VPS must match the release OS, CPU architecture, and Node major version." >&2
+read -r release_os release_arch release_node < "$release/runtime.txt"
+host_platform="$(node -p '[process.platform, process.arch].join(" ")')"
+if [[ "$release_os $release_arch" != "$host_platform" ]]; then
+  echo "Runtime mismatch. Release: $release_os $release_arch. VPS: $host_platform." >&2
   exit 1
 fi
+if ! bundled_node_version="$("$release/runtime/node" -p 'process.versions.node')" ||
+  [[ "$bundled_node_version" != "$release_node" ]]; then
+  echo "The bundled Node.js runtime ($release_node) could not start on this VPS or did not match the release metadata." >&2
+  exit 1
+fi
+node -e '
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const dir = process.argv[1];
+  const config = JSON.parse(fs.readFileSync(path.join(dir, "ecosystem.config.json"), "utf8"));
+  for (const app of config.apps) app.interpreter = path.join(dir, "runtime", "node");
+  fs.writeFileSync(path.join(dir, "ecosystem.release.config.json"), JSON.stringify(config));
+' "$release"
 ln -s -- "$root/.env" "$release/.env"
 if [[ -f "$root/credentials.json" ]]; then
   ln -s -- "$root/credentials.json" "$release/credentials.json"

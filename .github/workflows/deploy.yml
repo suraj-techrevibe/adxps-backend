@@ -57,7 +57,9 @@ jobs:
           release_dir="$(mktemp -d)"
           cp -R dist package.json pnpm-lock.yaml ecosystem.config.json "$release_dir/"
           pnpm --dir "$release_dir" install --prod --frozen-lockfile
-          node -p '[process.platform, process.arch, process.versions.node.split(".")[0]].join(" ")' > "$release_dir/runtime.txt"
+          mkdir -p "$release_dir/runtime"
+          install -m 0755 "$(node -p 'process.execPath')" "$release_dir/runtime/node"
+          node -p '[process.platform, process.arch, process.versions.node].join(" ")' > "$release_dir/runtime.txt"
           tar -C "$release_dir" -czf backend-release.tar.gz .
 
       - name: Upload release artifact
