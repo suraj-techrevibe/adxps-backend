@@ -11,6 +11,7 @@ export default tseslint.config(
       "eslint.config.mjs",
       ".puppeteerrc.cjs",
       ".cache",
+      ".github/modernize",
     ],
   },
   { files: ["src/**/*.{js,ts}"] },
