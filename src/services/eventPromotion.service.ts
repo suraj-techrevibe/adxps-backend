@@ -22,11 +22,11 @@ async function getPromotionById(id: string) {
 }
 
 async function queryPromotions(
-  filter: Record<string, any>,
-  options: Record<string, any> = {}
+  filter: Record<string, unknown>,
+  options: Record<string, unknown> = {}
 ) {
   filter.isDeleted = { $ne: true };
-  if (filter.code)
+  if (typeof filter.code === "string" && filter.code)
     filter.code = { $regex: normalizeCode(filter.code), $options: "i" };
   return eventPromotionModel.paginate(filter, options);
 }
@@ -116,15 +116,34 @@ async function createPromotion(
   });
 }
 
-async function updatePromotion(id: string, payload: Record<string, any>) {
+async function updatePromotion(
+  id: string,
+  payload: Omit<
+    Partial<eventPromotionValidation.CreatePromotionRequest["body"]>,
+    "validFrom" | "validUntil"
+  > & {
+    validFrom?: string | Date | null;
+    validUntil?: string | Date | null;
+  } & Record<string, unknown>
+) {
   const promotion = await getPromotionById(id);
   if (!promotion)
     throw new ApiError(httpStatus.NOT_FOUND, "Promotion not found");
-  if (payload.code) payload.code = normalizeCode(payload.code);
-  if (payload.validFrom) payload.validFrom = new Date(payload.validFrom);
-  if (payload.validUntil) payload.validUntil = new Date(payload.validUntil);
+  if (typeof payload.code === "string" && payload.code)
+    payload.code = normalizeCode(payload.code);
+  if (
+    payload.validFrom &&
+    (typeof payload.validFrom === "string" || payload.validFrom instanceof Date)
+  )
+    payload.validFrom = new Date(payload.validFrom);
+  if (
+    payload.validUntil &&
+    (typeof payload.validUntil === "string" || payload.validUntil instanceof Date)
+  )
+    payload.validUntil = new Date(payload.validUntil);
   if (
     payload.discountType === EventPromotionDiscountTypeEnum.PERCENTAGE &&
+    typeof payload.discountValue === "number" &&
     payload.discountValue > 100
   ) {
     throw new ApiError(
@@ -267,7 +286,7 @@ async function reservePromotionUsage(
   if (existing.discountType === EventPromotionDiscountTypeEnum.STORED_VALUE) {
     increment.balance = -amount;
   }
-  const query: Record<string, any> = {
+  const query: Record<string, unknown> = {
     _id: id,
     status: EventPromotionStatusEnum.ACTIVE,
     isDeleted: { $ne: true },
@@ -310,7 +329,7 @@ async function releasePromotionUsage(
   );
 }
 
-async function getPromotionAnalytics(filter: Record<string, any> = {}) {
+async function getPromotionAnalytics(filter: Record<string, unknown> = {}) {
   const match = {
     ...filter,
     promotionId: { $ne: null },

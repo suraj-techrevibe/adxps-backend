@@ -15,11 +15,13 @@ const handleStripeWebhook = catchAsync(
 
     try {
       event = await stripeService.constructWebhookEvent(appName, req.body, sig);
-    } catch (error: any) {
-      logger.error(`Stripe Webhook Error: ${error.message}`);
+    } catch (error: unknown) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      logger.error(`Stripe Webhook Error: ${errorMessage}`);
       throw new ApiError(
         httpStatus.BAD_REQUEST,
-        `Stripe Webhook Error: ${error?.message}`
+        `Stripe Webhook Error: ${errorMessage}`
       );
     }
 

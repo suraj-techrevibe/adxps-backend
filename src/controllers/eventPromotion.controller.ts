@@ -16,8 +16,10 @@ const listPromotions = catchAsync(
     ]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
     const user = req.user as HydratedUser;
-    if ((req as any).eventAccessibleIds?.length) {
-      filters.eventId = { $in: (req as any).eventAccessibleIds };
+    const eventAccessibleIds = (req as { eventAccessibleIds?: string[] })
+      .eventAccessibleIds;
+    if (eventAccessibleIds?.length) {
+      filters.eventId = { $in: eventAccessibleIds };
     } else if (user?.role === "ORGANISER") {
       filters.eventId = {
         $in: await eventModel
@@ -40,10 +42,12 @@ const listPromotions = catchAsync(
 
 const getPromotionAnalytics = catchAsync(
   async (req: express.Request, res: express.Response) => {
-    const filter: Record<string, any> = {};
+    const filter: Record<string, unknown> = {};
     if (req.query.eventId) filter.eventId = req.query.eventId;
-    if ((req as any).eventAccessibleIds?.length) {
-      filter.eventId = { $in: (req as any).eventAccessibleIds };
+    const eventAccessibleIds = (req as { eventAccessibleIds?: string[] })
+      .eventAccessibleIds;
+    if (eventAccessibleIds?.length) {
+      filter.eventId = { $in: eventAccessibleIds };
     } else if ((req.user as HydratedUser)?.role === "ORGANISER") {
       filter.eventId = {
         $in: await eventModel

@@ -18,8 +18,8 @@ async function createKirtanSaanjhPartner(
 }
 
 async function queryKirtanSaanjhPartners(
-  filter: Record<string, any> = {},
-  options: Record<string, any> = {}
+  filter: Record<string, unknown> = {},
+  options: Record<string, unknown> = {}
 ) {
   filter.isDeleted = { $ne: true };
   return await kirtanSaanjhPartnerModel.paginate(filter, options);

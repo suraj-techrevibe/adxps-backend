@@ -5,8 +5,8 @@ import { ApiError } from "../utils/apiError";
 import { testimonialValidation } from "../validations";
 
 async function queryTestimonials(
-  filter: Record<string, any> = {},
-  options: Record<string, any> = {}
+  filter: Record<string, unknown> = {},
+  options: Record<string, unknown> = {}
 ) {
   filter.isDeleted = { $ne: true };
   return await testimonialModel.paginate(filter, options);

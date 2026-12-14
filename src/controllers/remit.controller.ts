@@ -18,7 +18,7 @@ const getRemitCurrencies = catchAsync(
     const filters = filterObject(req.query, ["code", "excludeCode"]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
-    const codeFilter: any = {};
+    const codeFilter: Record<string, unknown> = {};
 
     if (filters.code) {
       codeFilter.$regex = filters.code;

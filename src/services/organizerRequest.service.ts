@@ -43,7 +43,7 @@ async function createRequest(data: CreateOrganizerRequestData) {
 
 async function getRequests(options: GetOrganizerRequestsOptions) {
   const { page = 1, limit = 10, status, search } = options;
-  const filter: any = {};
+  const filter: Record<string, unknown> = {};
   if (status) filter.status = status;
   if (search) {
     const regex = new RegExp(search, "i");

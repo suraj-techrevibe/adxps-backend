@@ -5,8 +5,8 @@ import { ContentScopeEnum } from "../lib/enums";
 import { ApiError } from "../utils/apiError";
 
 async function queryFaqs(
-  filter: Record<string, any> = {},
-  options: Record<string, any> = {}
+  filter: Record<string, unknown> = {},
+  options: Record<string, unknown> = {}
 ) {
   return faqModel.paginate({ ...filter, isDeleted: { $ne: true } }, options);
 }

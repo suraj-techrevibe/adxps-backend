@@ -5,8 +5,8 @@ import { remitCurrencyModel } from "../models";
 import { remitValidation } from "../validations";
 
 async function queryRemitCurrencies(
-  filter: Record<string, any> = {},
-  options: Record<string, any> = {}
+  filter: Record<string, unknown> = {},
+  options: Record<string, unknown> = {}
 ) {
   filter.isDeleted = { $ne: true };
   return await remitCurrencyModel.paginate(filter, options);

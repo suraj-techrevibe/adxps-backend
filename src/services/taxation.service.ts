@@ -54,8 +54,8 @@ async function createTaxFiling(
 }
 
 async function queryTaxFilings(
-  filter: Record<string, any> = {},
-  options: Record<string, any> = {}
+  filter: Record<string, unknown> = {},
+  options: Record<string, unknown> = {}
 ) {
   filter.isDeleted = { $ne: true };
   return await taxFilingModel.paginate(filter, options);
@@ -192,8 +192,8 @@ async function createTaxExpertBooking(
 }
 
 async function queryTaxExpertBookings(
-  filter: Record<string, any> = {},
-  options: Record<string, any> = {}
+  filter: Record<string, unknown> = {},
+  options: Record<string, unknown> = {}
 ) {
   filter.isDeleted = { $ne: true };
   return await taxExpertBookingModel.paginate(filter, options);

@@ -3,6 +3,7 @@ import httpStatus from "http-status";
 import { randomUUID } from "crypto";
 
 import { catchAsync } from "../utils/catchAsync";
+import { HydratedUser } from "../models";
 import { cookieOptions } from "../constants/cookieOptions";
 import { dispatchAuthEmail } from "../queues/queues";
 import {
@@ -107,7 +108,7 @@ const changePassword = catchAsync(async (req, res) => {
   if (!req.user) {
     throw new ApiError(httpStatus.UNAUTHORIZED, "User not authenticated");
   }
-  await authService.changePassword(req.body, (req.user as any)._id.toString());
+  await authService.changePassword(req.body, (req.user as HydratedUser)._id.toString());
   res.status(httpStatus.OK).send({
     message: "Password changed successfully",
   });
@@ -158,7 +159,7 @@ const deleteAccount = catchAsync(
       throw new ApiError(httpStatus.UNAUTHORIZED, "User not authenticated");
     }
 
-    await userService.deleteUserById((req.user as any)._id.toString());
+    await userService.deleteUserById((req.user as HydratedUser)._id.toString());
     res.status(httpStatus.OK).send({
       message: "Account deleted successfully",
     });

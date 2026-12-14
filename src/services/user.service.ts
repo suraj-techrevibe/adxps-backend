@@ -268,10 +268,10 @@ async function ensureUserReferralCode(userId: string) {
 }
 
 async function queryUsers(
-  filter: Record<string, any> = {},
-  options: Record<string, any> = {}
+  filter: Record<string, unknown> = {},
+  options: Record<string, unknown> = {}
 ) {
-  if (filter.search) {
+  if (typeof filter.search === "string" && filter.search) {
     const searchRegex = new RegExp(filter.search, "i");
     filter.$or = [
       { name: searchRegex },

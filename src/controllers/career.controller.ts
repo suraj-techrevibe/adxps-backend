@@ -19,7 +19,7 @@ const getCareers = catchAsync(
     const filters = filterObject(req.query, ["department", "status", "fiscalYear"]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
-    const andQueries: any[] = [];
+    const andQueries: Record<string, unknown>[] = [];
 
     if (filters.department) {
       const department: string[] = Array.isArray(filters.department)
@@ -116,7 +116,7 @@ const getPublicCareers = catchAsync(
     const filters = filterObject(req.query, ["department"]);
     const options = filterObject(req.query, ["sortBy", "limit", "page"]);
 
-    const andQueries: any[] = [{ status: CareerStatusEnum.PUBLISHED }];
+    const andQueries: Record<string, unknown>[] = [{ status: CareerStatusEnum.PUBLISHED }];
 
     if (filters.department) {
       const department: string[] = Array.isArray(filters.department)

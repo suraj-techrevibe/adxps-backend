@@ -49,10 +49,10 @@ async function record(input: RecordActivityInput) {
       source: input.source ?? AgentActivitySourceEnum.API,
       dedupeKey: buildDedupeKey(input),
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     // Retries may re-emit the same business event; the unique dedupeKey
     // guarantees a single immutable record.
-    if (error?.code === 11000) return null;
+    if ((error as { code?: unknown })?.code === 11000) return null;
     throw error;
   }
 }
