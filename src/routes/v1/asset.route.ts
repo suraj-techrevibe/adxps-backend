@@ -4,19 +4,21 @@ import { uploadImage, uploadImages, validate } from "../../middlewares";
 import { assetController } from "../../controllers";
 import { assetValidation } from "../../validations";
 import { createRateLimiter, defaultLimiter } from "../../middlewares/rateLimit.middleware";
+import { authenticate } from "../../middlewares";
+import { UserRightEnum } from "../../lib/enums";
 
 const router = express.Router();
 
 router
   .route("/upload")
-  .post(createRateLimiter(20, 15), uploadImage("file"), assetController.uploadSingleAsset);
+  .post(authenticate(UserRightEnum.MANAGE_SITE_CONTENT), createRateLimiter(20, 15), uploadImage("file"), assetController.uploadSingleAsset);
 
 router
   .route("/upload-multiple")
-  .post(createRateLimiter(10, 15), uploadImages, assetController.uploadMultipleAssets);
+  .post(authenticate(UserRightEnum.MANAGE_SITE_CONTENT), createRateLimiter(10, 15), uploadImages, assetController.uploadMultipleAssets);
 
 router
   .route("/delete")
-  .post(defaultLimiter, validate(assetValidation.deleteAsset), assetController.deleteAsset);
+  .post(authenticate(UserRightEnum.MANAGE_SITE_CONTENT), defaultLimiter, validate(assetValidation.deleteAsset), assetController.deleteAsset);
 
 export default router;
