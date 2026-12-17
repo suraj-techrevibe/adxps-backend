@@ -4,24 +4,26 @@ import multer from "multer";
 
 import { ApiError } from "../utils/apiError";
 
-const MAX_FILE_BYTES = 2 * 1024 * 1024;
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const JPEG_SIGNATURE = Buffer.from([0xff, 0xd8, 0xff]);
+const PDF_SIGNATURE = Buffer.from("%PDF-");
 
-function imageType(mimeType: string) {
+function fileSignature(mimeType: string, allowPdf = false) {
   if (mimeType === "image/png") return PNG_SIGNATURE;
   if (mimeType === "image/jpeg" || mimeType === "image/jpg") return JPEG_SIGNATURE;
+  if (allowPdf && mimeType === "application/pdf") return PDF_SIGNATURE;
   return undefined;
 }
 
-function imageParser(files: number) {
+function imageParser(files: number, allowPdf = false) {
   return multer({
     storage: multer.memoryStorage(),
     // Busboy signals the limit when it is reached, so allow exactly 2 MiB.
     limits: { fileSize: MAX_FILE_BYTES + 1, files, fields: 0, parts: files + 1 },
     fileFilter: (_req, file, callback) => {
-      if (!imageType(file.mimetype)) {
-        return callback(new ApiError(httpStatus.UNSUPPORTED_MEDIA_TYPE, "Upload a PNG or JPEG image"));
+      if (!fileSignature(file.mimetype, allowPdf)) {
+        return callback(new ApiError(httpStatus.UNSUPPORTED_MEDIA_TYPE, allowPdf ? "Upload a PNG, JPEG, or PDF file" : "Upload a PNG or JPEG image"));
       }
       callback(null, true);
     },
@@ -31,7 +33,7 @@ function imageParser(files: number) {
 function validateImages(parse: RequestHandler): RequestHandler {
   return (req, res, next) => {
     const oversizedImage = () =>
-      new ApiError(httpStatus.REQUEST_ENTITY_TOO_LARGE, "Images must be 2 MiB or smaller");
+      new ApiError(httpStatus.REQUEST_ENTITY_TOO_LARGE, "Files must be 10 MiB or smaller");
     parse(req, res, (error) => {
       if (error instanceof ApiError) return next(error);
       if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
@@ -47,9 +49,9 @@ function validateImages(parse: RequestHandler): RequestHandler {
       }
       for (const file of files) {
         if (file.size > MAX_FILE_BYTES) return next(oversizedImage());
-        const signature = imageType(file.mimetype);
+        const signature = fileSignature(file.mimetype, allowPdf);
         if (!signature || !file.buffer.subarray(0, signature.length).equals(signature)) {
-          return next(new ApiError(httpStatus.UNSUPPORTED_MEDIA_TYPE, "Image content does not match its file type"));
+          return next(new ApiError(httpStatus.UNSUPPORTED_MEDIA_TYPE, "File content does not match its file type"));
         }
       }
       next();
@@ -58,7 +60,7 @@ function validateImages(parse: RequestHandler): RequestHandler {
 }
 
 const uploadImage = (field: "file" | "avatar") =>
-  validateImages(imageParser(1).single(field));
+  validateImages(imageParser(1, field === "file").single(field));
 const uploadImages = validateImages(imageParser(4).array("files", 4));
 
 export { uploadImage, uploadImages };
