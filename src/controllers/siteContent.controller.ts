@@ -5,6 +5,7 @@ import sanitizeHtml from "sanitize-html";
 import { catchAsync } from "../utils/catchAsync";
 import { filterObject } from "../utils/filterObject";
 import { aiKnowledgeService, siteContentService } from "../services";
+import { ContentScopeEnum, SiteContentTypeEnum } from "../lib/enums";
 
 const sanitizedPolicyOptions: sanitizeHtml.IOptions = {
   allowedTags: [
@@ -55,8 +56,8 @@ const getPublicContent = catchAsync(
     };
 
     const doc = await siteContentService.getPublishedByScopeAndType(
-      scope as any,
-      type as any
+      scope as ContentScopeEnum,
+      type as SiteContentTypeEnum
     );
 
     const sanitized = {
@@ -79,8 +80,8 @@ const list = catchAsync(async (req: express.Request, res: express.Response) => {
 const get = catchAsync(async (req: express.Request, res: express.Response) => {
   const { scope, type } = req.params as { scope: string; type: string };
   const doc = await siteContentService.getByScopeAndType(
-    scope as any,
-    type as any
+    scope as ContentScopeEnum,
+    type as SiteContentTypeEnum
   );
   res.status(httpStatus.OK).send(doc);
 });
@@ -89,8 +90,8 @@ const upsert = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const { scope, type } = req.params as { scope: string; type: string };
     const doc = await siteContentService.upsertContent(
-      scope as any,
-      type as any,
+      scope as ContentScopeEnum,
+      type as SiteContentTypeEnum,
       {
         ...req.body,
       }
@@ -104,8 +105,8 @@ const remove = catchAsync(
   async (req: express.Request, res: express.Response) => {
     const { scope, type } = req.params as { scope: string; type: string };
     const doc = await siteContentService.softDeleteByScopeAndType(
-      scope as any,
-      type as any
+      scope as ContentScopeEnum,
+      type as SiteContentTypeEnum
     );
     await aiKnowledgeService.removeSiteContent(doc);
     res.status(httpStatus.OK).send(doc);

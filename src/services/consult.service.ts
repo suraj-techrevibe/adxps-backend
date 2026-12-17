@@ -74,8 +74,8 @@ async function getConsultInstructorBookingRef(): Promise<string> {
 }
 
 async function queryConsultAppointmentBookings(
-  filter: Record<string, any> = {},
-  options: Record<string, any> = {}
+  filter: Record<string, unknown> = {},
+  options: Record<string, unknown> = {}
 ) {
   filter.isDeleted = { $ne: true };
   return await consultAppointmentBookingModel.paginate(filter, options);
@@ -189,8 +189,8 @@ async function createConsultInstructorBooking(
 }
 
 async function queryConsultInstructorBookings(
-  filter: Record<string, any> = {},
-  options: Record<string, any> = {}
+  filter: Record<string, unknown> = {},
+  options: Record<string, unknown> = {}
 ) {
   filter.isDeleted = { $ne: true };
   return await consultInstructorBookingModel.paginate(filter, options);

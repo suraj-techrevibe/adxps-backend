@@ -107,14 +107,41 @@ function eventPublicUrl(slug: string) {
   return `${config.clientDomains.event ?? ""}/events/${slug}`;
 }
 
-function formatEventSource(event: any): PublicSource {
+interface PublicEventSourceInput {
+  slug: string;
+  title: string;
+  description?: string;
+  categories?: string[];
+  currency?: string | null;
+  isFree?: boolean;
+  minimumAge?: number | null;
+  isTransferable?: boolean | null;
+  venue?: {
+    name?: string;
+    streetAddress?: string;
+    city?: string;
+    state?: string;
+    country?: string;
+  };
+  location?: { venueName?: string; address?: { formattedAddress?: string } };
+  schedule?: { occurrences?: Array<{ start?: unknown; end?: unknown }> };
+  tickets?: Array<{
+    variant?: string;
+    price?: number;
+    isLimited?: boolean;
+    total?: number;
+    sold?: number;
+  }>;
+}
+
+function formatEventSource(event: PublicEventSourceInput): PublicSource {
   const occurrences = event.schedule?.occurrences ?? [];
   const schedule = occurrences
     .slice(0, 5)
-    .map((occurrence: any) => `${occurrence.start} to ${occurrence.end}`)
+    .map((occurrence) => `${String(occurrence.start)} to ${String(occurrence.end)}`)
     .join("; ");
   const tickets = (event.tickets ?? [])
-    .map((ticket: any) => {
+    .map((ticket) => {
       const remaining = ticket.isLimited
         ? Math.max(0, Number(ticket.total ?? 0) - Number(ticket.sold ?? 0))
         : "unlimited";

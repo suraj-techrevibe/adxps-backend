@@ -236,19 +236,41 @@ async function safelySync(document: KnowledgeDocument) {
   }
 }
 
-function siteContentDocument(doc: any): KnowledgeDocument {
+interface SiteContentDocInput {
+  _id?: unknown;
+  id?: string;
+  title: string;
+  body: string;
+  scope: string;
+  type?: string;
+  slug?: string;
+  isPublished?: boolean;
+  isDeleted?: boolean;
+}
+
+interface FaqDocInput {
+  _id?: unknown;
+  id?: string;
+  question: string;
+  answer: string;
+  scope: string;
+  isPublished?: boolean;
+  isDeleted?: boolean;
+}
+
+function siteContentDocument(doc: SiteContentDocInput): KnowledgeDocument {
   return {
     id: String(doc._id ?? doc.id),
     title: doc.title,
     content: doc.body,
     scope: doc.scope,
     sourceType: "SITE_CONTENT",
-    url: publicUrl(doc.scope, doc.slug),
+    url: publicUrl(doc.scope, doc.slug ?? ""),
     published: doc.isPublished === true && doc.isDeleted !== true,
   };
 }
 
-function faqDocument(doc: any): KnowledgeDocument {
+function faqDocument(doc: FaqDocInput): KnowledgeDocument {
   return {
     id: String(doc._id ?? doc.id),
     title: `FAQ: ${doc.question}`,
@@ -260,21 +282,21 @@ function faqDocument(doc: any): KnowledgeDocument {
   };
 }
 
-async function syncSiteContent(doc: any) {
+async function syncSiteContent(doc: SiteContentDocInput) {
   if (doc.type === SiteContentTypeEnum.CHATBOT_ICON) return;
   await safelySync(siteContentDocument(doc));
 }
 
-async function removeSiteContent(doc: any) {
+async function removeSiteContent(doc: SiteContentDocInput) {
   if (doc.type === SiteContentTypeEnum.CHATBOT_ICON) return;
   await safelySync({ ...siteContentDocument(doc), published: false });
 }
 
-async function syncFaq(doc: any) {
+async function syncFaq(doc: FaqDocInput) {
   await safelySync(faqDocument(doc));
 }
 
-async function removeFaq(doc: any) {
+async function removeFaq(doc: FaqDocInput) {
   await safelySync({ ...faqDocument(doc), published: false });
 }
 

@@ -24,7 +24,7 @@
 //   });
 // }
 
-// function getEventBookingHtmlTemplate(context: Record<string, any>) {
+// function getEventBookingHtmlTemplate(context: Record<string, unknown>) {
 //   const source = readFileSync(
 //     path.join(
 //       __dirname,

@@ -73,8 +73,8 @@ async function createTravelFlightBooking(
 }
 
 async function queryTravelFlightBookings(
-  filter: Record<string, any> = {},
-  options: Record<string, any> = {}
+  filter: Record<string, unknown> = {},
+  options: Record<string, unknown> = {}
 ) {
   filter.isDeleted = { $ne: true };
   return await travelFlightBookingModel.paginate(filter, options);
@@ -211,8 +211,8 @@ async function createTravelPackageBooking(
 }
 
 async function queryTravelPackageBookings(
-  filter: Record<string, any> = {},
-  options: Record<string, any> = {}
+  filter: Record<string, unknown> = {},
+  options: Record<string, unknown> = {}
 ) {
   filter.isDeleted = { $ne: true };
   return await travelPackageBookingModel.paginate(filter, options);
@@ -319,8 +319,8 @@ async function createTravelFlightDeal(
 }
 
 async function queryTravelFlightDeals(
-  filter: Record<string, any> = {},
-  options: Record<string, any> = {}
+  filter: Record<string, unknown> = {},
+  options: Record<string, unknown> = {}
 ) {
   filter.isDeleted = { $ne: true };
   return await travelFlightDealModel.paginate(filter, options);

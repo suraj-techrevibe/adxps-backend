@@ -47,7 +47,7 @@ async function uploadBase64Image(
   });
 }
 
-async function deleteFile(publicId: string): Promise<any> {
+async function deleteFile(publicId: string): Promise<unknown> {
   return new Promise((resolve, reject) => {
     cloudinary.uploader.destroy(publicId, (error, result) => {
       if (result) {

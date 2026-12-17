@@ -62,12 +62,14 @@ async function convertLoyaltyPointsToVoucher(
 }
 
 async function queryVouchers(
-  filter: Record<string, any> = {},
-  options: Record<string, any> = {}
+  filter: Record<string, unknown> = {},
+  options: Record<string, unknown> = {}
 ) {
-  const skip = (options.page - 1) * options.limit;
+  const page = Number(options.page ?? 1);
+  const limit = Number(options.limit ?? 10);
+  const skip = (page - 1) * limit;
 
-  const pipeline: any[] = [
+  const pipeline: mongoose.PipelineStage[] = [
     { $match: { isDeleted: { $ne: true } } },
     {
       $lookup: {
@@ -127,7 +129,7 @@ async function queryVouchers(
         data: [
           { $sort: { createdAt: -1 } },
           { $skip: skip },
-          { $limit: options.limit },
+          { $limit: limit },
         ],
         totalDocs: [{ $count: "count" }],
       },
@@ -169,7 +171,7 @@ async function getVoucherByCode(code: string) {
 }
 
 async function changeVoucherStatusById(id: string, status: VoucherStatusEnum) {
-  const payload: Record<string, any> = {
+  const payload: Record<string, unknown> = {
     status,
   };
 

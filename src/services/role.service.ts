@@ -10,7 +10,10 @@ const createRole = async (roleBody: IRole) => {
   return roleModel.create(roleBody);
 };
 
-const queryRoles = async (filter: any, options: any) => {
+const queryRoles = async (
+  filter: Record<string, unknown>,
+  options: Record<string, unknown>
+) => {
   filter.isDeleted = { $ne: true };
   const roles = await roleModel.paginate(filter, options);
   return roles;

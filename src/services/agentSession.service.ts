@@ -53,8 +53,8 @@ async function start(input: {
       userAgent: input.userAgent,
       ...parsed,
     });
-  } catch (error: any) {
-    if (error?.code === 11000) {
+  } catch (error: unknown) {
+    if ((error as { code?: unknown })?.code === 11000) {
       return agentSessionModel.findOne({ sessionId: input.sessionId });
     }
     throw error;

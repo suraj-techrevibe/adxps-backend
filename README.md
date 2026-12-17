@@ -124,3 +124,4 @@ Run `pnpm run reconcile:stripe` from a source checkout, or
 successful Stripe event payments with bookings in MongoDB. The script reports
 missing bookings, duplicates, and amount or currency mismatches as JSON and
 exits with a non-zero status when it finds discrepancies.
+

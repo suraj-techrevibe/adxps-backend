@@ -4,14 +4,14 @@ import { ApiError } from "../utils/apiError";
 import { kirtanSaanjhUpdateModel } from "../models";
 
 async function createUpdate(
-  payload: Record<string, any>
+  payload: Record<string, unknown>
 ) {
   return await kirtanSaanjhUpdateModel.create(payload);
 }
 
 async function queryUpdates(
-  filter: Record<string, any> = {},
-  options: Record<string, any> = {}
+  filter: Record<string, unknown> = {},
+  options: Record<string, unknown> = {}
 ) {
   filter.isDeleted = { $ne: true };
   return await kirtanSaanjhUpdateModel.paginate(filter, options);
@@ -23,7 +23,7 @@ async function getUpdateById(id: string) {
 
 async function updateUpdateById(
   id: string,
-  payload: Record<string, any>
+  payload: Record<string, unknown>
 ) {
   const doc = await getUpdateById(id);
 

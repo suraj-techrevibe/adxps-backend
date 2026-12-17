@@ -107,8 +107,8 @@ async function getTotalRaised(duration?: string): Promise<{ totalRaised: number;
 }
 
 async function queryKirtanSaanjhDonations(
-  filter: Record<string, any> = {},
-  options: Record<string, any> = {}
+  filter: Record<string, unknown> = {},
+  options: Record<string, unknown> = {}
 ) {
   filter.isDeleted = { $ne: true };
   return await kirtanSaanjhDonationModel.paginate(filter, options);

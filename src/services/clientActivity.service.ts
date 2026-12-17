@@ -40,7 +40,6 @@ type ActivitySource = {
   label: string;
   kind: ClientActivityKindEnum;
   module: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   model: any;
   title: (doc: any) => string;
   statusPaths?: string[];
@@ -186,7 +185,6 @@ type ClientActivityFilter = {
   to?: Date;
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function pickPath(doc: any, paths?: string[]): any {
   if (!paths) return null;
   for (const path of paths) {
@@ -220,7 +218,6 @@ async function resolveClientIds(filter: ClientActivityFilter): Promise<string[]>
   return clients.map((client) => String(client._id));
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function buildQuery(filter: ClientActivityFilter, clientIds: string[]): any {
   const query: Record<string, unknown> = {
     // Aggregation pipelines do no type coercion, unlike `find()` — the ids
@@ -245,7 +242,6 @@ function toObjectIds(ids: string[]): mongoose.Types.ObjectId[] {
     .map((id) => new mongoose.Types.ObjectId(id));
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function normalize(source: ActivitySource, doc: any): ClientActivityItem {
   return {
     id: String(doc._id),

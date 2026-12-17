@@ -13,14 +13,14 @@ import { loyaltyPointConfig } from "../constants/loyaltyPointConfig";
 import { HydratedUser, loyaltyTransactionModel, userModel } from "../models";
 
 async function queryLoyaltyTransactions(
-  filter: Record<string, any> = {},
-  options: Record<string, any> = {}
+  filter: Record<string, unknown> = {},
+  options: Record<string, unknown> = {}
 ) {
-  const page = options.page ?? 1;
-  const limit = options.limit ?? 10;
+  const page = Number(options.page ?? 1);
+  const limit = Number(options.limit ?? 10);
   const skip = (page - 1) * limit;
 
-  const pipeline: any[] = [
+  const pipeline: mongoose.PipelineStage[] = [
     { $match: { isDeleted: { $ne: true } } },
     {
       $lookup: {

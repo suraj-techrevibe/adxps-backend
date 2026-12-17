@@ -3,6 +3,13 @@ build
 dist
 temp
 .cache
+coverage
+.vitest/
+test-results/
+playwright-report/
+deliverables/
+*.zip
+.github/modernize/
 
 .env
 .env.test
