@@ -30,7 +30,7 @@ function imageParser(files: number, allowPdf = false) {
   });
 }
 
-function validateImages(parse: RequestHandler): RequestHandler {
+function validateImages(parse: RequestHandler, allowPdf = false): RequestHandler {
   return (req, res, next) => {
     const oversizedImage = () =>
       new ApiError(httpStatus.REQUEST_ENTITY_TOO_LARGE, "Files must be 10 MiB or smaller");
@@ -60,7 +60,7 @@ function validateImages(parse: RequestHandler): RequestHandler {
 }
 
 const uploadImage = (field: "file" | "avatar") =>
-  validateImages(imageParser(1, field === "file").single(field));
+  validateImages(imageParser(1, field === "file").single(field), field === "file");
 const uploadImages = validateImages(imageParser(4).array("files", 4));
 
 export { uploadImage, uploadImages };
