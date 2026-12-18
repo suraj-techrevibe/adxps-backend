@@ -113,7 +113,7 @@ describe("abuse protection", () => {
       .set("X-Forwarded-For", "192.0.2.50");
     const options = { filename: "image.png", contentType: "image/png" };
 
-    expect((await asset().attach("file", Buffer.alloc(2 * 1024 * 1024 + 1), options)).status).toBe(413);
+    expect((await asset().attach("file", Buffer.alloc(10 * 1024 * 1024 + 1), options)).status).toBe(413);
     expect((await asset().attach("file", Buffer.from("plain text"), options)).status).toBe(415);
     expect((await asset().attach("file", png, { ...options, contentType: "image/jpeg" })).status).toBe(415);
 
@@ -122,13 +122,22 @@ describe("abuse protection", () => {
     expect((await tooMany).status).toBe(400);
     expect(uploadFile).not.toHaveBeenCalled();
 
-    const atLimit = Buffer.alloc(2 * 1024 * 1024);
+    const atLimit = Buffer.alloc(10 * 1024 * 1024);
     png.copy(atLimit);
     expect((await asset().attach("file", atLimit, options)).status).toBe(201);
+
+    expect((await asset().attach("file", Buffer.from("%PDF-1.7\npassport scan"), {
+      filename: "passport.pdf",
+      contentType: "application/pdf",
+    })).status).toBe(201);
+    expect((await asset().attach("file", Buffer.from("plain text"), {
+      filename: "passport.txt",
+      contentType: "text/plain",
+    })).status).toBe(415);
 
     const allowed = asset("upload-multiple");
     for (let index = 0; index < 4; index++) allowed.attach("files", png, options);
     expect((await allowed).status).toBe(201);
-    expect(uploadFile).toHaveBeenCalledTimes(5);
+    expect(uploadFile).toHaveBeenCalledTimes(6);
   });
 });
